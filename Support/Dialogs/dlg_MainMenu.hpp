@@ -37,6 +37,11 @@ enum menu_menu_controls
     // Co-op build: the "Co-op Settings" page (in the place of "Online").
     IDC_MAIN_MENU_COOP_ROW0,
     IDC_MAIN_MENU_COOP_LAST = IDC_MAIN_MENU_COOP_ROW0 + 6,     // 7 rows, the last is "Back"
+    // The players and inputs page (before the co-op menus; also from Co-op Settings).
+    IDC_MAIN_MENU_SETUP_KBM,        // "Use keyboard and mouse for 1 player"
+    IDC_MAIN_MENU_SETUP_PLAYERS,    // "Players: N"
+    IDC_MAIN_MENU_SETUP_START,      // "Start" (or "Done" from Co-op Settings)
+    IDC_MAIN_MENU_SETUP_BACK,       // "Back"
 #endif
 };
 
@@ -72,6 +77,9 @@ public:
 #ifdef A51_LOCAL_COOP
     virtual void        OnCancel            ( ui_win* pWin );
     virtual void        OnNavigate          ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
+    virtual void        OnPointerDown       ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerUp         ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerMove       ( ui_win* pWin, s32 x, s32 y );
 #endif
 
 protected:
@@ -104,6 +112,33 @@ protected:
     void                CoopChange          ( s32 Row, s32 Direction );
     s32                 CoopFocusedRow      ( void ) const;
     void                CoopRenderHelp      ( void );
+
+    // Players and inputs page.  An input is 0 = none, 1 = keyboard and mouse, 2 + p = gamepad p.
+    enum { SETUP_ROWS = 4, SETUP_MAX_INPUTS = 5 };
+    ui_button*          m_pButtonSetup[SETUP_ROWS];
+    xbool               m_bSetupPage;
+    xbool               m_bSetupFromSettings;       // opened from Co-op Settings: "Done" returns there
+    s32                 m_SetupPlayers;             // 2 to 4
+    xbool               m_bSetupKbm;                // keyboard and mouse are an input of their own
+    s32                 m_SetupAssign[4];           // the input of each player (0 = none)
+    f32                 m_SetupFlash[SETUP_MAX_INPUTS];
+    s32                 m_SetupStickDir[SETUP_MAX_INPUTS];   // last left/right of each gamepad (edges)
+    s32                 m_SetupDrag;                // input being dragged with the mouse (0 = none)
+    s32                 m_SetupDragX, m_SetupDragY;
+    f32                 m_SetupMessage;             // seconds left of "every player needs an input"
+    void                SetupShowPage       ( xbool bShow, xbool bFromSettings );
+    void                SetupLoad           ( void );
+    void                SetupSave           ( void );
+    void                SetupUpdateLabels   ( void );
+    void                SetupUpdate         ( f32 DeltaTime );
+    void                SetupRender         ( void );
+    xbool               SetupInputPresent   ( s32 Input ) const;
+    s32                 SetupDeviceOf       ( s32 Input ) const;
+    void                SetupMoveInput      ( s32 Input, s32 Direction );
+    void                SetupAssign         ( s32 Input, s32 Player );
+    irect               SetupPartRect       ( s32 Player ) const;
+    irect               SetupIconRect       ( s32 Input ) const;
+    s32                 SetupFocusedRow     ( void ) const;
 #endif
 };
 

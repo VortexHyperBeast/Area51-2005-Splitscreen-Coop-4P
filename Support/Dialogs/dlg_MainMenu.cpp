@@ -61,6 +61,12 @@ ui_manager::control_tem MainMenuControls[] =
     { IDC_MAIN_MENU_COOP_ROW0 + 4,      "IDS_NULL",                 "button",   10, 200, 220, 40, 0, 11, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_COOP_ROW0 + 5,      "IDS_NULL",                 "button",   10, 240, 220, 40, 0, 12, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_COOP_ROW0 + 6,      "IDS_NULL",                 "button",   10, 280, 220, 40, 0, 13, 1, 1,  ui_win::WF_VISIBLE },
+    // The players and inputs page: the keyboard/mouse button at the top, the inputs and the
+    // screen preview in between (drawn in code), then players, start and back.
+    { IDC_MAIN_MENU_SETUP_KBM,          "IDS_NULL",                 "button",   10,   2, 220, 32, 0, 14, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_PLAYERS,      "IDS_NULL",                 "button",   10, 204, 220, 36, 0, 15, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_START,        "IDS_NULL",                 "button",   10, 240, 220, 36, 0, 16, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_BACK,         "IDS_NULL",                 "button",   10, 276, 220, 36, 0, 17, 1, 1,  ui_win::WF_VISIBLE },
 #endif
 }; 
 
@@ -70,7 +76,7 @@ ui_manager::dialog_tem MainMenuDialog =
 #ifndef A51_LOCAL_COOP
     1, 9,
 #else
-    1, 14,
+    1, 18,
 #endif
     sizeof(MainMenuControls)/sizeof(ui_manager::control_tem),
     &MainMenuControls[0],
@@ -198,6 +204,25 @@ xbool dlg_main_menu::Create( s32                        UserID,
         }
     }
     CoopUpdateLabels();
+    m_bSetupPage = FALSE;
+    m_bSetupFromSettings = FALSE;
+    m_SetupDrag = 0;
+    m_SetupMessage = 0.0f;
+    for( s32 Row = 0; Row < SETUP_ROWS; Row++ )
+    {
+        m_pButtonSetup[Row] = (ui_button*)FindChildByID( IDC_MAIN_MENU_SETUP_KBM + Row );
+        if( m_pButtonSetup[Row] )
+        {
+            m_pButtonSetup[Row]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+            m_pButtonSetup[Row]->SetFlag( ui_win::WF_DISABLED, TRUE );
+        }
+    }
+    for( s32 i = 0; i < SETUP_MAX_INPUTS; i++ )
+    {
+        m_SetupFlash[i] = 0.0f;
+        m_SetupStickDir[i] = 0;
+    }
+    SetupLoad();
 #else
     m_pButtonMultiPlayer  ->SetFlag(ui_win::WF_DISABLED, TRUE);
 #endif
@@ -376,6 +401,7 @@ void dlg_main_menu::Render( s32 ox, s32 oy )
 #if defined(A51_LOCAL_COOP)
     LocalCoop_RenderFrontEndBanner( NULL );
     CoopRenderHelp();
+    SetupRender();
 #endif
 }
 
@@ -394,8 +420,13 @@ void dlg_main_menu::OnAccept( ui_win* pWin )
         else if( pWin == (ui_win*)m_pButtonMultiPlayer )
         {
             g_AudioMgr.Play("Select_Norm");
+#ifdef A51_LOCAL_COOP
+            // Splitscreen Co-op: first the players and inputs page.
+            SetupShowPage( TRUE, FALSE );
+#else
             m_CurrentControl = IDC_MAIN_MENU_MULTI;
             m_State = DIALOG_STATE_SELECT;
+#endif
         }
         else if( pWin == (ui_win*)m_pButtonOnline )
         {
@@ -409,6 +440,63 @@ void dlg_main_menu::OnAccept( ui_win* pWin )
 #endif
         }
 #ifdef A51_LOCAL_COOP
+        else if( m_bSetupPage && (SetupFocusedRow() >= 0) )
+        {
+            g_AudioMgr.Play("Select_Norm");
+            switch( SetupFocusedRow() )
+            {
+                case 0:     // keyboard and mouse as an input of their own
+                    m_bSetupKbm = !m_bSetupKbm;
+                    for( s32 i = 0; i < 4; i++ )
+                        if( m_SetupAssign[i] == 1 )
+                            m_SetupAssign[i] = 0;
+                    if( m_bSetupKbm )
+                    {
+                        for( s32 i = 0; i < m_SetupPlayers; i++ )
+                            if( m_SetupAssign[i] == 0 ) { m_SetupAssign[i] = 1; break; }
+                    }
+                    break;
+                case 1:     // players: 2, 3, 4
+                    m_SetupPlayers = (m_SetupPlayers >= LOCAL_COOP_MAX_PLAYERS) ? 2 : (m_SetupPlayers + 1);
+                    for( s32 i = m_SetupPlayers; i < 4; i++ )
+                        m_SetupAssign[i] = 0;
+                    break;
+                case 2:     // start / done
+                {
+                    xbool bAll = TRUE;
+                    for( s32 i = 0; i < m_SetupPlayers; i++ )
+                        if( (m_SetupAssign[i] == 0) || !SetupInputPresent( m_SetupAssign[i] ) )
+                            bAll = FALSE;
+                    if( !bAll )
+                    {
+                        m_SetupMessage = 3.0f;
+                        break;
+                    }
+                    SetupSave();
+                    const xbool bFromSettings = m_bSetupFromSettings;
+                    SetupShowPage( FALSE, FALSE );
+                    if( bFromSettings )
+                    {
+                        CoopShowPage( TRUE );
+                    }
+                    else
+                    {
+                        m_CurrentControl = IDC_MAIN_MENU_MULTI;
+                        m_State = DIALOG_STATE_SELECT;
+                    }
+                    return;
+                }
+                default:    // back
+                {
+                    const xbool bFromSettings = m_bSetupFromSettings;
+                    SetupShowPage( FALSE, FALSE );
+                    if( bFromSettings )
+                        CoopShowPage( TRUE );
+                    return;
+                }
+            }
+            SetupUpdateLabels();
+        }
         else if( m_bCoopPage && (CoopFocusedRow() >= 0) )
         {
             const s32 Row = CoopFocusedRow();
@@ -472,6 +560,11 @@ void dlg_main_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     (void)DeltaTime;
 
     s32 highLight = -1;
+
+#ifdef A51_LOCAL_COOP
+    if( m_bSetupPage && (m_State == DIALOG_STATE_ACTIVE) )
+        SetupUpdate( DeltaTime );
+#endif
 
     // scale window if necessary
     if( g_UiMgr->IsScreenScaling() )
@@ -584,6 +677,11 @@ void dlg_main_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
         g_UiMgr->SetScreenHighlight( m_pButtonCoop[ CoopFocusedRow() ]->GetPosition() );
         highLight = 7 + CoopFocusedRow();
     }
+    else if( SetupFocusedRow() >= 0 )
+    {
+        g_UiMgr->SetScreenHighlight( m_pButtonSetup[ SetupFocusedRow() ]->GetPosition() );
+        highLight = 14 + SetupFocusedRow();
+    }
 #endif
     if( highLight != m_CurrHL )
     {
@@ -685,7 +783,12 @@ void dlg_main_menu::CoopUpdateLabels( void )
             case COOP_ROW_BLEEDOUT:      x_sprintf( Text, "Bleed-out time: %d s", (int)(Rules.BleedoutSec + 0.5f) );     break;
             case COOP_ROW_REVIVE_TIME:   x_sprintf( Text, "Revive time: %d s", (int)(Rules.ReviveSec + 0.5f) );          break;
             case COOP_ROW_REVIVE_HEALTH: x_sprintf( Text, "Revive health: %d%%", (int)(Rules.ReviveHealthPct + 0.5f) );  break;
-            case COOP_ROW_SWAP:          x_sprintf( Text, "Controllers: %s", LocalCoop_SwapPads() ? "swapped" : "normal" ); break;
+            case COOP_ROW_SWAP:
+                if( (LocalCoop_ChosenPlayerCount() > 2) || LocalCoop_KbmSeparate() )
+                    x_strcpy( Text, "Players and controllers..." );
+                else
+                    x_sprintf( Text, "Controllers: %s", LocalCoop_SwapPads() ? "swapped" : "normal" );
+                break;
             default:                     x_strcpy( Text, "Back" );                                                       break;
         }
         m_pButtonCoop[Row]->SetLabel( xwstring( (const char*)Text ) );
@@ -720,6 +823,13 @@ void dlg_main_menu::CoopChange( s32 Row, s32 Direction )
                 CoopNextChoice( s_ReviveHealthChoices, (s32)(sizeof(s_ReviveHealthChoices) / sizeof(s32)), Rules.ReviveHealthPct, Direction ) );
             break;
         case COOP_ROW_SWAP:
+            if( (LocalCoop_ChosenPlayerCount() > 2) || LocalCoop_KbmSeparate() )
+            {
+                // 3-4 players or keyboard and mouse on their own: the players and inputs page.
+                CoopShowPage( FALSE );
+                SetupShowPage( TRUE, TRUE );
+                return;
+            }
             LocalCoop_SetSwapPads( !LocalCoop_SwapPads() );
             break;
         default:
@@ -767,6 +877,16 @@ void dlg_main_menu::CoopShowPage( xbool bCoopPage )
 
 void dlg_main_menu::OnCancel( ui_win* pWin )
 {
+    // Back on the players and inputs page: to the main buttons (or Co-op Settings).
+    if( m_bSetupPage && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        g_AudioMgr.Play("Backup");
+        const xbool bFromSettings = m_bSetupFromSettings;
+        SetupShowPage( FALSE, FALSE );
+        if( bFromSettings )
+            CoopShowPage( TRUE );
+        return;
+    }
     // Back on the Co-op Settings page returns to the main buttons.
     if( m_bCoopPage && (m_State == DIALOG_STATE_ACTIVE) )
     {
@@ -779,6 +899,11 @@ void dlg_main_menu::OnCancel( ui_win* pWin )
 
 void dlg_main_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
 {
+    // Players and inputs page: left/right on a controller moves that controller's icon
+    // (SetupUpdate reads each controller), so they do nothing here.
+    if( m_bSetupPage && ((Code == ui_navigation::Left) || (Code == ui_navigation::Right)) )
+        return;
+
     // Left/right on a setting changes it (A goes forward).
     const s32 Row = CoopFocusedRow();
     if( (m_State == DIALOG_STATE_ACTIVE) && (Row >= 0) && (Row < COOP_ROWS - 1) &&
@@ -818,5 +943,393 @@ void dlg_main_menu::CoopRenderHelp( void )
         g_UiMgr->RenderText( iFont, irect( m_CurrPos.l, y, m_CurrPos.r, y + Line + 6 ),
                              ui_font::h_center | ui_font::v_top, xcolor( 200, 235, 200, 255 ), s_Help[Row][i] );
     }
+}
+
+//=========================================================================
+//  Players and inputs page (Splitscreen Co-op, owner 2026-11-26).
+//    How many players (2 to 4), whether keyboard and mouse are an input of their own, and which
+//    input plays which part of the screen.  Inputs are shown as icons; drag one with the mouse
+//    onto a part of the screen, or press left/right on a controller to move its own icon.  Any
+//    button on an input makes its icon flash.  Saved to a51_coop.cfg (players, kbm_separate,
+//    input_p1..p4) and used from the next level start.
+//=========================================================================
+
+namespace
+{
+    const xcolor s_InputColors[5] = { xcolor( 90, 90, 90, 255 ),  xcolor( 230, 230, 230, 255 ),
+                                      xcolor( 70, 160, 255, 255 ), xcolor( 255, 90, 80, 255 ),
+                                      xcolor( 90, 220, 110, 255 ) };
+    const s32 SETUP_PREVIEW_T = 72;     // dialog-relative box of the screen preview
+    const s32 SETUP_PREVIEW_B = 198;
+    const s32 SETUP_PREVIEW_L = 20;
+    const s32 SETUP_PREVIEW_R = 220;
+    const s32 SETUP_ICON_W    = 44;
+    const s32 SETUP_ICON_H    = 22;
+}
+
+s32 dlg_main_menu::SetupFocusedRow( void ) const
+{
+    if( !m_bSetupPage )
+        return -1;
+    for( s32 Row = 0; Row < SETUP_ROWS; Row++ )
+        if( m_pButtonSetup[Row] && m_pButtonSetup[Row]->IsFocused() )
+            return Row;
+    return -1;
+}
+
+//  The game device of an input with the layout in use right now.
+s32 dlg_main_menu::SetupDeviceOf( s32 Input ) const
+{
+    if( Input == 1 )
+        return 0;                                       // keyboard and mouse
+    return (Input - 2) + input_GetPadDeviceOffset();    // gamepad p
+}
+
+xbool dlg_main_menu::SetupInputPresent( s32 Input ) const
+{
+    if( Input == 1 )
+        return m_bSetupKbm;
+    if( (Input < 2) || (Input >= SETUP_MAX_INPUTS + 1) )
+        return FALSE;
+    const s32 Device = SetupDeviceOf( Input );
+    return (Device >= 0) && (Device < 4) && g_Input.IsDevicePresent( INPUT_DEVICE_GAMEPAD, Device );
+}
+
+//  From a51_coop.cfg (or automatic: inputs in order).
+void dlg_main_menu::SetupLoad( void )
+{
+    m_SetupPlayers = LocalCoop_ChosenPlayerCount();
+    m_bSetupKbm    = LocalCoop_KbmSeparate();
+    static const char* const s_Keys[4] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    for( s32 i = 0; i < 4; i++ )
+    {
+        m_SetupAssign[i] = 0;
+        const s32 Device = (s32)x_floor( LocalCoop_ConfigF32( s_Keys[i], NULL, -1.0f ) + 0.5f );
+        if( (Device < 0) || (Device > 3) || (i >= m_SetupPlayers) )
+            continue;
+        if( m_bSetupKbm )
+            m_SetupAssign[i] = (Device == 0) ? 1 : (2 + Device - 1);
+        else
+            m_SetupAssign[i] = 2 + Device;
+    }
+    // automatic for the players with none: keyboard/mouse first (if on), then the gamepads
+    for( s32 i = 0; i < m_SetupPlayers; i++ )
+    {
+        if( m_SetupAssign[i] != 0 )
+            continue;
+        for( s32 In = (m_bSetupKbm ? 1 : 2); In < SETUP_MAX_INPUTS + 1; In++ )
+        {
+            xbool bUsed = FALSE;
+            for( s32 k = 0; k < 4; k++ )
+                bUsed |= (m_SetupAssign[k] == In);
+            if( !bUsed )
+            {
+                m_SetupAssign[i] = In;
+                break;
+            }
+        }
+    }
+}
+
+void dlg_main_menu::SetupSave( void )
+{
+    LocalCoop_SetConfigValue( "players", m_SetupPlayers );
+    LocalCoop_SetConfigValue( "kbm_separate", m_bSetupKbm ? 1 : 0 );
+    static const char* const s_Keys[4] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    for( s32 i = 0; i < 4; i++ )
+    {
+        s32 Device = -1;
+        if( (i < m_SetupPlayers) && (m_SetupAssign[i] != 0) )
+            Device = (m_SetupAssign[i] == 1) ? 0 : ((m_SetupAssign[i] - 2) + (m_bSetupKbm ? 1 : 0));
+        LocalCoop_SetConfigValue( s_Keys[i], Device );
+    }
+    LocalCoop_ReloadRules();
+    LocalCoop_SetPlayerCount( m_SetupPlayers );     // applies the layout and the input map
+    LocalCoop_SetPlayerCount( 1 );                  // the menus stay single until a game starts
+}
+
+void dlg_main_menu::SetupUpdateLabels( void )
+{
+    if( !m_pButtonSetup[0] )
+        return;
+    m_pButtonSetup[0]->SetLabel( xwstring( m_bSetupKbm ? "Keyboard and mouse: own player" : "Use keyboard and mouse for 1 player" ) );
+    m_pButtonSetup[1]->SetLabel( xwstring( (const char*)xfs( "Players: %d", (int)m_SetupPlayers ) ) );
+    m_pButtonSetup[2]->SetLabel( xwstring( m_bSetupFromSettings ? "Done" : "Start" ) );
+    m_pButtonSetup[3]->SetLabel( xwstring( "Back" ) );
+}
+
+void dlg_main_menu::SetupShowPage( xbool bShow, xbool bFromSettings )
+{
+    m_bSetupPage = bShow;
+    m_bSetupFromSettings = bFromSettings;
+    m_SetupDrag = 0;
+    m_SetupMessage = 0.0f;
+    if( bShow )
+        SetupLoad();
+
+    ui_button* const pMain[] = { m_pButtonCampaign, m_pButtonMultiPlayer, m_pButtonOnline, m_pButtonSettings,
+                                 m_pButtonProfiles, m_pButtonCredits,
+#if defined(TARGET_DESKTOP)
+                                 m_pButtonExit,
+#endif
+                               };
+    for( s32 i = 0; i < (s32)(sizeof(pMain) / sizeof(pMain[0])); i++ )
+    {
+        if( !pMain[i] )
+            continue;
+        pMain[i]->SetFlag( ui_win::WF_VISIBLE,  !bShow );
+        pMain[i]->SetFlag( ui_win::WF_DISABLED,  bShow );
+    }
+    for( s32 Row = 0; Row < SETUP_ROWS; Row++ )
+    {
+        if( !m_pButtonSetup[Row] )
+            continue;
+        m_pButtonSetup[Row]->SetFlag( ui_win::WF_VISIBLE,   bShow );
+        m_pButtonSetup[Row]->SetFlag( ui_win::WF_DISABLED, !bShow );
+    }
+    SetupUpdateLabels();
+
+    ui_button* pFocus = bShow ? m_pButtonSetup[2] : m_pButtonMultiPlayer;
+    if( pFocus )
+    {
+        GotoControl( (ui_control*)pFocus );
+        g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
+    }
+    m_CurrentControl = IDC_MAIN_MENU_MULTI;
+#ifdef A51_LOCAL_COOP_QA
+    if( bShow )
+    {
+        qa_bot_Log( "setup page: players=%d kbm=%d inputs %d %d %d %d", (int)m_SetupPlayers, (int)m_bSetupKbm,
+                    (int)m_SetupAssign[0], (int)m_SetupAssign[1], (int)m_SetupAssign[2], (int)m_SetupAssign[3] );
+    }
+#endif
+}
+
+//  Puts Input on Player's part (-1: off every part).  The input that was there goes to where
+//  Input came from, so no two players ever share an input.
+void dlg_main_menu::SetupAssign( s32 Input, s32 Player )
+{
+    s32 From = -1;
+    for( s32 i = 0; i < 4; i++ )
+        if( m_SetupAssign[i] == Input )
+            From = i;
+    if( Player == From )
+        return;
+    const s32 There = (Player >= 0) ? m_SetupAssign[Player] : 0;
+    if( From >= 0 )
+        m_SetupAssign[From] = There;
+    if( Player >= 0 )
+        m_SetupAssign[Player] = Input;
+}
+
+//  Left/right on an input: its icon to the next/previous part (or off).
+void dlg_main_menu::SetupMoveInput( s32 Input, s32 Direction )
+{
+    s32 From = -1;
+    for( s32 i = 0; i < m_SetupPlayers; i++ )
+        if( m_SetupAssign[i] == Input )
+            From = i;
+    // the positions are: off (-1), part 0 .. part n-1
+    s32 Pos = From + Direction;
+    if( Pos >= m_SetupPlayers ) Pos = -1;
+    if( Pos < -1 )              Pos = m_SetupPlayers - 1;
+    SetupAssign( Input, Pos );
+    g_AudioMgr.Play( "Cusor_Norm" );
+}
+
+void dlg_main_menu::SetupUpdate( f32 DeltaTime )
+{
+    if( m_SetupMessage > 0.0f )
+        m_SetupMessage -= DeltaTime;
+
+    const input_snapshot& Snap = g_Input.GetFrameSnapshot();
+    for( s32 In = 1; In < SETUP_MAX_INPUTS + 1; In++ )
+    {
+        const s32 k = In - 1;
+        if( m_SetupFlash[k] > 0.0f )
+            m_SetupFlash[k] -= DeltaTime;
+        if( !SetupInputPresent( In ) )
+        {
+            m_SetupStickDir[k] = 0;
+            continue;
+        }
+        xbool bAny = FALSE;
+        s32   Dir  = 0;
+        if( In == 1 )
+        {
+            // keyboard and mouse: any of the usual keys or a mouse button
+            static const input_gadget s_Keys[] = { INPUT_KBD_W, INPUT_KBD_A, INPUT_KBD_S, INPUT_KBD_D, INPUT_KBD_SPACE,
+                                                  INPUT_KBD_RETURN, INPUT_KBD_E, INPUT_KBD_LSHIFT,
+                                                  INPUT_MOUSE_BTN_L, INPUT_MOUSE_BTN_R };
+            for( s32 g = 0; g < (s32)(sizeof(s_Keys) / sizeof(s_Keys[0])); g++ )
+                bAny |= Snap.IsPressed( s_Keys[g], 0 );
+        }
+        else
+        {
+            const s32 Device = SetupDeviceOf( In );
+            for( s32 g = INPUT_XBOX_BTN_START; g <= INPUT_XBOX_BTN_R_STICK; g++ )
+                bAny |= Snap.IsPressed( (input_gadget)g, Device );
+            for( s32 g = INPUT_XBOX_BTN_WHITE; g <= INPUT_XBOX_BTN_Y; g++ )
+                bAny |= Snap.IsPressed( (input_gadget)g, Device );
+            bAny |= (Snap.GetValue( INPUT_XBOX_L_TRIGGER, Device ) > 0.3f) || (Snap.GetValue( INPUT_XBOX_R_TRIGGER, Device ) > 0.3f);
+            const f32 X = Snap.GetValue( INPUT_XBOX_STICK_LEFT_X, Device );
+            bAny |= (x_abs( X ) > 0.5f) || (x_abs( Snap.GetValue( INPUT_XBOX_STICK_LEFT_Y, Device ) ) > 0.5f);
+            if( Snap.IsPressed( INPUT_XBOX_BTN_LEFT, Device )  || (X < -0.6f) ) Dir = -1;
+            if( Snap.IsPressed( INPUT_XBOX_BTN_RIGHT, Device ) || (X >  0.6f) ) Dir =  1;
+        }
+        if( bAny )
+            m_SetupFlash[k] = 0.4f;
+        if( (Dir != 0) && (Dir != m_SetupStickDir[k]) )
+            SetupMoveInput( In, Dir );
+        m_SetupStickDir[k] = Dir;
+    }
+    // an input that is gone leaves its part
+    for( s32 i = 0; i < 4; i++ )
+        if( (m_SetupAssign[i] != 0) && (!SetupInputPresent( m_SetupAssign[i] ) || (i >= m_SetupPlayers)) )
+            m_SetupAssign[i] = 0;
+}
+
+//  Part of the screen preview for Player (absolute UI coordinates).
+irect dlg_main_menu::SetupPartRect( s32 Player ) const
+{
+    const s32 L = m_CurrPos.l + SETUP_PREVIEW_L, R = m_CurrPos.l + SETUP_PREVIEW_R;
+    const s32 T = m_CurrPos.t + SETUP_PREVIEW_T, B = m_CurrPos.t + SETUP_PREVIEW_B;
+    const s32 MX = (L + R) / 2, MY = (T + B) / 2;
+    switch( m_SetupPlayers )
+    {
+        case 3:  return (Player == 0) ? irect( L, T, R, MY ) : (Player == 1) ? irect( L, MY, MX, B ) : irect( MX, MY, R, B );
+        case 4:  return irect( (Player & 1) ? MX : L, (Player < 2) ? T : MY, (Player & 1) ? R : MX, (Player < 2) ? MY : B );
+        default: return (Player == 0) ? irect( L, T, R, MY ) : irect( L, MY, R, B );
+    }
+}
+
+//  Where an input's icon is drawn: in its player's part, or in the row of free inputs.
+irect dlg_main_menu::SetupIconRect( s32 Input ) const
+{
+    for( s32 i = 0; i < m_SetupPlayers; i++ )
+    {
+        if( m_SetupAssign[i] == Input )
+        {
+            const irect P = SetupPartRect( i );
+            const s32 CX = (P.l + P.r) / 2, CY = (P.t + P.b) / 2 + 8;
+            return irect( CX - SETUP_ICON_W / 2, CY - SETUP_ICON_H / 2, CX + SETUP_ICON_W / 2, CY + SETUP_ICON_H / 2 );
+        }
+    }
+    // free inputs: in a row above the preview
+    s32 n = 0;
+    for( s32 In = 1; In < Input; In++ )
+    {
+        xbool bAssigned = FALSE;
+        for( s32 i = 0; i < m_SetupPlayers; i++ )
+            bAssigned |= (m_SetupAssign[i] == In);
+        if( SetupInputPresent( In ) && !bAssigned )
+            n++;
+    }
+    const s32 X = m_CurrPos.l + 12 + n * (SETUP_ICON_W + 6);
+    const s32 Y = m_CurrPos.t + 42;
+    return irect( X, Y, X + SETUP_ICON_W, Y + SETUP_ICON_H );
+}
+
+void dlg_main_menu::SetupRender( void )
+{
+    if( !m_bSetupPage )
+        return;
+    const s32 iFont = g_UiMgr->FindFont( "small" );
+
+    // the screen preview, one part per player
+    for( s32 i = 0; i < m_SetupPlayers; i++ )
+    {
+        const irect P = SetupPartRect( i );
+        const xbool bEmpty = (m_SetupAssign[i] == 0);
+        const xcolor Fill = bEmpty ? xcolor( 60, 20, 20, 200 ) : xcolor( 20, 40, 30, 200 );
+        g_UiMgr->RenderGouraudRect( irect( P.l + 1, P.t + 1, P.r - 1, P.b - 1 ), Fill, Fill, Fill, Fill, FALSE );
+        g_UiMgr->RenderRect( P, xcolor( 200, 200, 200, 255 ), TRUE );
+        g_UiMgr->RenderText( iFont, irect( P.l, P.t + 3, P.r, P.t + 20 ), ui_font::h_center | ui_font::v_top,
+                             xcolor( 230, 230, 230, 255 ), (const char*)xfs( "PLAYER %d", (int)(i + 1) ) );
+    }
+
+    // the inputs
+    if( g_UiMgr->FindFont( "small" ) >= 0 )
+    {
+        g_UiMgr->RenderText( iFont, irect( m_CurrPos.l, m_CurrPos.t + 30, m_CurrPos.r, m_CurrPos.t + 42 ),
+                             ui_font::h_center | ui_font::v_top, xcolor( 180, 180, 180, 255 ), "Inputs:" );
+    }
+    for( s32 In = 1; In < SETUP_MAX_INPUTS + 1; In++ )
+    {
+        if( !SetupInputPresent( In ) )
+            continue;
+        irect Box = SetupIconRect( In );
+        if( m_SetupDrag == In )
+            Box = irect( m_SetupDragX - SETUP_ICON_W / 2, m_SetupDragY - SETUP_ICON_H / 2,
+                         m_SetupDragX + SETUP_ICON_W / 2, m_SetupDragY + SETUP_ICON_H / 2 );
+        const xbool bFlash = (m_SetupFlash[In - 1] > 0.0f);
+        const xcolor Col = bFlash ? XCOLOR_WHITE : s_InputColors[In - 1];
+        g_UiMgr->RenderGouraudRect( Box, Col, Col, Col, Col, FALSE );
+        g_UiMgr->RenderRect( Box, bFlash ? xcolor( 255, 220, 0, 255 ) : XCOLOR_BLACK, TRUE );
+        g_UiMgr->RenderText( iFont, Box, ui_font::h_center | ui_font::v_center,
+                             bFlash ? XCOLOR_BLACK : XCOLOR_BLACK,
+                             (In == 1) ? "KB+M" : (const char*)xfs( "PAD %d", (int)(In - 1) ) );
+    }
+
+    // help under the menu
+    const s32 Line = 14;
+    s32 y = m_CurrPos.b + 6;
+    const char* pLines[3] = { "Drag an input onto a player, or press left/right",
+                              "on your controller. Press a button to find yours.",
+                              (m_SetupMessage > 0.0f) ? "Every player needs an input." :
+                              (!m_bSetupKbm ? "Keyboard and mouse also control the player of PAD 1." : "") };
+    for( s32 i = 0; i < 3; i++, y += Line )
+    {
+        if( !pLines[i][0] )
+            continue;
+        const xcolor C = ((i == 2) && (m_SetupMessage > 0.0f)) ? xcolor( 255, 120, 100, 255 ) : xcolor( 200, 235, 200, 255 );
+        g_UiMgr->RenderText( iFont, irect( m_CurrPos.l - 60, y, m_CurrPos.r + 60, y + Line + 4 ),
+                             ui_font::h_center | ui_font::v_top, C, pLines[i] );
+    }
+}
+
+void dlg_main_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_bSetupPage && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        for( s32 In = 1; In < SETUP_MAX_INPUTS + 1; In++ )
+        {
+            if( SetupInputPresent( In ) && SetupIconRect( In ).PointInRect( x, y ) )
+            {
+                m_SetupDrag  = In;
+                m_SetupDragX = x;
+                m_SetupDragY = y;
+                return;
+            }
+        }
+    }
+    ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_main_menu::OnPointerMove( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_SetupDrag != 0 )
+    {
+        m_SetupDragX = x;
+        m_SetupDragY = y;
+        return;
+    }
+    ui_dialog::OnPointerMove( pWin, x, y );
+}
+
+void dlg_main_menu::OnPointerUp( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_SetupDrag != 0 )
+    {
+        s32 Target = -1;
+        for( s32 i = 0; i < m_SetupPlayers; i++ )
+            if( SetupPartRect( i ).PointInRect( x, y ) )
+                Target = i;
+        SetupAssign( m_SetupDrag, Target );
+        m_SetupDrag = 0;
+        g_AudioMgr.Play( "Select_Norm" );
+        return;
+    }
+    ui_dialog::OnPointerUp( pWin, x, y );
 }
 #endif
