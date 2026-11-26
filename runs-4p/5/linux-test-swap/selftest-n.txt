@@ -1,0 +1,21 @@
+players=3 good run: PASS 
+players=3 fault missing_player       caught  (failed: startup,n_players,pads,bot_drove,bodies)
+players=3 fault crossed_pad          caught  (failed: walk0,look0)
+players=3 fault frozen_pad           caught  (failed: walkall,walk2,look2)
+players=3 fault wrong_layout         caught  (failed: layout)
+players=3 fault no_body              caught  (failed: bodies)
+players=3 fault one_pad_two_players  caught  (failed: pads)
+players=3 fault assert               caught  (failed: asserts)
+players=3 fault no_finish            caught  (failed: completed)
+players=3 fault wrong_health         caught  (failed: enemy_health)
+players=4 good run: PASS 
+players=4 fault missing_player       caught  (failed: startup,n_players,pads,bot_drove,bodies)
+players=4 fault crossed_pad          caught  (failed: walk0,look0)
+players=4 fault frozen_pad           caught  (failed: walkall,walk3,look3)
+players=4 fault wrong_layout         caught  (failed: layout)
+players=4 fault no_body              caught  (failed: bodies)
+players=4 fault one_pad_two_players  caught  (failed: pads)
+players=4 fault assert               caught  (failed: asserts)
+players=4 fault no_finish            caught  (failed: completed)
+players=4 fault wrong_health         caught  (failed: enemy_health)
+SELFTEST: PASS
