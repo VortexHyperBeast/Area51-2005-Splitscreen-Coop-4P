@@ -88,6 +88,9 @@ def make_enemy_script(n):
     """--enemy: a level with enemies; only hits on enemies are judged (the bot players stand still
     and enemies attack them, so walking and revive are judged on the quiet first level)."""
     lines = ["# coopqa_n script players=%d enemy=1 settle=%d" % (n, SETTLE_MS)]
+    # The bot only switches on (menu presses included) when the script has a controller event:
+    # one at rest, so nobody moves.
+    lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))
     for ms in ENEMY_HITS_MS:
         lines.append("cmd %d dmgtest" % (SETTLE_MS + ms))
     lines.append("quit %d" % (SETTLE_MS + ENEMY_HITS_MS[-1] + 4000))
