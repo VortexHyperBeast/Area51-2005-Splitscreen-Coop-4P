@@ -1,0 +1,20 @@
+mode=coop4-enemy expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 2 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-enemy/script.txt for 4 players
+running under gdb
+game started, pid 3404
+startup gate: the level was not running after 1200s; stopping the game
+game ended: exit code 0 after 1209s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 52 lines, a51_qa_bot.log: 30 lines
+screenshots taken: 0
+coopqa shots: 1 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: no cinema sound and no voice lines in the log
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (30 lines)
+ FAIL        startup       the game never started a campaign level (last states: SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU, SM_LEVEL_SELECT)
+ FAIL        n_players     player 0: guids []
+ FAIL        pads          players [0, 1, 2, 3] not on their own pad and slot: P0 device [] slot []; P1 device [] slot []; P2 device [] slot []; P3 device [] slot []
+ PASS        asserts       the game hit no assertion
+ NO-EVIDENCE enemy_health  no hit on an enemy in this run
+RESULT: FAIL (3 failed: startup,n_players,pads; 1 without evidence: enemy_health)
+RESULT: FAIL

@@ -1,0 +1,39 @@
+{
+ "players": 4,
+ "ok": false,
+ "failed": [
+  "startup",
+  "n_players",
+  "pads"
+ ],
+ "no_evidence": [
+  "enemy_health"
+ ],
+ "results": [
+  {
+   "name": "startup",
+   "status": "FAIL",
+   "detail": "the game never started a campaign level (last states: SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU, SM_LEVEL_SELECT)"
+  },
+  {
+   "name": "n_players",
+   "status": "FAIL",
+   "detail": "player 0: guids []"
+  },
+  {
+   "name": "pads",
+   "status": "FAIL",
+   "detail": "players [0, 1, 2, 3] not on their own pad and slot: P0 device [] slot []; P1 device [] slot []; P2 device [] slot []; P3 device [] slot []"
+  },
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "enemy_health",
+   "status": "NO-EVIDENCE",
+   "detail": "no hit on an enemy in this run"
+  }
+ ]
+}

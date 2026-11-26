@@ -1,0 +1,7 @@
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (30 lines)
+ FAIL        startup       the game never started a campaign level (last states: SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU, SM_LEVEL_SELECT)
+ FAIL        n_players     player 0: guids []
+ FAIL        pads          players [0, 1, 2, 3] not on their own pad and slot: P0 device [] slot []; P1 device [] slot []; P2 device [] slot []; P3 device [] slot []
+ PASS        asserts       the game hit no assertion
+ NO-EVIDENCE enemy_health  no hit on an enemy in this run
+RESULT: FAIL (3 failed: startup,n_players,pads; 1 without evidence: enemy_health)
