@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  actions: read       # test_run / official_run download an earlier run's files
 
 concurrency:
   group: coop-4p-build-${{ github.ref }}
