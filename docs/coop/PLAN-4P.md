@@ -46,13 +46,21 @@ Shown when Splitscreen Co-op is chosen, before New Campaign / Resume / Level Sel
 
 | Part | Status | Where |
 |---|---|---|
-| Up to 4 players (limits, profiles Splitscreen P1..P4, revive the nearest downed player, regroup to player 1, mutation rights from player 1, HUD texts, spawn spots) | written, first build running | `LocalCoop.hpp`, `NetLimits.hpp`, `StateMgr.cpp`, `PlayerProperties.cpp`, `HudObject.cpp`, `logic_Campaign.cpp` |
+| Up to 4 players (limits, profiles Splitscreen P1..P4, revive the nearest downed player, regroup to player 1, mutation rights from player 1, HUD texts, spawn spots) | built (build 4); bot: 3 and 4 players PASS (own pads, walk/look per pad, layout, bodies, no asserts), 2-player co-op and single PASS | `LocalCoop.hpp`, `NetLimits.hpp`, `StateMgr.cpp`, `PlayerProperties.cpp`, `HudObject.cpp`, `logic_Campaign.cpp` |
 | Screen layouts 2 / 3 / 4 (no gaps, divider drawn inside each view) | written | `main.cpp` (`LocalCoop_ViewRect`), `HudObject.cpp` margins |
 | Keyboard and mouse as an input of their own | written | `e_Input.hpp/.cpp` (`input_SetPadDeviceOffset`), `input_sdl.cpp`, `LocalCoop.hpp` (`kbm_separate`, `input_p1..4`) |
 | Players and inputs page (count, keyboard/mouse button, drag icons, controller left/right, flashing icons) | written | `dlg_MainMenu.cpp` (Setup*) |
 | Difficulty + 25% enemy health per player beyond 2 | written | `Character.cpp`, `LocalCoop_EnemyHealthPctForPlayers` |
 | Pause menu: body rows for P1..P4 | written | `dlg_PauseMain.cpp` |
-| Bot test for 3 and 4 players | written, self-test passes | `tools/coop-qa/coopqa_n.py`, modes `coop3`, `coop4` |
+| Bot test for 3 and 4 players | PASS on build 4 (tests-only run 6); self-test catches 9 faults for 3 and 4 players | `tools/coop-qa/coopqa_n.py`, modes `coop3`, `coop4` |
+
+Not covered by the bot (owner to test): the players and inputs page (drag and drop, controller
+left/right, flashing icons, keyboard and mouse as their own player), the 3- and 4-player HUD
+look, pause menu body rows for P3/P4.
+
+Private runners: 2 CPUs, 7 GB.  The tests need 8 GB swap (added) and up to 400 screenshots
+(the pause comes later on the slower machine).  A full build costs about 250 of the 2,000
+monthly minutes; `test_run` re-runs the tests on an earlier build without compiling.
 
 ## Releases on this line
 
