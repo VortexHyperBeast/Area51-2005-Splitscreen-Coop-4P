@@ -4,8 +4,8 @@ Started 2026-11-26 from the 2-player mod at v0.95.55 (`coop/stage1`). Kept priva
 owner decides otherwise: the work lives only in the private repository
 `VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P` (same history as the public
 `Area51-2005-Splitscreen-Coop`, so either can be merged into the other later). The 2-player line,
-its releases and its notes are not touched by anything here. Status: **not started**,
-requirements below are the owner's (2026-11-26).
+its releases and its notes are not touched by anything here. Requirements below are the owner's
+(2026-11-26); status under "Progress".
 
 ## Requirements (owner)
 
@@ -41,6 +41,18 @@ Shown when Splitscreen Co-op is chosen, before New Campaign / Resume / Level Sel
   4 players 1.50 / 2.00 / 2.50 (to confirm with the owner).
 - Controller swap: with 2 players it stays as now (normal / swapped). With more than 2 players,
   Co-op Settings opens the same drag-and-drop screen as above to assign inputs to screen parts.
+
+## Progress
+
+| Part | Status | Where |
+|---|---|---|
+| Up to 4 players (limits, profiles Splitscreen P1..P4, revive the nearest downed player, regroup to player 1, mutation rights from player 1, HUD texts, spawn spots) | written, first build running | `LocalCoop.hpp`, `NetLimits.hpp`, `StateMgr.cpp`, `PlayerProperties.cpp`, `HudObject.cpp`, `logic_Campaign.cpp` |
+| Screen layouts 2 / 3 / 4 (no gaps, divider drawn inside each view) | written | `main.cpp` (`LocalCoop_ViewRect`), `HudObject.cpp` margins |
+| Keyboard and mouse as an input of their own | written | `e_Input.hpp/.cpp` (`input_SetPadDeviceOffset`), `input_sdl.cpp`, `LocalCoop.hpp` (`kbm_separate`, `input_p1..4`) |
+| Players and inputs page (count, keyboard/mouse button, drag icons, controller left/right, flashing icons) | written | `dlg_MainMenu.cpp` (Setup*) |
+| Difficulty + 25% enemy health per player beyond 2 | written | `Character.cpp`, `LocalCoop_EnemyHealthPctForPlayers` |
+| Pause menu: body rows for P1..P4 | written | `dlg_PauseMain.cpp` |
+| Bot test for 3 and 4 players | written, self-test passes | `tools/coop-qa/coopqa_n.py`, modes `coop3`, `coop4` |
 
 ## Releases on this line
 
