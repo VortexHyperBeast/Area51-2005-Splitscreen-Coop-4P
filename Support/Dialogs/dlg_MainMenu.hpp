@@ -139,6 +139,9 @@ protected:
     irect               SetupPartRect       ( s32 Player ) const;
     irect               SetupIconRect       ( s32 Input ) const;
     s32                 SetupFocusedRow     ( void ) const;
+#ifdef A51_LOCAL_COOP_QA
+    void                SetupSelfTest       ( void );
+#endif
 #endif
 };
 

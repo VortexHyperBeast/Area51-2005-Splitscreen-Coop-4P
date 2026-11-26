@@ -677,14 +677,15 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
-    if( x_strcmp( pName, "down1" ) == 0 )
+    if( (x_strncmp( pName, "down", 4 ) == 0) && (pName[4] >= '1') && (pName[4] <= '3') && (pName[5] == 0) )
     {
-        // Player 2 takes lethal damage: with player 1 up, he goes down (revivable)
-        // instead of dying.
-        player* p1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] );
-        qa_bot_Log( "down player 1: %s", p1 ? "lethal damage" : "no player" );
-        if( p1 )
-            p1->DebugSuicide();
+        // Player N+1 (down1 = player 2 ... down3 = player 4) takes lethal damage: with another
+        // player up, he goes down (revivable) instead of dying.
+        const s32 Slot = pName[4] - '0';
+        player* pP = (Slot < LOCAL_COOP_MAX_PLAYERS) ? (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[Slot] ) : NULL;
+        qa_bot_Log( "down player %d: %s", (int)Slot, pP ? "lethal damage" : "no player" );
+        if( pP )
+            pP->DebugSuicide();
         return;
     }
 

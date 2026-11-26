@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """coopqa_n - test for 3 and 4 local co-op players (TEST ONLY, 4-player line).
 
-  coopqa_n.py gen <script-out> --players N
+  coopqa_n.py gen <script-out> --players N [--kbm]
         The script the in-game QA bot plays on N virtual gamepads: each pad alone walks and
-        looks while the others rest, then all walk at once; then an enemy-damage check.
+        looks while the others rest, then all walk at once; then the last player joins player 1,
+        goes down and player 1 revives him; then an enemy-damage check.
+        --kbm: keyboard and mouse are player 1's own input (kbm_separate=1, input map 0,1,2..):
+        player 1 walks with the bot's W key, players 2.. on pads 0..; no pad may move player 1.
   coopqa_n.py score <a51_qa_bot.log> --players N [--json FILE]
         One line per check, then RESULT: PASS or FAIL.
   coopqa_n.py selftest
@@ -35,34 +38,65 @@ YAW_STILL = Q.YAW_STILL
 CONTACT = Q.CONTACT
 
 
-def build_phases(n, settle_ms=SETTLE_MS, cycles=CYCLES):
-    """Phases: (kind, player, cycle, start, end, check_end, actions)."""
+KBD = 9            # the bot's keyboard in the script ("pad" 9)
+JOIN_MS = 1500     # after the join press, before the down
+REVIVE_HOLD_MS = 6000
+REVIVE_MS = 9000
+
+
+def pad_of(k, kbm):
+    """The bot pad that drives player k (None: the keyboard drives him)."""
+    if kbm:
+        return None if k == 0 else k - 1
+    return k
+
+
+def build_phases(n, kbm=False, settle_ms=SETTLE_MS, cycles=CYCLES):
+    """Phases (walk/look per player, walk all), then the revive window. Returns
+    (phases, revive_start, end)."""
     phases = []
     t = settle_ms
     for c in range(cycles):
         s = 1 if c % 2 == 0 else -1
         for k in range(n):
+            pad = pad_of(k, kbm)
             hold, tail = WALK
-            phases.append(Q.Phase("walk%d" % k, c, t, t + hold, t + hold + tail, [(k, "ly", 100 * s)]))
+            act = (KBD, "kw" if s > 0 else "ks", 100) if pad is None else (pad, "ly", 100 * s)
+            phases.append(Q.Phase("walk%d" % k, c, t, t + hold, t + hold + tail, [act]))
             t += hold + tail + GAP_MS
+            if pad is None:
+                continue        # no mouse in the bot: the keyboard player does not look
             hold, tail = LOOK
-            phases.append(Q.Phase("look%d" % k, c, t, t + hold, t + hold + tail, [(k, "rx", 100 * s)]))
+            phases.append(Q.Phase("look%d" % k, c, t, t + hold, t + hold + tail, [(pad, "rx", 100 * s)]))
             t += hold + tail + GAP_MS
         hold, tail = WALKALL
-        acts = [(k, "lx", (100 if k % 2 == 0 else -100) * s) for k in range(n)]
+        acts = []
+        for k in range(n):
+            pad = pad_of(k, kbm)
+            acts.append((KBD, "kd" if s > 0 else "ka", 100) if pad is None else (pad, "lx", (100 if k % 2 == 0 else -100) * s))
         phases.append(Q.Phase("walkall", c, t, t + hold, t + hold + tail, acts))
         t += hold + tail + GAP_MS
-    return phases, t
+    revive = t
+    t += REVIVE_MS + GAP_MS
+    return phases, revive, t
 
 
-def make_script(n):
-    phases, end = build_phases(n)
-    lines = ["# coopqa_n script players=%d settle=%d cycles=%d" % (n, SETTLE_MS, CYCLES),
-             "# start_ms end_ms pad control value   (game time since the bot was armed)"]
+def make_script(n, kbm=False):
+    phases, revive, end = build_phases(n, kbm)
+    lines = ["# coopqa_n script players=%d kbm=%d settle=%d cycles=%d" % (n, int(kbm), SETTLE_MS, CYCLES),
+             "# start_ms end_ms pad control value   (game time since the bot was armed; pad 9 = keyboard)"]
     for p in phases:
         lines.append("# %s cycle %d" % (p.kind, p.cycle))
         for (pad, ctrl, val) in p.actions:
             lines.append("%d %d %d %s %d" % (p.start, p.end, pad, ctrl, val))
+    # revive: the last player joins player 1 (Back), goes down, player 1 holds Use beside him
+    last = n - 1
+    lines.append("# player %d joins player 1, goes down, player 1 revives him" % (last + 1))
+    lines.append("%d %d %d back 100" % (revive, revive + 300, pad_of(last, kbm)))
+    lines.append("cmd %d down%d" % (revive + JOIN_MS, last))
+    p0 = pad_of(0, kbm)
+    use = (KBD, "ktab") if p0 is None else (p0, "x")
+    lines.append("%d %d %d %s 100" % (revive + JOIN_MS + 1000, revive + JOIN_MS + 1000 + REVIVE_HOLD_MS, use[0], use[1]))
     lines.append("cmd %d dmgtest" % (end + 1000))
     lines.append("quit %d" % (end + 4000))
     return "\n".join(lines) + "\n"
@@ -117,13 +151,15 @@ def check_players(log, n):
     return R("n_players", PASS, "%d separate player objects" % n)
 
 
-def check_pads(log, n):
+def check_pads(log, n, kbm=False):
+    """Each player on his own game device: device k (keyboard/mouse separate: device 0 is the
+    keyboard and mouse for player 1, devices 1.. the pads)."""
     parts, bad = [], []
     for i in range(n):
         lst = log.players.get(i, [])
         pads = set(s["pad"] for s in lst)
         slots = set(s["slot"] for s in lst)
-        parts.append("P%d pad %s slot %s" % (i, sorted(pads), sorted(slots)))
+        parts.append("P%d device %s slot %s" % (i, sorted(pads), sorted(slots)))
         if pads != {i} or slots != {i}:
             bad.append(i)
     if bad:
@@ -257,10 +293,26 @@ def check_bot(log, n, phases):
     seen = {}
     for (qt, pad, name, raw) in log.controls:
         seen.setdefault((pad, name), []).append((qt, raw))
+    keys = {}
+    for line in log.raw:
+        if " key " in line and " = " in line:
+            try:
+                qt = int(line.split(" qt=")[1].split()[0])
+                name = line.split(" key ")[1].split(" = ")[0].strip()
+                val = int(line.split(" = ")[1].split()[0])
+            except (IndexError, ValueError):
+                continue
+            keys.setdefault(name, []).append((qt, val))
     total = hit = 0
     for ph in phases:
         for (pad, ctrl, val) in ph.actions:
             total += 1
+            if pad == KBD:
+                evs = keys.get(ctrl, [])
+                if [q for (q, v) in evs if v == 1 and ph.start <= q <= ph.start + 1000] and \
+                   [q for (q, v) in evs if v == 0 and ph.end <= q <= ph.end + 1000]:
+                    hit += 1
+                continue
             evs = seen.get((pad, ctrl), [])
             want = Q.raw_value(ctrl, val)
             pressed = [q for (q, r) in evs if r == want and ph.start <= q <= ph.start + 1000]
@@ -294,24 +346,96 @@ def check_enemy_health(log, n):
     return R("enemy_health", PASS, "%d hits scaled to %d%% (%d players)" % (len(hits), want, n))
 
 
+def check_revive(log, n, revive_qt):
+    """The last player goes down (not dead) after lethal damage while the others are up, and
+    player 1 holding Use beside him gets him up."""
+    last = n - 1
+    downed, revived, bled = [], [], []
+    for line in log.raw:
+        if " coop " not in line or " slot=" not in line:
+            continue
+        try:
+            qt = int(line.split(" qt=")[1].split()[0])
+            what = line.split(" coop ")[1].split()[0]
+            slot = int(line.split(" slot=")[1].split()[0])
+        except (IndexError, ValueError):
+            continue
+        if slot != last or qt < revive_qt:
+            continue
+        {"downed": downed, "revived": revived, "bledout": bled}.get(what, []).append(qt)
+    cmd = [l for l in log.raw if "down player %d:" % last in l]
+    if not cmd:
+        return R("revive", NOEV, "the down command for player %d never ran" % (last + 1))
+    if "no player" in cmd[0]:
+        return R("revive", FAIL, "player %d did not exist for the down command" % (last + 1))
+    if not downed:
+        return R("revive", FAIL, "player %d did not go down after lethal damage" % (last + 1))
+    if not revived:
+        return R("revive", FAIL, "player %d went down but was not revived while player 1 held Use%s" % (
+            last + 1, " (bled out)" if bled else ""))
+    return R("revive", PASS, "player %d of %d went down and player 1 revived him after %d ms" % (last + 1, n, revived[0] - downed[0]))
+
+
+SETUP_EXPECT = [
+    ("start", "players=4 kbm=0 assign=2,3,4,5 present=01111"),
+    ("right", "players=4 kbm=0 assign=3,2,4,5 present=01111"),       # pad 1 right: swaps with pad 2
+    ("left2", "players=4 kbm=0 assign=0,3,4,5 present=01111"),       # back, then off every part
+    ("drop", "players=4 kbm=0 assign=0,3,4,2 present=01111"),        # mouse drop on player 4
+    ("kbm", "players=4 kbm=1 assign=1,3,4,2 present=11111"),         # keyboard/mouse takes the free part
+    ("saved", "players=4 kbm=1 input=0,2,3,1"),                      # devices: kb/mouse 0, pad p -> p+1
+]
+
+
+def check_setup(log, n):
+    """The players and inputs page's own code, driven by the game at the main menu
+    (A51_QA_SETUP_SELFTEST): moves, drop, the keyboard/mouse button, the save."""
+    got = {}
+    done = None
+    for line in log.raw:
+        if "setup selftest " not in line:
+            continue
+        rest = line.split("setup selftest ", 1)[1]
+        step, _, val = rest.partition(": ")
+        if step == "done":
+            done = val.strip()
+        else:
+            got[step] = val.strip()
+    if not got:
+        return None
+    bad = ["%s: got '%s', wanted '%s'" % (st, got.get(st), want) for (st, want) in SETUP_EXPECT if got.get(st) != want]
+    if done != "count=%d" % n:
+        bad.append("the player count afterwards was '%s', wanted count=%d" % (done, n))
+    if bad:
+        return R("setup_page", FAIL, "; ".join(bad))
+    return R("setup_page", PASS, "moves, drop, keyboard/mouse and save gave the expected inputs (%s), count restored" % got["saved"])
+
+
 REQUIRED = ["startup", "n_players", "pads", "no_fall", "alive", "bot_drove", "completed",
-            "layout", "bodies", "asserts", "walkall"]
+            "layout", "bodies", "asserts", "walkall", "revive"]
 
 
-def score(log, n):
-    phases, end = build_phases(n)
-    res = [check_startup(log, n), check_players(log, n), check_pads(log, n),
+def score(log, n, kbm=False):
+    phases, revive, end = build_phases(n, kbm)
+    res = [check_startup(log, n), check_players(log, n), check_pads(log, n, kbm),
            Q.check_no_fall(log), Q.check_alive(log), check_bot(log, n, phases),
            Q.check_completed(log, phases)]
     req = list(REQUIRED)
     for k in range(n):
-        req += ["walk%d" % k, "look%d" % k]
+        req.append("walk%d" % k)
         res.append(aggregate("walk%d" % k, [(p.cycle, ev_walk(log, n, p, k)) for p in phases if p.kind == "walk%d" % k]))
-        res.append(aggregate("look%d" % k, [(p.cycle, ev_look(log, n, p, k)) for p in phases if p.kind == "look%d" % k]))
+        looks = [p for p in phases if p.kind == "look%d" % k]
+        if looks:
+            req.append("look%d" % k)
+            res.append(aggregate("look%d" % k, [(p.cycle, ev_look(log, n, p, k)) for p in looks]))
     res.append(aggregate("walkall", [(p.cycle, ev_walkall(log, n, p)) for p in phases if p.kind == "walkall"]))
     res.append(check_layout(log, n, end))
     res.append(check_bodies(log, n))
     res.append(Q.check_asserts(log, required=True))
+    res.append(check_revive(log, n, revive))
+    sp = check_setup(log, n)
+    if sp is not None:
+        res.append(sp)
+        req.append("setup_page")
     eh = check_enemy_health(log, n)
     res.append(eh)
     if eh.status != INFO:
@@ -324,11 +448,12 @@ def score(log, n):
 # --------------------------------------------------------------------------------------------
 
 FAULTS = ["missing_player", "crossed_pad", "frozen_pad", "wrong_layout", "no_body", "one_pad_two_players",
-          "assert", "no_finish", "wrong_health"]
+          "assert", "no_finish", "wrong_health", "no_revive", "bled_out"]
+KBM_FAULTS = ["pad_moves_kbm_player", "keyboard_dead"]
 
 
-def simulate(n, fault=None):
-    phases, end = build_phases(n)
+def simulate(n, fault=None, kbm=False):
+    phases, revive, end = build_phases(n, kbm)
     w, h = 640, 360
     lines = []
     wall0 = 20000
@@ -337,43 +462,53 @@ def simulate(n, fault=None):
         lines.append("wall=%d qt=%d %s" % (wall0 + max(qt, 0), qt, msg))
 
     nn = n - 1 if fault == "missing_player" else n
-    for k in range(nn):
+    npads = n           # the bot attaches one pad per player (in --kbm mode the last one rests)
+    for k in range(npads):
         L(-5000, "pad %d attached: instance id %d, is_gamepad=1" % (k, k + 1))
     L(-1000, "campaign BeginGame done: players=%d level=1000" % nn)
     L(0, "armed: settle")
-    # positions and yaws by time
     pos = {i: [i * 150.0, 0.0] for i in range(n)}
     yaw = {i: 0 for i in range(n)}
-    # controls
+    # who a control drives: pad p -> player (p + 1 if kbm else p); keyboard -> player 0
     for ph in phases:
         for (pad, ctrl, val) in ph.actions:
-            L(ph.start, "pad %d %s = %d" % (pad, ctrl, Q.raw_value(ctrl, val)))
-            L(ph.end, "pad %d %s = %d" % (pad, ctrl, Q.rest_value(ctrl)))
+            if pad == KBD:
+                if True:
+                    L(ph.start, "key %s = 1" % ctrl)
+                    L(ph.end, "key %s = 0" % ctrl)
+            else:
+                L(ph.start, "pad %d %s = %d" % (pad, ctrl, Q.raw_value(ctrl, val)))
+                L(ph.end, "pad %d %s = %d" % (pad, ctrl, Q.rest_value(ctrl)))
     t = 0
     while t <= end + 3000:
         for ph in phases:
             if ph.start <= t < ph.end:
                 for (pad, ctrl, val) in ph.actions:
-                    movers = [pad]
-                    if fault == "crossed_pad" and pad == 0:
-                        movers = [0, n - 1]
-                    if fault == "frozen_pad" and pad == n - 1:
-                        movers = []
+                    if pad == KBD:
+                        movers = [] if fault == "keyboard_dead" else [0]
+                    else:
+                        movers = [pad + 1 if kbm else pad]
+                        if fault == "crossed_pad" and pad == 0:
+                            movers.append(n - 1)
+                        if fault == "pad_moves_kbm_player" and pad == 0:
+                            movers.append(0)
+                        if fault == "frozen_pad" and movers[0] == n - 1:
+                            movers = []
                     for m in movers:
-                        if ctrl == "ly":
-                            pos[m][1] += 0.5 * 200 * (1 if val > 0 else -1)
-                        elif ctrl == "lx":
-                            pos[m][0] += 0.5 * 200 * (1 if val > 0 else -1)
+                        if ctrl in ("ly", "kw", "ks"):
+                            pos[m][1] += 0.5 * 200 * (1 if (val > 0 and ctrl != "ks") else -1)
+                        elif ctrl in ("lx", "kd", "ka"):
+                            pos[m][0] += 0.5 * 200 * (1 if (val > 0 and ctrl != "ka") else -1)
                         elif ctrl == "rx":
                             yaw[m] = (yaw[m] + 150) % 3600
         for i in range(nn):
             if fault == "no_finish" and t > end - 4000:
                 continue
-            pad = i
+            dev = i
             if fault == "one_pad_two_players" and i == n - 1:
-                pad = 0
+                dev = 0
             L(t, "player %d guid=%X slot=%d pad=%d pos=%d,100,%d yaw=%d pitch=0 hp=100 weapon=pistol ammo=50 inclip=10 perclip=10 cinema=0"
-              % (i, 0xA000 + i, i, pad, pos[i][0], pos[i][1], yaw[i]))
+              % (i, 0xA000 + i, i, dev, pos[i][0], pos[i][1], yaw[i]))
         if t % 1000 == 0:
             for i in range(nn):
                 r = view_rect(i, n, w, h)
@@ -383,6 +518,14 @@ def simulate(n, fault=None):
                 wb = (n - 2) if (fault == "no_body" and i == 1) else (n - 1)
                 L(t, "bodies view=%d drawn=50 frames=60 others=%d with_body=%d" % (i, nn - 1, wb))
         t += 500
+    last = n - 1
+    L(revive + JOIN_MS, "command down%d (hook set)" % last)
+    L(revive + JOIN_MS, "down player %d: lethal damage" % last)
+    L(revive + JOIN_MS + 50, "coop downed slot=%d bleedout=25.0" % last)
+    if fault == "bled_out":
+        L(revive + JOIN_MS + 8000, "coop bledout slot=%d t=0.0" % last)
+    elif fault != "no_revive":
+        L(revive + JOIN_MS + 5200, "coop revived slot=%d health=35" % last)
     pct = 150.0 + 25.0 * (n - 2)
     if fault == "wrong_health":
         pct = 150.0
@@ -397,21 +540,33 @@ def simulate(n, fault=None):
 
 def selftest():
     bad = 0
-    for n in (3, 4):
-        res, req = score(Q.parse_log(simulate(n)), n)
+    for (n, kbm) in ((3, False), (4, False), (3, True), (4, True)):
+        tag = "players=%d%s" % (n, " kbm" if kbm else "")
+        res, req = score(Q.parse_log(simulate(n, None, kbm)), n, kbm)
         ok, failed, noev = Q.verdict(res, req)
-        print("players=%d good run: %s %s" % (n, "PASS" if ok else "FAIL", (failed, noev) if not ok else ""))
+        print("%s good run: %s %s" % (tag, "PASS" if ok else "FAIL", (failed, noev) if not ok else ""))
         if not ok:
             bad += 1
             print(Q.render(res, req, ok, failed, noev))
-        for f in FAULTS:
-            res, req = score(Q.parse_log(simulate(n, f)), n)
+        for f in FAULTS + (KBM_FAULTS if kbm else []):
+            res, req = score(Q.parse_log(simulate(n, f, kbm)), n, kbm)
             ok, failed, noev = Q.verdict(res, req)
             fails = [r.name for r in res if r.status == FAIL]
             caught = (not ok) or fails
-            print("players=%d fault %-20s %s  (failed: %s)" % (n, f, "caught" if caught else "MISSED", ",".join(fails) or ",".join(noev)))
+            print("%s fault %-22s %s  (failed: %s)" % (tag, f, "caught" if caught else "MISSED", ",".join(fails) or ",".join(noev)))
             if not caught:
                 bad += 1
+    # the players and inputs page check: the expected log passes, a wrong move fails
+    good = "".join("wall=100 qt=-100 setup selftest %s: %s\n" % (st, v) for (st, v) in SETUP_EXPECT) + \
+        "wall=100 qt=-100 setup selftest done: count=4\n"
+    for name, text, want_ok in (("setup good", good, True),
+                                ("setup wrong move", good.replace("assign=3,2,4,5", "assign=2,3,4,5"), False),
+                                ("setup count lost", good.replace("count=4", "count=1"), False)):
+        res, req = score(Q.parse_log(text + simulate(4)), 4)
+        ok = Q.verdict(res, req)[0]
+        print("%-20s %s" % (name, "ok" if ok == want_ok else "WRONG"))
+        if ok != want_ok:
+            bad += 1
     print("SELFTEST: %s" % ("PASS" if bad == 0 else "FAIL (%d)" % bad))
     return 0 if bad == 0 else 1
 
@@ -422,15 +577,17 @@ def main(argv=None):
     g = sub.add_parser("gen")
     g.add_argument("out")
     g.add_argument("--players", type=int, required=True, choices=[3, 4])
+    g.add_argument("--kbm", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[3, 4])
     s.add_argument("--json")
+    s.add_argument("--kbm", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_script(a.players))
+            f.write(make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
         return 0
     if a.cmd == "selftest":
@@ -442,7 +599,7 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = score(log, a.players)
+        res, req = score(log, a.players, a.kbm)
         ok, failed, noev = Q.verdict(res, req)
         print("coopqa_n score: players=%d log=%s (%d lines)" % (a.players, a.log, log.lines))
         print(Q.render(res, req, ok, failed, noev))

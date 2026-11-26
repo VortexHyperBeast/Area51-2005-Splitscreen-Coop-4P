@@ -631,6 +631,10 @@ void OpenExistingGamepads( void )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+static xbool qa_KeyHeld( s32 DIKCode );     // the QA bot's keyboard (pad 9 in its script)
+#endif
+
 static
 void CaptureKeyboard( input_event_buffer& Events, u32 TimeStamp )
 {
@@ -654,6 +658,14 @@ void CaptureKeyboard( input_event_buffer& Events, u32 TimeStamp )
             }
         }
     }
+
+#ifdef A51_LOCAL_COOP_QA
+    for( s32 i = 0; i < DIGITAL_COUNT_KBD; i++ )
+    {
+        if( qa_KeyHeld( i ) )
+            NextState[i] = true;
+    }
+#endif
 
     for( s32 i = 0; i < DIGITAL_COUNT_KBD; i++ )
     {
@@ -1148,6 +1160,14 @@ namespace qa
         "a", "b", "x", "y", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right"
     };
 
+    // The bot's keyboard: script lines with pad 9 hold keys (DirectInput key codes).
+    static s32 const KBD_PAD = 9;
+    static s32 const KEY_COUNT = 5;
+    static char const* const KeyNames[KEY_COUNT] = { "kw", "ka", "ks", "kd", "ktab" };
+    static s32  const        KeyCodes[KEY_COUNT] = { 0x11, 0x1E, 0x1F, 0x20, 0x0F };   // W A S D Tab (Use)
+    static xbool             s_KeyHeld[256];
+    static xbool             s_KeySent[KEY_COUNT];
+
     struct script_event
     {
         s32 StartMs;
@@ -1278,16 +1298,25 @@ namespace qa
             }
 
             s32 Control = -1;
-            for( s32 i = 0; i < C_COUNT; i++ )
+            if( Pad == KBD_PAD )
             {
-                if( strcmp( Name, ControlNames[i] ) == 0 )
+                for( s32 i = 0; i < KEY_COUNT; i++ )
+                    if( strcmp( Name, KeyNames[i] ) == 0 )
+                        Control = i;
+            }
+            else
+            {
+                for( s32 i = 0; i < C_COUNT; i++ )
                 {
-                    Control = i;
-                    break;
+                    if( strcmp( Name, ControlNames[i] ) == 0 )
+                    {
+                        Control = i;
+                        break;
+                    }
                 }
             }
 
-            if( (Control < 0) || (Pad < 0) || (Pad >= MAX_PADS) || (End <= Start) || (s_EventCount >= MAX_EVENTS) )
+            if( (Control < 0) || (Pad < 0) || ((Pad >= MAX_PADS) && (Pad != KBD_PAD)) || (End <= Start) || (s_EventCount >= MAX_EVENTS) )
             {
                 qa_bot_Log( "ERROR script line %d rejected", (int)LineNo );
                 continue;
@@ -1424,12 +1453,25 @@ namespace qa
                 }
             }
 
+            xbool KeyWant[KEY_COUNT] = { FALSE };
             for( s32 i = 0; i < s_EventCount; i++ )
             {
                 script_event const& E = s_Events[i];
                 if( (NowMs >= E.StartMs) && (NowMs < E.EndMs) )
                 {
-                    Want[E.Pad][E.Control] = ToSDL( E.Control, E.Value );
+                    if( E.Pad == KBD_PAD )
+                        KeyWant[E.Control] = TRUE;
+                    else
+                        Want[E.Pad][E.Control] = ToSDL( E.Control, E.Value );
+                }
+            }
+            for( s32 k = 0; k < KEY_COUNT; k++ )
+            {
+                s_KeyHeld[KeyCodes[k]] = KeyWant[k];
+                if( KeyWant[k] != s_KeySent[k] )
+                {
+                    s_KeySent[k] = KeyWant[k];
+                    qa_bot_Log( "key %s = %d", KeyNames[k], (int)KeyWant[k] );
                 }
             }
         }
@@ -1660,6 +1702,11 @@ int qa_bot_ScriptMs( void )
 unsigned qa_bot_WallMs( void )
 {
     return (unsigned)SDL_GetTicks();
+}
+
+static xbool qa_KeyHeld( s32 DIKCode )
+{
+    return (DIKCode >= 0) && (DIKCode < 256) && qa::s_KeyHeld[DIKCode];
 }
 
 #endif // A51_LOCAL_COOP_QA

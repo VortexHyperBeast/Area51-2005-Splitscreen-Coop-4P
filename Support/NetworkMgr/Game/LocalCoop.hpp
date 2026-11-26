@@ -361,9 +361,10 @@ inline void LocalCoop_ApplyInputSettings( void )
     const xbool bCoop = (LocalCoop_PlayerCountRef() > 1);
     input_SetPadDeviceOffset( (bCoop && LocalCoop_KbmSeparate()) ? 1 : 0 );
     static const char* const s_Keys[LOCAL_COOP_MAX_PLAYERS] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    static const char* const s_Env [LOCAL_COOP_MAX_PLAYERS] = { "A51_COOP_INPUT_P1", "A51_COOP_INPUT_P2", "A51_COOP_INPUT_P3", "A51_COOP_INPUT_P4" };
     for( s32 i = 0; i < LOCAL_COOP_MAX_PLAYERS; i++ )
     {
-        s32 Device = bCoop ? (s32)x_floor( LocalCoop_ConfigF32( s_Keys[i], NULL, -1.0f ) + 0.5f ) : -1;
+        s32 Device = bCoop ? (s32)x_floor( LocalCoop_ConfigF32( s_Keys[i], s_Env[i], -1.0f ) + 0.5f ) : -1;
         if( (Device < -1) || (Device > 3) )
             Device = -1;
         LocalCoop_InputMap()[i] = Device;

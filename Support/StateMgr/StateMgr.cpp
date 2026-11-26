@@ -1750,6 +1750,10 @@ void state_mgr::CoopPrepareSecondProfile( void )
     if( !LocalCoop_IsActive() || (g_ActiveConfig.GetGameTypeID() != GAME_CAMPAIGN) )
         return;
 
+    // The co-op campaign server starts: keyboard/mouse layout and input map from a51_coop.cfg
+    // (the menu sets them too; a test start with A51_LOCAL_COOP comes here first).
+    LocalCoop_ApplyInputSettings();
+
     if( m_SelectedProfile[0] == 0 )
         return;     // the campaign's player 1 always uses slot 0
 

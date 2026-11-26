@@ -14,6 +14,7 @@
 #include "UI/ui_renderer.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #ifdef A51_LOCAL_COOP_QA
+#include <stdlib.h>
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
 
@@ -223,6 +224,10 @@ xbool dlg_main_menu::Create( s32                        UserID,
         m_SetupStickDir[i] = 0;
     }
     SetupLoad();
+#ifdef A51_LOCAL_COOP_QA
+    if( getenv( "A51_QA_SETUP_SELFTEST" ) )
+        SetupSelfTest();
+#endif
 #else
     m_pButtonMultiPlayer  ->SetFlag(ui_win::WF_DISABLED, TRUE);
 #endif
@@ -1332,4 +1337,54 @@ void dlg_main_menu::OnPointerUp( ui_win* pWin, s32 x, s32 y )
     }
     ui_dialog::OnPointerUp( pWin, x, y );
 }
+
+#ifdef A51_LOCAL_COOP_QA
+//  Test only (A51_QA_SETUP_SELFTEST): drives the players and inputs page's own code the way a
+//  player would (left/right on a controller, a mouse drop, the keyboard/mouse button, Start's
+//  save) and logs each result for the scorer (coopqa_n.py check "setup_page").  Puts the
+//  settings file and the player count back afterwards.
+void dlg_main_menu::SetupSelfTest( void )
+{
+    const s32 CountBefore = LocalCoop_PlayerCount();
+    SetupShowPage( TRUE, FALSE );
+    #define SETUP_LOG( Step ) qa_bot_Log( "setup selftest %s: players=%d kbm=%d assign=%d,%d,%d,%d present=%d%d%d%d%d", Step, \
+        (int)m_SetupPlayers, (int)m_bSetupKbm, (int)m_SetupAssign[0], (int)m_SetupAssign[1], (int)m_SetupAssign[2], (int)m_SetupAssign[3], \
+        (int)SetupInputPresent( 1 ), (int)SetupInputPresent( 2 ), (int)SetupInputPresent( 3 ), (int)SetupInputPresent( 4 ), (int)SetupInputPresent( 5 ) )
+
+    m_SetupPlayers = 4;
+    m_bSetupKbm    = FALSE;
+    for( s32 i = 0; i < 4; i++ )
+        m_SetupAssign[i] = 2 + i;                   // pad 1..4 on players 1..4
+    SETUP_LOG( "start" );
+    SetupMoveInput( 2, 1 );                         // pad 1: right -> player 2 (pad 2 goes to player 1)
+    SETUP_LOG( "right" );
+    SetupMoveInput( 2, -1 );                        // pad 1: left -> back to player 1
+    SetupMoveInput( 2, -1 );                        // pad 1: left again -> off every part
+    SETUP_LOG( "left2" );
+    SetupAssign( 2, 3 );                            // pad 1 dropped with the mouse on player 4
+    SETUP_LOG( "drop" );
+    m_bSetupKbm = TRUE;                             // the keyboard/mouse button (as OnAccept row 0)
+    for( s32 i = 0; i < m_SetupPlayers; i++ )
+        if( m_SetupAssign[i] == 0 ) { m_SetupAssign[i] = 1; break; }
+    SETUP_LOG( "kbm" );
+
+    SetupSave();
+    static const char* const s_Keys[4] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    qa_bot_Log( "setup selftest saved: players=%d kbm=%d input=%d,%d,%d,%d",
+                (int)(LocalCoop_ConfigF32( "players", NULL, -9.0f ) + 0.5f), (int)(LocalCoop_ConfigF32( "kbm_separate", NULL, -9.0f ) + 0.5f),
+                (int)x_floor( LocalCoop_ConfigF32( s_Keys[0], NULL, -9.0f ) + 0.5f ), (int)x_floor( LocalCoop_ConfigF32( s_Keys[1], NULL, -9.0f ) + 0.5f ),
+                (int)x_floor( LocalCoop_ConfigF32( s_Keys[2], NULL, -9.0f ) + 0.5f ), (int)x_floor( LocalCoop_ConfigF32( s_Keys[3], NULL, -9.0f ) + 0.5f ) );
+
+    // put everything back: automatic inputs, defaults, the player count of this run
+    for( s32 i = 0; i < 4; i++ )
+        LocalCoop_SetConfigValue( s_Keys[i], -1 );
+    LocalCoop_SetConfigValue( "players", 2 );
+    LocalCoop_SetConfigValue( "kbm_separate", 0 );
+    LocalCoop_ReloadRules();
+    LocalCoop_SetPlayerCount( CountBefore );
+    SetupShowPage( FALSE, FALSE );
+    qa_bot_Log( "setup selftest done: count=%d", (int)LocalCoop_PlayerCount() );
+    #undef SETUP_LOG
+}
+#endif
 #endif

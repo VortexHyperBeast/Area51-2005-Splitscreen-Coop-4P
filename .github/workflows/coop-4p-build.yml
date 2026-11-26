@@ -24,6 +24,10 @@ on:
         description: 'Run every test (all bot modes, Windows start-up checks, asset check). Pushes run only the core tests, to save the private repository''s build minutes.'
         type: boolean
         default: false
+      linux_only:
+        description: 'Build only the Linux test build (no Windows build, saves build minutes)'
+        type: boolean
+        default: false
       test_run:
         description: 'TESTS ONLY: the Actions run id of an earlier build whose Linux test build to test again (nothing is compiled; saves build minutes)'
         type: string
@@ -83,7 +87,7 @@ jobs:
 
   windows:
     name: Windows x64 (MSVC), co-op build
-    if: ${{ !inputs.official_run && !inputs.test_run }}
+    if: ${{ !inputs.official_run && !inputs.test_run && !inputs.linux_only }}
     runs-on: windows-2022
     timeout-minutes: 300
     env:
@@ -313,7 +317,7 @@ jobs:
       fail-fast: false
       matrix:
         # Pushes: the core tests only (private repository: limited build minutes). full_tests: all.
-        mode: ${{ fromJSON(inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4"]' || '["coop","coop3","coop4","swap","single"]') }}
+        mode: ${{ fromJSON(inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4","coop3-kbm","coop4-kbm","coop4-enemy"]' || '["coop","coop3","coop4","coop4-kbm","coop4-enemy","swap","single"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
