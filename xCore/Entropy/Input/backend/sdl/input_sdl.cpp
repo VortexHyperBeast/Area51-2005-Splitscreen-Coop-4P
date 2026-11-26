@@ -749,6 +749,9 @@ static
 void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
 {
     gamepad_slot& Pad = s_Input.Gamepad[Slot];
+    // The game device of this gamepad: the same number, or one more when keyboard and mouse are
+    // a device of their own (input_SetPadDeviceOffset).  Events must carry the device, not the slot.
+    s32 const DeviceID = Slot + input_GetPadDeviceOffset();
     input_gamepad const Previous = Pad.State;
     input_gamepad Current;
     x_memset( &Current, 0, sizeof(Current) );
@@ -807,6 +810,14 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
 
     Pad.State = Current;
 
+    // Keyboard and mouse separate: the 4th gamepad would be device 4, which the game has not.
+    if( DeviceID >= MAX_GAMEPADS )
+    {
+        if( !Connected && Pad.pGamepad )
+            CloseGamepad( Slot, FALSE );
+        return;
+    }
+
     static input_gadget const DigitalGadgets[XBOX_DIGITAL_COUNT] =
     {
         INPUT_XBOX_BTN_START,
@@ -826,7 +837,7 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
         if( WasDown != IsDown )
         {
             Events.Append( DigitalGadgets[i],
-                           Slot,
+                           DeviceID,
                            IsDown ? INPUT_EVENT_PRESSED : INPUT_EVENT_RELEASED,
                            IsDown ? 1.0f : 0.0f,
                            TimeStamp );
@@ -855,7 +866,7 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
             ? Current.Trigger[i - (XBOX_ANALOG_BTN_COUNT - 2)]
             : (IsDown ? 1.0f : 0.0f);
             Events.Append( AnalogGadgets[i],
-                           Slot,
+                           DeviceID,
                            IsDown ? INPUT_EVENT_PRESSED : INPUT_EVENT_RELEASED,
                            Value,
                            TimeStamp );
@@ -873,7 +884,7 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
         if( Current.Trigger[i] != Previous.Trigger[i] )
         {
             Events.Append( TriggerGadgets[i],
-                           Slot,
+                           DeviceID,
                            INPUT_EVENT_ABSOLUTE,
                            Current.Trigger[i],
                            TimeStamp );
@@ -893,7 +904,7 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
         if( Current.Stick[i] != Previous.Stick[i] )
         {
             Events.Append( StickGadgets[i],
-                           Slot,
+                           DeviceID,
                            INPUT_EVENT_ABSOLUTE,
                            Current.Stick[i],
                            TimeStamp );

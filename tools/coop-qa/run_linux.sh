@@ -48,7 +48,7 @@ case "$MODE" in
   coop4)  EXPECT=coopn; NPLAYERS=4 ;;   # 4 local players
   coop3-kbm) EXPECT=coopn; NPLAYERS=3; KBM=1 ;;   # keyboard+mouse player 1's own input (bot keyboard), pads drive players 2-3
   coop4-kbm) EXPECT=coopn; NPLAYERS=4; KBM=1 ;;   # keyboard+mouse player 1, pads drive players 2-4
-  coop4-enemy) EXPECT=coopn; NPLAYERS=4; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # 4 players on a level with enemies (enemy health scaled for 4)
+  coop4-enemy) EXPECT=coopn; NPLAYERS=4; ENEMY=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # 4 players on a level with enemies (enemy health scaled for 4)
   swap)   EXPECT=coop-swapped ;;   # co-op with the CO-OP-SETTINGS options: controllers swapped, other skins
   single) EXPECT=single ;;
   coop-l2|single-l2) EXPECT=probe ;;   # the second campaign level: cutscene sound report only, never fails
@@ -99,7 +99,7 @@ printf 'AutoCampaign=1\n' > "$INSTALL/Config.ini"
 say "install ready ($(find "$INSTALL/SHADERS" -name '*.ecs' | wc -l) shader packages)"
 
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} | tee -a "$OUT/run.txt"
+  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} | tee -a "$OUT/run.txt"
 elif [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --chain | tee -a "$OUT/run.txt"
 elif [ "$MODE" = sweep ]; then
@@ -247,7 +247,7 @@ if [ "$EXPECT" = probe ]; then
   exit 0
 fi
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 else
   python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect "$EXPECT" --shots "$OUT/shots.txt" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 fi

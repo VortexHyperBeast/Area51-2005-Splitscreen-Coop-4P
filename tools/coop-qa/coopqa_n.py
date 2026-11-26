@@ -81,6 +81,29 @@ def build_phases(n, kbm=False, settle_ms=SETTLE_MS, cycles=CYCLES):
     return phases, revive, t
 
 
+ENEMY_HITS_MS = [1000, 4000, 8000, 13000, 20000]   # after arming: before the enemies wreck the run
+
+
+def make_enemy_script(n):
+    """--enemy: a level with enemies; only hits on enemies are judged (the bot players stand still
+    and enemies attack them, so walking and revive are judged on the quiet first level)."""
+    lines = ["# coopqa_n script players=%d enemy=1 settle=%d" % (n, SETTLE_MS)]
+    for ms in ENEMY_HITS_MS:
+        lines.append("cmd %d dmgtest" % (SETTLE_MS + ms))
+    lines.append("quit %d" % (SETTLE_MS + ENEMY_HITS_MS[-1] + 4000))
+    return "\n".join(lines) + "\n"
+
+
+def score_enemy(log, n):
+    res = [check_startup(log, n), check_players(log, n), check_pads(log, n),
+           Q.check_asserts(log, required=True), check_enemy_health(log, n)]
+    req = ["startup", "n_players", "pads", "asserts", "enemy_health"]
+    eh = res[-1]
+    if eh.status == INFO:
+        res[-1] = R("enemy_health", NOEV, eh.detail if hasattr(eh, "detail") else "no hit on an enemy")
+    return res, req
+
+
 def make_script(n, kbm=False):
     phases, revive, end = build_phases(n, kbm)
     lines = ["# coopqa_n script players=%d kbm=%d settle=%d cycles=%d" % (n, int(kbm), SETTLE_MS, CYCLES),
@@ -556,6 +579,15 @@ def selftest():
             print("%s fault %-22s %s  (failed: %s)" % (tag, f, "caught" if caught else "MISSED", ",".join(fails) or ",".join(noev)))
             if not caught:
                 bad += 1
+    # enemy mode: scaled hits pass, no hit or wrong scale fail
+    base = simulate(4)
+    for name, text, want_ok in (("enemy good", base, True),
+                                ("enemy no hit", "\n".join(l for l in base.split("\n") if "enemy damage" not in l) + "\n", False),
+                                ("enemy wrong scale", simulate(4, "wrong_health"), False)):
+        ok = Q.verdict(*score_enemy(Q.parse_log(text), 4))[0]
+        print("%-20s %s" % (name, "ok" if ok == want_ok else "WRONG"))
+        if ok != want_ok:
+            bad += 1
     # the players and inputs page check: the expected log passes, a wrong move fails
     good = "".join("wall=100 qt=-100 setup selftest %s: %s\n" % (st, v) for (st, v) in SETUP_EXPECT) + \
         "wall=100 qt=-100 setup selftest done: count=4\n"
@@ -578,16 +610,18 @@ def main(argv=None):
     g.add_argument("out")
     g.add_argument("--players", type=int, required=True, choices=[3, 4])
     g.add_argument("--kbm", action="store_true")
+    g.add_argument("--enemy", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[3, 4])
     s.add_argument("--json")
     s.add_argument("--kbm", action="store_true")
+    s.add_argument("--enemy", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_script(a.players, a.kbm))
+            f.write(make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
         return 0
     if a.cmd == "selftest":
@@ -599,7 +633,7 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = score(log, a.players, a.kbm)
+        res, req = score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm)
         ok, failed, noev = Q.verdict(res, req)
         print("coopqa_n score: players=%d log=%s (%d lines)" % (a.players, a.log, log.lines))
         print(Q.render(res, req, ok, failed, noev))
