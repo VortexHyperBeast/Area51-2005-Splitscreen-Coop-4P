@@ -100,6 +100,15 @@ static struct
     xbool           Initialized;
 } s_Input = {};
 
+//  The gamepad slot that game device DeviceID reads, or -1.  Normally the same number; with
+//  separate keyboard and mouse (input_SetPadDeviceOffset(1)) device 0 has no gamepad and
+//  devices 1 to 3 are gamepads 0 to 2.
+static s32 PadSlotOfDevice( s32 DeviceID )
+{
+    const s32 Slot = DeviceID - input_GetPadDeviceOffset();
+    return ((Slot >= 0) && (Slot < MAX_GAMEPADS)) ? Slot : -1;
+}
+
 static s32   s_SDLToDIK[ SDL_SCANCODE_COUNT ];
 static xbool s_KeyMapInitialized = FALSE;
 
@@ -892,8 +901,9 @@ void CaptureGamepad( s32 Slot, input_event_buffer& Events, u32 TimeStamp )
 //==============================================================================
 
 static
-void Rumble( s32 DeviceID, f32 Intensity, f32 Duration )
+void Rumble( s32 GameDeviceID, f32 Intensity, f32 Duration )
 {
+    const s32 DeviceID = PadSlotOfDevice( GameDeviceID );     // the gamepad slot
     if( (DeviceID < 0) || (DeviceID >= MAX_GAMEPADS) ||
         s_Input.SuppressRumble || !s_Input.RumbleEnabled[DeviceID] ||
         !s_Input.Gamepad[DeviceID].pGamepad ||
@@ -1823,9 +1833,10 @@ public:
 
         if( GadgetID > INPUT_XBOX__BEGIN && GadgetID < INPUT_XBOX__END )
         {
-            return (DeviceID < MAX_GAMEPADS) &&
-            s_Input.Gamepad[DeviceID].pGamepad &&
-            SDL_GamepadConnected( s_Input.Gamepad[DeviceID].pGamepad );
+            const s32 Slot = PadSlotOfDevice( DeviceID );
+            return (Slot >= 0) &&
+            s_Input.Gamepad[Slot].pGamepad &&
+            SDL_GamepadConnected( s_Input.Gamepad[Slot].pGamepad );
         }
 
         return FALSE;
@@ -1848,8 +1859,9 @@ public:
 
         case INPUT_DEVICE_GAMEPAD:
         {
-            return s_Input.Gamepad[DeviceID].pGamepad &&
-                   SDL_GamepadConnected( s_Input.Gamepad[DeviceID].pGamepad );
+            const s32 Slot = PadSlotOfDevice( DeviceID );
+            return (Slot >= 0) && s_Input.Gamepad[Slot].pGamepad &&
+                   SDL_GamepadConnected( s_Input.Gamepad[Slot].pGamepad );
         }
 
         default:
@@ -1891,15 +1903,16 @@ public:
 
     void EnableFeedback( xbool State, s32 DeviceID ) override
     {
-        if( (DeviceID < 0) || (DeviceID >= MAX_GAMEPADS) )
+        const s32 Slot = PadSlotOfDevice( DeviceID );
+        if( Slot < 0 )
         {
             return;
         }
 
-        s_Input.RumbleEnabled[DeviceID] = State;
+        s_Input.RumbleEnabled[Slot] = State;
         if( !State )
         {
-            StopGamepadRumble( DeviceID );
+            StopGamepadRumble( Slot );
         }
     }
 
@@ -1965,12 +1978,13 @@ private:
 
         if( GadgetID > INPUT_XBOX__BEGIN && GadgetID < INPUT_XBOX__END )
         {
-            if( DeviceID >= MAX_GAMEPADS )
+            const s32 Slot = PadSlotOfDevice( DeviceID );
+            if( Slot < 0 )
             {
                 return 0.0f;
             }
 
-            gamepad_slot const& Pad = s_Input.Gamepad[DeviceID];
+            gamepad_slot const& Pad = s_Input.Gamepad[Slot];
             if( !Pad.pGamepad || !SDL_GamepadConnected( Pad.pGamepad ) )
             {
                 return 0.0f;

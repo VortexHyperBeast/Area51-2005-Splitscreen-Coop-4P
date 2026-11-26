@@ -367,6 +367,12 @@ private:
 
 extern input_system g_Input;
 
+//  Device layout (local co-op): with 0 (the default) keyboard, mouse and the first gamepad are all
+//  device 0.  With 1, keyboard and mouse alone are device 0 and the gamepads are devices 1 to 3,
+//  so keyboard and mouse can drive a player of their own.
+void    input_SetPadDeviceOffset    ( s32 Offset );
+s32     input_GetPadDeviceOffset    ( void );
+
 //==============================================================================
 #endif // E_INPUT_HPP
 //==============================================================================

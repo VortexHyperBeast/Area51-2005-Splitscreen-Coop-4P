@@ -136,6 +136,18 @@ enum input_activity_priority
 
 input_system g_Input;
 
+static s32 s_PadDeviceOffset = 0;
+
+void input_SetPadDeviceOffset( s32 Offset )
+{
+    s_PadDeviceOffset = (Offset == 1) ? 1 : 0;
+}
+
+s32 input_GetPadDeviceOffset( void )
+{
+    return s_PadDeviceOffset;
+}
+
 //==============================================================================
 //  HELPER FUNCTIONS
 //==============================================================================

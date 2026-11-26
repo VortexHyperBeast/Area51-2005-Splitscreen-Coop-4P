@@ -55,9 +55,12 @@ inline s32 LocalCoop_PlayerCount( void )
 
 //  The main menu chooses: "Single Player" sets 1, "Splitscreen Co-op" 2 to 4
 //  (the environment variable is only the start value, used by the tests).
+inline void LocalCoop_ApplyInputSettings( void );     // below: keyboard/mouse and input map
+
 inline void LocalCoop_SetPlayerCount( s32 Count )
 {
     LocalCoop_PlayerCountRef() = ( (Count >= 2) && (Count <= LOCAL_COOP_MAX_PLAYERS) ) ? Count : 1;
+    LocalCoop_ApplyInputSettings();
 }
 
 //------------------------------------------------------------------------------
@@ -334,6 +337,37 @@ inline s32 LocalCoop_ChosenPlayerCount( void )
 {
     const s32 n = (s32)( LocalCoop_ConfigF32( "players", "A51_COOP_PLAYERS", 2.0f ) + 0.5f );
     return (n < 2) ? 2 : ((n > LOCAL_COOP_MAX_PLAYERS) ? LOCAL_COOP_MAX_PLAYERS : n);
+}
+
+//------------------------------------------------------------------------------
+//  Inputs (a51_coop.cfg, set by the players and inputs screen):
+//    kbm_separate=1   keyboard and mouse are an input of their own (device 0) and the
+//                     controllers are devices 1 to 3; 0: keyboard and mouse share device 0
+//                     with the first controller (as in the 2-player mod).
+//    input_p1..p4     the device of each player, -1 or missing = automatic (player N on device N).
+//  Only in co-op; single player always has the normal layout.
+//------------------------------------------------------------------------------
+
+void    input_SetPadDeviceOffset    ( s32 Offset );       // xCore/Entropy/e_Input.hpp
+s32     input_GetPadDeviceOffset    ( void );
+
+inline xbool LocalCoop_KbmSeparate( void )
+{
+    return LocalCoop_ConfigF32( "kbm_separate", "A51_COOP_KBM_SEPARATE", 0.0f ) > 0.5f;
+}
+
+inline void LocalCoop_ApplyInputSettings( void )
+{
+    const xbool bCoop = (LocalCoop_PlayerCountRef() > 1);
+    input_SetPadDeviceOffset( (bCoop && LocalCoop_KbmSeparate()) ? 1 : 0 );
+    static const char* const s_Keys[LOCAL_COOP_MAX_PLAYERS] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    for( s32 i = 0; i < LOCAL_COOP_MAX_PLAYERS; i++ )
+    {
+        s32 Device = bCoop ? (s32)x_floor( LocalCoop_ConfigF32( s_Keys[i], NULL, -1.0f ) + 0.5f ) : -1;
+        if( (Device < -1) || (Device > 3) )
+            Device = -1;
+        LocalCoop_InputMap()[i] = Device;
+    }
 }
 
 //  Test override of a player's body, -1 if not set.
