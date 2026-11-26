@@ -1,0 +1,23 @@
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (6836 lines)
+ PASS        startup       level 1040, 4 players, samples per player [169, 169, 169, 169]
+ FAIL        n_players     player 1: guids ['00000003', '00001AD2']
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        no_fall       no player sank below its start
+ FAIL        alive         dead (player, qt ms): [(0, 72000)]
+ PASS        bot_drove     24 of 24 control changes seen, 4 pads
+ PASS        completed     script played to the end, last sample at 82340ms
+ PASS        walk0         c0: P0 1428cm P1 0cm P2 0cm P3 0cm; c1: P0 914cm P1 0cm P2 0cm P3 0cm
+ PASS        look0         c0: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 17.9deg P1 0.0deg P2 0.0deg P3 0.0deg
+ PASS        walk1         c0: P0 0cm P1 1395cm P2 0cm P3 0cm; c1: P0 1cm P1 1393cm P2 0cm P3 0cm
+ PASS        look1         c0: P0 0.0deg P1 33.9deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.3deg P2 0.0deg P3 0.0deg
+ PASS        walk2         c0: P0 24cm P1 25cm P2 1356cm P3 0cm; c1: P0 0cm P1 0cm P2 492cm P3 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 55.5deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.3deg P3 0.0deg
+ PASS        walk3         c0: P0 0cm P1 0cm P2 0cm P3 1347cm; c1: P0 0cm P1 0cm P2 0cm P3 1481cm
+ PASS        look3         c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 33.9deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 15.7deg
+ PASS        walkall       c0: P0 968cm P1 113cm P2 875cm P3 171cm; c1: P0 0cm P1 1194cm P2 0cm P3 1046cm
+ PASS        layout        4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 1587 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 501 frames; view 1: bodies drawn in 637 frames; view 2: bodies drawn in 479 frames; view 3: bodies drawn in 854 frames
+ PASS        asserts       the game hit no assertion
+ FAIL        revive        player 4 went down but was not revived while player 1 held Use
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (3 failed: n_players,alive,revive; 0 without evidence: -)

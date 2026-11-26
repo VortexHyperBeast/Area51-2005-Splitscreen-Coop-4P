@@ -1,0 +1,62 @@
+mode=coop4-enemy expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 2 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-enemy/script.txt for 4 players
+running under gdb
+game started, pid 3474
+game ended: exit code 1 after 885s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6542 lines, a51_qa_bot.log: 6836 lines
+screenshots taken: 141
+coopqa shots: 141 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 663 (10 could not start), stop calls: 95
+  stream BATTLE_AMBIENCE                          x2
+  stream CRISPYA_HIT                              x1
+  stream CRISPYA_KILL                             x4  (2 failed)
+  stream CRISPYA_UNDERFIRE                        x6  (1 failed)
+  stream RAMIREZA_RELOAD                          x3  (1 failed)
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x2
+  stream SPEC41A_COVER                            x3  (1 failed)
+  stream SPEC41A_GRENADETHROW                     x1
+  stream SPEC41A_HIT                              x2  (1 failed)
+  stream SPEC41A_HITMELEE                         x2
+  stream SPEC41A_KILL                             x9  (3 failed)
+  stream SPEC41A_UNDERFIRE                        x1  (1 failed)
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x9
+  voice  Mutant1_Vox_Death01                      x4
+  voice  Mutant1_Vox_Death03                      x6
+  voice  Mutant1_Vox_Evade                        x21
+  voice  Mutant1_Vox_Idle                         x3
+  voice  Mutant1_Vox_MeleeAttack01                x20
+  voice  Mutant1_Vox_ReactRage                    x5
+  voice  Mutant1_Vox_ReactSight                   x2
+  voice  Mutant1_Vox_ReactSound                   x11
+  voice  Mutant1_Vox_Run                          x485
+  voice  Mutant1_Vox_Walk                         x58
+voices in use: max 39 (top GLASS_IMPACT x7), last 28
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (6836 lines)
+ PASS        startup       level 1040, 4 players, samples per player [169, 169, 169, 169]
+ FAIL        n_players     player 1: guids ['00000003', '00001AD2']
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        no_fall       no player sank below its start
+ FAIL        alive         dead (player, qt ms): [(0, 72000)]
+ PASS        bot_drove     24 of 24 control changes seen, 4 pads
+ PASS        completed     script played to the end, last sample at 82340ms
+ PASS        walk0         c0: P0 1428cm P1 0cm P2 0cm P3 0cm; c1: P0 914cm P1 0cm P2 0cm P3 0cm
+ PASS        look0         c0: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 17.9deg P1 0.0deg P2 0.0deg P3 0.0deg
+ PASS        walk1         c0: P0 0cm P1 1395cm P2 0cm P3 0cm; c1: P0 1cm P1 1393cm P2 0cm P3 0cm
+ PASS        look1         c0: P0 0.0deg P1 33.9deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.3deg P2 0.0deg P3 0.0deg
+ PASS        walk2         c0: P0 24cm P1 25cm P2 1356cm P3 0cm; c1: P0 0cm P1 0cm P2 492cm P3 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 55.5deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.3deg P3 0.0deg
+ PASS        walk3         c0: P0 0cm P1 0cm P2 0cm P3 1347cm; c1: P0 0cm P1 0cm P2 0cm P3 1481cm
+ PASS        look3         c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 33.9deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 15.7deg
+ PASS        walkall       c0: P0 968cm P1 113cm P2 875cm P3 171cm; c1: P0 0cm P1 1194cm P2 0cm P3 1046cm
+ PASS        layout        4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 1587 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 501 frames; view 1: bodies drawn in 637 frames; view 2: bodies drawn in 479 frames; view 3: bodies drawn in 854 frames
+ PASS        asserts       the game hit no assertion
+ FAIL        revive        player 4 went down but was not revived while player 1 held Use
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (3 failed: n_players,alive,revive; 0 without evidence: -)
+RESULT: FAIL
