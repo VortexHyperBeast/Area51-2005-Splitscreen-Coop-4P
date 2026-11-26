@@ -27,11 +27,11 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-const s32 LOCAL_COOP_MAX_PLAYERS = 2;
+const s32 LOCAL_COOP_MAX_PLAYERS = 4;     // 4-player line: 2, 3 or 4 local players
 
 //------------------------------------------------------------------------------
-//  Number of local campaign players asked for: 1 (default) or 2.
-//  Read once; set the environment variable A51_LOCAL_COOP=2 to ask for co-op.
+//  Number of local campaign players asked for: 1 (default), or 2 to 4 in co-op.
+//  Start value from the environment variable A51_LOCAL_COOP (2, 3 or 4; used by the tests).
 //------------------------------------------------------------------------------
 
 inline s32& LocalCoop_PlayerCountRef( void )
@@ -41,7 +41,8 @@ inline s32& LocalCoop_PlayerCountRef( void )
     if( s_Count == 0 )
     {
         const char* pValue = x_getenv( "A51_LOCAL_COOP" );
-        s_Count = ( pValue && (pValue[0] == '2') && (pValue[1] == 0) ) ? 2 : 1;
+        s_Count = ( pValue && (pValue[0] >= '2') && (pValue[0] <= '0' + LOCAL_COOP_MAX_PLAYERS) && (pValue[1] == 0) )
+                  ? (s32)(pValue[0] - '0') : 1;
     }
 
     return s_Count;
@@ -52,11 +53,11 @@ inline s32 LocalCoop_PlayerCount( void )
     return LocalCoop_PlayerCountRef();
 }
 
-//  The main menu chooses: "Single Player" sets 1, "Splitscreen Co-op" sets 2
+//  The main menu chooses: "Single Player" sets 1, "Splitscreen Co-op" 2 to 4
 //  (the environment variable is only the start value, used by the tests).
 inline void LocalCoop_SetPlayerCount( s32 Count )
 {
-    LocalCoop_PlayerCountRef() = ( Count == 2 ) ? 2 : 1;
+    LocalCoop_PlayerCountRef() = ( (Count >= 2) && (Count <= LOCAL_COOP_MAX_PLAYERS) ) ? Count : 1;
 }
 
 //------------------------------------------------------------------------------
@@ -77,6 +78,16 @@ inline void LocalCoop_SetPlayerCount( s32 Count )
 //  player 2's settings and body.
 #define LOCAL_COOP_PROFILE_P1  "Splitscreen P1"
 #define LOCAL_COOP_PROFILE_P2  "Splitscreen P2"
+#define LOCAL_COOP_PROFILE_P3  "Splitscreen P3"
+#define LOCAL_COOP_PROFILE_P4  "Splitscreen P4"
+
+//  The co-op profile of local player Slot (0 = player 1).
+inline const char* LocalCoop_ProfileName( s32 Slot )
+{
+    static const char* const s_Names[4] = { LOCAL_COOP_PROFILE_P1, LOCAL_COOP_PROFILE_P2,
+                                            LOCAL_COOP_PROFILE_P3, LOCAL_COOP_PROFILE_P4 };
+    return s_Names[ (Slot < 0) ? 0 : ((Slot > 3) ? 3 : Slot) ];
+}
 
 inline s32& LocalCoop_SwapState( void )
 {
@@ -146,6 +157,30 @@ inline void LocalCoop_SetSwapPads( xbool bSwap )
             fputs( Keep, pFile );
         fclose( pFile );
     }
+}
+
+//------------------------------------------------------------------------------
+//  Input map: which input device drives which local player.  -1 = automatic:
+//  player N on device N, with the 2-player swap (swap_pads) for players 1 and 2.
+//  Set by the players and inputs screen (any device to any player).
+//------------------------------------------------------------------------------
+
+inline s32* LocalCoop_InputMap( void )
+{
+    static s32 s_Map[LOCAL_COOP_MAX_PLAYERS] = { -1, -1, -1, -1 };
+    return s_Map;
+}
+
+inline s32 LocalCoop_DeviceForSlot( s32 Slot )
+{
+    if( (Slot < 0) || (Slot >= LOCAL_COOP_MAX_PLAYERS) )
+        return 0;
+    const s32 Mapped = LocalCoop_InputMap()[Slot];
+    if( Mapped >= 0 )
+        return Mapped;
+    if( (Slot < 2) && (LocalCoop_PlayerCountRef() == 2) && LocalCoop_SwapPads() )
+        return 1 - Slot;
+    return Slot;
 }
 
 //  A number from a51_coop.cfg ("key=value" lines), or Default.  The environment
@@ -284,6 +319,23 @@ inline const local_coop_revive_rules& LocalCoop_ReviveRules( void )
     return s_Rules;
 }
 
+//  Enemy and boss health against the players for a number of players (owner, 2026-11-26): the
+//  difficulty's value (2 players: Easy 100, Normal 150, Hard 200) plus 25 for each player
+//  beyond 2.  3 players: 125 / 175 / 225, 4 players: 150 / 200 / 250.
+inline f32 LocalCoop_EnemyHealthPctForPlayers( s32 nPlayers )
+{
+    const s32 Extra = (nPlayers > 2) ? (nPlayers - 2) : 0;
+    return LocalCoop_ReviveRules().EnemyHealthPct + 25.0f * (f32)Extra;
+}
+
+//  How many players Splitscreen Co-op starts with (a51_coop.cfg "players", 2 to 4; set by the
+//  players and inputs screen).
+inline s32 LocalCoop_ChosenPlayerCount( void )
+{
+    const s32 n = (s32)( LocalCoop_ConfigF32( "players", "A51_COOP_PLAYERS", 2.0f ) + 0.5f );
+    return (n < 2) ? 2 : ((n > LOCAL_COOP_MAX_PLAYERS) ? LOCAL_COOP_MAX_PLAYERS : n);
+}
+
 //  Test override of a player's body, -1 if not set.
 inline s32 LocalCoop_SkinOverride( s32 LocalIndex )
 {
@@ -332,6 +384,7 @@ const s32 LOCAL_COOP_MAX_PLAYERS = 1;
 inline s32 LocalCoop_PlayerCount( void ) { return 1; }
 inline void LocalCoop_SetPlayerCount( s32 ) {}
 inline xbool LocalCoop_SwapPads( void ) { return FALSE; }
+inline s32 LocalCoop_DeviceForSlot( s32 Slot ) { return Slot; }
 inline s32 LocalCoop_SkinOverride( s32 ) { return -1; }
 inline void LocalCoop_SetSwapPads( xbool ) {}
 

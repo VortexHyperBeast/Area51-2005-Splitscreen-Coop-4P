@@ -1738,12 +1738,13 @@ void state_mgr::SetPaused( xbool bPause, s32 PausingController )
 
 #ifdef A51_LOCAL_COOP
 
-static xbool s_CoopSecondProfileReady = FALSE;
+//  Players 2 to 4 have their own profiles in slots 1 to 3 ("Splitscreen P2".."P4").
+static xbool s_CoopOtherProfileReady[SM_PROFILE_COUNT] = { FALSE };
 
-//  Loads player 2's profile (LOCAL_COOP_PROFILE_P2, "Splitscreen P2") into profile slot 1, creating and
-//  saving it the first time.  Called when the campaign server starts, before
-//  the profile list is built.  Keeps the in-memory copy once loaded, so
-//  settings changed during the game are not overwritten by the file.
+//  Loads the profiles of players 2 to N (LocalCoop_ProfileName) into profile slots 1 to N-1,
+//  creating and saving each the first time.  Called when the campaign server starts, before
+//  the profile list is built.  Keeps the in-memory copy once loaded, so settings changed during
+//  the game are not overwritten by the file.
 void state_mgr::CoopPrepareSecondProfile( void )
 {
     if( !LocalCoop_IsActive() || (g_ActiveConfig.GetGameTypeID() != GAME_CAMPAIGN) )
@@ -1752,27 +1753,31 @@ void state_mgr::CoopPrepareSecondProfile( void )
     if( m_SelectedProfile[0] == 0 )
         return;     // the campaign's player 1 always uses slot 0
 
-    if( s_CoopSecondProfileReady && (m_SelectedProfile[1] != 0) && (m_SelectedProfile[1] != m_SelectedProfile[0]) )
-        return;
+    const s32 nPlayers = MIN( LocalCoop_PlayerCount(), (s32)SM_PROFILE_COUNT );
+    for( s32 Slot = 1; Slot < nPlayers; Slot++ )
+    {
+        if( s_CoopOtherProfileReady[Slot] && (m_SelectedProfile[Slot] != 0) && (m_SelectedProfile[Slot] != m_SelectedProfile[0]) )
+            continue;
 
-    static player_profile s_Profile;            // default settings (as ResetProfile)
-    s_Profile = player_profile();
-    s_Profile.SetProfileName( LOCAL_COOP_PROFILE_P2 );
-    s_Profile.SetHash();
-    s_Profile.SetAvatarID( 1 );                 // second hazmat colour, so the two differ
+        static player_profile s_Profile;        // default settings (as ResetProfile)
+        s_Profile = player_profile();
+        s_Profile.SetProfileName( LocalCoop_ProfileName( Slot ) );
+        s_Profile.SetHash();
+        s_Profile.SetAvatarID( Slot );          // a different hazmat colour per player
 
-    xbool bCreated = FALSE;
-    if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LOCAL_COOP_PROFILE_P2, 1, s_Profile, bCreated ) )
-        return;
+        xbool bCreated = FALSE;
+        if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LocalCoop_ProfileName( Slot ), Slot, s_Profile, bCreated ) )
+            continue;
 
-    if( s_Profile.GetHash() == m_SelectedProfile[0] )
-        return;     // player 1 chose player 2's profile: keep sharing
+        if( s_Profile.GetHash() == m_SelectedProfile[0] )
+            continue;   // player 1 chose this player's profile: keep sharing
 
-    m_Profiles[1] = s_Profile;
-    m_Profiles[1].Checksum();
-    m_SelectedProfile[1]  = s_Profile.GetHash();
-    m_ProfileNotSaved[1]  = FALSE;
-    s_CoopSecondProfileReady = TRUE;
+        m_Profiles[Slot] = s_Profile;
+        m_Profiles[Slot].Checksum();
+        m_SelectedProfile[Slot]  = s_Profile.GetHash();
+        m_ProfileNotSaved[Slot]  = FALSE;
+        s_CoopOtherProfileReady[Slot] = TRUE;
+    }
 }
 
 //  Splitscreen co-op keeps its own campaign save: player 1 always plays the
@@ -1812,15 +1817,22 @@ void state_mgr::CoopLeaveSplitscreenProfile( void )
     s_CoopSplitProfileActive = FALSE;
 }
 
-//  Leaving the campaign: save, and free slot 1 so other menus see one player.
+//  Leaving the campaign: save, and free slots 1 to 3 so other menus see one player.
 void state_mgr::CoopReleaseSecondProfile( void )
 {
-    if( !s_CoopSecondProfileReady )
+    xbool bAny = FALSE;
+    for( s32 Slot = 1; Slot < SM_PROFILE_COUNT; Slot++ )
+        bAny |= s_CoopOtherProfileReady[Slot];
+    if( !bAny )
         return;
 
     CoopSaveProfilesNow();
-    m_SelectedProfile[1]     = 0;
-    s_CoopSecondProfileReady = FALSE;
+    for( s32 Slot = 1; Slot < SM_PROFILE_COUNT; Slot++ )
+    {
+        if( s_CoopOtherProfileReady[Slot] )
+            m_SelectedProfile[Slot] = 0;
+        s_CoopOtherProfileReady[Slot] = FALSE;
+    }
 }
 
 //  Writes the local players' profiles that changed since they were last saved.
@@ -1830,11 +1842,11 @@ void state_mgr::CoopSaveProfilesNow( void )
     if( !LocalCoop_IsActive() )
         return;
 
-    for( s32 Slot = 0; Slot < 2; Slot++ )
+    for( s32 Slot = 0; Slot < SM_PROFILE_COUNT; Slot++ )
     {
         if( (m_SelectedProfile[Slot] == 0) || m_ProfileNotSaved[Slot] )
             continue;
-        if( (Slot == 1) && !s_CoopSecondProfileReady )
+        if( (Slot > 0) && !s_CoopOtherProfileReady[Slot] )
             continue;
         if( (Slot == 0) && !m_bAutosaveProfile )
             continue;
@@ -1848,14 +1860,20 @@ void state_mgr::CoopSaveProfilesNow( void )
     }
 }
 
-//  Swaps the two controllers between the local players, live, and keeps the
+//  Swaps the two controllers between the local players (2 players), live, and keeps the
 //  choice in a51_coop.cfg (used again on the next level load and start).
 void state_mgr::CoopSetSwapPads( xbool bSwap )
 {
     LocalCoop_SetSwapPads( bSwap );
-    for( s32 Slot = 0; Slot < 2; Slot++ )
+    CoopApplyInputMap();
+}
+
+//  Gives every local player the input the co-op input map says (LocalCoop_DeviceForSlot), live.
+void state_mgr::CoopApplyInputMap( void )
+{
+    for( s32 Slot = 0; Slot < LocalCoop_PlayerCount(); Slot++ )
     {
-        const s32 Pad = bSwap ? (1 - Slot) : Slot;
+        const s32 Pad = LocalCoop_DeviceForSlot( Slot );
         g_GameInput.ClearPlayerActions( Slot );
         g_GameInput.SetPlayerDevice( Slot, Pad );
         const s32 ProfileIndex = m_ProfileListIndex[Slot];
@@ -1867,7 +1885,7 @@ void state_mgr::CoopSetSwapPads( xbool bSwap )
 //  The local player (slot) whose pad opened the pause menu, 0 if unknown.
 s32 state_mgr::CoopPausingLocalSlot( void )
 {
-    for( s32 i = 0; i < 2; i++ )
+    for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
     {
         if( g_GameInput.GetPlayerDevice( i ) == m_ActiveControllerID )
             return i;
@@ -2013,21 +2031,25 @@ void state_mgr::SetupProfileListIndex( void )
     }
 
 #ifdef A51_LOCAL_COOP
-    // Co-op: player 2 uses its own profile in slot 1 (CoopPrepareSecondProfile).
-    // If that could not be set up, both local campaign players use the profile
-    // selected for player 1 (the profile data is not copied or modified).
+    // Co-op: players 2 to N use their own profiles in slots 1 to N-1 (CoopPrepareSecondProfile).
+    // A player whose profile could not be set up uses the profile selected for player 1 (the
+    // profile data is not copied or modified).
     if( (g_ActiveConfig.GetGameTypeID() == GAME_CAMPAIGN) &&
         (g_ActiveConfig.GetPlayerCount()  >  1)           &&
         (m_ProfileListIndex[0] != -1) )
     {
-        if( (m_ProfileListIndex[0] == 0) && (m_SelectedProfile[1] != 0) &&
-            (m_SelectedProfile[1] != m_SelectedProfile[0]) )
+        const s32 nPlayers = MIN( g_ActiveConfig.GetPlayerCount(), (s32)SM_PROFILE_COUNT );
+        for( s32 Slot = 1; Slot < nPlayers; Slot++ )
         {
-            m_ProfileListIndex[1] = 1;
-        }
-        else if( m_ProfileListIndex[1] == -1 )
-        {
-            m_ProfileListIndex[1] = m_ProfileListIndex[0];
+            if( (m_ProfileListIndex[0] == 0) && (m_SelectedProfile[Slot] != 0) &&
+                (m_SelectedProfile[Slot] != m_SelectedProfile[0]) )
+            {
+                m_ProfileListIndex[Slot] = Slot;
+            }
+            else if( m_ProfileListIndex[Slot] == -1 )
+            {
+                m_ProfileListIndex[Slot] = m_ProfileListIndex[0];
+            }
         }
     }
 #endif
@@ -2727,7 +2749,7 @@ void state_mgr::UpdateMainMenu( void )
             {
                 qa_bot_Log( "main menu: Splitscreen Co-op chosen (test start)" );
                 SetControllerRequested( 0, TRUE );
-                LocalCoop_SetPlayerCount( 2 );
+                LocalCoop_SetPlayerCount( LocalCoop_ChosenPlayerCount() );
                 g_PendingConfig.SetGameTypeID( GAME_CAMPAIGN );
                 g_PendingConfig.SetPlayerCount( 1 );
                 const xbool bProfile = CoopPrepareSplitscreenProfile();
@@ -2803,8 +2825,8 @@ void state_mgr::UpdateMainMenu( void )
                         case IDC_MAIN_MENU_MULTI:
                         {
 #ifdef A51_LOCAL_COOP
-                            // "Splitscreen Co-op": the campaign for two, with its own save.
-                            LocalCoop_SetPlayerCount( 2 );
+                            // "Splitscreen Co-op": the campaign for 2 to 4, with its own save.
+                            LocalCoop_SetPlayerCount( LocalCoop_ChosenPlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
                             qa_bot_Log( "main menu: Splitscreen Co-op chosen" );
 #endif

@@ -455,7 +455,7 @@ guid logic_campaign::GetCampaignPlayerGuid( s32 PlayerIndex ) const
 //==============================================================================
 //  Creates local player number Index (1 or more) next to the first player.
 //  World units are centimetres (derived: gravity is 980 and eye height 172.5),
-//  so the offset is one metre per player index.
+//  so the offsets are one metre.
 
 void logic_campaign::CreateExtraPlayer( s32 Index, const vector3& Position,
                                         radian Pitch, radian Yaw,
@@ -476,7 +476,10 @@ void logic_campaign::CreateExtraPlayer( s32 Index, const vector3& Position,
 
     m_PlayerGuid[Index] = Guid;
 
-    vector3 Offset( 100.0f * (f32)Index, 0.0f, 0.0f );
+    // One metre from player 1: player 2 to the side (as in the 2-player mod), player 3 to the
+    // other side, player 4 behind.
+    static const f32 s_Offsets[LOCAL_COOP_MAX_PLAYERS][2] = { { 0.0f, 0.0f }, { 100.0f, 0.0f }, { -100.0f, 0.0f }, { 0.0f, -100.0f } };
+    vector3 Offset( s_Offsets[Index][0], 0.0f, s_Offsets[Index][1] );
     Offset.RotateY( Yaw );
 
     pPlayer->Teleport( Position + Offset,

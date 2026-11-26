@@ -1120,7 +1120,7 @@ void HandleWindowEvent( void* pContext, SDL_Event const& Event, SDL_WindowID Win
 
 namespace qa
 {
-    static s32 const MAX_PADS   = 2;
+    static s32 const MAX_PADS   = 4;     // up to 4 virtual pads (4-player co-op tests)
     static s32 const MAX_EVENTS = 2048;
 
     // Axes first, then buttons, in the order SDL's virtual gamepad mapping uses:
@@ -1314,14 +1314,27 @@ namespace qa
         // which is the normal case on a headless test machine.
         SDL_SetHint( SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1" );
 
+        // As many virtual pads as the test's players (A51_LOCAL_COOP / A51_QA_PADS), at least 2.
+        s32 nPads = 2;
+        {
+            const char* pPlayers = getenv( "A51_QA_PADS" );
+            if( !pPlayers || !pPlayers[0] )
+                pPlayers = getenv( "A51_LOCAL_COOP" );
+            if( pPlayers && (pPlayers[0] >= '3') && (pPlayers[0] <= '4') && (pPlayers[1] == 0) )
+                nPads = pPlayers[0] - '0';
+        }
         for( s32 p = 0; p < MAX_PADS; p++ )
+            s_pPad[p] = NULL;
+
+        for( s32 p = 0; p < nPads; p++ )
         {
             SDL_VirtualJoystickDesc Desc;
             SDL_INIT_INTERFACE( &Desc );
             Desc.type     = SDL_JOYSTICK_TYPE_GAMEPAD;
             Desc.naxes    = 6;
             Desc.nbuttons = 15;
-            Desc.name     = (p == 0) ? "QA Pad 0" : "QA Pad 1";
+            static const char* const s_Names[MAX_PADS] = { "QA Pad 0", "QA Pad 1", "QA Pad 2", "QA Pad 3" };
+            Desc.name     = s_Names[p];
 
             SDL_JoystickID const Id = SDL_AttachVirtualJoystick( &Desc );
             if( Id == 0 )

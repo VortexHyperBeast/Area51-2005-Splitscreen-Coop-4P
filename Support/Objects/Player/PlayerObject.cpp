@@ -749,11 +749,11 @@ void player::SetLocalPlayer( s32 LocalIndex )
     }
 
 #ifdef A51_LOCAL_COOP
-    // Co-op setting: swap the two controllers between the players.
-    if( LocalCoop_IsActive() && LocalCoop_SwapPads() && (iPad < 2) && (LocalIndex < 2) &&
-        (GameMgr.GetGameType() == GAME_CAMPAIGN) )
+    // Co-op: the input map decides which input drives which player (default player N on
+    // input N; 2 players: the controller swap; the players and inputs screen: any).
+    if( LocalCoop_IsActive() && (GameMgr.GetGameType() == GAME_CAMPAIGN) )
     {
-        iPad = 1 - iPad;
+        iPad = LocalCoop_DeviceForSlot( LocalIndex );
     }
 
     // Co-op setting: the body (multiplayer skin) the other player sees.

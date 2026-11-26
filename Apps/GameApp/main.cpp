@@ -820,6 +820,26 @@ static void LogThreadDebugStats( f32 DeltaTime )
 unsigned g_QaUnpauseAtWall = 0;
 #endif
 
+#ifdef A51_LOCAL_COOP
+//  Local co-op split screen: the screen part of local player i of n (no rows between the parts;
+//  the dividing lines are drawn inside the views).
+//    2 players: top / bottom.  3: player 1 on the top half, players 2 and 3 on the bottom-left
+//    and bottom-right quarters (owner, 2026-11-26).  4: quarters (1 2 / 3 4).
+static irect LocalCoop_ViewRect( s32 i, s32 n, s32 XRes, s32 YRes )
+{
+    const s32 MX = XRes / 2;
+    const s32 MY = YRes / 2;
+    switch( n )
+    {
+        case 2:  return (i == 0) ? irect( 0, 0, XRes, MY ) : irect( 0, MY, XRes, YRes );
+        case 3:  return (i == 0) ? irect( 0, 0, XRes, MY ) :
+                        (i == 1) ? irect( 0, MY, MX, YRes ) : irect( MX, MY, XRes, YRes );
+        case 4:  return irect( (i & 1) ? MX : 0, (i < 2) ? 0 : MY, (i & 1) ? XRes : MX, (i < 2) ? MY : YRes );
+        default: return irect( 0, 0, XRes, YRes );
+    }
+}
+#endif
+
 void RenderGame( void )
 {
 #ifdef A51_LOCAL_COOP_QA
@@ -949,9 +969,12 @@ void RenderGame( void )
         #ifdef A51_LOCAL_COOP
             // Local co-op: no rows between the views. Rows no view writes keep
             // old pictures (seen after a full-screen scene); the dividing line is
-            // drawn inside both views below instead.
-            pPlayers[0]->SetViewViewport( 0,0     ,XRes,YRes/2 ); // top
-            pPlayers[1]->SetViewViewport( 0,YRes/2,XRes,YRes   ); // bottom
+            // drawn inside the views below instead.
+            for( s32 v = 0; v < 2; v++ )
+            {
+                const irect R = LocalCoop_ViewRect( v, 2, XRes, YRes );
+                pPlayers[v]->SetViewViewport( R.l, R.t, R.r, R.b );
+            }
         #endif
 
             if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
@@ -969,12 +992,24 @@ void RenderGame( void )
             pPlayers[0]->SetViewViewport( 0       ,0       ,XRes/2-1,YRes/2-1 );   // upper-left
             pPlayers[1]->SetViewViewport( XRes/2+1,0       ,XRes    ,YRes/2-1 );   // upper-right
             pPlayers[2]->SetViewViewport( 0       ,YRes/2+1,XRes    ,YRes     );   // bottom
+        #ifdef A51_LOCAL_COOP
+            // Local co-op: player 1 on the top half, players 2 and 3 below (see LocalCoop_ViewRect).
+            for( s32 v = 0; v < 3; v++ )
+            {
+                const irect R = LocalCoop_ViewRect( v, 3, XRes, YRes );
+                pPlayers[v]->SetViewViewport( R.l, R.t, R.r, R.b );
+            }
+        #endif
 
 
             if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
             {
                 g_UIRenderer.DrawRect( irect( 0,        YRes/2-2, XRes,     YRes/2+2 ), XCOLOR_BLACK ); // horizontal line
+            #ifdef A51_LOCAL_COOP
+                g_UIRenderer.DrawRect( irect( XRes/2-2, YRes/2-2, XRes/2+2, YRes     ), XCOLOR_BLACK ); // vertical line, bottom half
+            #else
                 g_UIRenderer.DrawRect( irect( XRes/2-2, 0,        XRes/2+2, YRes/2+2 ), XCOLOR_BLACK ); // vertical line
+            #endif
                 eng_End( );
             }
         }
@@ -988,6 +1023,13 @@ void RenderGame( void )
             pPlayers[1]->SetViewViewport( XRes/2+1,0,       XRes    ,YRes/2-1 );   // upper-right
             pPlayers[2]->SetViewViewport( 0       ,YRes/2+1,XRes/2-1,YRes     );   // lower-left
             pPlayers[3]->SetViewViewport( XRes/2+1,YRes/2+1,XRes    ,YRes     );   // lower-right
+        #ifdef A51_LOCAL_COOP
+            for( s32 v = 0; v < 4; v++ )
+            {
+                const irect R = LocalCoop_ViewRect( v, 4, XRes, YRes );
+                pPlayers[v]->SetViewViewport( R.l, R.t, R.r, R.b );
+            }
+        #endif
 
 
             if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
@@ -1019,7 +1061,7 @@ void RenderGame( void )
         // view scope's retained picture, which holds only that scope's half
         // (the top view showed black, owner 2026-11-25).  While paused both
         // views draw into one scope, so its picture holds both halves.
-        if( (nPlayers == 2) && (nAllPlayers == 2) && g_StateMgr.IsPaused() )
+        if( (nPlayers > 1) && (nPlayers == nAllPlayers) && g_StateMgr.IsPaused() )
             Scope.ScopeId = 0;
     #endif
         render::ScopedRenderView RenderViewScope( Scope );
@@ -1079,15 +1121,18 @@ void RenderGame( void )
         g_ObjMgr.Render( DoPortalWalk, g_View, pPlayers[i]->GetPlayerViewZoneTracker() );
 
     #ifdef A51_LOCAL_COOP
-        // Local co-op split screen: the dividing line, drawn in this view's scope
-        // (each view draws the part of it that lies inside the view).
-        if( (nPlayers == 2) && eng_Begin( "Co-op split line" ) )
+        // Local co-op split screen: the dividing lines, drawn in this view's scope
+        // (each view draws, along each of its edges inside the screen, the 2 rows or
+        // columns of the 4-pixel line that lie inside the view).
+        if( (nPlayers >= 2) && (nPlayers <= 4) && eng_Begin( "Co-op split line" ) )
         {
             // Screen-space pixels, as the cinema letterbox does (hud_object::RenderLetterBox).
-            const irect ViewRect = (i == 0) ? irect( 0, 0, XRes, YRes/2 ) : irect( 0, YRes/2, XRes, YRes );
-            const irect LinePart = (i == 0) ? irect( 0, YRes/2-2, XRes, YRes/2 ) : irect( 0, YRes/2, XRes, YRes/2+2 );
+            const irect ViewRect = LocalCoop_ViewRect( i, nPlayers, XRes, YRes );
             g_UIRenderer.PushScreenSpace( ViewRect );
-            g_UIRenderer.DrawRect( LinePart, XCOLOR_BLACK );
+            if( ViewRect.t > 0 )    g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.r,   ViewRect.t+2 ), XCOLOR_BLACK );
+            if( ViewRect.b < YRes ) g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.b-2, ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
+            if( ViewRect.l > 0 )    g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.l+2, ViewRect.b   ), XCOLOR_BLACK );
+            if( ViewRect.r < XRes ) g_UIRenderer.DrawRect( irect( ViewRect.r-2, ViewRect.t,   ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
             g_UIRenderer.PopScreenSpace();
             eng_End();
         }

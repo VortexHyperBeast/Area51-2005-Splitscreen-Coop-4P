@@ -239,10 +239,18 @@ void hud_object::LayoutPlayerHud( player_hud& PlayerHud, const rect& ViewDimensi
 
         case 3:
             ASSERT( (PlayerHud.m_LocalSlot >= 0) && (PlayerHud.m_LocalSlot < 3) );
+        #ifdef A51_LOCAL_COOP
+            // Co-op layout: player 1 on the top half, players 2 and 3 bottom-left / bottom-right.
+            UseLeftMargin   = (PlayerHud.m_LocalSlot != 2);
+            UseTopMargin    = (PlayerHud.m_LocalSlot == 0);
+            UseRightMargin  = (PlayerHud.m_LocalSlot != 1);
+            UseBottomMargin = (PlayerHud.m_LocalSlot != 0);
+        #else
             UseLeftMargin   = (PlayerHud.m_LocalSlot != 1);
             UseTopMargin    = (PlayerHud.m_LocalSlot != 2);
             UseRightMargin  = (PlayerHud.m_LocalSlot != 0);
             UseBottomMargin = (PlayerHud.m_LocalSlot == 2);
+        #endif
             break;
 
         case 4:
@@ -635,13 +643,25 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
     if( !pSelf || !LocalCoop_IsActive() || pSelf->IsDead() )
         return;
 
+    // pPartner: the nearest other player who is down (to revive), else the nearest other player
+    // (who can revive this one).  With 2 players that is simply the other player.
     player* pPartner = NULL;
+    player* pDowned  = NULL;
+    f32     BestUp   = F32_MAX;
+    f32     BestDown = F32_MAX;
     for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
     {
         player* pOther = (player*)g_ObjMgr.GetObjectBySlot( ID );
-        if( pOther && (pOther != pSelf) && (pOther->GetLocalSlot() != -1) && !pOther->IsDead() )
-            pPartner = pOther;
+        if( !pOther || (pOther == pSelf) || (pOther->GetLocalSlot() == -1) || pOther->IsDead() )
+            continue;
+        const f32 D = (pOther->GetPosition() - pSelf->GetPosition()).LengthSquared();
+        if( pOther->CoopIsDowned() ) { if( D < BestDown ) { BestDown = D; pDowned = pOther; } }
+        else                         { if( D < BestUp   ) { BestUp   = D; pPartner = pOther; } }
     }
+    if( !pSelf->CoopIsDowned() && pDowned )
+        pPartner = pDowned;
+    if( !pPartner )
+        pPartner = pDowned;
 
     const char* pLine1 = NULL;
     char        Line2[128];
@@ -654,12 +674,22 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
         if( pSelf->CoopReviveProgress() > 0.0f )
             x_strncpy( Line2, xfs( "Being revived... %d%%", (s32)(pSelf->CoopReviveProgress() * 100.0f) ), 127 );
         else
-            x_strncpy( Line2, xfs( "Player %d can revive you: %d s left", pPartner ? pPartner->GetLocalSlot() + 1 : 0,
-                         (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 127 );
+        {
+            if( LocalCoop_PlayerCount() > 2 )
+                x_strncpy( Line2, xfs( "Your team can revive you: %d s left", (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 127 );
+            else
+                x_strncpy( Line2, xfs( "Player %d can revive you: %d s left", pPartner ? pPartner->GetLocalSlot() + 1 : 0,
+                             (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 127 );
+        }
     }
     else if( pPartner && pPartner->CoopIsDowned() )
     {
-        pLine1 = "YOUR PARTNER IS DOWN";
+        static char s_Line1[40];
+        if( LocalCoop_PlayerCount() > 2 )
+            x_strncpy( s_Line1, xfs( "PLAYER %d IS DOWN", pPartner->GetLocalSlot() + 1 ), 39 );
+        else
+            x_strncpy( s_Line1, "YOUR PARTNER IS DOWN", 39 );
+        pLine1 = s_Line1;
         Color  = xcolor( 255, 200, 40, 255 );
         if( pPartner->CoopReviveProgress() > 0.0f )
             x_strncpy( Line2, xfs( "Reviving... %d%%", (s32)(pPartner->CoopReviveProgress() * 100.0f) ), 127 );

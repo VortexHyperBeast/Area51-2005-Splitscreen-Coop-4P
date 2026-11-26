@@ -558,19 +558,35 @@ void player::CoopUpdate( f32 DeltaTime )
         }
     }
 
+    // The other local players (2 to 4 in all):
+    //   pLeader   player 1 (the level's own player),
+    //   pPartner  who to regroup with: player 1 if this is someone else and player 1 is up,
+    //             else the nearest other player who is up, else any other living player,
+    //   pDowned   the nearest other player who is down (to revive).
+    player* pLeader  = NULL;
     player* pPartner = NULL;
+    player* pDowned  = NULL;
     {
+        player* pNearestUp = NULL;
+        player* pAnyAlive  = NULL;
+        f32     BestUp     = F32_MAX;
+        f32     BestDown   = F32_MAX;
         slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
         while( ID != SLOT_NULL )
         {
             player* pOther = (player*)g_ObjMgr.GetObjectBySlot( ID );
             ID = g_ObjMgr.GetNext( ID );
-            if( pOther && (pOther != this) && (pOther->GetLocalSlot() != -1) && !pOther->IsDead() )
-            {
-                pPartner = pOther;
-                break;
-            }
+            if( !pOther || (pOther == this) || (pOther->GetLocalSlot() == -1) || pOther->IsDead() )
+                continue;
+            if( pOther->GetLocalSlot() == 0 )
+                pLeader = pOther;
+            if( !pAnyAlive )
+                pAnyAlive = pOther;
+            const f32 D = (pOther->GetPosition() - GetPosition()).LengthSquared();
+            if( pOther->m_CoopDowned ) { if( D < BestDown ) { BestDown = D; pDowned = pOther; } }
+            else                       { if( D < BestUp   ) { BestUp   = D; pNearestUp = pOther; } }
         }
+        pPartner = (pLeader && !pLeader->m_CoopDowned) ? pLeader : (pNearestUp ? pNearestUp : pAnyAlive);
     }
 
     // After a scene ended.
@@ -590,12 +606,12 @@ void player::CoopUpdate( f32 DeltaTime )
     // level file and scripts before player 2 exists, so player 2 could mutate
     // but not attack (owner, 2026-11-25).  Player 2 follows player 1's
     // mutation permissions.
-    if( pPartner && (m_LocalSlot > 0) && (pPartner->GetLocalSlot() == 0) )
+    if( pLeader && (m_LocalSlot > 0) )
     {
-        m_bMutationMeleeEnabled         = pPartner->m_bMutationMeleeEnabled;
-        m_bPrimaryMutationFireEnabled   = pPartner->m_bPrimaryMutationFireEnabled;
-        m_bSecondaryMutationFireEnabled = pPartner->m_bSecondaryMutationFireEnabled;
-        m_bCanToggleMutation            = pPartner->m_bCanToggleMutation;
+        m_bMutationMeleeEnabled         = pLeader->m_bMutationMeleeEnabled;
+        m_bPrimaryMutationFireEnabled   = pLeader->m_bPrimaryMutationFireEnabled;
+        m_bSecondaryMutationFireEnabled = pLeader->m_bSecondaryMutationFireEnabled;
+        m_bCanToggleMutation            = pLeader->m_bCanToggleMutation;
     }
 
     if( !pPartner || IsCinemaRunning() || pPartner->IsCinemaRunning() )
@@ -604,22 +620,22 @@ void player::CoopUpdate( f32 DeltaTime )
         return;
     }
 
-    // Revive: hold Use beside the downed partner.
-    if( pPartner->m_CoopDowned && !m_CoopDowned )
+    // Revive: hold Use beside a downed player (the nearest one).
+    if( pDowned && !m_CoopDowned && !pDowned->IsCinemaRunning() )
     {
         const local_coop_revive_rules& Rules = LocalCoop_ReviveRules();
         const f32 Range = Rules.ReviveRange;
         // Beside the lying body (an explosion can throw it away) or where he fell.
-        const xbool bNear = ((pPartner->CoopDownSpot() - GetPosition()).LengthSquared() < Range * Range) ||
-                            ((pPartner->GetPosition()  - GetPosition()).LengthSquared() < Range * Range);
+        const xbool bNear = ((pDowned->CoopDownSpot() - GetPosition()).LengthSquared() < Range * Range) ||
+                            ((pDowned->GetPosition()  - GetPosition()).LengthSquared() < Range * Range);
         if( bNear && m_Input.GetState().IsHeld( PlayerAction::Use ) )
         {
-            if( pPartner->m_CoopReviveTime <= 0.0f )
-                CoopDownLog( "coop revive_start slot=%d left=%.1f", pPartner->m_LocalSlot, pPartner->m_CoopBleedLeft );
-            pPartner->m_CoopReviveTime += DeltaTime;
-            pPartner->m_CoopRevivedThisFrame = TRUE;
-            if( pPartner->m_CoopReviveTime >= Rules.ReviveSec )
-                pPartner->CoopRevive();
+            if( pDowned->m_CoopReviveTime <= 0.0f )
+                CoopDownLog( "coop revive_start slot=%d left=%.1f", pDowned->m_LocalSlot, pDowned->m_CoopBleedLeft );
+            pDowned->m_CoopReviveTime += DeltaTime;
+            pDowned->m_CoopRevivedThisFrame = TRUE;
+            if( pDowned->m_CoopReviveTime >= Rules.ReviveSec )
+                pDowned->CoopRevive();
         }
     }
 

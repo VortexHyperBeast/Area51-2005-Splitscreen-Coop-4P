@@ -55,8 +55,8 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_SETTINGS,  "IDS_PAUSE_MENU_SETTINGS",  "button",   60, 180, 120, 40, 0, 3, 1, 1, ui_win::WF_VISIBLE },
 #else
     // Co-op build: two pages.  Main page: the four rows of the game plus
-    // "Splitscreen Co-op"; co-op page (in its place): controllers, P1 body,
-    // P2 body, Back.  The hidden page's rows are disabled, so the controller
+    // "Splitscreen Co-op"; co-op page (in its place): controllers, P1 to P4
+    // body (the players there are), Back.  The hidden page's rows are disabled, so the controller
     // moves only over the page that shows.
     { IDC_PAUSE_MENU_RESUME,    "IDS_PAUSE_MENU_RESUME",    "button",   60,  60, 120, 40, 0, 0, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_QUIT,      "IDS_PAUSE_MENU_QUIT",      "button",   60, 100, 120, 40, 0, 1, 1, 1, ui_win::WF_VISIBLE },
@@ -67,7 +67,9 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_COOP_SWAP, "IDS_NULL",                 "button",   10,  60, 220, 40, 0, 5, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_COOP_BODY1,"IDS_NULL",                 "button",   10, 100, 220, 40, 0, 6, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_COOP_BODY2,"IDS_NULL",                 "button",   10, 140, 220, 40, 0, 7, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_PAUSE_MENU_COOP_BACK, "IDS_NULL",                 "button",   10, 180, 220, 40, 0, 8, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_COOP_BODY3,"IDS_NULL",                 "button",   10, 180, 220, 40, 0, 8, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_COOP_BODY4,"IDS_NULL",                 "button",   10, 220, 220, 40, 0, 9, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_COOP_BACK, "IDS_NULL",                 "button",   10, 260, 220, 40, 0,10, 1, 1, ui_win::WF_VISIBLE },
 #endif
 #endif
 
@@ -179,19 +181,24 @@ xbool dlg_pause_main::Create( s32                        UserID,
     m_pButtonSettings->SetFlag(ui_win::WF_VISIBLE, FALSE);    
 #endif
 
-    m_pButtonCoop[0] = m_pButtonCoop[1] = m_pButtonCoop[2] = NULL;
+    for( s32 i = 0; i < 5; i++ )
+        m_pButtonCoop[i] = NULL;
     m_pButtonCoopOpen = m_pButtonCoopBack = NULL;
     m_bCoopPage = FALSE;
     for( s32 i = 0; i < 16; i++ )
         m_CoopPortrait[i] = -1;
 #if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
-    for( s32 Row = 0; Row < 3; Row++ )
+    for( s32 Row = 0; Row < 5; Row++ )
     {
         ui_button* pButton = (ui_button*)FindChildByID( IDC_PAUSE_MENU_COOP_SWAP + Row );
         if( !pButton )
             continue;
         pButton->SetFlag( ui_win::WF_VISIBLE, FALSE );
-        if( LocalCoop_IsActive() )
+        // Row 0 (controllers: swap) is for 2 players; with 3-4 players the inputs are set on the
+        // players and inputs screen.  Body rows only for the players there are.
+        const xbool bUsed = LocalCoop_IsActive() &&
+                            ( (Row == 0) ? (LocalCoop_PlayerCount() == 2) : (Row <= LocalCoop_PlayerCount()) );
+        if( bUsed )
             m_pButtonCoop[Row] = pButton;
         else
             pButton->SetFlag( ui_win::WF_DISABLED, TRUE );
@@ -510,7 +517,7 @@ void dlg_pause_main::OnAccept( ui_win* pWin )
         }
         else
         {
-            for( s32 Row = 0; Row < 3; Row++ )
+            for( s32 Row = 0; Row < 5; Row++ )
             {
                 if( m_pButtonCoop[Row] && (pWin == (ui_win*)m_pButtonCoop[Row]) )
                 {
@@ -563,7 +570,7 @@ void dlg_pause_main::CoopUpdateLabels( void )
     {
         m_pButtonCoop[0]->SetLabel( xwstring( LocalCoop_SwapPads() ? "Controllers: swapped" : "Controllers: normal" ) );
     }
-    for( s32 Slot = 0; Slot < 2; Slot++ )
+    for( s32 Slot = 0; Slot < 4; Slot++ )
     {
         if( !m_pButtonCoop[1 + Slot] )
             continue;
@@ -579,8 +586,8 @@ void dlg_pause_main::CoopUpdateLabels( void )
 void dlg_pause_main::CoopRenderPortrait( void )
 {
 #ifdef A51_LOCAL_COOP
-    s32 Row = -1;                               // 1 body 1, 2 body 2 (the focused body row)
-    for( s32 r = 1; r <= 2; r++ )
+    s32 Row = -1;                               // 1 to 4: the focused body row (player 1 to 4)
+    for( s32 r = 1; r <= 4; r++ )
         if( m_pButtonCoop[r] && m_pButtonCoop[r]->IsFocused() && (m_pButtonCoop[r]->GetFlags() & ui_win::WF_VISIBLE) )
             Row = r;
     if( Row < 0 )
@@ -615,7 +622,7 @@ void dlg_pause_main::CoopOnAccept( s32 Row )
         {
             const s32 Skin = (CoopBodyOf( Slot ) + 1) % 12;   // human bodies only
             g_StateMgr.GetActiveProfile( ProfileIndex ).SetAvatarID( Skin );
-            for( s32 Other = 0; Other < 2; Other++ )
+            for( s32 Other = 0; Other < 4; Other++ )
             {
                 player* pPlayer = CoopFindLocalPlayer( Other );
                 if( pPlayer )
@@ -656,8 +663,8 @@ void dlg_pause_main::CoopShowPage( xbool bCoopPage )
         pMain[i]->SetFlag( ui_win::WF_VISIBLE,  !bCoopPage );
         pMain[i]->SetFlag( ui_win::WF_DISABLED,  bCoopPage );
     }
-    ui_button* const pCoop[4] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoopBack };
-    for( s32 i = 0; i < 4; i++ )
+    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
+    for( s32 i = 0; i < 6; i++ )
     {
         if( !pCoop[i] )
             continue;
@@ -665,7 +672,7 @@ void dlg_pause_main::CoopShowPage( xbool bCoopPage )
         pCoop[i]->SetFlag( ui_win::WF_DISABLED, !bCoopPage );
     }
 
-    ui_button* pFocus = bCoopPage ? (m_pButtonCoop[0] ? m_pButtonCoop[0] : m_pButtonCoopBack) : m_pButtonCoopOpen;
+    ui_button* pFocus = bCoopPage ? (m_pButtonCoop[0] ? m_pButtonCoop[0] : (m_pButtonCoop[1] ? m_pButtonCoop[1] : m_pButtonCoopBack)) : m_pButtonCoopOpen;
     GotoControl( (ui_control*)pFocus );
     g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
 }
@@ -716,7 +723,7 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             {
                 // main page first; the co-op rows wait behind "Splitscreen Co-op"
                 m_pButtonCoopOpen->SetFlag( ui_win::WF_VISIBLE, TRUE );
-                for( s32 Row = 0; Row < 3; Row++ )
+                for( s32 Row = 0; Row < 5; Row++ )
                     if( m_pButtonCoop[Row] )
                         m_pButtonCoop[Row]->SetFlag( ui_win::WF_DISABLED, TRUE );
                 if( m_pButtonCoopBack )
@@ -835,10 +842,10 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
         }
         else if( m_pButtonCoopBack && m_pButtonCoopBack->IsFocused() )
         {
-            highLight = 8;
+            highLight = 10;
             g_UiMgr->SetScreenHighlight( m_pButtonCoopBack->GetPosition() );
         }
-        for( s32 Row = 0; Row < 3; Row++ )
+        for( s32 Row = 0; Row < 5; Row++ )
         {
             if( m_pButtonCoop[Row] && m_pButtonCoop[Row]->IsFocused() )
             {

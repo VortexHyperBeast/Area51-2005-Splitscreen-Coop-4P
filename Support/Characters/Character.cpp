@@ -6123,7 +6123,8 @@ xbool character::TakeDamage( const pain& Pain )
     if( LocalCoop_IsActive() && ( Damage > 0.0f ) && ( Damage < GetMaxHealth() ) &&
         SMP_UTIL_IsPlayerGuid( Pain.GetOriginGuid() ) )
     {
-        const f32 Pct = LocalCoop_ReviveRules().EnemyHealthPct;
+        // Difficulty (Easy 100 / Normal 150 / Hard 200 for 2 players) plus 25 per extra player.
+        const f32 Pct = LocalCoop_EnemyHealthPctForPlayers( LocalCoop_PlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
         const f32 Raw = Damage;
 #endif
@@ -6133,8 +6134,8 @@ xbool character::TakeDamage( const pain& Pain )
         if( s_nLogged < 200 )
         {
             s_nLogged++;
-            qa_bot_Log( "enemy damage: %s from player raw=%.2f taken=%.2f health=%.1f max=%.1f",
-                        GetTypeDesc().GetTypeName(), Raw, Damage, GetHealth(), GetMaxHealth() );
+            qa_bot_Log( "enemy damage: %s from player raw=%.2f taken=%.2f health=%.1f max=%.1f pct=%.0f players=%d",
+                        GetTypeDesc().GetTypeName(), Raw, Damage, GetHealth(), GetMaxHealth(), Pct, (int)LocalCoop_PlayerCount() );
         }
 #endif
     }

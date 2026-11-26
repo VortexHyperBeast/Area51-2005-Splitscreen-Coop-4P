@@ -434,6 +434,7 @@ public:
     s32                     CoopPausingProfileIndex         ( void );
     s32                     CoopPausingLocalSlot            ( void );
     void                    CoopSetSwapPads                 ( xbool bSwap );
+    void                    CoopApplyInputMap                 ( void );
 #endif
     void                    ActivatePendingProfile          ( xbool MarkDirty = FALSE );
     player_profile&         GetPendingProfile               ( void )                                { return m_PendingProfile; }

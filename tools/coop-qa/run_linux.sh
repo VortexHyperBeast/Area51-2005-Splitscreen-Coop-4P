@@ -44,6 +44,8 @@ CYCLES="${QA_CYCLES:-3}"
 
 case "$MODE" in
   coop)   EXPECT=coop ;;
+  coop3)  EXPECT=coopn; NPLAYERS=3 ;;   # 3 local players (coopqa_n.py): own pads, layout, bodies
+  coop4)  EXPECT=coopn; NPLAYERS=4 ;;   # 4 local players
   swap)   EXPECT=coop-swapped ;;   # co-op with the CO-OP-SETTINGS options: controllers swapped, other skins
   single) EXPECT=single ;;
   coop-l2|single-l2) EXPECT=probe ;;   # the second campaign level: cutscene sound report only, never fails
@@ -52,7 +54,7 @@ case "$MODE" in
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop3, coop4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -93,7 +95,9 @@ if [ -n "$SCREENS_SRC" ]; then mkdir -p "$INSTALL/SCREENS"; cp -f "$SCREENS_SRC"
 printf 'AutoCampaign=1\n' > "$INSTALL/Config.ini"
 say "install ready ($(find "$INSTALL/SHADERS" -name '*.ecs' | wc -l) shader packages)"
 
-if [ "$MODE" = chain ]; then
+if [ "$EXPECT" = coopn ]; then
+  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" | tee -a "$OUT/run.txt"
+elif [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --chain | tee -a "$OUT/run.txt"
 elif [ "$MODE" = sweep ]; then
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --cycles 1 --sweep | tee -a "$OUT/run.txt"
@@ -113,6 +117,7 @@ export SDL_AUDIODRIVER=dummy
 export SDL_VIDEODRIVER=x11
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 if [ "$MODE" = coop ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
+if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
 if [ "$MODE" = menu-coop ]; then export A51_QA_MENU_COOP=1; else unset A51_QA_MENU_COOP; fi
 if [ "$EXPECT" = probe ]; then export A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1010}"; else unset A51_QA_LEVEL_ID; fi
 if [ "$MODE" = swap ]; then
@@ -235,7 +240,11 @@ if [ "$EXPECT" = probe ]; then
   echo "RESULT: PASS (probe run, report only)" | tee -a "$OUT/run.txt"
   exit 0
 fi
-python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect "$EXPECT" --shots "$OUT/shots.txt" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+if [ "$EXPECT" = coopn ]; then
+  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+else
+  python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect "$EXPECT" --shots "$OUT/shots.txt" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+fi
 SCORE_RC=$?
 cat "$OUT/score.txt"
 

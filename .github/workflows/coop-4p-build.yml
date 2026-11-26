@@ -306,7 +306,7 @@ jobs:
       fail-fast: false
       matrix:
         # Pushes: the core tests only (private repository: limited build minutes). full_tests: all.
-        mode: ${{ fromJSON(inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop"]' || '["coop","swap","single"]') }}
+        mode: ${{ fromJSON(inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4"]' || '["coop","coop3","coop4","swap","single"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -323,6 +323,8 @@ jobs:
         run: |
           mkdir -p qa-out
           python3 -I tools/coop-qa/coopqa.py selftest | tee qa-out/selftest.txt
+          test "${PIPESTATUS[0]}" -eq 0
+          python3 -I tools/coop-qa/coopqa_n.py selftest | tee qa-out/selftest-n.txt
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Download the test build

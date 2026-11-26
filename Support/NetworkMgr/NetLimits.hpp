@@ -11,7 +11,7 @@
 
 #if defined(TARGET_DESKTOP) || defined(TARGET_MOBILE)
 #ifdef A51_LOCAL_COOP
-const s32   NET_MAX_PER_CLIENT          =     2;        // Experimental: 2 local campaign players (A51_LOCAL_COOP).
+const s32   NET_MAX_PER_CLIENT          =     4;        // Local co-op (A51_LOCAL_COOP): 2 to 4 local campaign players.
 #else
 const s32   NET_MAX_PER_CLIENT          =     1;        // No split-screen local client.
 #endif
