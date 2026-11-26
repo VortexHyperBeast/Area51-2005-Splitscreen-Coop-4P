@@ -1,7 +1,10 @@
 # 4-player split screen: plan (branch `coop/4player`)
 
-Started 2026-11-26 from the 2-player mod at v0.95.55 (`coop/stage1`). The 2-player line, its
-releases and its notes are not touched by anything on this branch. Status: **not started**,
+Started 2026-11-26 from the 2-player mod at v0.95.55 (`coop/stage1`). Kept private until the
+owner decides otherwise: the work lives only in the private repository
+`VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P` (same history as the public
+`Area51-2005-Splitscreen-Coop`, so either can be merged into the other later). The 2-player line,
+its releases and its notes are not touched by anything here. Status: **not started**,
 requirements below are the owner's (2026-11-26).
 
 ## Requirements (owner)
@@ -42,7 +45,10 @@ Shown when Splitscreen Co-op is chosen, before New Campaign / Resume / Level Sel
 ## Releases on this line
 
 - Builds: workflow `.github/workflows/coop-4p-build.yml` (own build numbers), results under
-  `runs-4p/` on the branch `qa-results`.
+  `runs-4p/` on the private repository's `qa-results` branch. To save the private repository's
+  build minutes, a push runs the Windows build, the Linux build and the core bot tests (coop, swap,
+  single); everything else (all bot modes, Windows start-up checks, asset check, level sweep)
+  runs when started by hand with `full_tests` / `level_sweep`.
 - Test builds: drafts titled "AREA 51 SPLITSCREEN CO-OP 4P v<version> (test build N)", files
   `AREA51_SplitscreenCoop_4P_v<version>...`.
 - Official releases: `AREA51_SplitscreenCoop_4P_v<version>_<name>`, description from

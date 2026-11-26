@@ -20,6 +20,10 @@ on:
         description: 'Also start every campaign level in co-op through the level select and report each one (about 20 extra jobs)'
         type: boolean
         default: false
+      full_tests:
+        description: 'Run every test (all bot modes, Windows start-up checks, asset check). Pushes run only the core tests, to save the private repository''s build minutes.'
+        type: boolean
+        default: false
       official_run:
         description: 'OFFICIAL RELEASE: the Actions run id of an already tested build to publish for everyone (nothing is rebuilt; leave empty for a normal build)'
         type: string
@@ -46,7 +50,7 @@ env:
 jobs:
   inspect-assets:
     name: Inspect the Asset Pack
-    if: ${{ !inputs.official_run }}
+    if: ${{ !inputs.official_run && inputs.full_tests }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -301,7 +305,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [coop, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, chain, menu-coop]
+        # Pushes: the core tests only (private repository: limited build minutes). full_tests: all.
+        mode: ${{ fromJSON(inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop"]' || '["coop","swap","single"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -455,6 +460,7 @@ jobs:
   windows-smoke:
     name: Windows start-up check (play build, real setup script)
     needs: windows
+    if: ${{ inputs.full_tests }}
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
@@ -602,6 +608,7 @@ jobs:
   nexus-smoke:
     name: NexusMods package on a fresh install (A51.exe alone, no launcher)
     needs: nexus-package
+    if: ${{ inputs.full_tests }}
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
