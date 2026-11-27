@@ -1,0 +1,42 @@
+mode=coop4-kbm expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 2 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-kbm/script.txt for 4 players
+running under gdb
+game started, pid 3340
+game ended: exit code 0 after 1030s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6677 lines, a51_qa_bot.log: 7262 lines
+screenshots taken: 174
+coopqa shots: 174 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 6 (0 could not start), stop calls: 827
+  stream RAMIREZ_BLUSL0_06B                       x1
+  stream RAMIREZ_BLUSL0_45                        x1
+  stream RAMIREZ_BLUSL0_47                        x1
+  stream RAMIREZ_BLUSL0_77                        x1
+  stream RAMIREZ_BLUSL0_78B                       x1
+  stream SPEC42_BLUSL0_10                         x1
+voices in use: max 12 (top FF_BOOT_CONCRETE_TOE x4), last 7
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (7262 lines)
+ PASS        startup       level 1000, 4 players, samples per player [154, 154, 154, 154]
+ PASS        n_players     4 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ PASS        bot_drove     22 of 22 control changes seen, 4 pads
+ PASS        completed     script played to the end, last sample at 77200ms
+ PASS        walk0         c0: P0 1500cm P1 0cm P2 0cm P3 0cm; c1: P0 157cm P1 0cm P2 0cm P3 0cm
+ PASS        walk1         c0: P0 0cm P1 1498cm P2 0cm P3 0cm; c1: P0 0cm P1 1173cm P2 0cm P3 0cm
+ PASS        look1         c0: P0 0.0deg P1 96.2deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.3deg P2 0.0deg P3 0.0deg
+ PASS        walk2         c0: P0 0cm P1 0cm P2 1388cm P3 0cm; c1: P0 0cm P1 0cm P2 166cm P3 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg
+ PASS        walk3         c0: P0 0cm P1 0cm P2 0cm P3 1476cm; c1: P0 0cm P1 0cm P2 0cm P3 1082cm
+ PASS        look3         c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.2deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.3deg
+ PASS        walkall       c0: P0 1119cm P1 1161cm P2 1187cm P3 974cm; c1: P0 1123cm P1 881cm P2 0cm P3 1162cm
+ PASS        layout        4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 2122 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 554 frames; view 1: bodies drawn in 171 frames; view 2: bodies drawn in 419 frames; view 3: bodies drawn in 776 frames
+ PASS        asserts       the game hit no assertion
+ PASS        revive        player 4 of 4 went down and player 1 revived him after 5100 ms
+ PASS        setup_page    moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: PASS
+RESULT: PASS
