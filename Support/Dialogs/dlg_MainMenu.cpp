@@ -63,12 +63,13 @@ ui_manager::control_tem MainMenuControls[] =
     { IDC_MAIN_MENU_COOP_ROW0 + 4,      "IDS_NULL",                 "button",   10, 200, 220, 40, 0, 11, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_COOP_ROW0 + 5,      "IDS_NULL",                 "button",   10, 240, 220, 40, 0, 12, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_COOP_ROW0 + 6,      "IDS_NULL",                 "button",   10, 280, 220, 40, 0, 13, 1, 1,  ui_win::WF_VISIBLE },
-    // The players and inputs page: the keyboard/mouse button at the top, the inputs and the
-    // screen preview in between (drawn in code), then players, start and back.
-    { IDC_MAIN_MENU_SETUP_KBM,          "IDS_NULL",                 "button",   10,   2, 220, 32, 0, 14, 1, 1,  ui_win::WF_VISIBLE },
-    { IDC_MAIN_MENU_SETUP_PLAYERS,      "IDS_NULL",                 "button",   10, 204, 220, 36, 0, 15, 1, 1,  ui_win::WF_VISIBLE },
-    { IDC_MAIN_MENU_SETUP_START,        "IDS_NULL",                 "button",   10, 240, 220, 36, 0, 16, 1, 1,  ui_win::WF_VISIBLE },
-    { IDC_MAIN_MENU_SETUP_BACK,         "IDS_NULL",                 "button",   10, 276, 220, 36, 0, 17, 1, 1,  ui_win::WF_VISIBLE },
+    // The players and inputs page: the inputs and the screen preview (drawn in code), then the
+    // keyboard/mouse button, players, start and back.
+    // (the keyboard/mouse button under the preview: at the top it was hidden behind the logo)
+    { IDC_MAIN_MENU_SETUP_KBM,          "IDS_NULL",                 "button",   10, 192, 220, 30, 0, 14, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_PLAYERS,      "IDS_NULL",                 "button",   10, 222, 220, 30, 0, 15, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_START,        "IDS_NULL",                 "button",   10, 252, 220, 30, 0, 16, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETUP_BACK,         "IDS_NULL",                 "button",   10, 282, 220, 30, 0, 17, 1, 1,  ui_win::WF_VISIBLE },
 #endif
 }; 
 

@@ -71,10 +71,10 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_COOP_BODY4,"IDS_NULL",                 "button",   10, 220, 220, 40, 0, 9, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_COOP_BACK, "IDS_NULL",                 "button",   10, 260, 220, 40, 0,10, 1, 1, ui_win::WF_VISIBLE },
     // "Controllers Swap": the players and controllers page (CoopSetupPage.cpp), as on the main menu.
-    { IDC_PAUSE_MENU_SETUP_KBM,    "IDS_NULL",              "button",   10,   2, 220, 32, 0,11, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_PAUSE_MENU_SETUP_PLAYERS,"IDS_NULL",              "button",   10, 204, 220, 36, 0,12, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_PAUSE_MENU_SETUP_DONE,   "IDS_NULL",              "button",   10, 240, 220, 36, 0,13, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_PAUSE_MENU_SETUP_BACK,   "IDS_NULL",              "button",   10, 276, 220, 36, 0,14, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_KBM,    "IDS_NULL",              "button",   10, 192, 220, 30, 0,11, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_PLAYERS,"IDS_NULL",              "button",   10, 222, 220, 30, 0,12, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_DONE,   "IDS_NULL",              "button",   10, 252, 220, 30, 0,13, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_BACK,   "IDS_NULL",              "button",   10, 282, 220, 30, 0,14, 1, 1, ui_win::WF_VISIBLE },
 #endif
 #endif
 

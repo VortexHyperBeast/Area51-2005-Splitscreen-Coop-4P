@@ -34,7 +34,7 @@ namespace
                                       xcolor( 70, 160, 255, 255 ), xcolor( 255, 90, 80, 255 ),
                                       xcolor( 90, 220, 110, 255 ) };
     const s32 PREVIEW_T = 72;           // dialog-relative box of the screen preview
-    const s32 PREVIEW_B = 198;
+    const s32 PREVIEW_B = 186;
     const s32 PREVIEW_L = 20;
     const s32 PREVIEW_R = 220;
     const s32 ICON_W    = 44;
@@ -233,7 +233,7 @@ void coop_setup_page::UpdateLabels( void )
 {
     if( !m_pRow[ROW_KBM] || !m_pRow[ROW_PLAYERS] || !m_pRow[ROW_DONE] || !m_pRow[ROW_BACK] )
         return;
-    m_pRow[ROW_KBM]->SetLabel( xwstring( m_bKbm ? "Unpair keyboard and mouse" : "Pair keyboard and mouse" ) );
+    m_pRow[ROW_KBM]->SetLabel( xwstring( m_bKbm ? "Unpair KB+M" : "Pair KB+M" ) );
     m_pRow[ROW_PLAYERS]->SetLabel( xwstring( (const char*)xfs( "Players: %d", (int)m_Players ) ) );
     m_pRow[ROW_DONE]->SetLabel( xwstring( (m_bFromSettings || m_bInGame) ? "Done" : "Start" ) );
     m_pRow[ROW_BACK]->SetLabel( xwstring( "Back" ) );
@@ -504,36 +504,43 @@ void coop_setup_page::RenderHelp( void )
     const xcolor Warn ( 255, 120, 100, 255 );
 
     struct line { const char* pText; xcolor Color; };
-    line Lines[16];
+    line Lines[20];
     s32  n = 0;
-    Lines[n].pText = "PLAYERS AND CONTROLLERS";                              Lines[n++].Color = Title;
-    Lines[n].pText = "Drag an input onto a player's part of the screen,";   Lines[n++].Color = Body;
-    Lines[n].pText = "or press left/right on your controller.";             Lines[n++].Color = Body;
-    Lines[n].pText = "Press a button to find yours: its icon flashes.";     Lines[n++].Color = Body;
-    Lines[n].pText = "";                                                    Lines[n++].Color = Body;
-    Lines[n].pText = "KEYBOARD AND MOUSE";                                  Lines[n++].Color = Title;
+    Lines[n].pText = "PLAYERS AND CONTROLLERS";                  Lines[n++].Color = Title;
+    Lines[n].pText = "Drag an input onto a player,";            Lines[n++].Color = Body;
+    Lines[n].pText = "or press left/right on your";             Lines[n++].Color = Body;
+    Lines[n].pText = "controller. Press a button to";           Lines[n++].Color = Body;
+    Lines[n].pText = "find yours: its icon flashes.";           Lines[n++].Color = Body;
+    Lines[n].pText = "";                                        Lines[n++].Color = Body;
+    Lines[n].pText = "KEYBOARD AND MOUSE (KB+M)";                Lines[n++].Color = Title;
     if( !m_bKbm )
     {
-        Lines[n].pText = "Now: they control the player of PAD 1.";          Lines[n++].Color = Body;
-        Lines[n].pText = "Select \"Pair keyboard and mouse\" to give";       Lines[n++].Color = Body;
-        Lines[n].pText = "them a player of their own.";                     Lines[n++].Color = Body;
+        Lines[n].pText = "Now: they control the player";        Lines[n++].Color = Body;
+        Lines[n].pText = "of PAD 1.";                           Lines[n++].Color = Body;
+        Lines[n].pText = "Press \"Pair KB+M\" (under the";     Lines[n++].Color = Body;
+        Lines[n].pText = "players) to give them a player";      Lines[n++].Color = Body;
+        Lines[n].pText = "of their own.";                       Lines[n++].Color = Body;
     }
     else
     {
-        Lines[n].pText = KbmPlays() ? "Now: paired, they play as KB+M."
-                                    : "Now: paired, but on no player (they";  Lines[n++].Color = Body;
-        if( !KbmPlays() )
+        if( KbmPlays() )
         {
-            Lines[n].pText = "will control the player of PAD 1).";          Lines[n++].Color = Body;
+            Lines[n].pText = "Now: paired, KB+M is a player.";  Lines[n++].Color = Body;
         }
-        Lines[n].pText = "Left-click to find them: KB+M flashes.";          Lines[n++].Color = Body;
-        Lines[n].pText = "Select \"Unpair keyboard and mouse\" to give";     Lines[n++].Color = Body;
-        Lines[n].pText = "them back to the player of PAD 1.";               Lines[n++].Color = Body;
+        else
+        {
+            Lines[n].pText = "Now: paired but on no player:";   Lines[n++].Color = Body;
+            Lines[n].pText = "they control PAD 1's player.";    Lines[n++].Color = Body;
+        }
+        Lines[n].pText = "Left-click: the KB+M icon flashes.";  Lines[n++].Color = Body;
+        Lines[n].pText = "Press \"Unpair KB+M\" (under the";   Lines[n++].Color = Body;
+        Lines[n].pText = "players) to give them back to";       Lines[n++].Color = Body;
+        Lines[n].pText = "the player of PAD 1.";                Lines[n++].Color = Body;
     }
     if( m_bInGame )
     {
         Lines[n].pText = "";                                                Lines[n++].Color = Body;
-        Lines[n].pText = "Done applies the changes at once.";               Lines[n++].Color = Body;
+        Lines[n].pText = "Done applies the changes at once.";   Lines[n++].Color = Body;
     }
     if( m_Message > 0.0f )
     {
