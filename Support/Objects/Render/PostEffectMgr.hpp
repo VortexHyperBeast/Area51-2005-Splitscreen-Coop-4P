@@ -38,6 +38,8 @@ public:
     
     // NOTE: This will be the entire screen...not separate for split-screen modes!
     void    StartScreenFade     ( xcolor FadeColor, f32 TimeToFade, xbool FadeAudio = FALSE );
+    // Keep the current fade colour for Seconds before the fade goes on (co-op restart).
+    void    HoldScreenFade      ( f32 Seconds ) { m_FadeHold = Seconds; }
 
 protected:
     // data related to doing pain blurs
@@ -52,6 +54,7 @@ protected:
     xcolor  m_EndFadeColor;
     f32     m_FadeTimeElapsed;
     f32     m_FadeTime;
+    f32     m_FadeHold;             // seconds left before the fade goes on
     xbool   m_bFadeAudio;           // WARNING: HACK - SEE CPP FILE FOR DETAILS
     s32     m_FilmGrainStrength;
     xbool   m_bBackgroundBlurEnabled;

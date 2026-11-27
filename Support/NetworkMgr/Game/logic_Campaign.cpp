@@ -64,7 +64,8 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
     // Kill the player and reset the respawn timer.
 #ifdef A51_LOCAL_COOP
     // Co-op prototype (shared fate): the death of any local player ends the attempt.
-    if( ((Victim == 0) || (LocalCoop_IsActive() && (Victim == 1))) && m_Alive )
+    // (any of the 2 to 4 local players: players 3 and 4 bleeding out ended nothing before)
+    if( ((Victim == 0) || (LocalCoop_IsActive() && (Victim > 0) && (Victim < LocalCoop_PlayerCount()))) && m_Alive )
 #else
     if( (Victim == 0) && m_Alive )
 #endif
@@ -72,6 +73,11 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
         m_Alive         = FALSE;
         m_RespawnDelay  = 4.0f;
         g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), m_RespawnDelay );
+    #ifdef A51_LOCAL_COOP
+        // Co-op: 1 s of full black after the fade, before the reload.
+        if( LocalCoop_IsActive() )
+            m_RespawnDelay += 1.0f;
+    #endif
     }
 }
 

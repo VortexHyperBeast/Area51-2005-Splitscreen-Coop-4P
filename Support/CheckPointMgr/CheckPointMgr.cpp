@@ -242,6 +242,17 @@ xbool check_point_mgr::Restore( xbool bIsDebugAdvance )
                 }
 
                 // Fade in.
+            #ifdef A51_LOCAL_COOP
+                if( LocalCoop_IsActive() )
+                {
+                    // Co-op restart: from black, held 1 s so the first frames after the
+                    // reload (brief artifacts, owner 2026-11-27) are not seen, then in.
+                    g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 0.0f );
+                    g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,0), 2.5f );
+                    g_PostEffectMgr.HoldScreenFade( 1.0f );
+                }
+                else
+            #endif
                 g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,0), 3.0f );
 
                 // Its all good!

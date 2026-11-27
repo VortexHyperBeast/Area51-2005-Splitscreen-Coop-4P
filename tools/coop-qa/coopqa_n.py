@@ -409,12 +409,15 @@ SETUP_EXPECT = [
     ("drop", "players=4 kbm=0 assign=0,3,4,2 present=01111"),        # mouse drop on player 4
     ("kbm", "players=4 kbm=1 assign=1,3,4,2 present=11111"),         # keyboard/mouse takes the free part
     ("saved", "players=4 kbm=1 input=0,2,3,1"),                      # devices: kb/mouse 0, pad p -> p+1
+    ("kbm off", "players=4 kbm=1 assign=0,3,4,2 present=11111"),     # KB+M moved off every player
+    ("unpaired", "players=4 kbm=0 input=3,1,2,0"),                   # saved as not separate: pad p -> p
 ]
 
 
 def check_setup(log, n):
     """The players and inputs page's own code, driven by the game at the main menu
-    (A51_QA_SETUP_SELFTEST): moves, drop, the keyboard/mouse button, the save."""
+    (A51_QA_SETUP_SELFTEST): moves, drop, the keyboard/mouse button, the save, and keyboard
+    and mouse left off every player saved as unpaired (they control PAD 1's player)."""
     got = {}
     done = None
     for line in log.raw:

@@ -17,6 +17,7 @@
 #include "UI/ui_combo.hpp"
 
 #include "dlg_PopUp.hpp"
+#include "CoopSetupPage.hpp"
 
 //==============================================================================
 //  DEFINES
@@ -41,6 +42,10 @@ enum pause_main_controls
     IDC_PAUSE_MENU_COOP_BODY4,      // local co-op: player 4's body (4 players)
     IDC_PAUSE_MENU_COOP_OPEN,       // local co-op: "Splitscreen Co-op" (opens the co-op page)
     IDC_PAUSE_MENU_COOP_BACK,       // local co-op: back to the main page
+    IDC_PAUSE_MENU_SETUP_KBM,       // local co-op, "Controllers Swap" page: pair/unpair keyboard and mouse
+    IDC_PAUSE_MENU_SETUP_PLAYERS,   //   players (shown, fixed in game)
+    IDC_PAUSE_MENU_SETUP_DONE,      //   done (applies at once)
+    IDC_PAUSE_MENU_SETUP_BACK,      //   back
 };
 
 #ifndef CONFIG_RETAIL
@@ -76,6 +81,12 @@ public:
     virtual void        OnAccept         ( ui_win* pWin );
     virtual void        OnCancel           ( ui_win* pWin );
     virtual void        OnUpdate            ( ui_win* pWin, f32 DeltaTime );
+#ifdef A51_LOCAL_COOP
+    virtual void        OnNavigate          ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
+    virtual void        OnPointerDown       ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerUp         ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerMove       ( ui_win* pWin, s32 x, s32 y );
+#endif
 
 protected:
     ui_frame*           m_pFrame1;
@@ -95,6 +106,10 @@ protected:
     void                CoopOnAccept        ( s32 Row );
     void                CoopRenderPortrait  ( void );
     s32                 m_CoopPortrait[16];     // avatar portraits (multiplayer avatar select pictures)
+#ifdef A51_LOCAL_COOP
+    coop_setup_page     m_Setup;                // "Controllers Swap": the players and controllers page, in game
+    void                SetupShowPage       ( xbool bShow );
+#endif
 
 #if defined(DISPLAY_DEBUG_INFO)
     ui_text*            m_pInvertYText;

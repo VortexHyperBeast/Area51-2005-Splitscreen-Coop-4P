@@ -437,6 +437,15 @@ void player::OnRenderShadowCast( u64 ProjMask )
 {
     if( IsAvatar() )
     {
+    #ifndef X_EDITOR
+        // Split screen: the weapon is one object, moved to the 1st-person rig in its owner's
+        // view and to the body's hands in the others, but only when the body is drawn.  The
+        // shadow pass can come first, so in the other views the weapon's shadow was cast from
+        // its owner's 1st-person spot: a gun-shaped shadow in front of the player in the
+        // flashlight (owner 2026-11-27).  Put it in the body's hands for the shadow too.
+        if( g_NetworkMgr.GetLocalPlayerCount() > 1 )
+            actor::MoveWeapon( FALSE );
+    #endif
         actor::OnRenderShadowCast( ProjMask );
     }
 }

@@ -16,6 +16,7 @@
 #include "UI/ui_text.hpp"
 #include "UI/ui_combo.hpp"
 #include "dlg_PopUp.hpp"
+#include "CoopSetupPage.hpp"
 //==============================================================================
 //  DEFINES
 //==============================================================================
@@ -113,32 +114,9 @@ protected:
     s32                 CoopFocusedRow      ( void ) const;
     void                CoopRenderHelp      ( void );
 
-    // Players and inputs page.  An input is 0 = none, 1 = keyboard and mouse, 2 + p = gamepad p.
-    enum { SETUP_ROWS = 4, SETUP_MAX_INPUTS = 5 };
-    ui_button*          m_pButtonSetup[SETUP_ROWS];
-    xbool               m_bSetupPage;
-    xbool               m_bSetupFromSettings;       // opened from Co-op Settings: "Done" returns there
-    s32                 m_SetupPlayers;             // 2 to 4
-    xbool               m_bSetupKbm;                // keyboard and mouse are an input of their own
-    s32                 m_SetupAssign[4];           // the input of each player (0 = none)
-    f32                 m_SetupFlash[SETUP_MAX_INPUTS];
-    s32                 m_SetupStickDir[SETUP_MAX_INPUTS];   // last left/right of each gamepad (edges)
-    s32                 m_SetupDrag;                // input being dragged with the mouse (0 = none)
-    s32                 m_SetupDragX, m_SetupDragY;
-    f32                 m_SetupMessage;             // seconds left of "every player needs an input"
+    // Players and controllers page (CoopSetupPage.cpp, shared with the pause menu).
+    coop_setup_page     m_Setup;
     void                SetupShowPage       ( xbool bShow, xbool bFromSettings );
-    void                SetupLoad           ( void );
-    void                SetupSave           ( void );
-    void                SetupUpdateLabels   ( void );
-    void                SetupUpdate         ( f32 DeltaTime );
-    void                SetupRender         ( void );
-    xbool               SetupInputPresent   ( s32 Input ) const;
-    s32                 SetupDeviceOf       ( s32 Input ) const;
-    void                SetupMoveInput      ( s32 Input, s32 Direction );
-    void                SetupAssign         ( s32 Input, s32 Player );
-    irect               SetupPartRect       ( s32 Player ) const;
-    irect               SetupIconRect       ( s32 Input ) const;
-    s32                 SetupFocusedRow     ( void ) const;
 #ifdef A51_LOCAL_COOP_QA
     void                SetupSelfTest       ( void );
 #endif

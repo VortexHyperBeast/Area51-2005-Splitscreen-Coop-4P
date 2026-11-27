@@ -70,6 +70,11 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_COOP_BODY3,"IDS_NULL",                 "button",   10, 180, 220, 40, 0, 8, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_COOP_BODY4,"IDS_NULL",                 "button",   10, 220, 220, 40, 0, 9, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_COOP_BACK, "IDS_NULL",                 "button",   10, 260, 220, 40, 0,10, 1, 1, ui_win::WF_VISIBLE },
+    // "Controllers Swap": the players and controllers page (CoopSetupPage.cpp), as on the main menu.
+    { IDC_PAUSE_MENU_SETUP_KBM,    "IDS_NULL",              "button",   10,   2, 220, 32, 0,11, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_PLAYERS,"IDS_NULL",              "button",   10, 204, 220, 36, 0,12, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_DONE,   "IDS_NULL",              "button",   10, 240, 220, 36, 0,13, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_SETUP_BACK,   "IDS_NULL",              "button",   10, 276, 220, 36, 0,14, 1, 1, ui_win::WF_VISIBLE },
 #endif
 #endif
 
@@ -89,7 +94,11 @@ ui_manager::control_tem PauseMenuControls[] =
 ui_manager::dialog_tem PauseMenuDialog =
 {
     "IDS_PAUSE_MENU",
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    1, 15,
+#else
     1, 11,
+#endif
     sizeof(PauseMenuControls)/sizeof(ui_manager::control_tem),
     &PauseMenuControls[0],
     0
@@ -194,10 +203,9 @@ xbool dlg_pause_main::Create( s32                        UserID,
         if( !pButton )
             continue;
         pButton->SetFlag( ui_win::WF_VISIBLE, FALSE );
-        // Row 0 (controllers: swap) is for 2 players; with 3-4 players the inputs are set on the
-        // players and inputs screen.  Body rows only for the players there are.
-        const xbool bUsed = LocalCoop_IsActive() &&
-                            ( (Row == 0) ? (LocalCoop_PlayerCount() == 2) : (Row <= LocalCoop_PlayerCount()) );
+        // Row 0: "Controllers Swap" (opens the players and controllers page, any player count).
+        // Body rows only for the players there are.
+        const xbool bUsed = LocalCoop_IsActive() && ( (Row == 0) || (Row <= LocalCoop_PlayerCount()) );
         if( bUsed )
             m_pButtonCoop[Row] = pButton;
         else
@@ -218,6 +226,21 @@ xbool dlg_pause_main::Create( s32                        UserID,
         {
             pButton->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
+    }
+    {
+        ui_button* pSetup[4];
+        for( s32 i = 0; i < 4; i++ )
+        {
+            pSetup[i] = (ui_button*)FindChildByID( IDC_PAUSE_MENU_SETUP_KBM + i );
+            if( pSetup[i] && !LocalCoop_IsActive() )
+            {
+                pSetup[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+                pSetup[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
+                pSetup[i] = NULL;
+            }
+        }
+        if( LocalCoop_IsActive() )
+            m_Setup.Init( pSetup[0], pSetup[1], pSetup[2], pSetup[3] );
     }
     if( LocalCoop_IsActive() )
     {
@@ -430,6 +453,14 @@ void dlg_pause_main::Render( s32 ox, s32 oy )
     // local co-op: picture of the body selected on the P1/P2 body row
     if( g_UiMgr->IsScreenOn() )
         CoopRenderPortrait();
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    // local co-op: the players and controllers page ("Controllers Swap")
+    if( g_UiMgr->IsScreenOn() )
+    {
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Render();
+    }
+#endif
 
     // render the glow bar
     g_UiMgr->RenderGlowBar();
@@ -505,6 +536,15 @@ void dlg_pause_main::OnAccept( ui_win* pWin )
             g_AudioMgr.Play("Select_Norm");
         }
 #endif
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+        else if( m_Setup.FocusedRow() >= 0 )
+        {
+            g_AudioMgr.Play("Select_Norm");
+            const coop_setup_page::result Result = m_Setup.Accept( m_Setup.FocusedRow() );
+            if( Result != coop_setup_page::RESULT_NONE )
+                SetupShowPage( FALSE );     // Done (applied) or Back: to the co-op page
+        }
+#endif
         else if( m_pButtonCoopOpen && (pWin == (ui_win*)m_pButtonCoopOpen) )
         {
             g_AudioMgr.Play("Select_Norm");
@@ -568,7 +608,7 @@ void dlg_pause_main::CoopUpdateLabels( void )
 #ifdef A51_LOCAL_COOP
     if( m_pButtonCoop[0] )
     {
-        m_pButtonCoop[0]->SetLabel( xwstring( LocalCoop_SwapPads() ? "Controllers: swapped" : "Controllers: normal" ) );
+        m_pButtonCoop[0]->SetLabel( xwstring( "Controllers Swap" ) );
     }
     for( s32 Slot = 0; Slot < 4; Slot++ )
     {
@@ -610,8 +650,11 @@ void dlg_pause_main::CoopOnAccept( s32 Row )
 #ifdef A51_LOCAL_COOP
     if( Row == 0 )
     {
-        // Swap the two controllers between the players, live.
-        g_StateMgr.CoopSetSwapPads( !LocalCoop_SwapPads() );
+        // "Controllers Swap": the players and controllers page; Done applies it live.
+    #if !CONFIG_IS_DEMO
+        SetupShowPage( TRUE );
+        return;
+    #endif
     }
     else
     {
@@ -642,10 +685,83 @@ void dlg_pause_main::CoopOnAccept( s32 Row )
 void dlg_pause_main::OnCancel( ui_win* pWin )
 {
     (void)pWin;
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    // Back on the players and controllers page returns to the co-op page (nothing applied).
+    if( m_Setup.IsShown() )
+    {
+        g_AudioMgr.Play("Backup");
+        SetupShowPage( FALSE );
+        return;
+    }
+#endif
     // Back on the co-op page returns to the main page.
     if( m_bCoopPage )
         CoopShowPage( FALSE );
 }
+
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+//  "Controllers Swap": the players and controllers page in place of the co-op page.
+void dlg_pause_main::SetupShowPage( xbool bShow )
+{
+    if( !m_pButtonCoopBack )
+        return;
+    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
+    for( s32 i = 0; i < 6; i++ )
+    {
+        if( !pCoop[i] )
+            continue;
+        pCoop[i]->SetFlag( ui_win::WF_VISIBLE,  !bShow );
+        pCoop[i]->SetFlag( ui_win::WF_DISABLED,  bShow );
+    }
+    m_Setup.SetDialogRect( m_CurrPos );
+    m_Setup.Show( bShow, TRUE, TRUE );
+
+    ui_button* pFocus = bShow ? m_Setup.RowButton( coop_setup_page::ROW_DONE ) : m_pButtonCoop[0];
+    if( pFocus )
+    {
+        GotoControl( (ui_control*)pFocus );
+        g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
+    }
+    CoopUpdateLabels();
+}
+
+void dlg_pause_main::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
+{
+    // Players and controllers page: left/right on a controller moves that controller's icon.
+    if( m_Setup.IsShown() && ((Code == ui_navigation::Left) || (Code == ui_navigation::Right)) )
+        return;
+    ui_dialog::OnNavigate( pWin, Code, Presses, Repeats, WrapX, WrapY );
+}
+
+void dlg_pause_main::OnPointerDown( ui_win* pWin, s32 x, s32 y )
+{
+    if( (m_State == DIALOG_STATE_ACTIVE) && m_Setup.PointerDown( x, y ) )
+        return;
+    ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_pause_main::OnPointerMove( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_Setup.PointerMove( x, y ) )
+        return;
+    ui_dialog::OnPointerMove( pWin, x, y );
+}
+
+void dlg_pause_main::OnPointerUp( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_Setup.PointerUp( x, y ) )
+        return;
+    ui_dialog::OnPointerUp( pWin, x, y );
+}
+#elif defined( A51_LOCAL_COOP )
+void dlg_pause_main::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
+{
+    ui_dialog::OnNavigate( pWin, Code, Presses, Repeats, WrapX, WrapY );
+}
+void dlg_pause_main::OnPointerDown( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerDown( pWin, x, y ); }
+void dlg_pause_main::OnPointerMove( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerMove( pWin, x, y ); }
+void dlg_pause_main::OnPointerUp  ( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerUp( pWin, x, y ); }
+#endif
 
 //  Switch between the main page and the co-op page (local co-op only).
 void dlg_pause_main::CoopShowPage( xbool bCoopPage )
@@ -798,6 +914,14 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     // update the glow bar
     g_UiMgr->UpdateGlowBar(DeltaTime);
 
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    if( m_Setup.IsShown() && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Update( DeltaTime );
+    }
+#endif
+
     if( m_pButtonResume->IsFocused() )
     {
         highLight = 0;
@@ -854,6 +978,13 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
                 break;
             }
         }
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+        if( m_Setup.FocusedRow() >= 0 )
+        {
+            highLight = 11 + m_Setup.FocusedRow();
+            g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
+        }
+#endif
     }
 
     if( highLight != m_CurrHL )

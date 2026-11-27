@@ -62,6 +62,7 @@ void post_effect_mgr::Init( void )
     m_EndFadeColor.Set(0,0,0,0);
     m_FadeTimeElapsed = 0.0f;
     m_FadeTime        = 0.0f;
+    m_FadeHold        = 0.0f;
     m_bFadeAudio      = FALSE;
     m_FilmGrainStrength = kDefaultFilmGrainStrength;
     m_bBackgroundBlurEnabled = FALSE;
@@ -105,7 +106,13 @@ void post_effect_mgr::OnUpdate( f32 DeltaTime )
     }
 
     // update the screen fade
-    if( m_FadeTime > 0.0f )
+    if( m_FadeHold > 0.0f )
+    {
+        m_FadeHold -= DeltaTime;
+        if( m_FadeHold < 0.0f )
+            m_FadeHold = 0.0f;
+    }
+    else if( m_FadeTime > 0.0f )
     {
         xbool FinishedFading = FALSE;
 
@@ -279,6 +286,7 @@ void post_effect_mgr::StartPainBlur( s32 LocalPlayerIndex, f32 InitialOffset, xc
 void post_effect_mgr::StartScreenFade( xcolor FadeColor, f32 TimeToFade, xbool FadeAudio )
 {
     m_FadeTimeElapsed = 0.0f;
+    m_FadeHold        = 0.0f;
     m_FadeTime        = TimeToFade;
     m_StartFadeColor  = m_EndFadeColor;
     m_EndFadeColor    = FadeColor;
