@@ -1,0 +1,38 @@
+mode=coop4-kbm expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 2 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-kbm/script.txt for 4 players
+running under gdb
+game started, pid 3437
+machine guard: only 432 MB memory+swap and 8100 MB disk left; stopping the game
+game ended: exit code 0 after 136s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6626 lines, a51_qa_bot.log: 292 lines
+screenshots taken: 0
+coopqa shots: 0 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 1 (0 could not start), stop calls: 6
+  stream RAMIREZ_BLUSL0_45                        x1
+voices in use: max 3 (top RAMIREZ_BLUSL0_45 x1), last 1
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (292 lines)
+ FAIL        startup       the game never started a campaign level (last states: SM_START_GAME, SM_SINGLE_PLAYER_LOAD_MISSION, SM_SERVER_SYNC, SM_PLAYING_GAME)
+ PASS        n_players     4 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ FAIL        bot_drove     only 0 of 22 scheduled control changes appear in the log
+ FAIL        completed     no 'script finished' line (crash or hang?)
+ NO-EVIDENCE walk0         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ NO-EVIDENCE walk1         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ NO-EVIDENCE look1         the driven player never did it. c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg
+ NO-EVIDENCE walk2         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ NO-EVIDENCE look2         the driven player never did it. c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg
+ NO-EVIDENCE walk3         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ NO-EVIDENCE look3         the driven player never did it. c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 0.0deg
+ NO-EVIDENCE walkall       the driven player never did it. c0: P0 0cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ NO-EVIDENCE layout        view lines per view: [0, 0, 0, 0]
+ PASS        bodies        view 0: bodies drawn in 1 frames; view 1: bodies drawn in 3 frames; view 2: bodies drawn in 3 frames; view 3: bodies drawn in 6 frames
+ PASS        asserts       the game hit no assertion
+ NO-EVIDENCE revive        the down command for player 4 never ran
+ PASS        setup_page    moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (3 failed: startup,bot_drove,completed; 10 without evidence: layout,walkall,revive,walk0,walk1,look1,walk2,look2,walk3,look3)
+RESULT: FAIL
