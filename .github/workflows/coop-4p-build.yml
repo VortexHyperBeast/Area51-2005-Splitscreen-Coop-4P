@@ -374,12 +374,24 @@ jobs:
         # memory and the runner was shut down mid-game (build 4).  8 GB of swap on the temporary disk.
         run: |
           free -m
+          # Not on /mnt: the game's files are there, and 8 GB of swap left them 820 MB, which the
+          # test filled until the runner died (build 8, run 9).  The disk with the most room, keeping
+          # 5 GB of it free.
+          df -m / /mnt
           sudo swapoff -a || true
-          sudo fallocate -l 8G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=8192
-          sudo chmod 600 /mnt/swapfile
-          sudo mkswap /mnt/swapfile
-          sudo swapon /mnt/swapfile
+          FREE_ROOT=$(df -Pm / | awk 'NR==2{print $4}'); FREE_MNT=$(df -Pm /mnt | awk 'NR==2{print $4}')
+          if [ "$FREE_ROOT" -ge "$FREE_MNT" ]; then SW=/swapfile; FREE=$FREE_ROOT; else SW=/mnt/swapfile; FREE=$FREE_MNT; fi
+          MB=$(( FREE - 5120 )); [ "$MB" -gt 8192 ] && MB=8192
+          if [ "$MB" -ge 1024 ]; then
+            sudo fallocate -l ${MB}M "$SW" || sudo dd if=/dev/zero of="$SW" bs=1M count="$MB"
+            sudo chmod 600 "$SW"
+            sudo mkswap "$SW"
+            sudo swapon "$SW"
+          else
+            echo "::warning::no room for swap (${FREE} MB free)"
+          fi
           free -m
+          df -m / /mnt
 
       - name: Play the test
         run: |
