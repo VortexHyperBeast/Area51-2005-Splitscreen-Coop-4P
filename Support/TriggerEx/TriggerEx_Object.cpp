@@ -20,6 +20,9 @@
 
 #include "Objects/BaseProjectile.hpp"
 #include "Objects/Player/Player.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 #include "Characters/Character.hpp"
 #include "Dictionary/Global_Dictionary.hpp"
 #ifdef X_EDITOR
@@ -3079,8 +3082,20 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
     m_DrawError = FALSE; //reset the error draw
 
     pAction->ResetErrorRegister();
+#ifdef A51_LOCAL_COOP_QA
+    // TEST ONLY (A51_QA_TRACE): each level-script action that finishes, and the first error of
+    // each, so two runs (e.g. 3 and 4 players) can be compared step by step.
+    static const xbool s_bTrace = ( x_getenv( "A51_QA_TRACE" ) != NULL );
+    static guid        s_LastErrTrigger = 0;
+    static s32         s_LastErrIndex   = -1;
+#endif
     if (pAction->Execute( DeltaTime ))
     {
+#ifdef A51_LOCAL_COOP_QA
+        if( s_bTrace )
+            qa_bot_Log( "trace trigger %08X:%08X action %d done: %s", (u32)(GetGuid() >> 32), (u32)GetGuid(),
+                        (int)ActionIndex, pAction->GetTypeInfo() );
+#endif
         //true, iterate the index
         m_iCurrentActionIndex = ActionIndex+1;
         ASSERT( m_iCurrentActionIndex != -1 );
@@ -3091,6 +3106,15 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
         if (pAction->WasExecuteAnError())
         {
             m_DrawError = TRUE;
+#ifdef A51_LOCAL_COOP_QA
+            if( s_bTrace && ( (s_LastErrTrigger != GetGuid()) || (s_LastErrIndex != ActionIndex) ) )
+            {
+                s_LastErrTrigger = GetGuid();
+                s_LastErrIndex   = ActionIndex;
+                qa_bot_Log( "trace trigger %08X:%08X action %d ERROR: %s", (u32)(GetGuid() >> 32), (u32)GetGuid(),
+                            (int)ActionIndex, pAction->GetTypeInfo() );
+            }
+#endif
 #ifdef X_EDITOR
             if (((trigger_ex_object_desc&)GetTypeDesc()).m_bBreakOnError)
             {

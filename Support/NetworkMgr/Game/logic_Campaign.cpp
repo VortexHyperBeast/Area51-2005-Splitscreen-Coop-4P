@@ -790,6 +790,35 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "killnear" ) == 0 )
+    {
+        // Every living enemy within 30 m of a player dies (clears a room for a script trace).
+        s32 nKilled = 0;
+        for( s32 t = 0; t < object::TYPE_END_OF_LIST; t++ )
+        {
+            for( slot_id Slot = g_ObjMgr.GetFirst( (object::type)t ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+            {
+                object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+                if( !pObj || !pObj->IsKindOf( character::GetRTTI() ) ) continue;
+                character& C = character::GetSafeType( *pObj );
+                if( C.GetHealth() <= 0.0f ) continue;
+                xbool bNear = FALSE, bEnemy = FALSE;
+                for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
+                {
+                    player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[i] );
+                    if( !p ) continue;
+                    bEnemy |= C.IsEnemyFaction( C.GetFactionForGuid( p->GetGuid() ) );
+                    bNear  |= ( pObj->GetPosition() - p->GetPosition() ).LengthSquared() < 3000.0f * 3000.0f;
+                }
+                if( !bNear || !bEnemy ) continue;
+                C.KillMe();
+                nKilled++;
+            }
+        }
+        qa_bot_Log( "killnear: %d enemies killed", (int)nKilled );
+        return;
+    }
+
     if( x_strcmp( pName, "geominfo" ) == 0 )
     {
         // The owner's hazmat players look brighter than the hazmat NPCs and have no visor:

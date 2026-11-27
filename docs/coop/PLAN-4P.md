@@ -77,3 +77,36 @@ monthly minutes; `test_run` re-runs the tests on an earlier build without compil
 - Official releases: `AREA51_SplitscreenCoop_4P_v<version>_<name>`, description from
   [CHANGELOG-4P.md](CHANGELOG-4P.md) (heading `## 4P_v<version>_<name>`), kept on `milestones`
   in a folder `4P_v<version>_<name>`.
+
+## To do (owner, 2026-11-27)
+
+Owner's report, word for word:
+
+> Also I found a bug in the last stand mission at the start, after clearing the first room of
+> ennemies, I cannot proceed further, because I cannot interact with the console, nor do I see a
+> objective marker. It happens with 4 players. but it works perfectly fine with 2 players or 3
+> players.
+>
+> another thing I noticed, in the last stand, when somebody controls the turret, the turret has no
+> body only guns in front, it was most likely designed that way because game was singleplayer to
+> save assets and animations I assume, but the thing is when npc's use both turrets, the whole
+> turret is there and animated with them inside. Would it be possible to do the same for the player
+> when he is inside? Maybe not animations but atleast have the body of the turret and player inside
+> and it rotates normaly based on where the player looks. Since from other players perspective, he
+> is just floating in the air, if it cant be done now, add this whole text to the TODO list
+
+1. **The Last Stand (1050), 4 players: stuck after the first room.** Console can't be used, no
+   objective marker; fine with 2 or 3 players.  Started: a test-only script trace
+   (`A51_QA_TRACE`, "trace trigger ... action ... done/ERROR" in a51_qa_bot.log) and a bot command
+   `killnear` (kills enemies within 30 m of any player).  Next: a bot mode for 1050 with 3 and with
+   4 players that clears the room with `killnear` and logs the trace; compare the two runs to see
+   which script step does not happen with 4 players.  Things that differ with 4 players: the 4th
+   spawn spot (100 cm behind player 1), enemy health +50%, net/object limits.
+2. **Turret: show the turret body (and the gunner) to the other players.**  In the player's turret
+   the turret objects are hidden (`player::ManTurret` hides the turret and its 2 parts) and only
+   the 1st-person guns show; the others see the gunner floating.  Idea: in split screen hide the
+   turret only in the gunner's own view, show it in the others' views and turn it with the
+   gunner's look (yaw/pitch); the gunner's body sits at the anchor.
+3. Done 2026-11-27 (build 17): any of the 2-4 players can man a turret (the nearest one; it was
+   always player 1), the turret exit takes out whoever is in it, no regroup while in a turret.
+   Owner to test on The Last Stand with someone other than player 1.
