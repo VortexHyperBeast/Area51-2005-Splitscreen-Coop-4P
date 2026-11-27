@@ -1,0 +1,24 @@
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (8171 lines)
+ PASS        startup       level 1000, 4 players, samples per player [163, 163, 163, 163]
+ PASS        n_players     4 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ PASS        bot_drove     24 of 24 control changes seen, 4 pads
+ PASS        completed     script played to the end, last sample at 82500ms
+ PASS        walk0         c0: P0 1500cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ PASS        look0         c0: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg
+ PASS        walk1         c0: P0 0cm P1 1497cm P2 0cm P3 0cm; c1: P0 0cm P1 1172cm P2 0cm P3 0cm
+ PASS        look1         c0: P0 0.0deg P1 96.2deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.3deg P2 0.0deg P3 0.0deg
+ PASS        walk2         c0: P0 0cm P1 0cm P2 1395cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg
+ PASS        walk3         c0: P0 0cm P1 0cm P2 0cm P3 1472cm; c1: P0 0cm P1 0cm P2 0cm P3 1127cm
+ PASS        look3         c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.2deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.3deg
+ PASS        walkall       c0: P0 1166cm P1 1162cm P2 1191cm P3 1119cm; c1: P0 0cm P1 842cm P2 0cm P3 49cm
+ PASS        layout        4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 2498 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 479 frames; view 1: bodies drawn in 134 frames; view 2: bodies drawn in 482 frames; view 3: bodies drawn in 590 frames
+ PASS        asserts       the game hit no assertion
+ PASS        revive        player 4 of 4 went down and player 1 revived him after 5200 ms
+ PASS        setup_page    moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: PASS
