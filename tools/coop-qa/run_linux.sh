@@ -192,6 +192,17 @@ while kill -0 "$GPID" 2>/dev/null; do
       NSHOTS=$((NSHOTS + 1))
     fi
   fi
+  # Memory and disk guard: stop the game before it takes the test machine down (the machine would
+  # then publish nothing).  The numbers go into machine.txt.
+  MEMFREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
+  DISKFREE=$(df -Pm "$WORK" | awk 'NR==2{print $4}')
+  printf '%ss mem+swap free %s MB, disk free %s MB, game output %s KB, bot log %s KB\n' "$ELAPSED" "$MEMFREE" "$DISKFREE" \
+    "$(( $(stat -c %s "$WORK/game-output.txt" 2>/dev/null || echo 0) / 1024 ))" \
+    "$(( $(stat -c %s "$RUN/a51_qa_bot.log" 2>/dev/null || echo 0) / 1024 ))" >> "$WORK/machine.txt"
+  if [ "${MEMFREE:-9999}" -lt 700 ] || [ "${DISKFREE:-9999}" -lt 1500 ]; then
+    REASON="machine guard: only ${MEMFREE} MB memory+swap and ${DISKFREE} MB disk left"
+    break
+  fi
   if ! grep -q ' armed: ' "$RUN/a51_qa_bot.log" 2>/dev/null && [ "$ELAPSED" -gt "$STARTUP_SECONDS" ]; then
     REASON="startup gate: the level was not running after ${STARTUP_SECONDS}s"
     break
@@ -214,6 +225,7 @@ kill "$XPID" 2>/dev/null || true
 # Collect text only
 #------------------------------------------------------------------------------
 if [ -f "$RUN/a51_qa_bot.log" ]; then head -c 3000000 "$RUN/a51_qa_bot.log" > "$OUT/a51_qa_bot.log"; else echo "(the game wrote no a51_qa_bot.log)" > "$OUT/a51_qa_bot.log"; fi
+if [ -f "$WORK/machine.txt" ]; then { head -n 20 "$WORK/machine.txt"; echo ...; tail -n 60 "$WORK/machine.txt"; } > "$OUT/machine.txt"; fi
 if [ -f "$RUN/a51_local_coop_probe.log" ]; then tail -n 120 "$RUN/a51_local_coop_probe.log" > "$OUT/probe-tail.txt"; fi
 {
   echo "=== first 150 lines"
