@@ -1,0 +1,20 @@
+coopqa_n score: players=3 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (247 lines)
+ FAIL        startup       the game never started a campaign level (last states: SM_START_GAME, SM_SINGLE_PLAYER_LOAD_MISSION, SM_SERVER_SYNC, SM_PLAYING_GAME)
+ PASS        n_players     3 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ FAIL        bot_drove     only 0 of 16 scheduled control changes appear in the log
+ FAIL        completed     no 'script finished' line (crash or hang?)
+ NO-EVIDENCE walk0         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm; c1: P0 0cm P1 0cm P2 0cm
+ NO-EVIDENCE walk1         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm; c1: P0 0cm P1 0cm P2 0cm
+ NO-EVIDENCE look1         the driven player never did it. c0: P0 0.0deg P1 0.0deg P2 0.0deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg
+ NO-EVIDENCE walk2         the driven player never did it. c0: P0 0cm P1 0cm P2 0cm; c1: P0 0cm P1 0cm P2 0cm
+ NO-EVIDENCE look2         the driven player never did it. c0: P0 0.0deg P1 0.0deg P2 0.0deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg
+ NO-EVIDENCE walkall       the driven player never did it. c0: P0 0cm P1 0cm P2 0cm; c1: P0 0cm P1 0cm P2 0cm
+ NO-EVIDENCE layout        view lines per view: [0, 0, 0]
+ FAIL        bodies        view 0: no other player's body was ever drawn
+ PASS        asserts       the game hit no assertion
+ NO-EVIDENCE revive        the down command for player 3 never ran
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (4 failed: startup,bot_drove,completed,bodies; 8 without evidence: layout,walkall,revive,walk0,walk1,look1,walk2,look2)
