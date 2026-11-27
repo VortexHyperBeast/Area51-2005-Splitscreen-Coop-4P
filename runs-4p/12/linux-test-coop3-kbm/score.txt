@@ -1,0 +1,20 @@
+coopqa_n score: players=3 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (3858 lines)
+ PASS        startup       level 1000, 3 players, samples per player [135, 135, 135]
+ PASS        n_players     3 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ PASS        bot_drove     16 of 16 control changes seen, 3 pads
+ PASS        completed     script played to the end, last sample at 65000ms
+ PASS        walk0         c0: P0 1500cm P1 0cm P2 0cm; c1: P0 204cm P1 0cm P2 0cm
+ PASS        walk1         c0: P0 0cm P1 1405cm P2 0cm; c1: P0 0cm P1 1115cm P2 0cm
+ PASS        look1         c0: P0 0.0deg P1 96.2deg P2 0.0deg; c1: P0 0.0deg P1 96.2deg P2 0.0deg
+ PASS        walk2         c0: P0 0cm P1 0cm P2 1489cm; c1: P0 0cm P1 0cm P2 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 96.2deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg
+ PASS        walkall       c0: P0 1200cm P1 1200cm P2 1200cm; c1: P0 0cm P1 1095cm P2 0cm
+ PASS        layout        3 views [(0, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 907 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 410 frames; view 1: bodies drawn in 259 frames; view 2: bodies drawn in 508 frames
+ PASS        asserts       the game hit no assertion
+ PASS        revive        player 3 of 3 went down and player 1 revived him after 5100 ms
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: PASS
