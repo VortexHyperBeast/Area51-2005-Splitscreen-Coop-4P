@@ -596,7 +596,7 @@ void player::CoopUpdate( f32 DeltaTime )
         if( m_CoopFollowTimer <= 0.0f )
         {
             player* pLeader = (player*)g_ObjMgr.GetObjectByGuid( m_CoopFollowGuid );
-            if( pLeader && (pLeader != this) && !pLeader->IsDead() && !pLeader->IsCinemaRunning() )
+            if( pLeader && (pLeader != this) && !pLeader->IsDead() && !pLeader->IsCinemaRunning() && !m_bInTurret )
                 CoopMoveNextTo( *pLeader );
             m_CoopFollowTimer = 0.0f;
         }
@@ -639,8 +639,9 @@ void player::CoopUpdate( f32 DeltaTime )
         }
     }
 
-    // A downed player can't regroup.
-    if( m_CoopDowned )
+    // A downed player can't regroup, nor one in a turret (it would take him out of it without
+    // the turret's own exit).
+    if( m_CoopDowned || m_bInTurret )
     {
         m_CoopFallTime = 0.0f;
         return;

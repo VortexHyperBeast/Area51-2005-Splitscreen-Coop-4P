@@ -14,6 +14,9 @@
 #include "Entropy.hpp"
 #include "Obj_mgr/obj_mgr.hpp"
 #include "Objects/Player/Player.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 
 static const xcolor s_LogicColor          (200,200,0);
 
@@ -33,6 +36,21 @@ xbool action_exit_turret::Execute( f32 DeltaTime )
     (void) DeltaTime;
 
     player* pPlayerObj = SMP_UTIL_GetActivePlayer();
+#ifdef A51_LOCAL_COOP
+    // Local co-op: the player who is in a turret (any of the 2 to 4), not player 1.
+    if( LocalCoop_IsActive() )
+    {
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            player* pPlayer = (player*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( pPlayer && (pPlayer->GetLocalSlot() >= 0) && pPlayer->InTurret() )
+            {
+                pPlayerObj = pPlayer;
+                break;
+            }
+        }
+    }
+#endif
     if ( pPlayerObj )
     {
         pPlayerObj->ExitTurret();

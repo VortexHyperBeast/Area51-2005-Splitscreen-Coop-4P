@@ -15,6 +15,37 @@
 #include "Obj_mgr/obj_mgr.hpp"
 #include "Objects/Player/Player.hpp"
 #include "Objects/Turret.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+
+//  Local co-op: the level's script means the player at the turret (the one who used it), not
+//  player 1.  The scripts don't say who that was, so: the nearest player who is up and not
+//  already in a turret, to the anchor (where the gunner sits) or the turret.
+static player* CoopTurretGunner( guid AnchorGuid, guid TurretGuid )
+{
+    object* pAt = g_ObjMgr.GetObjectByGuid( AnchorGuid );
+    if( !pAt )
+        pAt = g_ObjMgr.GetObjectByGuid( TurretGuid );
+    if( !pAt )
+        return NULL;
+    const vector3 At = pAt->GetPosition();
+    player* pBest  = NULL;
+    f32     BestD2 = F32_MAX;
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        player* pPlayer = (player*)g_ObjMgr.GetObjectBySlot( Slot );
+        if( !pPlayer || (pPlayer->GetLocalSlot() < 0) || pPlayer->IsDead() || pPlayer->CoopIsDowned() || pPlayer->InTurret() )
+            continue;
+        const f32 D2 = (pPlayer->GetPosition() - At).LengthSquared();
+        if( D2 < BestD2 )
+        {
+            BestD2 = D2;
+            pBest  = pPlayer;
+        }
+    }
+    return pBest;
+}
+#endif
 
 static const xcolor s_LogicColor          (200,200,0);
 
@@ -35,6 +66,14 @@ xbool action_man_turret::Execute( f32 DeltaTime )
     (void) DeltaTime;
 
     player* pPlayerObj = SMP_UTIL_GetActivePlayer();
+#ifdef A51_LOCAL_COOP
+    if( LocalCoop_IsActive() )
+    {
+        player* pGunner = CoopTurretGunner( m_AnchorObject, m_TurretObject );
+        if( pGunner )
+            pPlayerObj = pGunner;
+    }
+#endif
     if ( pPlayerObj )
     {
         guid LeftBoundary  = NULL_GUID;
