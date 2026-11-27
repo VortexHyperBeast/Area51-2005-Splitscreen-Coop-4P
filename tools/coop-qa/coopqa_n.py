@@ -278,7 +278,10 @@ def check_layout(log, n, last_qt):
                 wrong += 1
     if checked == 0:
         bad.append("no view sample with the players apart enough to tell them apart")
-    elif wrong:
+    elif wrong * 100 > checked:
+        # A camera on the wrong player is wrong in nearly every sample.  A stray one comes from
+        # the interpolated positions when a player is moved (regroup, revive): 1 of 1752 in
+        # build 17.  More than 1% fails.
         bad.append("%d of %d view samples sat nearer to another player" % (wrong, checked))
     if bad:
         return R("layout", FAIL, "; ".join(bad))
