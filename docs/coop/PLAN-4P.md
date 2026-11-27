@@ -46,20 +46,23 @@ Shown when Splitscreen Co-op is chosen, before New Campaign / Resume / Level Sel
 
 | Part | Status | Where |
 |---|---|---|
-| Up to 4 players (limits, profiles Splitscreen P1..P4, revive the nearest downed player, regroup to player 1, mutation rights from player 1, HUD texts, spawn spots) | built (build 4); bot: 3 and 4 players PASS (own pads, walk/look per pad, layout, bodies, no asserts), 2-player co-op and single PASS | `LocalCoop.hpp`, `NetLimits.hpp`, `StateMgr.cpp`, `PlayerProperties.cpp`, `HudObject.cpp`, `logic_Campaign.cpp` |
-| Screen layouts 2 / 3 / 4 (no gaps, divider drawn inside each view) | written | `main.cpp` (`LocalCoop_ViewRect`), `HudObject.cpp` margins |
-| Keyboard and mouse as an input of their own | written | `e_Input.hpp/.cpp` (`input_SetPadDeviceOffset`), `input_sdl.cpp`, `LocalCoop.hpp` (`kbm_separate`, `input_p1..4`) |
-| Players and inputs page (count, keyboard/mouse button, drag icons, controller left/right, flashing icons) | written | `dlg_MainMenu.cpp` (Setup*) |
-| Difficulty + 25% enemy health per player beyond 2 | written | `Character.cpp`, `LocalCoop_EnemyHealthPctForPlayers` |
-| Pause menu: body rows for P1..P4 | written | `dlg_PauseMain.cpp` |
-| Bot test for 3 and 4 players | PASS on build 4 (tests-only run 6); self-test catches 9 faults for 3 and 4 players | `tools/coop-qa/coopqa_n.py`, modes `coop3`, `coop4` |
+| Up to 4 players (limits, profiles Splitscreen P1..P4, revive the nearest downed player, regroup to player 1, mutation rights from player 1, HUD texts, spawn spots) | bot PASS (build 8): 3 and 4 players, own pads, walk/look per pad, layout, bodies, revive, no asserts; 2-player co-op, swap, single and the long 2-player modes still PASS | `LocalCoop.hpp`, `NetLimits.hpp`, `StateMgr.cpp`, `PlayerProperties.cpp`, `HudObject.cpp`, `logic_Campaign.cpp` |
+| Screen layouts 2 / 3 / 4 (no gaps, divider drawn inside each view) | bot PASS (view sizes per player count) | `main.cpp` (`LocalCoop_ViewRect`), `HudObject.cpp` margins |
+| Keyboard and mouse as an input of their own | bot PASS (build 8, runs 12): 3 and 4 players with keyboard/mouse as player 1, no crosstalk to the next player (gamepad events carry the device id) | `e_Input.hpp/.cpp` (`input_SetPadDeviceOffset`), `input_sdl.cpp`, `LocalCoop.hpp` (`kbm_separate`, `input_p1..4`) |
+| Players and inputs page (count, keyboard/mouse button, drag icons, controller left/right, flashing icons) | bot PASS for the logic (self-test: moves, drop, keyboard/mouse, save, count restored); drawing and real buttons: owner | `dlg_MainMenu.cpp` (Setup*) |
+| Difficulty + 25% enemy health per player beyond 2 | bot PASS (run 9): 12 hits at 200% with 4 players on Normal | `Character.cpp`, `LocalCoop_EnemyHealthPctForPlayers` |
+| Pause menu: body rows for P1..P4 | written; owner to check | `dlg_PauseMain.cpp` |
+| Bot test for 3 and 4 players | `coop3`, `coop4`, `coop3-kbm`, `coop4-kbm`, `coop4-enemy`; self-test catches the planted faults | `tools/coop-qa/coopqa_n.py` |
 
 Not covered by the bot (owner to test): the players and inputs page (drag and drop, controller
 left/right, flashing icons, keyboard and mouse as their own player), the 3- and 4-player HUD
 look, pause menu body rows for P3/P4.
 
-Private runners: 2 CPUs, 7 GB.  The tests need 8 GB swap (added) and up to 400 screenshots
-(the pause comes later on the slower machine).  A full build costs about 250 of the 2,000
+Private runners: 2 CPUs, 7 GB, one disk of about 13 GB free.  Loading 3 or 4 views with software
+Vulkan takes about 9.5 GB, so the tests make up to 10 GB of swap and keep 1.5 GB of disk; a guard
+in `run_linux.sh` stops the game before memory or disk run out and logs both in `machine.txt`.
+Up to 400 screenshots (the pause comes later on the slower machine).  `modes` reruns chosen bot
+modes only.  A full build costs about 250 of the 2,000
 monthly minutes; `test_run` re-runs the tests on an earlier build without compiling.
 
 ## Releases on this line
