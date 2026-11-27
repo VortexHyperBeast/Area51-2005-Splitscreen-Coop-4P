@@ -376,12 +376,14 @@ jobs:
           free -m
           # Not on /mnt: the game's files are there, and 8 GB of swap left them 820 MB, which the
           # test filled until the runner died (build 8, run 9).  The disk with the most room, keeping
-          # 5 GB of it free.
+          # 1.5 GB of it free.
           df -m / /mnt
           sudo swapoff -a || true
           FREE_ROOT=$(df -Pm / | awk 'NR==2{print $4}'); FREE_MNT=$(df -Pm /mnt | awk 'NR==2{print $4}')
           if [ "$FREE_ROOT" -ge "$FREE_MNT" ]; then SW=/swapfile; FREE=$FREE_ROOT; else SW=/mnt/swapfile; FREE=$FREE_MNT; fi
-          MB=$(( FREE - 5120 )); [ "$MB" -gt 8192 ] && MB=8192
+          # Loading 3 or 4 views with software Vulkan takes about 9.5 GB (run 11); the test's own
+          # files need well under 1 GB of disk.
+          MB=$(( FREE - 1536 )); [ "$MB" -gt 10240 ] && MB=10240
           if [ "$MB" -ge 1024 ]; then
             sudo fallocate -l ${MB}M "$SW" || sudo dd if=/dev/zero of="$SW" bs=1M count="$MB"
             sudo chmod 600 "$SW"

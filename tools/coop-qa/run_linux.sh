@@ -199,7 +199,7 @@ while kill -0 "$GPID" 2>/dev/null; do
   printf '%ss mem+swap free %s MB, disk free %s MB, game output %s KB, bot log %s KB\n' "$ELAPSED" "$MEMFREE" "$DISKFREE" \
     "$(( $(stat -c %s "$WORK/game-output.txt" 2>/dev/null || echo 0) / 1024 ))" \
     "$(( $(stat -c %s "$RUN/a51_qa_bot.log" 2>/dev/null || echo 0) / 1024 ))" >> "$WORK/machine.txt"
-  if [ "${MEMFREE:-9999}" -lt 700 ] || [ "${DISKFREE:-9999}" -lt 300 ]; then
+  if [ "${MEMFREE:-9999}" -lt 300 ] || [ "${DISKFREE:-9999}" -lt 300 ]; then
     REASON="machine guard: only ${MEMFREE} MB memory+swap and ${DISKFREE} MB disk left"
     break
   fi
