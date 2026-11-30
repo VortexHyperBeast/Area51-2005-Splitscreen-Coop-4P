@@ -1,0 +1,24 @@
+mode=trace3 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/trace3/script.txt for 3 players
+running under gdb
+game started, pid 3430
+game ended: exit code 0 after 935s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6135 lines, a51_qa_bot.log: 9776 lines
+screenshots taken: 175
+coopqa shots: 175 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 52 (0 could not start), stop calls: 2601
+  stream AMB_STRM_BATTLE_FAR                      x2
+  voice  Mutant1_Vox_Evade                        x1
+  voice  Mutant1_Vox_Idle                         x5
+  voice  Mutant1_Vox_Run                          x37
+  voice  Mutant1_Vox_Walk                         x7
+voices in use: max 32 (top BULLETFLYBY x11), last 5
+coopqa_n score: players=3 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (9776 lines)
+ PASS        startup    level 1050, 3 players, samples per player [365, 365, 365]
+ FAIL        n_players  player 1: guids ['00000003', '00000256']
+ PASS        asserts    the game hit no assertion
+ INFO        trace      66 script actions done, 0 errors, 490 enemies killed  (info)
+RESULT: FAIL (1 failed: n_players; 0 without evidence: -)
+RESULT: FAIL
