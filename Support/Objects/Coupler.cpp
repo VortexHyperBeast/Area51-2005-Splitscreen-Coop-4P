@@ -1238,8 +1238,8 @@ void coupler::CoopDescribe( guid G, char* pBuf, s32 Size )
     const bbox    B = pObj->GetBBox();
     const vector3 S = B.Max - B.Min;
     const char*   pGeom = pObj->GetGeomName();
-    const guid    Cpl = FindCouplerOf( G );
-    const guid    Par = FindParentOf( G );
+    guid          Cpl = FindCouplerOf( G );
+    guid          Par = FindParentOf( G );
     object*       pPar = g_ObjMgr.GetObjectByGuid( Par );
     char Line[512];
     x_sprintf( Line, "%08X %.40s geom=%.60s pos=(%.0f %.0f %.0f) pitch=%.0f yaw=%.0f roll=%.0f size=(%.0f %.0f %.0f) coupler=%08X moved_by=%08X(%.40s)",
