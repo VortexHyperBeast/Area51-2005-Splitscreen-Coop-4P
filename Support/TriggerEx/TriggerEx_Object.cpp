@@ -33,22 +33,24 @@
 static void CoopScriptTrace( guid Trigger, s32 ActionIndex, const char* pWhat, const char* pInfo )
 {
     static s32     s_On   = -1;
-    static X_FILE* s_pLog = NULL;
+    static FILE*   s_pLog = NULL;
     if( s_On < 0 )
     {
         s_On = ( LocalCoop_ConfigF32( "script_trace", "A51_COOP_SCRIPT_TRACE", 0.0f ) != 0.0f ) ? 1 : 0;
         if( s_On )
         {
-            s_pLog = x_fopen( "a51_script_trace.log", "at" );
+            // plain stdio, like a51_coop.cfg: the engine's x_fopen goes through the game's
+            // data file system and does not create a file next to the game (owner 2026-11-30)
+            s_pLog = fopen( "a51_script_trace.log", "a" );
             if( s_pLog )
-                x_fprintf( s_pLog, "---- script trace start ----\n" );
+                fprintf( s_pLog, "---- script trace start ----\n" );
         }
     }
     if( !s_On || !s_pLog )
         return;
-    x_fprintf( s_pLog, "t=%.1f players=%d trigger %08X:%08X action %d %s: %s\n", (f32)x_GetTimeSec(),
+    fprintf( s_pLog, "t=%.1f players=%d trigger %08X:%08X action %d %s: %s\n", (f32)x_GetTimeSec(),
                (int)LocalCoop_PlayerCount(), (u32)(Trigger >> 32), (u32)Trigger, (int)ActionIndex, pWhat, pInfo ? pInfo : "" );
-    x_fflush( s_pLog );
+    fflush( s_pLog );
 }
 #endif
 #include "Characters/Character.hpp"
