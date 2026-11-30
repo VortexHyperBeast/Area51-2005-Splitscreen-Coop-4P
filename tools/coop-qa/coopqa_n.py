@@ -98,7 +98,7 @@ def make_enemy_script(n):
     return "\n".join(lines) + "\n"
 
 
-TRACE_KILL_MS = list(range(2000, 150000, 4000))   # killnear every 4 s for 2.5 minutes
+TRACE_KILL_MS = list(range(500, 180000, 2000))    # killnear every 2 s from the start, 3 minutes (run 20: the first room downed player 1 before 17 s)
 
 
 def make_trace_script(n):

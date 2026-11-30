@@ -838,7 +838,7 @@ void logic_campaign::QaCommand( const char* pName )
 
     if( x_strcmp( pName, "killnear" ) == 0 )
     {
-        // Every living enemy within 30 m of a player dies (clears a room for a script trace).
+        // Every living enemy within 60 m of a player dies (clears a room for a script trace).
         s32 nKilled = 0;
         for( s32 t = 0; t < object::TYPE_END_OF_LIST; t++ )
         {
@@ -854,7 +854,7 @@ void logic_campaign::QaCommand( const char* pName )
                     player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[i] );
                     if( !p ) continue;
                     bEnemy |= C.IsEnemyFaction( C.GetFactionForGuid( p->GetGuid() ) );
-                    bNear  |= ( pObj->GetPosition() - p->GetPosition() ).LengthSquared() < 3000.0f * 3000.0f;
+                    bNear  |= ( pObj->GetPosition() - p->GetPosition() ).LengthSquared() < 6000.0f * 6000.0f;
                 }
                 if( !bNear || !bEnemy ) continue;
                 C.KillMe();
