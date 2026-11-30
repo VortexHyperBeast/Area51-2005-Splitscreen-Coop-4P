@@ -17,6 +17,9 @@
 #include "Objects/JumpingBeanProjectile.hpp"
 #include "Objects/WeaponMutation.hpp"
 #include "GameLib/DebugCheats.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 //=========================================================================
 //  IMPLEMENTATION
@@ -1099,6 +1102,51 @@ void player::UpdateArmsAnimation( new_weapon* pWeapon, f32 DeltaTime )
             }
         }
     }
+
+#ifdef A51_LOCAL_COOP_QA
+    // TEST ONLY: during a reload the 1st-person arms and the gun must play the matching reload
+    // animations, frame for frame (owner 2026-11-30: sometimes the left hand does not move while
+    // the gun reloads).  The first mismatch of each reload is logged as "reload desync".
+    {
+        static s32   s_LastState[4] = { -1, -1, -1, -1 };
+        static xbool s_Logged[4]    = { FALSE, FALSE, FALSE, FALSE };
+        const  s32   Slot = GetLocalSlot();
+        if( (Slot >= 0) && (Slot < 4) )
+        {
+            const xbool bReload = (m_CurrentAnimState == ANIM_STATE_RELOAD);
+            if( bReload && (s_LastState[Slot] != ANIM_STATE_RELOAD) )
+            {
+                s_Logged[Slot] = FALSE;
+                qa_bot_Log( "reload start slot=%d item=%d", (int)Slot, (int)m_CurrentWeaponItem );
+            }
+            if( bReload && !s_Logged[Slot] && pWeapon )
+            {
+                const s32     WeaponIndex = inventory2::ItemToWeaponIndex( m_CurrentWeaponItem );
+                state_anims&  State       = m_Anim[WeaponIndex][ANIM_STATE_RELOAD];
+                const s32     i           = m_CurrentAnimStateIndex;
+                char_anim_player& Gun     = pWeapon->GetCurrentAnimPlayer();
+                if( (i >= 0) && (i < State.nPlayerAnims) && (i < State.nWeaponAnims) )
+                {
+                    const s32 ArmsAnim = m_AnimPlayer.GetAnimIndex();
+                    const s32 GunAnim  = Gun.GetAnimIndex();
+                    const f32 ArmsF    = m_AnimPlayer.GetFrame();
+                    const f32 GunF     = Gun.GetFrame();
+                    const xbool bSameLength = (m_AnimPlayer.GetNFrames() == Gun.GetNFrames());
+                    if( (ArmsAnim != State.PlayerAnim[i]) || (GunAnim != State.WeaponAnim[i]) ||
+                        (bSameLength && (x_abs( ArmsF - GunF ) > 3.0f)) )
+                    {
+                        s_Logged[Slot] = TRUE;
+                        qa_bot_Log( "reload desync slot=%d item=%d arms=%d/%d gun=%d/%d frame=%.1f/%.1f of %d/%d render=%d",
+                                    (int)Slot, (int)m_CurrentWeaponItem, (int)ArmsAnim, (int)State.PlayerAnim[i],
+                                    (int)GunAnim, (int)State.WeaponAnim[i], ArmsF, GunF,
+                                    (int)m_AnimPlayer.GetNFrames(), (int)Gun.GetNFrames(), (int)pWeapon->GetRenderState() );
+                    }
+                }
+            }
+            s_LastState[Slot] = m_CurrentAnimState;
+        }
+    }
+#endif
 
     OnAnimEvents();
 

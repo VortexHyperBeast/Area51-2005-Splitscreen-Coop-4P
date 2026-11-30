@@ -790,6 +790,52 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    // Reload test (owner 2026-11-30, left hand frozen during reloads): every player gets the
+    // rifle (two, for the dual rifles), shotgun and pistol; "reloadall" empties each player's
+    // clip and starts the reload; "nextgun" goes to the next of the four.
+    if( (x_strcmp( pName, "guns" ) == 0) || (x_strcmp( pName, "reloadall" ) == 0) || (x_strcmp( pName, "nextgun" ) == 0) )
+    {
+        static const inven_item s_Guns[4] = { INVEN_WEAPON_SMP, INVEN_WEAPON_DUAL_SMP, INVEN_WEAPON_SHOTGUN, INVEN_WEAPON_DESERT_EAGLE };
+        static s32 s_Gun = 0;
+        if( x_strcmp( pName, "nextgun" ) == 0 )
+            s_Gun = (s_Gun + 1) % 4;
+        s32 nDone = 0;
+        for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
+        {
+            player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[i] );
+            if( !p || p->IsDead() )
+                continue;
+            if( x_strcmp( pName, "reloadall" ) == 0 )
+            {
+                new_weapon* pWeapon = p->GetCurrentWeaponPtr();
+                if( !pWeapon )
+                    continue;
+                pWeapon->FillAmmo();
+                pWeapon->ClearClipAmmo( new_weapon::AMMO_PRIMARY );
+                if( pWeapon->CanReload( new_weapon::AMMO_PRIMARY ) )
+                {
+                    p->QaStartReload();
+                    nDone++;
+                }
+                continue;
+            }
+            if( x_strcmp( pName, "guns" ) == 0 )
+            {
+                inventory2& Inv = p->GetInventory2();
+                if( Inv.GetAmount( INVEN_WEAPON_SMP ) < 2.0f )
+                    Inv.AddAmount( INVEN_WEAPON_SMP, 2.0f - Inv.GetAmount( INVEN_WEAPON_SMP ) );
+                if( Inv.GetAmount( INVEN_WEAPON_DUAL_SMP ) < 1.0f )      Inv.AddAmount( INVEN_WEAPON_DUAL_SMP, 1.0f );
+                if( Inv.GetAmount( INVEN_WEAPON_SHOTGUN ) < 1.0f )       Inv.AddAmount( INVEN_WEAPON_SHOTGUN, 1.0f );
+                if( Inv.GetAmount( INVEN_WEAPON_DESERT_EAGLE ) < 1.0f )  Inv.AddAmount( INVEN_WEAPON_DESERT_EAGLE, 1.0f );
+                s_Gun = 0;
+            }
+            p->SetNextWeapon2( s_Guns[s_Gun], TRUE );
+            nDone++;
+        }
+        qa_bot_Log( "%s: %d players, gun %d", pName, (int)nDone, (int)s_Gun );
+        return;
+    }
+
     if( x_strcmp( pName, "killnear" ) == 0 )
     {
         // Every living enemy within 30 m of a player dies (clears a room for a script trace).

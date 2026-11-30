@@ -124,6 +124,47 @@ def score_trace(log, n):
     return res, req
 
 
+def make_reload_script(n):
+    """--reload: every player gets the rifle (and a 2nd for the dual rifles), shotgun and pistol;
+    all empty their clip and reload every 3 s, the next gun every 15 s (rifle, dual rifles,
+    shotgun, pistol, twice round); half the time everyone walks forward and back.  The game logs
+    "reload desync" when the 1st-person arms and the gun don't play the same reload frame for
+    frame (owner 2026-11-30: left hand frozen during reloads)."""
+    lines = ["# coopqa_n script players=%d reload=1 settle=%d" % (n, SETTLE_MS)]
+    lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
+    t0 = SETTLE_MS + 1000
+    lines.append("cmd %d guns" % t0)
+    t = t0 + 4000
+    for gun in range(8):
+        if gun:
+            lines.append("cmd %d nextgun" % t)
+            t += 3000
+        for k in range(4):
+            lines.append("cmd %d reloadall" % t)
+            if (gun + k) % 2:
+                for pad in range(n):        # walk forward then back while this reload plays
+                    lines.append("%d %d %d ly %d" % (t, t + 1200, pad, 60))
+                    lines.append("%d %d %d ly %d" % (t + 1300, t + 2500, pad, -60))
+            t += 3000
+    lines.append("quit %d" % (t + 3000))
+    return "\n".join(lines) + "\n"
+
+
+def score_reload(log, n):
+    res = [check_startup(log, n), check_players(log, n), Q.check_asserts(log, required=True)]
+    req = ["startup", "n_players", "asserts", "reload_sync"]
+    text = "\n".join(getattr(log, "raw", []) or [])
+    starts = len(re.findall(r"reload start slot=", text))
+    bad = re.findall(r"reload desync .*", text)
+    if starts == 0:
+        res.append(R("reload_sync", NOEV, "no reload started"))
+    elif bad:
+        res.append(R("reload_sync", FAIL, "%d of %d reloads out of sync; first: %s" % (len(bad), starts, bad[0][:160])))
+    else:
+        res.append(R("reload_sync", PASS, "%d reloads, arms and gun in sync" % starts))
+    return res, req
+
+
 def score_enemy(log, n):
     res = [check_startup(log, n), check_players(log, n), check_pads(log, n),
            Q.check_asserts(log, required=True), check_enemy_health(log, n)]
@@ -648,6 +689,7 @@ def main(argv=None):
     g.add_argument("--kbm", action="store_true")
     g.add_argument("--enemy", action="store_true")
     g.add_argument("--trace", action="store_true")
+    g.add_argument("--reload", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[3, 4])
@@ -655,11 +697,13 @@ def main(argv=None):
     s.add_argument("--kbm", action="store_true")
     s.add_argument("--enemy", action="store_true")
     s.add_argument("--trace", action="store_true")
+    s.add_argument("--reload", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_trace_script(a.players) if a.trace else
+            f.write(make_reload_script(a.players) if a.reload else
+                    make_trace_script(a.players) if a.trace else
                     make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
         return 0
@@ -672,7 +716,8 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = (score_trace(log, a.players) if a.trace else
+        res, req = (score_reload(log, a.players) if a.reload else
+                    score_trace(log, a.players) if a.trace else
                     score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm))
         ok, failed, noev = Q.verdict(res, req)
         print("coopqa_n score: players=%d log=%s (%d lines)" % (a.players, a.log, log.lines))

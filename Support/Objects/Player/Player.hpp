@@ -513,6 +513,9 @@ public:
     virtual void            OnExitFreeCam       ( vector3& NewPos );
             s32             GetActivePlayerPad  ( void ) { return m_ActivePlayerPad; }
             s32             GetLocalSlot        ( void ) const { return m_LocalSlot; }
+#ifdef A51_LOCAL_COOP_QA
+            void            QaStartReload       ( void ) { SetAnimState( ANIM_STATE_RELOAD ); }   // test only
+#endif
             const PlayerInputState& GetInputState( void ) const { return m_Input.GetState(); }
             void            SetLocalSlot        ( s32 Slot) { m_LocalSlot = Slot; }
     virtual xbool           Jump                ( void );
