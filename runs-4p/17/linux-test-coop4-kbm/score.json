@@ -1,9 +1,7 @@
 {
  "players": 4,
- "ok": false,
- "failed": [
-  "layout"
- ],
+ "ok": true,
+ "failed": [],
  "no_evidence": [],
  "results": [
   {
@@ -39,17 +37,17 @@
   {
    "name": "completed",
    "status": "PASS",
-   "detail": "script played to the end, last sample at 77000ms"
+   "detail": "script played to the end, last sample at 77200ms"
   },
   {
    "name": "walk0",
    "status": "PASS",
-   "detail": "c0: P0 1500cm P1 0cm P2 0cm P3 0cm; c1: P0 140cm P1 0cm P2 0cm P3 0cm"
+   "detail": "c0: P0 1500cm P1 0cm P2 0cm P3 0cm; c1: P0 156cm P1 0cm P2 0cm P3 0cm"
   },
   {
    "name": "walk1",
    "status": "PASS",
-   "detail": "c0: P0 0cm P1 1497cm P2 0cm P3 0cm; c1: P0 0cm P1 1172cm P2 0cm P3 0cm"
+   "detail": "c0: P0 0cm P1 1496cm P2 0cm P3 0cm; c1: P0 0cm P1 1171cm P2 0cm P3 0cm"
   },
   {
    "name": "look1",
@@ -59,7 +57,7 @@
   {
    "name": "walk2",
    "status": "PASS",
-   "detail": "c0: P0 0cm P1 0cm P2 1388cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm"
+   "detail": "c0: P0 0cm P1 0cm P2 1320cm P3 0cm; c1: P0 0cm P1 0cm P2 208cm P3 0cm"
   },
   {
    "name": "look2",
@@ -69,7 +67,7 @@
   {
    "name": "walk3",
    "status": "PASS",
-   "detail": "c0: P0 0cm P1 0cm P2 0cm P3 1476cm; c1: P0 0cm P1 0cm P2 0cm P3 1117cm"
+   "detail": "c0: P0 0cm P1 0cm P2 0cm P3 1478cm; c1: P0 0cm P1 0cm P2 0cm P3 1105cm"
   },
   {
    "name": "look3",
@@ -79,17 +77,17 @@
   {
    "name": "walkall",
    "status": "PASS",
-   "detail": "c0: P0 1166cm P1 1163cm P2 1185cm P3 1014cm; c1: P0 1123cm P1 1079cm P2 0cm P3 1144cm"
+   "detail": "c0: P0 1162cm P1 1163cm P2 521cm P3 996cm; c1: P0 1123cm P1 971cm P2 0cm P3 1149cm"
   },
   {
    "name": "layout",
-   "status": "FAIL",
-   "detail": "1 of 1752 view samples sat nearer to another player"
+   "status": "PASS",
+   "detail": "4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 1278 eye samples on their own player"
   },
   {
    "name": "bodies",
    "status": "PASS",
-   "detail": "view 0: bodies drawn in 701 frames; view 1: bodies drawn in 171 frames; view 2: bodies drawn in 413 frames; view 3: bodies drawn in 804 frames"
+   "detail": "view 0: bodies drawn in 701 frames; view 1: bodies drawn in 173 frames; view 2: bodies drawn in 615 frames; view 3: bodies drawn in 786 frames"
   },
   {
    "name": "asserts",
