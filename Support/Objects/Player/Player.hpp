@@ -816,6 +816,7 @@ public:
     virtual xbool               InTurret                    ( void ) { return m_bInTurret; }
 #ifdef A51_LOCAL_COOP
             void                CoopTurretPartsManned       ( xbool bManned );  // local co-op: the turret's body and arm for the partners
+    virtual void                OnRenderWeapon              ( void );           // local co-op: no gun in the hands while seated in a turret
 #endif
     //------------------------------------------------------------------------------
     // Name checking routines.
@@ -1219,7 +1220,8 @@ protected:
     f32                     m_fCrouchChangeRate;
     xbool                   m_bInTurret;
 #ifdef A51_LOCAL_COOP
-    u32                     m_CoopTurretPartBits[2];    // collision bits of the turret's 2 extra parts while manned
+    u32                     m_CoopTurretPartBits[3];    // collision bits of the turret's 2 extra parts and the turret while manned
+    xbool                   m_bCoopSeated;              // manning a turret seated in its pod, as an NPC does
 #endif
 
     char*                   m_pPlayerTitle;                 // The title of the player such (Stage 5)

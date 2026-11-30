@@ -658,16 +658,42 @@ void player::ManTurret( guid TurretGuid,
             pTurret->SetCoopGunner( GetGuid() );
     #endif
     }
-    // (Local co-op: tried keeping these 2 parts for the partners, build 30.  They are the turret's
-    // parked copy, not on the manned turret, so the partners saw a second turret on the ground:
-    // moved away as in single player.  CoopTurretPartsManned kept for a later attempt.)
-    HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
-    HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
+    // Local co-op: the player sits in the turret's pod, at the seat an NPC gunner is coupled to
+    // (the turret's controller), instead of at the anchor in the air; the pod, its glass (part 2)
+    // and the arm that carries it (part 3) stay in place for the partners, as when an NPC mans it
+    // (owner 2026-11-30, The Last Stand).  Single player, or no seat: moved away as before.
+    vector3 CoopSeat( 0.0f, 0.0f, 0.0f );
+    (void)CoopSeat;
+#ifdef A51_LOCAL_COOP
+    m_bCoopSeated = FALSE;
+    if( LocalCoop_IsActive() && pTurret )
+    {
+        object* pSeat = g_ObjMgr.GetObjectByGuid( pTurret->GetController() );
+        if( pSeat )
+        {
+            CoopSeat      = pSeat->GetPosition();
+            m_bCoopSeated = TRUE;
+            LocalCoop_Probe( "turret: player %d seated in the pod at (%.0f %.0f %.0f)", (int)m_LocalSlot,
+                             CoopSeat.GetX(), CoopSeat.GetY(), CoopSeat.GetZ() );
+        }
+    }
+    if( m_bCoopSeated )
+        CoopTurretPartsManned( TRUE );
+    else
+#endif
+    {
+        HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
+        HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
+    }
 
     object* pAnchor = g_ObjMgr.GetObjectByGuid( AnchorGuid );
     if ( pAnchor )
     {
         m_Turret.AnchorL2W = pAnchor->GetL2W();
+#ifdef A51_LOCAL_COOP
+        if( m_bCoopSeated )
+            m_Turret.AnchorL2W.SetTranslation( CoopSeat );  // the aim limits are seen from here
+#endif
         const radian3 Rotation( m_Turret.AnchorL2W.GetRotation() );
         Teleport( m_Turret.AnchorL2W.GetTranslation(),
                   Rotation.Pitch,
@@ -723,8 +749,18 @@ void player::ExitTurret( void )
             pTurret->Unhide();
             pTurret->SetCoopGunner( 0 );
         }
-        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
-        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
+#ifdef A51_LOCAL_COOP
+        if( m_bCoopSeated )
+        {
+            CoopTurretPartsManned( FALSE );
+            m_bCoopSeated = FALSE;
+        }
+        else
+#endif
+        {
+            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
+            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
+        }
 
     }
 }
@@ -917,17 +953,18 @@ static void UnhideObject( object* pObj )
 //=========================================================================
 
 #ifdef A51_LOCAL_COOP
-//  Local co-op: the turret's 2 extra parts (its body and arm) stay in place and are only skipped
-//  in the gunner's own view, so the partners see the turret as when an NPC mans it (owner
-//  2026-11-30).  Their collision is off while manned, as when single player moves them away.
+//  Local co-op: the turret, its glass and its arm stay in place and are only skipped in the
+//  gunner's own view, so the partners see the turret as when an NPC mans it (owner 2026-11-30).
+//  Their collision is off while manned (the gunner sits inside them and shoots out of them),
+//  as when single player moves them away.
 static const u32 s_CoopPartCollisionBits = object::ATTR_COLLIDABLE | object::ATTR_BLOCKS_PLAYER |
     object::ATTR_BLOCKS_CHARACTER | object::ATTR_BLOCKS_RAGDOLL | object::ATTR_BLOCKS_SMALL_PROJECTILES |
     object::ATTR_BLOCKS_LARGE_PROJECTILES | object::ATTR_BLOCKS_CHARACTER_LOS;
 
 void player::CoopTurretPartsManned( xbool bManned )
 {
-    const guid Parts[2] = { m_Turret.Turret2Guid, m_Turret.Turret3Guid };
-    for( s32 i = 0; i < 2; i++ )
+    const guid Parts[3] = { m_Turret.Turret2Guid, m_Turret.Turret3Guid, m_Turret.TurretGuid };
+    for( s32 i = 0; i < 3; i++ )
     {
         object* pPart = g_ObjMgr.GetObjectByGuid( Parts[i] );
         if( !pPart )
@@ -944,6 +981,14 @@ void player::CoopTurretPartsManned( xbool bManned )
             g_ObjMgr.CoopSetViewHidden( Parts[i], -1 );
         }
     }
+}
+
+void player::OnRenderWeapon( void )
+{
+    // seated in a turret's pod: the pod's guns are seen, not the turret weapon in the hands
+    if( m_bInTurret && m_bCoopSeated )
+        return;
+    actor::OnRenderWeapon();
 }
 #endif
 

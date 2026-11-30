@@ -109,7 +109,8 @@ def make_trace_script(n):
     lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
     # from the level start, not after the settle time: the first room downed player 1 at 9 s (run 22)
     # killnear, and the turrets and what carries them (The Last Stand); the script runs in time order
-    cmds = [(ms, "killnear") for ms in TRACE_KILL_MS] + [(ms, "turretdump") for ms in (3100, 60100, 150100)]
+    cmds = [(ms, "killnear") for ms in TRACE_KILL_MS] + [(ms, "turretdump") for ms in (3100, 60100, 150100)] \
+        + [(20300, "manturret"), (50300, "turretdump"), (70300, "leaveturret")]
     for ms, c in sorted(cmds):
         lines.append("cmd %d %s" % (ms, c))
     lines.append("quit %d" % (TRACE_KILL_MS[-1] + 20000))

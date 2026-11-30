@@ -909,6 +909,49 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( ( x_strcmp( pName, "manturret" ) == 0 ) || ( x_strcmp( pName, "leaveturret" ) == 0 ) )
+    {
+        // player 2 mans the first turret of the level (or leaves it), as the turret trigger does
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[ ( LocalCoop_PlayerCount() > 1 ) ? 1 : 0 ] );
+        if( !p ) { qa_bot_Log( "%s: no player", pName ); return; }
+        if( x_strcmp( pName, "leaveturret" ) == 0 )
+        {
+            p->ExitTurret();
+            const vector3 P = p->GetPosition();
+            qa_bot_Log( "leaveturret: in turret=%d at (%.0f %.0f %.0f)", (int)p->InTurret(), P.GetX(), P.GetY(), P.GetZ() );
+            return;
+        }
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TRIGGER_EX ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pObj || !pObj->IsKindOf( trigger_ex_object::GetRTTI() ) ) continue;
+            trigger_ex_object& T = trigger_ex_object::GetSafeType( *pObj );
+            for( s32 a = 0; a < T.GetActionCount(); a++ )
+            {
+                actions_ex_base* pA = T.GetAction( a );
+                if( !pA || ( pA->GetType() != action_man_turret::GetTypeStatic() ) ) continue;
+                guid G[4], B[4];
+                for( s32 k = 0; k < 4; k++ ) B[k] = guid( 0 );
+                ((action_man_turret*)pA)->CoopGetGuids( G[0], G[1], G[2], G[3] );
+                object* pT = g_ObjMgr.GetObjectByGuid( G[0] );
+                if( pT && pT->IsKindOf( turret::GetRTTI() ) )
+                    turret::GetSafeType( *pT ).GetMannedBoundaryGuids( B[0], B[1], B[2], B[3] );
+                p->ManTurret( G[0], G[1], G[2], G[3], B[0], B[1], B[2], B[3] );
+                const vector3 P = p->GetPosition();
+                qa_bot_Log( "manturret: in turret=%d at (%.0f %.0f %.0f)", (int)p->InTurret(), P.GetX(), P.GetY(), P.GetZ() );
+                char D[512];
+                for( s32 k = 0; k < 3; k++ )
+                {
+                    coupler::CoopDescribe( G[k], D, sizeof(D) );
+                    qa_bot_Log( "manturret:   %s", D );
+                }
+                return;
+            }
+        }
+        qa_bot_Log( "manturret: no turret in this level" );
+        return;
+    }
+
     if( x_strcmp( pName, "killnear" ) == 0 )
     {
         // Every living enemy within 60 m of a player dies (clears a room for a script trace).
