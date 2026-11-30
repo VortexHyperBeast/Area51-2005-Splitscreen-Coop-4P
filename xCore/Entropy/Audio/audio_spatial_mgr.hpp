@@ -19,7 +19,7 @@
 //==============================================================================
 
 #define PAN_TABLE_ENTRIES (360)
-#define MAX_EARS          (4)
+#define MAX_EARS          (8)       // 4P co-op: one per player (4) plus picture-in-picture screens (was 4: The Last Stand stalled with 4 players)
 
 //==============================================================================
 //  TYPES

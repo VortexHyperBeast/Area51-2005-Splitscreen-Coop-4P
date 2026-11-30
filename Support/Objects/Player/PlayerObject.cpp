@@ -666,7 +666,7 @@ void player::OnInit( void )
 
     m_bInTurret     = FALSE;
 #ifdef A51_LOCAL_COOP
-    m_bCoopTurretPartsUp = FALSE;
+    m_CoopTurretPartBits[0] = m_CoopTurretPartBits[1] = 0;
 #endif
 
     // load all the Lore Object guids for us

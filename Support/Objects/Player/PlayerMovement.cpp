@@ -640,8 +640,15 @@ void player::ManTurret( guid TurretGuid,
             pTurret->SetCoopGunner( GetGuid() );
     #endif
     }
-    HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
-    HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
+#ifdef A51_LOCAL_COOP
+    if( LocalCoop_IsActive() )
+        CoopTurretPartsManned( TRUE );
+    else
+#endif
+    {
+        HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
+        HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
+    }
 
     object* pAnchor = g_ObjMgr.GetObjectByGuid( AnchorGuid );
     if ( pAnchor )
@@ -694,8 +701,15 @@ void player::ExitTurret( void )
             pTurret->Unhide();
             pTurret->SetCoopGunner( 0 );
         }
-        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
-        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
+#ifdef A51_LOCAL_COOP
+        if( LocalCoop_IsActive() )
+            CoopTurretPartsManned( FALSE );
+        else
+#endif
+        {
+            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
+            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
+        }
 
     }
 }
@@ -888,28 +902,33 @@ static void UnhideObject( object* pObj )
 //=========================================================================
 
 #ifdef A51_LOCAL_COOP
-//  Split screen: the 2 extra turret parts (arm and cage) are moved away while a player mans the
-//  turret, as in single player.  For the partners' views they are put back while that view is
-//  drawn (main.cpp), and away again before the game logic.
-void player::CoopTurretPartsShown( xbool bShow )
+//  Local co-op: the turret's 2 extra parts (its body and arm) stay in place and are only skipped
+//  in the gunner's own view, so the partners see the turret as when an NPC mans it (owner
+//  2026-11-30).  Their collision is off while manned, as when single player moves them away.
+static const u32 s_CoopPartCollisionBits = object::ATTR_COLLIDABLE | object::ATTR_BLOCKS_PLAYER |
+    object::ATTR_BLOCKS_CHARACTER | object::ATTR_BLOCKS_RAGDOLL | object::ATTR_BLOCKS_SMALL_PROJECTILES |
+    object::ATTR_BLOCKS_LARGE_PROJECTILES | object::ATTR_BLOCKS_CHARACTER_LOS;
+
+void player::CoopTurretPartsManned( xbool bManned )
 {
-    if( !m_bInTurret )
-        bShow = FALSE;
-    if( bShow == m_bCoopTurretPartsUp )
-        return;
-    object* pPart2 = g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid );
-    object* pPart3 = g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid );
-    if( bShow )
+    const guid Parts[2] = { m_Turret.Turret2Guid, m_Turret.Turret3Guid };
+    for( s32 i = 0; i < 2; i++ )
     {
-        UnhideObject( pPart2 );
-        UnhideObject( pPart3 );
+        object* pPart = g_ObjMgr.GetObjectByGuid( Parts[i] );
+        if( !pPart )
+            continue;
+        if( bManned )
+        {
+            m_CoopTurretPartBits[i] = pPart->GetAttrBits() & s_CoopPartCollisionBits;
+            pPart->SetAttrBits( pPart->GetAttrBits() & ~s_CoopPartCollisionBits );
+            g_ObjMgr.CoopSetViewHidden( Parts[i], m_LocalSlot );
+        }
+        else
+        {
+            pPart->SetAttrBits( pPart->GetAttrBits() | m_CoopTurretPartBits[i] );
+            g_ObjMgr.CoopSetViewHidden( Parts[i], -1 );
+        }
     }
-    else
-    {
-        HideObject( pPart2 );
-        HideObject( pPart3 );
-    }
-    m_bCoopTurretPartsUp = bShow;
 }
 #endif
 

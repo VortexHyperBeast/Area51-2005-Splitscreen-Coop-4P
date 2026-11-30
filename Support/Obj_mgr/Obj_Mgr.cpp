@@ -2163,6 +2163,10 @@ void obj_mgr::RenderNormalObjects( void )
                     BREAK;
 #endif
 
+#ifdef A51_LOCAL_COOP
+                if( CoopIsViewHidden( pObject->GetGuid() ) )
+                    continue;
+#endif
                 pObject->OnRender();
             }
         
@@ -2328,6 +2332,9 @@ void obj_mgr::RenderSpecialObjects( void )
                 if( g_SpecialRenderObj[i].pObject->IsHidden() == FALSE )
     #endif
                 {
+#ifdef A51_LOCAL_COOP
+                    if( !CoopIsViewHidden( g_SpecialRenderObj[i].pObject->GetGuid() ) )
+#endif
                     g_SpecialRenderObj[i].pObject->OnRenderTransparent();
                 }
             }
@@ -3011,3 +3018,45 @@ void obj_mgr::DumpStatsToFile( const char* pFileName )
     }
 }
 #endif // !defined( X_RETAIL )
+
+//=========================================================================
+
+#ifdef A51_LOCAL_COOP
+namespace
+{
+    struct coop_view_hidden { guid Object; s32 LocalSlot; };
+    coop_view_hidden s_CoopViewHidden[16];
+    s32              s_nCoopViewHidden = 0;
+}
+
+void obj_mgr::CoopSetViewHidden( guid ObjectGuid, s32 LocalSlot )
+{
+    if( ObjectGuid == 0 )
+        return;
+    for( s32 i = 0; i < s_nCoopViewHidden; i++ )
+    {
+        if( s_CoopViewHidden[i].Object == ObjectGuid )
+        {
+            if( LocalSlot < 0 )
+                s_CoopViewHidden[i] = s_CoopViewHidden[--s_nCoopViewHidden];
+            else
+                s_CoopViewHidden[i].LocalSlot = LocalSlot;
+            return;
+        }
+    }
+    if( (LocalSlot >= 0) && (s_nCoopViewHidden < 16) )
+    {
+        s_CoopViewHidden[s_nCoopViewHidden].Object    = ObjectGuid;
+        s_CoopViewHidden[s_nCoopViewHidden].LocalSlot = LocalSlot;
+        s_nCoopViewHidden++;
+    }
+}
+
+xbool obj_mgr::CoopIsViewHidden( guid ObjectGuid )
+{
+    for( s32 i = 0; i < s_nCoopViewHidden; i++ )
+        if( (s_CoopViewHidden[i].Object == ObjectGuid) && (s_CoopViewHidden[i].LocalSlot == g_RenderContext.LocalPlayerIndex) )
+            return TRUE;
+    return FALSE;
+}
+#endif

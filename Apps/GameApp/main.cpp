@@ -1074,17 +1074,6 @@ void RenderGame( void )
         // set this player as the active one
         pPlayers[i]->SetAsActivePlayer( TRUE );
 
-    #ifdef A51_LOCAL_COOP
-        // A player's manned turret: its crane arm and cage are shown in the other players'
-        // views, not in his own (owner 2026-11-30: the others saw him floating).
-        if( nPlayers > 1 )
-        {
-            for( s32 k = 0; k < nAllPlayers; k++ )
-                if( pAllPlayers[k]->InTurret() )
-                    pAllPlayers[k]->CoopTurretPartsShown( pAllPlayers[k] != pPlayers[i] );
-        }
-    #endif
-
     #if (!CONFIG_IS_DEMO)
         if ( g_FreeCam == FALSE )
     #endif
@@ -1188,12 +1177,6 @@ void RenderGame( void )
     // Make all the players active again so their input will function.
     for( i = 0; i < nAllPlayers; i++ )
         pAllPlayers[i]->SetAsActivePlayer( TRUE );
-
-#ifdef A51_LOCAL_COOP
-    // ...and the turret parts away again for the game logic (as in single player).
-    for( i = 0; i < nAllPlayers; i++ )
-        pAllPlayers[i]->CoopTurretPartsShown( FALSE );
-#endif
 
     #if defined( ENABLE_DEBUG_MENU )
     // Debug menu rendering

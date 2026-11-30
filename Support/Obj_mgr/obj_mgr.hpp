@@ -108,6 +108,12 @@ public:
         void            CreateObject            ( const object_desc& Desc, guid Guid );
 
         void            DestroyObject           ( guid ObjectGuid );
+#ifdef A51_LOCAL_COOP
+        // Local co-op: an object not drawn in one player's view (LocalSlot -1 = drawn everywhere
+        // again).  A manned turret's parts: hidden for the gunner, seen by the others.
+        void            CoopSetViewHidden       ( guid ObjectGuid, s32 LocalSlot );
+        xbool           CoopIsViewHidden        ( guid ObjectGuid );
+#endif
         
         void            ChangeObjectGuid        ( guid CurrentGuid, guid NewGuid );
 

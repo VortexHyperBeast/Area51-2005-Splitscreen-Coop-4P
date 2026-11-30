@@ -815,7 +815,7 @@ public:
     virtual xbool               IsRunning                   ( void )    { return m_IsRunning; }        
     virtual xbool               InTurret                    ( void ) { return m_bInTurret; }
 #ifdef A51_LOCAL_COOP
-            void                CoopTurretPartsShown        ( xbool bShow );    // split screen: the turret's arm and cage in a view
+            void                CoopTurretPartsManned       ( xbool bManned );  // local co-op: the turret's body and arm for the partners
 #endif
     //------------------------------------------------------------------------------
     // Name checking routines.
@@ -1219,7 +1219,7 @@ protected:
     f32                     m_fCrouchChangeRate;
     xbool                   m_bInTurret;
 #ifdef A51_LOCAL_COOP
-    xbool                   m_bCoopTurretPartsUp;   // the turret's arm and cage are shown for a partner's view
+    u32                     m_CoopTurretPartBits[2];    // collision bits of the turret's 2 extra parts while manned
 #endif
 
     char*                   m_pPlayerTitle;                 // The title of the player such (Stage 5)
