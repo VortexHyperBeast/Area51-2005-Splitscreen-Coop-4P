@@ -30,6 +30,18 @@ m_ButtonID(ingame_pad::ACTION_USE)
 #ifdef A51_LOCAL_COOP
 //  Local co-op: a button condition (e.g. "use" to pick up the scanner) is met
 //  by any local player's pad, not only the first player's.
+//  The player whose press met a button condition last, and when: the turret goes to that player,
+//  not to whoever is nearest (owner 2026-12-01: player 3 got in when player 1 pressed use).
+static guid s_CoopLastPresser     = 0;
+static f64  s_CoopLastPresserTime = 0.0;
+
+guid CoopLastButtonPlayer( f32 MaxAgeSec )
+{
+    if( ( s_CoopLastPresser == 0 ) || ( ( x_GetTimeSec() - s_CoopLastPresserTime ) > MaxAgeSec ) )
+        return 0;
+    return s_CoopLastPresser;
+}
+
 static xbool CoopAnyPadPressed( s32 ButtonID )
 {
     slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
@@ -47,7 +59,11 @@ static xbool CoopAnyPadPressed( s32 ButtonID )
 
         if( (g_GameInput[ Pad ].GetFrameLogical( ButtonID ).GetWasValue() > 0.25f) ||
             (g_GameInput[ Pad ].GetFrameLogical( ButtonID ).GetIsValue()  > 0.25f) )
+        {
+            s_CoopLastPresser     = pPlayer->GetGuid();
+            s_CoopLastPresserTime = x_GetTimeSec();
             return TRUE;
+        }
     }
     return FALSE;
 }

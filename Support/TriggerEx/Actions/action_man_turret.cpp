@@ -21,9 +21,22 @@
 //  Local co-op: the level's script means the player at the turret (the one who used it), not
 //  player 1.  The scripts don't say who that was, so: the nearest player who is up and not
 //  already in a turret, to the anchor (where the gunner sits) or the turret.
-static player* CoopTurretGunner( guid AnchorGuid, guid TurretGuid )
+guid CoopLastButtonPlayer( f32 MaxAgeSec );   // condition_player_button_state.cpp
+
+//  The player who pressed the button that started the turret's trigger; else the nearest to the
+//  trigger itself (where the players stand to use it), not to the anchor up in the air.
+static player* CoopTurretGunner( guid TriggerGuid, guid TurretGuid )
 {
-    object* pAt = g_ObjMgr.GetObjectByGuid( AnchorGuid );
+    {
+        player* pPresser = (player*)g_ObjMgr.GetObjectByGuid( CoopLastButtonPlayer( 3.0f ) );
+        if( pPresser && pPresser->IsKindOf( player::GetRTTI() ) && (pPresser->GetLocalSlot() >= 0) &&
+            !pPresser->IsDead() && !pPresser->CoopIsDowned() && !pPresser->InTurret() )
+        {
+            LocalCoop_Probe( "turret: player %d pressed use, gets in", (int)pPresser->GetLocalSlot() );
+            return pPresser;
+        }
+    }
+    object* pAt = g_ObjMgr.GetObjectByGuid( TriggerGuid );
     if( !pAt )
         pAt = g_ObjMgr.GetObjectByGuid( TurretGuid );
     if( !pAt )
@@ -69,7 +82,7 @@ xbool action_man_turret::Execute( f32 DeltaTime )
 #ifdef A51_LOCAL_COOP
     if( LocalCoop_IsActive() )
     {
-        player* pGunner = CoopTurretGunner( m_AnchorObject, m_TurretObject );
+        player* pGunner = CoopTurretGunner( GetTriggerGuid(), m_TurretObject );
         if( pGunner )
             pPlayerObj = pGunner;
     }

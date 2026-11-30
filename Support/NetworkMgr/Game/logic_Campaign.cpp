@@ -994,6 +994,35 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "turretcheck" ) == 0 )
+    {
+        // player 2's turret: the pod, its arm's animation and frame, and player 2 in the pod's space
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[ ( LocalCoop_PlayerCount() > 1 ) ? 1 : 0 ] );
+        object* pPod = NULL;
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TURRET ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            const char* pGeom = pObj ? pObj->GetGeomName() : NULL;
+            if( pGeom && x_stristr( pGeom, "MANNED" ) && ( coupler::FindParentOf( pObj->GetGuid() ) != 0 ) )
+            {
+                object* pArm = g_ObjMgr.GetObjectByGuid( coupler::FindParentOf( pObj->GetGuid() ) );
+                if( pArm && x_stristr( pArm->GetGeomName(), "RIGHTARM" ) ) { pPod = pObj; break; }
+            }
+        }
+        if( !p || !pPod ) { qa_bot_Log( "turretcheck: no player or pod" ); return; }
+        object* pArm = g_ObjMgr.GetObjectByGuid( coupler::FindParentOf( pPod->GetGuid() ) );
+        simple_anim_player* pAP = pArm ? pArm->GetSimpleAnimPlayer() : NULL;
+        matrix4 W2L = pPod->GetL2W();
+        W2L.InvertRT();
+        const vector3 P  = p->GetPosition();
+        const vector3 LP = W2L.Transform( P );
+        const vector3 Pod = pPod->GetPosition();
+        qa_bot_Log( "turretcheck: in turret=%d pod=(%.0f %.0f %.0f) arm anim=%d frame=%.0f player=(%.0f %.0f %.0f) in pod (%.0f %.0f %.0f)",
+                    (int)p->InTurret(), Pod.GetX(), Pod.GetY(), Pod.GetZ(), pAP ? (int)pAP->GetAnimIndex() : -1,
+                    pAP ? pAP->GetFrame() : -1.0f, P.GetX(), P.GetY(), P.GetZ(), LP.GetX(), LP.GetY(), LP.GetZ() );
+        return;
+    }
+
     if( ( x_strcmp( pName, "manturret" ) == 0 ) || ( x_strcmp( pName, "leaveturret" ) == 0 ) )
     {
         // player 2 mans the first turret of the level (or leaves it), as the turret trigger does

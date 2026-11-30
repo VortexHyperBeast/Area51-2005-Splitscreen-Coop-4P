@@ -238,7 +238,12 @@ void player::UpdateMovement( f32 DeltaTime )
         m_StepView.Advance( m_Physics.GetStepOffset(), DeltaTime, m_Physics.GetMovementSettings().StepHeight );
     }
     else
+    {
         m_StepView.Clear();
+#ifdef A51_LOCAL_COOP
+        CoopTurretSeatUpdate();
+#endif
+    }
 
     ASSERT( m_ArmsOffset.IsValid() );
     ASSERT( m_ArmsVelocity.IsValid() );
@@ -658,27 +663,15 @@ void player::ManTurret( guid TurretGuid,
             pTurret->SetCoopGunner( GetGuid() );
     #endif
     }
-    // Local co-op: the player sits in the turret's pod, at the seat an NPC gunner is coupled to
-    // (the turret's controller), instead of at the anchor in the air; the pod, its glass (part 2)
-    // and the arm that carries it (part 3) stay in place for the partners, as when an NPC mans it
-    // (owner 2026-11-30, The Last Stand).  Single player, or no seat: moved away as before.
-    vector3 CoopSeat( 0.0f, 0.0f, 0.0f );
-    (void)CoopSeat;
+    // Local co-op: the turret is shown to the partners as when an NPC mans it (owner 2026-12-01,
+    // The Last Stand): its arm (part 3) is put in the lifted pose (the last frame of its ACTIVATE
+    // animation, where it stops when an NPC gets in), the pod and its glass (part 2) hang from
+    // it in the air, and the gunner, teleported to the anchor as designed, is then kept in the
+    // pod's seat (CoopTurretSeatUpdate).  Single player, or no such arm: moved away as before.
 #ifdef A51_LOCAL_COOP
     m_bCoopSeated = FALSE;
-    // (v0.36 seated the player at the turret's controller: wrong spot, not inside the pod, owner
-    // 2026-11-30.  Off until the lifted pose is known: original teleport and hiding.)
-    if( FALSE && LocalCoop_IsActive() && pTurret )
-    {
-        object* pSeat = g_ObjMgr.GetObjectByGuid( pTurret->GetController() );
-        if( pSeat )
-        {
-            CoopSeat      = pSeat->GetPosition();
-            m_bCoopSeated = TRUE;
-            LocalCoop_Probe( "turret: player %d seated in the pod at (%.0f %.0f %.0f)", (int)m_LocalSlot,
-                             CoopSeat.GetX(), CoopSeat.GetY(), CoopSeat.GetZ() );
-        }
-    }
+    if( LocalCoop_IsActive() && pTurret )
+        m_bCoopSeated = CoopTurretLift( TRUE );
     if( m_bCoopSeated )
         CoopTurretPartsManned( TRUE );
     else
@@ -692,10 +685,6 @@ void player::ManTurret( guid TurretGuid,
     if ( pAnchor )
     {
         m_Turret.AnchorL2W = pAnchor->GetL2W();
-#ifdef A51_LOCAL_COOP
-        if( m_bCoopSeated )
-            m_Turret.AnchorL2W.SetTranslation( CoopSeat );  // the aim limits are seen from here
-#endif
         const radian3 Rotation( m_Turret.AnchorL2W.GetRotation() );
         Teleport( m_Turret.AnchorL2W.GetTranslation(),
                   Rotation.Pitch,
@@ -755,6 +744,7 @@ void player::ExitTurret( void )
         if( m_bCoopSeated )
         {
             CoopTurretPartsManned( FALSE );
+            CoopTurretLift( FALSE );
             m_bCoopSeated = FALSE;
         }
         else
@@ -982,6 +972,64 @@ void player::CoopTurretPartsManned( xbool bManned )
             pPart->SetAttrBits( pPart->GetAttrBits() | m_CoopTurretPartBits[i] );
             g_ObjMgr.CoopSetViewHidden( Parts[i], -1 );
         }
+    }
+}
+
+//  The arm that carries the turret (part 3) to its lifted pose (bUp), or back to what it showed.
+//  FALSE when there is no such arm (then the turret is hidden as in single player).
+xbool player::CoopTurretLift( xbool bUp )
+{
+    object* pArm = g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid );
+    simple_anim_player* pAP = pArm ? pArm->GetSimpleAnimPlayer() : NULL;
+    if( !pAP || !pAP->GetAnimGroup() )
+        return FALSE;
+    if( bUp )
+    {
+        const s32 iLift = pAP->GetAnimIndex( "ACTIVATE" );
+        if( iLift < 0 )
+            return FALSE;
+        m_CoopArmAnim  = pAP->GetAnimIndex();
+        m_CoopArmFrame = pAP->GetFrame();
+        m_CoopArmLoop  = pAP->IsLooping();
+        pAP->SetAnim( iLift, FALSE );
+        pAP->SetFrame( (s32)( pAP->GetNFrames() - 1 ) );
+        LocalCoop_Probe( "turret: player %d, arm %08X lifted (anim %d frame %d), was anim %d frame %.0f", (int)m_LocalSlot,
+                         (unsigned)m_Turret.Turret3Guid.GetLow(), (int)iLift, (int)( pAP->GetNFrames() - 1 ),
+                         (int)m_CoopArmAnim, m_CoopArmFrame );
+    }
+    else if( m_CoopArmAnim >= 0 )
+    {
+        pAP->SetAnim( m_CoopArmAnim, m_CoopArmLoop );
+        pAP->SetFrame( m_CoopArmFrame );
+        LocalCoop_Probe( "turret: player %d, arm back to anim %d frame %.0f", (int)m_LocalSlot, (int)m_CoopArmAnim, m_CoopArmFrame );
+        m_CoopArmAnim = -1;
+    }
+    return TRUE;
+}
+
+//  Every frame in a lifted turret: the gunner stays in the pod's seat, where an NPC sits (the
+//  owner's log: about 3.4 m under the pod's origin), and the aim limits are seen from there.
+void player::CoopTurretSeatUpdate( void )
+{
+    if( !m_bInTurret || !m_bCoopSeated )
+        return;
+    object* pPod = g_ObjMgr.GetObjectByGuid( m_Turret.TurretGuid );
+    if( !pPod )
+        return;
+    const vector3 Seat = pPod->GetL2W().Transform( vector3( 0.0f, -340.0f, -12.0f ) );
+    if( ( Seat - GetPosition() ).LengthSquared() > 1.0f )
+    {
+        static s32 s_Logged = 0;
+        if( s_Logged < 3 )
+        {
+            s_Logged++;
+            const vector3 P = GetPosition();
+            LocalCoop_Probe( "turret: player %d to the seat (%.0f %.0f %.0f) from (%.0f %.0f %.0f)", (int)m_LocalSlot,
+                             Seat.GetX(), Seat.GetY(), Seat.GetZ(), P.GetX(), P.GetY(), P.GetZ() );
+        }
+        m_Physics.SetPosition( Seat );
+        OnMove( Seat );
+        m_Turret.AnchorL2W.SetTranslation( Seat );
     }
 }
 

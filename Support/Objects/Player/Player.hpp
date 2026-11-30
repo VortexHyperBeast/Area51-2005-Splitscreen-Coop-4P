@@ -817,6 +817,8 @@ public:
 #ifdef A51_LOCAL_COOP
             void                CoopTurretPartsManned       ( xbool bManned );  // local co-op: the turret's body and arm for the partners
     virtual void                OnRenderWeapon              ( void );           // local co-op: no gun in the hands while seated in a turret
+            xbool               CoopTurretLift              ( xbool bUp );      // local co-op: the turret's arm to its lifted pose and back
+            void                CoopTurretSeatUpdate        ( void );           // local co-op: keeps the gunner in the lifted pod's seat
 #endif
     //------------------------------------------------------------------------------
     // Name checking routines.
@@ -1222,6 +1224,9 @@ protected:
 #ifdef A51_LOCAL_COOP
     u32                     m_CoopTurretPartBits[3];    // collision bits of the turret's 2 extra parts and the turret while manned
     xbool                   m_bCoopSeated;              // manning a turret seated in its pod, as an NPC does
+    s32                     m_CoopArmAnim;              // the turret arm's animation before it was lifted (-1: none saved)
+    f32                     m_CoopArmFrame;             // ... its frame
+    xbool                   m_CoopArmLoop;              // ... and whether it looped
 #endif
 
     char*                   m_pPlayerTitle;                 // The title of the player such (Stage 5)

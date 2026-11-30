@@ -19,6 +19,10 @@ static const f32 DeathCamStartBackDist = 800.0f;
 static const f32 DeathCamEndDist       = 500.0f;
 static const f32 DeathCamSphereRadius  = 20.0f;
 static const f32 s_ArmViewPct          = 0.3f;
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+static const f32 s_CoopTurretFovDeg    = 60.0f;     // a turret gunner's view width (the original game's look)
+#endif
 
 extern view g_View;
 
@@ -385,6 +389,12 @@ PlayerViewSample player::BuildFirstPersonViewSample( void )
         else
         {
             m_ViewInfo.XFOV = m_OriginalViewInfo.XFOV;
+#ifdef A51_LOCAL_COOP
+            // in a turret: a narrower view, as in the original game, so the cockpit model's
+            // unbuilt edges stay off-screen (owner 2026-12-01); this player only, back on leaving
+            if( m_bInTurret && LocalCoop_IsActive() )
+                m_ViewInfo.XFOV = MIN( m_OriginalViewInfo.XFOV, DEG_TO_RAD( s_CoopTurretFovDeg ) );
+#endif
         }
         Sample.XFOV = m_ViewInfo.XFOV;
     Sample.HasZoneSnapshot = TRUE;
