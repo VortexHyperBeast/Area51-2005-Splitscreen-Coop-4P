@@ -23,6 +23,34 @@
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+
+//  Owner's script trace (co-op builds): with "script_trace 1" in a51_coop.cfg (or the variable
+//  A51_COOP_SCRIPT_TRACE=1), every level-script action that finishes, and the first error of
+//  each, is written to a51_script_trace.log next to the game, with the number of players.
+//  Two plays of a level (e.g. The Last Stand with 3 and with 4 players) can then be compared.
+static void CoopScriptTrace( guid Trigger, s32 ActionIndex, const char* pWhat, const char* pInfo )
+{
+    static s32     s_On   = -1;
+    static X_FILE* s_pLog = NULL;
+    if( s_On < 0 )
+    {
+        s_On = ( LocalCoop_ConfigF32( "script_trace", "A51_COOP_SCRIPT_TRACE", 0.0f ) != 0.0f ) ? 1 : 0;
+        if( s_On )
+        {
+            s_pLog = x_fopen( "a51_script_trace.log", "at" );
+            if( s_pLog )
+                x_fprintf( s_pLog, "---- script trace start ----\n" );
+        }
+    }
+    if( !s_On || !s_pLog )
+        return;
+    x_fprintf( s_pLog, "t=%.1f players=%d trigger %08X:%08X action %d %s: %s\n", (f32)x_GetTimeSec(),
+               (int)LocalCoop_PlayerCount(), (u32)(Trigger >> 32), (u32)Trigger, (int)ActionIndex, pWhat, pInfo ? pInfo : "" );
+    x_fflush( s_pLog );
+}
+#endif
 #include "Characters/Character.hpp"
 #include "Dictionary/Global_Dictionary.hpp"
 #ifdef X_EDITOR
@@ -3096,6 +3124,9 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
             qa_bot_Log( "trace trigger %08X:%08X action %d done: %s", (u32)(GetGuid() >> 32), (u32)GetGuid(),
                         (int)ActionIndex, pAction->GetTypeInfo() );
 #endif
+#ifdef A51_LOCAL_COOP
+        CoopScriptTrace( GetGuid(), ActionIndex, "done", pAction->GetTypeInfo() );
+#endif
         //true, iterate the index
         m_iCurrentActionIndex = ActionIndex+1;
         ASSERT( m_iCurrentActionIndex != -1 );
@@ -3113,6 +3144,18 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
                 s_LastErrIndex   = ActionIndex;
                 qa_bot_Log( "trace trigger %08X:%08X action %d ERROR: %s", (u32)(GetGuid() >> 32), (u32)GetGuid(),
                             (int)ActionIndex, pAction->GetTypeInfo() );
+            }
+#endif
+#ifdef A51_LOCAL_COOP
+            {
+                static guid s_LastErr = 0;
+                static s32  s_LastIdx = -1;
+                if( (s_LastErr != GetGuid()) || (s_LastIdx != ActionIndex) )
+                {
+                    s_LastErr = GetGuid();
+                    s_LastIdx = ActionIndex;
+                    CoopScriptTrace( GetGuid(), ActionIndex, "ERROR", pAction->GetTypeInfo() );
+                }
             }
 #endif
 #ifdef X_EDITOR
