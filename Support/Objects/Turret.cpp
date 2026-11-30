@@ -24,6 +24,9 @@
 #include "CollisionMgr/PolyCache.hpp"
 
 #include "AudioMgr/AudioMgr.hpp"
+#ifndef X_EDITOR
+#include "Objects/Player/Player.hpp"
+#endif
 #include "Debris/debris_mgr.hpp"
 #include "Render/Pipeline/RenderPipeline.hpp"
 #include "Objects/ProjectileBullett.hpp"
@@ -270,6 +273,7 @@ turret::turret( void ) :
     m_LogicalName               = -1;
 
     m_IsHidden                  = FALSE;
+    m_CoopGunner                = 0;
 }
 
 //=============================================================================
@@ -371,6 +375,37 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
         vector3 EntryPos = m_AnimPlayer.GetBoneL2W(m_EntryBone,FALSE)->GetTranslation();
         markerObject->OnMove(EntryPos);
     }
+
+    // Local co-op: manned by a player.  Turn to where he looks (the others see the turret, see
+    // CoopShownInThisView); the turret's own targeting stays off while he is in it.
+#ifndef X_EDITOR
+    if( m_CoopGunner != 0 )
+    {
+        object* pObj = g_ObjMgr.GetObjectByGuid( m_CoopGunner );
+        if( pObj && pObj->IsKindOf( player::GetRTTI() ) && ((player*)pObj)->InTurret() )
+        {
+            player* pGunner = (player*)pObj;
+            radian EyePitch, EyeYaw;
+            pGunner->GetEyesPitchYaw( EyePitch, EyeYaw );
+            const vector3 LookAt = pGunner->GetEyesPosition() + vector3( EyePitch, EyeYaw ) * 5000.0f;
+
+            vector3 SensorPos;
+            radian3 SensorRot;
+            GetSensorInfo( SensorPos, SensorRot );
+            matrix4 W2L = GetL2W();
+            W2L.InvertRT();
+            const vector3 Delta = W2L.Transform( LookAt ) - W2L.Transform( SensorPos );
+            radian Pitch, Yaw;
+            Delta.GetPitchYaw( Pitch, Yaw );
+            m_Pitch = x_ModAngle( Pitch );
+            m_Yaw   = x_ModAngle( Yaw );
+            LimitPitchYaw( m_Pitch, m_Yaw );
+            UpdateTrackControllers();
+            return;
+        }
+        m_CoopGunner = 0;       // he left (or is gone)
+    }
+#endif
 
     // Do we have enough anims to be able to function properly?
     if (!m_bIsFunctional)
@@ -1151,8 +1186,8 @@ void turret::OnRender( void )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "turret::OnRender" );
 
-    // Early exit if this turret is hidden
-    if( m_IsHidden )
+    // Early exit if this turret is hidden (local co-op: except in the views of the gunner's partners)
+    if( m_IsHidden && !CoopShownInThisView() )
         return;
 
     rigid_geom* pRigidGeom = m_Inst.GetRigidGeom();
@@ -1219,7 +1254,7 @@ void turret::OnRenderShadowCast( u64 ProjMask )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "turret::OnRenderShadowCast" );
 
-    if( m_IsHidden )
+    if( m_IsHidden && !CoopShownInThisView() )
         return;
 
     object::OnRenderShadowCast( ProjMask );
@@ -1230,8 +1265,8 @@ void turret::OnRenderShadowCast( u64 ProjMask )
 void turret::OnRenderTransparent( void )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "turret::OnRenderTransparent" );
-    // Early exit if this turret is hidden
-    if( m_IsHidden )
+    // Early exit if this turret is hidden (local co-op: except in the views of the gunner's partners)
+    if( m_IsHidden && !CoopShownInThisView() )
         return;
 
     play_surface::OnRenderTransparent();
@@ -1289,6 +1324,26 @@ void turret::OnColRender( xbool bRenderHigh )
     }
 }
 #endif // X_RETAIL
+
+//=============================================================================
+
+//  Local co-op: a manned turret is hidden (as in single player: the gunner sees only his guns,
+//  and his own shots must not hit it), but the other players see it in their views.  The view
+//  being drawn belongs to the player who is not an avatar in it.
+xbool turret::CoopShownInThisView( void )
+{
+#ifdef X_EDITOR
+    return FALSE;
+#else
+    if( m_CoopGunner == 0 )
+        return FALSE;
+    object* pObj = g_ObjMgr.GetObjectByGuid( m_CoopGunner );
+    if( !pObj || !pObj->IsKindOf( player::GetRTTI() ) )
+        return FALSE;
+    player* pGunner = (player*)pObj;
+    return pGunner->InTurret() && pGunner->IsAvatar();
+#endif
+}
 
 //=============================================================================
 

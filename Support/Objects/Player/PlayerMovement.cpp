@@ -634,6 +634,11 @@ void player::ManTurret( guid TurretGuid,
     if ( pTurret )
     {
         pTurret->Hide();
+    #ifdef A51_LOCAL_COOP
+        // the other players see the turret, turned with this player's look
+        if( LocalCoop_IsActive() )
+            pTurret->SetCoopGunner( GetGuid() );
+    #endif
     }
     HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
     HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
@@ -687,6 +692,7 @@ void player::ExitTurret( void )
         if ( pTurret )
         {
             pTurret->Unhide();
+            pTurret->SetCoopGunner( 0 );
         }
         UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
         UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
