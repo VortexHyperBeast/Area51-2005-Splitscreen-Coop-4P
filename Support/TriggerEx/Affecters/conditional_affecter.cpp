@@ -15,7 +15,6 @@
 
 #ifdef X_EDITOR
 #include "TriggerEx/TriggerEx_Object.hpp"
-#include "object_affecter.hpp"
 #endif
 
 static const s32        MAX_BIT_SIZE_OF_FLAGS = 32;
@@ -1110,17 +1109,11 @@ void conditional_affecter::CoopDescribe( guid TriggerGuid, char* pBuf, s32 Size 
         conditional_ex_base* pC = m_IfConditions[i];
         if( !pC )
             continue;
-        xstring Desc0, Desc1;
-        object_affecter* pRef0 = pC->GetObjectRef0( Desc0 );
-        object_affecter* pRef1 = pC->GetObjectRef1( Desc1 );
         const xbool bTrue = pC->Execute( TriggerGuid );
         char One[1024];
         const char* pDesc = pC->GetDescription();
-        x_sprintf( One, "[%.40s %.80s%s%.200s%s%.200s = %s] ", pC->GetFlagStr(), pC->GetTypeInfo(),
-                   (pDesc && pDesc[0]) ? " / " : "", pDesc ? pDesc : "",
-                   pRef0 ? " / " : "", pRef0 ? pRef0->GetObjectInfo() : "",
-                   bTrue ? "TRUE" : "false" );
-        (void)pRef1;
+        x_sprintf( One, "[%.40s %.80s%s%.300s = %s] ", pC->GetFlagStr(), pC->GetTypeInfo(),
+                   (pDesc && pDesc[0]) ? " / " : "", pDesc ? pDesc : "", bTrue ? "TRUE" : "false" );
         const s32 Len = x_strlen( One );
         if( n + Len >= Size )
             break;
