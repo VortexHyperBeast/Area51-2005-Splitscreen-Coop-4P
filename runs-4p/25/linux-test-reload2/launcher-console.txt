@@ -1,0 +1,22 @@
+mode=reload2 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/reload2/script.txt for 2 players
+running under gdb
+game started, pid 3436
+game ended: exit code 0 after 207s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6667 lines, a51_qa_bot.log: 2073 lines
+screenshots taken: 31
+coopqa shots: 31 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 3 (0 could not start), stop calls: 732
+  stream RAMIREZ_BLUSL0_45                        x1
+  stream RAMIREZ_BLUSL0_47                        x1
+  stream RAMIREZ_BLUSL0_77                        x1
+voices in use: max 12 (top CRISPY_FOOTFALL_TOE_HOLLOWMETAL x2), last 2
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (2073 lines)
+ PASS        startup      level 1000, 2 players, samples per player [139, 139]
+ PASS        n_players    2 separate player objects
+ PASS        asserts      the game hit no assertion
+ PASS        reload_sync  10 reloads, arms and gun in sync
+RESULT: PASS
+RESULT: PASS
