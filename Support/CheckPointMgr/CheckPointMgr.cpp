@@ -241,6 +241,23 @@ xbool check_point_mgr::Restore( xbool bIsDebugAdvance )
                     g_ObjMgr.EmptyDeleteObjectList();
                 }
 
+            #ifdef A51_LOCAL_COOP
+                // Local co-op: the respawn trigger moves only player 1 to the checkpoint; the
+                // partners were left at the level start (The Last Stand checkpoint 2: stuck in
+                // the elevator, owner 2026-11-30).  Put them beside player 1.
+                if( LocalCoop_IsActive() )
+                {
+                    player* pLeader = CoopCampaignPlayer();
+                    player* pAll[4];
+                    const s32 nAll = CoopAllPlayers( pAll, 4 );
+                    for( s32 iCoop = 0; pLeader && (iCoop < nAll); iCoop++ )
+                    {
+                        if( pAll[iCoop] && (pAll[iCoop] != pLeader) )
+                            pAll[iCoop]->CoopMoveNextTo( *pLeader );
+                    }
+                }
+            #endif
+
                 // Fade in.
             #ifdef A51_LOCAL_COOP
                 if( LocalCoop_IsActive() )

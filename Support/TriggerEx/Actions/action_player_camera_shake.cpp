@@ -10,6 +10,9 @@
 
 #include "action_player_camera_shake.hpp"
 #include "Objects/Player/Player.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 
 //=========================================================================
 // CLASS FUNCTIONS
@@ -31,6 +34,21 @@ xbool action_player_camera_shake::Execute ( f32 DeltaTime )
     (void) DeltaTime;
 
     player* pPlayerObj = SMP_UTIL_GetActivePlayer();
+#ifdef A51_LOCAL_COOP
+    // Local co-op: the level shakes for every player (view and controller), not only player 1.
+    if( pPlayerObj && LocalCoop_IsActive() )
+    {
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            player* pLocal = (player*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pLocal || (pLocal->GetLocalSlot() < 0) )
+                continue;
+            pLocal->ShakeView( m_ShakeTime, m_CameraShakeAmount, m_CameraShakeSpeed );
+            pLocal->DoFeedback( m_FeedbackDuration, m_FeedbackIntensity );
+        }
+        return TRUE;
+    }
+#endif
     if ( pPlayerObj )
     {
         pPlayerObj->ShakeView(m_ShakeTime, m_CameraShakeAmount, m_CameraShakeSpeed );

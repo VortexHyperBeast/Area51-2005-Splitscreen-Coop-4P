@@ -22,6 +22,9 @@
 #include "Debris/debris_mgr.hpp"
 #include "../MiscUtils/SimpleUtils.hpp"
 #include "Objects/Player/Player.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 
 //=============================================================================
 // DEFINES
@@ -484,6 +487,20 @@ void bomb_object::UpdateBombStates( s32 BombEventState, f32 DeltaTime )
             {
                 //--- 
                 player* pPlayerObj = SMP_UTIL_GetActivePlayer();
+#ifdef A51_LOCAL_COOP
+                if( pPlayerObj && LocalCoop_IsActive() )
+                {
+                    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+                    {
+                        player* pLocal = (player*)g_ObjMgr.GetObjectBySlot( Slot );
+                        if( !pLocal || (pLocal->GetLocalSlot() < 0) )
+                            continue;
+                        pLocal->ShakeView( m_ScreenShakeTime, m_ScreenShakeAmount, m_ScreenShakeSpeed );
+                        pLocal->DoFeedback( m_FeedBackDuration, m_FeedBackIntensity );
+                    }
+                    pPlayerObj = NULL;
+                }
+#endif
                 if ( pPlayerObj )
                 {
                     pPlayerObj->ShakeView(m_ScreenShakeTime, m_ScreenShakeAmount, m_ScreenShakeSpeed );

@@ -122,6 +122,8 @@ export SDL_AUDIODRIVER=dummy
 export SDL_VIDEODRIVER=x11
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
 if [ "$MODE" = coop ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
+# the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
+if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
 # 4-player runs also check the players and inputs page's code at the main menu

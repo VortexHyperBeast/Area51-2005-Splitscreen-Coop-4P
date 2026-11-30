@@ -640,15 +640,11 @@ void player::ManTurret( guid TurretGuid,
             pTurret->SetCoopGunner( GetGuid() );
     #endif
     }
-#ifdef A51_LOCAL_COOP
-    if( LocalCoop_IsActive() )
-        CoopTurretPartsManned( TRUE );
-    else
-#endif
-    {
-        HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
-        HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
-    }
+    // (Local co-op: tried keeping these 2 parts for the partners, build 30.  They are the turret's
+    // parked copy, not on the manned turret, so the partners saw a second turret on the ground:
+    // moved away as in single player.  CoopTurretPartsManned kept for a later attempt.)
+    HideObject( g_ObjMgr.GetObjectByGuid( Turret2Guid ) );
+    HideObject( g_ObjMgr.GetObjectByGuid( Turret3Guid ) );
 
     object* pAnchor = g_ObjMgr.GetObjectByGuid( AnchorGuid );
     if ( pAnchor )
@@ -701,15 +697,8 @@ void player::ExitTurret( void )
             pTurret->Unhide();
             pTurret->SetCoopGunner( 0 );
         }
-#ifdef A51_LOCAL_COOP
-        if( LocalCoop_IsActive() )
-            CoopTurretPartsManned( FALSE );
-        else
-#endif
-        {
-            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
-            UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
-        }
+        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid ) );
+        UnhideObject( g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid ) );
 
     }
 }

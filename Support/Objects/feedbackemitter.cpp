@@ -20,6 +20,9 @@
 #include "../MiscUtils/SimpleUtils.hpp"
 
 #include "Objects/Player/Player.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 #include "Characters/Character.hpp"
 #include "Objects/PropSurface.hpp"
 
@@ -499,6 +502,11 @@ xbool feedback_emitter::QueryObjectInVolume( object* pObject )
     {
         // feedback
         player* pPlayerObj = SMP_UTIL_GetActivePlayer();
+#ifdef A51_LOCAL_COOP
+        // Local co-op: the player who is in the volume (any of the 2 to 4), not player 1.
+        if( LocalCoop_IsActive() && pObject->IsKindOf( player::GetRTTI() ) )
+            pPlayerObj = (player*)pObject;
+#endif
         if ( pPlayerObj )
         {
             pPlayerObj->DoFeedback(m_TimeDelay, m_RumbleStrangth/Scalar );

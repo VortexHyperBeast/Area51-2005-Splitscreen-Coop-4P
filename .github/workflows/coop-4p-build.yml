@@ -20,6 +20,10 @@ on:
         description: 'Also start every campaign level in co-op through the level select and report each one (about 20 extra jobs)'
         type: boolean
         default: false
+      sweep_players:
+        description: 'Players for the level sweep (2, 3 or 4)'
+        type: string
+        default: '2'
       full_tests:
         description: 'Run every test (all bot modes, Windows start-up checks, asset check). Pushes run only the core tests, to save the private repository''s build minutes.'
         type: boolean
@@ -467,6 +471,7 @@ jobs:
           export QA_GDB=1
           export QA_LEVEL_ID=${{ matrix.level }}
           export QA_MAX_SECONDS=1500
+          export SWEEP_PLAYERS='${{ inputs.sweep_players }}'
           bash tools/coop-qa/run_linux.sh sweep pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
           exit 0
 

@@ -16,6 +16,9 @@
 #include "Animation/AnimData.hpp"
 #include "Objects/Player/Player.hpp"
 #include "Debris/debris_mgr.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 
 //==============================================================================
 //  TYPES
@@ -660,6 +663,20 @@ void event_mgr::HandleIntensityEvent( const event& Event, object* pParentObj )
         return;
     }
 
+#ifdef A51_LOCAL_COOP
+    // Local co-op: an environment event (a turret firing, an explosion) shakes and rumbles every
+    // local player, not only player 1 (owner 2026-11-30).
+    if( LocalCoop_IsActive() )
+    {
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            player* pLocal = (player*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( pLocal && (pLocal->GetLocalSlot() >= 0) )
+                pLocal->OnEvent( IntensityEvent );
+        }
+        return;
+    }
+#endif
     player* pPlayer = SMP_UTIL_GetActivePlayer();
     if( pPlayer )
         pPlayer->OnEvent( IntensityEvent );
