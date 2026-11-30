@@ -666,7 +666,9 @@ void player::ManTurret( guid TurretGuid,
     (void)CoopSeat;
 #ifdef A51_LOCAL_COOP
     m_bCoopSeated = FALSE;
-    if( LocalCoop_IsActive() && pTurret )
+    // (v0.36 seated the player at the turret's controller: wrong spot, not inside the pod, owner
+    // 2026-11-30.  Off until the lifted pose is known: original teleport and hiding.)
+    if( FALSE && LocalCoop_IsActive() && pTurret )
     {
         object* pSeat = g_ObjMgr.GetObjectByGuid( pTurret->GetController() );
         if( pSeat )
