@@ -127,8 +127,8 @@ def score_trace(log, n):
 
 def make_reload_script(n):
     """--reload: every player gets the rifle (and a 2nd for the dual rifles), shotgun and pistol;
-    all empty their clip and reload every 3 s, the next gun every 15 s (rifle, dual rifles,
-    shotgun, pistol, twice round); half the time everyone walks forward and back.  The game logs
+    all empty their clip and reload every 3 s, 3 times per gun (rifle, dual rifles,
+    shotgun, pistol); half the time everyone walks forward and back.  The game logs
     "reload desync" when the 1st-person arms and the gun don't play the same reload frame for
     frame (owner 2026-11-30: left hand frozen during reloads)."""
     lines = ["# coopqa_n script players=%d reload=1 settle=%d" % (n, SETTLE_MS)]
@@ -136,11 +136,13 @@ def make_reload_script(n):
     t0 = SETTLE_MS + 1000
     lines.append("cmd %d guns" % t0)
     t = t0 + 4000
-    for gun in range(8):
+    # each of the 4 guns once, 3 reloads each (run 23: the slow test machine ended the longer
+    # script before the 3rd gun)
+    for gun in range(4):
         if gun:
             lines.append("cmd %d nextgun" % t)
             t += 3000
-        for k in range(4):
+        for k in range(3):
             lines.append("cmd %d reloadall" % t)
             if (gun + k) % 2:
                 for pad in range(n):        # walk forward then back while this reload plays
@@ -686,14 +688,14 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd")
     g = sub.add_parser("gen")
     g.add_argument("out")
-    g.add_argument("--players", type=int, required=True, choices=[3, 4])
+    g.add_argument("--players", type=int, required=True, choices=[2, 3, 4])
     g.add_argument("--kbm", action="store_true")
     g.add_argument("--enemy", action="store_true")
     g.add_argument("--trace", action="store_true")
     g.add_argument("--reload", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
-    s.add_argument("--players", type=int, required=True, choices=[3, 4])
+    s.add_argument("--players", type=int, required=True, choices=[2, 3, 4])
     s.add_argument("--json")
     s.add_argument("--kbm", action="store_true")
     s.add_argument("--enemy", action="store_true")
