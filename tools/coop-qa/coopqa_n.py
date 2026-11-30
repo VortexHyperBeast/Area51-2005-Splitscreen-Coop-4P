@@ -110,6 +110,8 @@ def make_trace_script(n):
     # from the level start, not after the settle time: the first room downed player 1 at 9 s (run 22)
     for ms in TRACE_KILL_MS:
         lines.append("cmd %d killnear" % ms)
+    for ms in (3000, 60000, 150000):    # the turrets and what carries them (The Last Stand)
+        lines.append("cmd %d turretdump" % ms)
     lines.append("quit %d" % (TRACE_KILL_MS[-1] + 20000))
     return "\n".join(lines) + "\n"
 

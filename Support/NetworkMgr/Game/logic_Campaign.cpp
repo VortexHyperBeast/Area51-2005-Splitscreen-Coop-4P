@@ -220,6 +220,9 @@ void logic_campaign::SetPlayerSpawnInfo( const vector3& Position,
 extern guid g_HoldAnimSurfaceGuid;
 extern guid g_HoldStartMovers[4];
 #include "Objects/Coupler.hpp"
+#include "Objects/Turret.hpp"
+#include "TriggerEx/TriggerEx_Object.hpp"
+#include "TriggerEx/Actions/action_man_turret.hpp"
 static f32  s_StartHoldTime = 0.0f;         // seconds left to look for / hold a start surface
 static f32  s_StartHoldSettled = 0.0f;      // how long every player has stood on something
 
@@ -833,6 +836,76 @@ void logic_campaign::QaCommand( const char* pName )
             nDone++;
         }
         qa_bot_Log( "%s: %d players, gun %d", pName, (int)nDone, (int)s_Gun );
+        return;
+    }
+
+    if( x_strcmp( pName, "turretdump" ) == 0 )
+    {
+        // The owner's turret (The Last Stand) shows only its guns to the partners: list every
+        // turret, what moves it, the turret actions' parts and anchor, and what stands near.
+        char D[512];
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TRIGGER_EX ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pObj || !pObj->IsKindOf( trigger_ex_object::GetRTTI() ) ) continue;
+            trigger_ex_object& T = trigger_ex_object::GetSafeType( *pObj );
+            for( s32 e = 0; e < 2; e++ )
+            {
+                const s32 n = e ? T.GetElseActionCount() : T.GetActionCount();
+                for( s32 a = 0; a < n; a++ )
+                {
+                    actions_ex_base* pA = e ? T.GetElseAction( a ) : T.GetAction( a );
+                    if( !pA || ( pA->GetType() != action_man_turret::GetTypeStatic() ) ) continue;
+                    guid G[4];
+                    ((action_man_turret*)pA)->CoopGetGuids( G[0], G[1], G[2], G[3] );
+                    static const char* s_Part[4] = { "turret", "part2", "part3", "anchor" };
+                    for( s32 k = 0; k < 4; k++ )
+                    {
+                        coupler::CoopDescribe( G[k], D, sizeof(D) );
+                        qa_bot_Log( "turretdump man %08X %s: %s", (unsigned)pObj->GetGuid().GetLow(), s_Part[k], D );
+                    }
+                }
+            }
+        }
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TURRET ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pObj || !pObj->IsKindOf( turret::GetRTTI() ) ) continue;
+            turret& Tu = turret::GetSafeType( *pObj );
+            coupler::CoopDescribe( pObj->GetGuid(), D, sizeof(D) );
+            qa_bot_Log( "turretdump turret %s gunner=%08X", D, (unsigned)Tu.GetGunner().GetLow() );
+            object* pC = g_ObjMgr.GetObjectByGuid( Tu.GetController() );
+            if( pC && pC->IsKindOf( coupler::GetRTTI() ) )
+            {
+                coupler& C = coupler::GetSafeType( *pC );
+                coupler::CoopDescribe( pC->GetGuid(), D, sizeof(D) );
+                qa_bot_Log( "turretdump   controller %s", D );
+                coupler::CoopDescribe( C.CoopParent(), D, sizeof(D) );
+                qa_bot_Log( "turretdump   controller parent %s", D );
+                for( s32 c = 0; c < COUPLER_MAX_CHILDREN; c++ )
+                {
+                    if( C.CoopChild( c ) == 0 ) continue;
+                    coupler::CoopDescribe( C.CoopChild( c ), D, sizeof(D) );
+                    qa_bot_Log( "turretdump   controller child %s", D );
+                }
+            }
+            // everything (not characters) within 12 m
+            const vector3 At = pObj->GetPosition();
+            s32 nNear = 0;
+            for( s32 t = 0; ( t < object::TYPE_END_OF_LIST ) && ( nNear < 40 ); t++ )
+            {
+                if( ( t == object::TYPE_TRIGGER_EX ) ) continue;
+                for( slot_id S2 = g_ObjMgr.GetFirst( (object::type)t ); ( S2 != SLOT_NULL ) && ( nNear < 40 ); S2 = g_ObjMgr.GetNext( S2 ) )
+                {
+                    object* pN = g_ObjMgr.GetObjectBySlot( S2 );
+                    if( !pN || ( pN == pObj ) || pN->IsKindOf( actor::GetRTTI() ) ) continue;
+                    if( ( pN->GetPosition() - At ).LengthSquared() > 1200.0f * 1200.0f ) continue;
+                    coupler::CoopDescribe( pN->GetGuid(), D, sizeof(D) );
+                    qa_bot_Log( "turretdump   near %s", D );
+                    nNear++;
+                }
+            }
+        }
         return;
     }
 

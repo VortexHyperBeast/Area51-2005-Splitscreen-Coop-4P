@@ -31,6 +31,14 @@ public:
 
     // The object a coupler moves Child with (its parent), or 0 if no coupler moves it.
     static guid         FindParentOf    ( guid Child );
+#ifdef A51_LOCAL_COOP
+    // Local co-op probe: one line about an object (type, mesh, place, turn, size, what moves it).
+    static void         CoopDescribe    ( guid Obj, char* pBuf, s32 Size );
+    // The coupler that moves Child, or 0.
+    static guid         FindCouplerOf   ( guid Child );
+            guid        CoopParent      ( void ) const { return m_ParentGuid; }
+            guid        CoopChild       ( s32 i ) const { return ( i >= 0 && i < COUPLER_MAX_CHILDREN ) ? m_Child[i].m_Guid : guid(0); }
+#endif
     
                             coupler         ( void );
                             ~coupler        ( void );

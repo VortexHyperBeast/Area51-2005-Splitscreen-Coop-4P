@@ -31,6 +31,10 @@ public:
     virtual            void                    OnEnumProp        ( prop_enum& rList );
     virtual            xbool                    OnProperty        ( prop_query& rPropQuery );
     virtual         const char*             GetDescription  ( void );
+#ifdef A51_LOCAL_COOP
+                    void                    CoopGetGuids    ( guid& T, guid& T2, guid& T3, guid& A ) const
+                                            { T = m_TurretObject; T2 = m_TurretObject2; T3 = m_TurretObject3; A = m_AnchorObject; }
+#endif
 
 protected:
 

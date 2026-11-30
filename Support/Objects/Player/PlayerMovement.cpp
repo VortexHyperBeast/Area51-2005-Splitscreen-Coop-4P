@@ -9,6 +9,7 @@
 #include "CollisionMgr/CollisionPrimatives.hpp"
 #include "Objects/Ladders/Ladder_Field.hpp"
 #include "Objects/Turret.hpp"
+#include "Objects/Coupler.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "PerceptionMgr/PerceptionMgr.hpp"
@@ -628,6 +629,23 @@ void player::ManTurret( guid TurretGuid,
     m_Turret.UpperBoundaryGuid  = UpperBoundaryGuid;
     m_Turret.LowerBoundaryGuid  = LowerBoundaryGuid;
 
+#ifdef A51_LOCAL_COOP
+    // probe: where the turret, its 2 parts and the anchor are when a player mans it (the
+    // partners see only its guns: owner 2026-11-30)
+    if( LocalCoop_IsActive() )
+    {
+        static const char* s_Part[4] = { "turret", "part2", "part3", "anchor" };
+        const guid G[4] = { TurretGuid, Turret2Guid, Turret3Guid, AnchorGuid };
+        char D[512];
+        const vector3 Me = GetPosition();
+        LocalCoop_Probe( "turret: player %d mans it at (%.0f %.0f %.0f)", (int)m_LocalSlot, Me.GetX(), Me.GetY(), Me.GetZ() );
+        for( s32 k = 0; k < 4; k++ )
+        {
+            coupler::CoopDescribe( G[k], D, sizeof(D) );
+            LocalCoop_Probe( "turret:   %s %s", s_Part[k], D );
+        }
+    }
+#endif
     // Hide the turret and parts
     turret* pTurret = (turret*)g_ObjMgr.GetObjectByGuid( TurretGuid );
     ASSERT( pTurret->IsKindOf( turret::GetRTTI() ) );
@@ -690,6 +708,14 @@ void player::ExitTurret( void )
         m_bInTurret  = FALSE;
 
         // unhide the turret and parts
+#ifdef A51_LOCAL_COOP
+        if( LocalCoop_IsActive() )
+        {
+            char D[512];
+            coupler::CoopDescribe( m_Turret.TurretGuid, D, sizeof(D) );
+            LocalCoop_Probe( "turret: player %d leaves it, turret %s", (int)m_LocalSlot, D );
+        }
+#endif
         turret* pTurret = (turret*)g_ObjMgr.GetObjectByGuid( m_Turret.TurretGuid );
         ASSERT( pTurret->IsKindOf( turret::GetRTTI() ) );
         if ( pTurret )

@@ -1207,6 +1207,55 @@ guid coupler::FindParentOf( guid Child )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP
+guid coupler::FindCouplerOf( guid Child )
+{
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_COUPLER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+        if( !pObj || !pObj->IsKindOf( coupler::GetRTTI() ) )
+            continue;
+        coupler& C = coupler::GetSafeType( *pObj );
+        for( s32 i = 0; i < COUPLER_MAX_CHILDREN; i++ )
+        {
+            if( C.m_Child[i].m_Guid == Child )
+                return C.GetGuid();
+        }
+    }
+    return 0;
+}
+
+void coupler::CoopDescribe( guid G, char* pBuf, s32 Size )
+{
+    object* pObj = g_ObjMgr.GetObjectByGuid( G );
+    if( !pObj )
+    {
+        x_sprintf( pBuf, "%08X none", (unsigned)G.GetLow() );
+        return;
+    }
+    const vector3 P = pObj->GetPosition();
+    const radian3 R = pObj->GetL2W().GetRotation();
+    const bbox    B = pObj->GetBBox();
+    const vector3 S = B.Max - B.Min;
+    const char*   pGeom = pObj->GetGeomName();
+    const guid    Cpl = FindCouplerOf( G );
+    const guid    Par = FindParentOf( G );
+    object*       pPar = g_ObjMgr.GetObjectByGuid( Par );
+    char Line[512];
+    x_sprintf( Line, "%08X %.40s geom=%.60s pos=(%.0f %.0f %.0f) pitch=%.0f yaw=%.0f roll=%.0f size=(%.0f %.0f %.0f) coupler=%08X moved_by=%08X(%.40s)",
+                (unsigned)G.GetLow(), pObj->GetTypeDesc().GetTypeName(), pGeom ? pGeom : "NULL",
+                P.GetX(), P.GetY(), P.GetZ(), RAD_TO_DEG( R.Pitch ), RAD_TO_DEG( R.Yaw ), RAD_TO_DEG( R.Roll ),
+                S.GetX(), S.GetY(), S.GetZ(), (unsigned)Cpl.GetLow(), (unsigned)Par.GetLow(),
+                pPar ? pPar->GetTypeDesc().GetTypeName() : "-" );
+    s32 i = 0;
+    for( ; ( i < Size - 1 ) && Line[i]; i++ )
+        pBuf[i] = Line[i];
+    pBuf[i] = 0;
+}
+#endif
+
+//=========================================================================
+
 void coupler::OnActivate( xbool bFlag )
 {
     m_bFirstTimeThrough = TRUE;
