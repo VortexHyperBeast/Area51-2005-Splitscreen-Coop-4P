@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -95,6 +96,32 @@ def make_enemy_script(n):
         lines.append("cmd %d dmgtest" % (SETTLE_MS + ms))
     lines.append("quit %d" % (SETTLE_MS + ENEMY_HITS_MS[-1] + 4000))
     return "\n".join(lines) + "\n"
+
+
+TRACE_KILL_MS = list(range(2000, 150000, 4000))   # killnear every 4 s for 2.5 minutes
+
+
+def make_trace_script(n):
+    """--trace: a level's script, traced (A51_QA_TRACE): the players stand still while every
+    enemy within 30 m dies every 4 s; the log lists each script action that finishes, so a
+    3-player and a 4-player run can be compared (The Last Stand stall with 4 players)."""
+    lines = ["# coopqa_n script players=%d trace=1 settle=%d" % (n, SETTLE_MS)]
+    lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
+    for ms in TRACE_KILL_MS:
+        lines.append("cmd %d killnear" % (SETTLE_MS + ms))
+    lines.append("quit %d" % (SETTLE_MS + TRACE_KILL_MS[-1] + 20000))
+    return "\n".join(lines) + "\n"
+
+
+def score_trace(log, n):
+    res = [check_startup(log, n), check_players(log, n), Q.check_asserts(log, required=True)]
+    req = ["startup", "n_players", "asserts"]
+    text = "\n".join(getattr(log, "raw", []) or [])
+    done = text.count(" done: ")
+    errs = text.count(" ERROR: ")
+    kills = sum(int(m) for m in re.findall(r"killnear: (\d+) enemies killed", text))
+    res.append(R("trace", INFO, "%d script actions done, %d errors, %d enemies killed" % (done, errs, kills)))
+    return res, req
 
 
 def score_enemy(log, n):
@@ -620,17 +647,20 @@ def main(argv=None):
     g.add_argument("--players", type=int, required=True, choices=[3, 4])
     g.add_argument("--kbm", action="store_true")
     g.add_argument("--enemy", action="store_true")
+    g.add_argument("--trace", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[3, 4])
     s.add_argument("--json")
     s.add_argument("--kbm", action="store_true")
     s.add_argument("--enemy", action="store_true")
+    s.add_argument("--trace", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
+            f.write(make_trace_script(a.players) if a.trace else
+                    make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
         return 0
     if a.cmd == "selftest":
@@ -642,7 +672,8 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm)
+        res, req = (score_trace(log, a.players) if a.trace else
+                    score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm))
         ok, failed, noev = Q.verdict(res, req)
         print("coopqa_n score: players=%d log=%s (%d lines)" % (a.players, a.log, log.lines))
         print(Q.render(res, req, ok, failed, noev))
