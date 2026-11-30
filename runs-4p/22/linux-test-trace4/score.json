@@ -1,0 +1,30 @@
+{
+ "players": 4,
+ "ok": false,
+ "failed": [
+  "n_players"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "startup",
+   "status": "PASS",
+   "detail": "level 1050, 4 players, samples per player [365, 365, 365, 365]"
+  },
+  {
+   "name": "n_players",
+   "status": "FAIL",
+   "detail": "player 1: guids ['00000003', '0000025E']"
+  },
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "trace",
+   "status": "INFO",
+   "detail": "66 script actions done, 0 errors, 494 enemies killed"
+  }
+ ]
+}
