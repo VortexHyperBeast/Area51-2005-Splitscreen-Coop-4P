@@ -814,6 +814,9 @@ public:
             void                ReInitInventory             ( void );
     virtual xbool               IsRunning                   ( void )    { return m_IsRunning; }        
     virtual xbool               InTurret                    ( void ) { return m_bInTurret; }
+#ifdef A51_LOCAL_COOP
+            void                CoopTurretPartsShown        ( xbool bShow );    // split screen: the turret's arm and cage in a view
+#endif
     //------------------------------------------------------------------------------
     // Name checking routines.
     //------------------------------------------------------------------------------
@@ -1215,6 +1218,9 @@ protected:
     f32                     m_fCurrentCrouchFactor;
     f32                     m_fCrouchChangeRate;
     xbool                   m_bInTurret;
+#ifdef A51_LOCAL_COOP
+    xbool                   m_bCoopTurretPartsUp;   // the turret's arm and cage are shown for a partner's view
+#endif
 
     char*                   m_pPlayerTitle;                 // The title of the player such (Stage 5)
 

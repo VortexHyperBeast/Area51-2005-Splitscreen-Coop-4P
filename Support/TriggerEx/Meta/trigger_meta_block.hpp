@@ -21,6 +21,9 @@
 class trigger_meta_block : public trigger_meta_base
 {
 public:
+#ifdef A51_LOCAL_COOP
+    void            CoopDescribe        ( char* pBuf, s32 Size ) { m_ConditionAffecter.CoopDescribe( GetTriggerGuid(), pBuf, Size ); }
+#endif
     CREATE_RTTI( trigger_meta_block, trigger_meta_base, actions_ex_base )
 
                     trigger_meta_block                   ( guid ParentGuid );

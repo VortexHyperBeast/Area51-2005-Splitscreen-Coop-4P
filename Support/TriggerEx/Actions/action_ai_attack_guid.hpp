@@ -37,6 +37,9 @@ public:
     virtual         ai_action_types     GetAIActionType ( void ) { return AI_ATTACK_GUID; }
 
                     guid                GetTargetGuid   ( void );
+#ifdef A51_LOCAL_COOP
+                    const char*         CoopAIName      ( void ) { return GetAIName(); }    // owner's script trace
+#endif
 
 protected:
 

@@ -50,6 +50,10 @@ public:
     evaluation  EvaluateConditions          ( guid TriggerGuid );
 
     inline s32  GetConditionCount           ( void ) { return m_NumIfConditions; }
+#ifdef A51_LOCAL_COOP
+    // Owner's script trace: what each condition checks, on which object, and whether it holds now.
+    void        CoopDescribe                ( guid TriggerGuid, char* pBuf, s32 Size );
+#endif
     inline s32  GetElseConditionCount       ( void ) { return m_NumElseConditions; }
     s32         GetConditionIndex           ( conditional_ex_base* pCondition );
     void        SetConditionIndex           ( conditional_ex_base* pCondition, s32 Index );

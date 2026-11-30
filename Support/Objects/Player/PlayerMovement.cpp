@@ -887,6 +887,34 @@ static void UnhideObject( object* pObj )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Split screen: the 2 extra turret parts (arm and cage) are moved away while a player mans the
+//  turret, as in single player.  For the partners' views they are put back while that view is
+//  drawn (main.cpp), and away again before the game logic.
+void player::CoopTurretPartsShown( xbool bShow )
+{
+    if( !m_bInTurret )
+        bShow = FALSE;
+    if( bShow == m_bCoopTurretPartsUp )
+        return;
+    object* pPart2 = g_ObjMgr.GetObjectByGuid( m_Turret.Turret2Guid );
+    object* pPart3 = g_ObjMgr.GetObjectByGuid( m_Turret.Turret3Guid );
+    if( bShow )
+    {
+        UnhideObject( pPart2 );
+        UnhideObject( pPart3 );
+    }
+    else
+    {
+        HideObject( pPart2 );
+        HideObject( pPart3 );
+    }
+    m_bCoopTurretPartsUp = bShow;
+}
+#endif
+
+//=========================================================================
+
 void player::UpdateGhostLoco( f32 DeltaTime )
 {
     if( m_bDead || !UsingLoco() )

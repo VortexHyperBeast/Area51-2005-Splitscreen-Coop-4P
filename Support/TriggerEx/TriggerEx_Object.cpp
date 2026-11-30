@@ -25,6 +25,8 @@
 #endif
 #ifdef A51_LOCAL_COOP
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "Meta/trigger_meta_block.hpp"
+#include "Actions/action_ai_attack_guid.hpp"
 
 //  Owner's script trace (co-op builds): with "script_trace 1" in a51_coop.cfg (or the variable
 //  A51_COOP_SCRIPT_TRACE=1), every level-script action that finishes, and the first error of
@@ -3127,7 +3129,18 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
                         (int)ActionIndex, pAction->GetTypeInfo() );
 #endif
 #ifdef A51_LOCAL_COOP
-        CoopScriptTrace( GetGuid(), ActionIndex, "done", pAction->GetTypeInfo() );
+        if( x_strcmp( pAction->GetTypeInfo(), "Attack a particular guid." ) == 0 )
+        {
+            // who attacks whom (the 4-player Last Stand stall sent an extra attacker)
+            action_ai_attack_guid* pAttack = (action_ai_attack_guid*)pAction;
+            const guid  Target  = pAttack->GetTargetGuid();
+            object*     pTarget = g_ObjMgr.GetObjectByGuid( Target );
+            CoopScriptTrace( GetGuid(), ActionIndex, "done", xfs( "Attack a particular guid. / %s -> %08X:%08X %s",
+                             pAttack->CoopAIName(), (u32)(Target >> 32), (u32)Target,
+                             pTarget ? pTarget->GetTypeDesc().GetTypeName() : "(none)" ) );
+        }
+        else
+            CoopScriptTrace( GetGuid(), ActionIndex, "done", pAction->GetTypeInfo() );
 #endif
         //true, iterate the index
         m_iCurrentActionIndex = ActionIndex+1;
@@ -3135,6 +3148,21 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
     }
     else
     {
+#ifdef A51_LOCAL_COOP
+        // a META BLOCK still waiting: what its conditions check, every 3 s
+        if( !pAction->WasExecuteAnError() && (x_strncmp( pAction->GetTypeInfo(), "Set a META BLOCK", 16 ) == 0) )
+        {
+            static f64 s_LastWaitLog = 0.0;
+            const  f64 Now = x_GetTimeSec();
+            if( (Now - s_LastWaitLog) >= 3.0 )
+            {
+                s_LastWaitLog = Now;
+                static char s_Desc[2048];
+                ((trigger_meta_block*)pAction)->CoopDescribe( s_Desc, sizeof(s_Desc) );
+                CoopScriptTrace( GetGuid(), ActionIndex, "waiting", s_Desc );
+            }
+        }
+#endif
         //false, leave index where it is
         if (pAction->WasExecuteAnError())
         {

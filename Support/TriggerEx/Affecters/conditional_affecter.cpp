@@ -15,6 +15,7 @@
 
 #ifdef X_EDITOR
 #include "TriggerEx/TriggerEx_Object.hpp"
+#include "object_affecter.hpp"
 #endif
 
 static const s32        MAX_BIT_SIZE_OF_FLAGS = 32;
@@ -1095,4 +1096,36 @@ s32 conditional_affecter::OnValidateProperties( trigger_ex_object& Trigger, xstr
     return nErrors;
 }
 
+#endif
+
+//=========================================================================
+
+#ifdef A51_LOCAL_COOP
+void conditional_affecter::CoopDescribe( guid TriggerGuid, char* pBuf, s32 Size )
+{
+    s32 n = 0;
+    pBuf[0] = 0;
+    for( s32 i = 0; (i < m_NumIfConditions) && (n < Size - 1); i++ )
+    {
+        conditional_ex_base* pC = m_IfConditions[i];
+        if( !pC )
+            continue;
+        xstring Desc0, Desc1;
+        object_affecter* pRef0 = pC->GetObjectRef0( Desc0 );
+        object_affecter* pRef1 = pC->GetObjectRef1( Desc1 );
+        const xbool bTrue = pC->Execute( TriggerGuid );
+        char One[1024];
+        const char* pDesc = pC->GetDescription();
+        x_sprintf( One, "[%.40s %.80s%s%.200s%s%.200s = %s] ", pC->GetFlagStr(), pC->GetTypeInfo(),
+                   (pDesc && pDesc[0]) ? " / " : "", pDesc ? pDesc : "",
+                   pRef0 ? " / " : "", pRef0 ? pRef0->GetObjectInfo() : "",
+                   bTrue ? "TRUE" : "false" );
+        (void)pRef1;
+        const s32 Len = x_strlen( One );
+        if( n + Len >= Size )
+            break;
+        x_strcpy( pBuf + n, One );
+        n += Len;
+    }
+}
 #endif
