@@ -1041,7 +1041,7 @@ jobs:
           fi
 
   # A tested build kept as a Stable draft (owner, 2026-12-01): the exact files of test build N in a
-  # draft of its own, tag coop-4p-stable-vX.Y on the commit it was built from.  The test-build
+  # draft of its own on the commit it was built from (tag coop-4p-stable-vX.Y when published).  The test-build
   # clean-up only removes coop-4p-run... releases, so this one stays until the owner deletes it.
   stable:
     name: Save a tested build as a Stable draft (rollback point)
@@ -1066,15 +1066,14 @@ jobs:
             gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > "files/$FILE"
           done
           ls -la files
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null || echo "tag $TAG exists already"
           {
             echo "**Stable rollback point** saved by the owner on $(date -u +%Y-%m-%d): the exact files of test build $N ($VER), kept in a draft of their own so later builds never remove them."
             echo
-            echo "Code: tag \`$TAG\` (commit ${SHA:0:9})."
+            echo "Code: commit \`${SHA}\` on coop/4player (the tag \`$TAG\` is made from it if this draft is ever published)."
             echo
             echo "---"
             echo
             gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq .body
           } > notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$SHA" \
             --title "AREA 51 SPLITSCREEN CO-OP 4P $VER STABLE (rollback point)" --notes-file notes.md files/*
