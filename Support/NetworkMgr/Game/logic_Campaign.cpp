@@ -564,7 +564,13 @@ xbool logic_campaign::CoopDropIn( s32 Device )
 {
     const s32 n = LocalCoop_PlayerCount();
     if( !m_bCoopSession || (n < 2) || (n >= LOCAL_COOP_MAX_PLAYERS) || !g_NetworkMgr.IsServer() )
+    {
+        LocalCoop_Probe( "drop-in refused: session=%d players=%d server=%d", (int)m_bCoopSession, (int)n, (int)g_NetworkMgr.IsServer() );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "drop-in refused: session=%d players=%d server=%d", (int)m_bCoopSession, (int)n, (int)g_NetworkMgr.IsServer() );
+#endif
         return FALSE;
+    }
 
     // next to a living teammate (player 1 first)
     player* pLeader = NULL;
@@ -575,12 +581,22 @@ xbool logic_campaign::CoopDropIn( s32 Device )
             pLeader = p;
     }
     if( !pLeader )
+    {
+        LocalCoop_Probe( "drop-in refused: no living teammate to join" );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "drop-in refused: no living teammate to join" );
+#endif
         return FALSE;
+    }
 
     s32 Dev[LOCAL_COOP_MAX_PLAYERS];
     for( s32 i = 0; i < n; i++ )
         Dev[i] = LocalCoop_DeviceForSlot( i );
     Dev[n] = Device;
+
+    // the game's player limit is the starting count in a campaign: room for him
+    if( GameMgr.GetMaxPlayers() < n + 1 )
+        GameMgr.SetMaxPlayers( n + 1 );
 
     // a game player for him (as an online player joining), then a local one
     const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( 0 );
@@ -588,10 +604,20 @@ xbool logic_campaign::CoopDropIn( s32 Device )
     s32 Net = -1;
     GameMgr.Connect( Net, -1, (u64)( n + 1 ), xwstring( (const char*)xfs( "Player %d", (int)( n + 1 ) ) ), Skin, FALSE );
     if( Net < 0 )
+    {
+        LocalCoop_Probe( "drop-in refused: the game had no room (max %d)", (int)GameMgr.GetMaxPlayers() );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "drop-in refused: the game had no room (max %d)", (int)GameMgr.GetMaxPlayers() );
+#endif
         return FALSE;
+    }
     if( !g_NetworkMgr.GetServerObject().CoopAddLocalPlayer( Net ) )
     {
         GameMgr.Disconnect( Net );
+        LocalCoop_Probe( "drop-in refused: the server has no local player room" );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "drop-in refused: the server has no local player room" );
+#endif
         return FALSE;
     }
     g_NetworkMgr.SetLocalPlayerCount( n + 1 );

@@ -347,6 +347,7 @@ public:
         s32             GetScoreLimit   ( void ) { return( m_ScoreLimit ); }
 
         void            SetMaxPlayers   ( s32 MaxPlayers );                        
+        s32             GetMaxPlayers   ( void ) const { return m_MaxPlayers; }   // local co-op drop-in
         void            SetVotePercent  ( s32 VotePercent );  // s32: 0 - 100
 
         f32             GetGameProgress ( void );
