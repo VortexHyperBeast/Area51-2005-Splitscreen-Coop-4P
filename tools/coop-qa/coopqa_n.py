@@ -107,6 +107,8 @@ def make_trace_script(n):
     3-player and a 4-player run can be compared (The Last Stand stall with 4 players)."""
     lines = ["# coopqa_n script players=%d trace=1 settle=%d" % (n, SETTLE_MS)]
     lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
+    # player 2 fires the turret for 6 s while the others see him (v0.43 crash: its muzzle flash)
+    lines.append("%d %d 1 rt 100" % (40000, 46000))
     # from the level start, not after the settle time: the first room downed player 1 at 9 s (run 22)
     # killnear, and the turrets and what carries them (The Last Stand); the script runs in time order
     cmds = [(ms, "killnear") for ms in TRACE_KILL_MS] + [(ms, "turretdump") for ms in (3100, 60100, 150100)] \

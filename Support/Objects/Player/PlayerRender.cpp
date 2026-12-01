@@ -170,6 +170,13 @@ void player::OnRenderTransparent(void)
 
     //render weapon
     new_weapon* pWeapon = GetCurrentWeaponPtr();
+#ifdef A51_LOCAL_COOP
+    // seated in a lifted turret, seen by a partner: the turret weapon is not drawn nor placed in
+    // his hands (OnRenderWeapon), so its muzzle flash had no valid place and the renderer stopped
+    // the game when he fired (owner 2026-12-01, v0.43 crash)
+    if( m_bInTurret && m_bCoopSeated && IsAvatar() )
+        pWeapon = NULL;
+#endif
     if( pWeapon )
     {
         // set the proper render state so we can refrain from drawing the 1st person muzzle fx
