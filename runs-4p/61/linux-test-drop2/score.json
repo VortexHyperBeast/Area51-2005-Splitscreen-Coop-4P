@@ -1,0 +1,30 @@
+{
+ "players": 2,
+ "ok": false,
+ "failed": [
+  "asserts"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "asserts",
+   "status": "FAIL",
+   "detail": "100 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Objects/HudObject.cpp:944 expr=[FALSE] msg=[No valid hud for player; #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Objects/HudObject.cpp:944 expr=[FALSE] msg=[No valid hud for player; #3 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Objects/HudObject.cpp:944 expr=[FALSE] msg=[No valid hud for player"
+  },
+  {
+   "name": "drop_in",
+   "status": "PASS",
+   "detail": "joins (player, count, slot): [('3', '3', '2'), ('4', '4', '3'), ('4', '4', '3')], wanted [('3', '3', '2'), ('4', '4', '3'), ('4', '4', '3')]"
+  },
+  {
+   "name": "drop_out",
+   "status": "PASS",
+   "detail": "leaves (player, count): [('2', '3')], wanted [('2', '3')]"
+  },
+  {
+   "name": "counts",
+   "status": "PASS",
+   "detail": "4 checks, 0 mismatched (co-op, network, server, config counts and each player's number)"
+  }
+ ]
+}
