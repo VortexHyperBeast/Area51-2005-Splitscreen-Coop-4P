@@ -1,0 +1,1697 @@
+wall=420 qt=-1 QA bot starting (wall limit 1500 s, menu pulses 1)
+wall=420 qt=-1 script '/mnt/pack/work/sweep/script.txt' loaded: 26 events, quit at 91200 ms
+wall=420 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=420 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1466 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1486 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=1600 qt=-1 state SM_MAIN_MENU -> SM_PROFILE_SELECT
+wall=1607 qt=-1 state SM_PROFILE_SELECT -> SM_CAMPAIGN_MENU
+wall=1617 qt=-1 state SM_CAMPAIGN_MENU -> SM_LEVEL_SELECT
+wall=1617 qt=-1 level list 0: id=1000
+wall=1617 qt=-1 level list 1: id=1010
+wall=1617 qt=-1 level list 2: id=1020
+wall=1617 qt=-1 level list 3: id=1030
+wall=1617 qt=-1 level list 4: id=1040
+wall=1617 qt=-1 level list 5: id=1050
+wall=1617 qt=-1 level list 6: id=1060
+wall=1617 qt=-1 level list 7: id=1070
+wall=1617 qt=-1 level list 8: id=1075
+wall=1617 qt=-1 level list 9: id=1080
+wall=1617 qt=-1 level list 10: id=1090
+wall=1617 qt=-1 level list 11: id=1095
+wall=1617 qt=-1 level list 12: id=1100
+wall=1617 qt=-1 level list 13: id=1105
+wall=1617 qt=-1 level list 14: id=1110
+wall=1617 qt=-1 level list 15: id=1115
+wall=1617 qt=-1 level list 16: id=1120
+wall=1617 qt=-1 level list 17: id=1125
+wall=1617 qt=-1 level list 18: id=1130
+wall=5005 qt=-1 level picked by the test: 1105
+wall=5015 qt=-1 state SM_LEVEL_SELECT -> SM_START_GAME
+wall=5304 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10018 qt=-1 perf frames=302 in 5018 ms
+wall=15031 qt=-1 perf frames=206 in 5013 ms
+wall=20032 qt=-1 perf frames=360 in 5001 ms
+wall=25033 qt=-1 perf frames=545 in 5001 ms
+wall=26429 qt=-1 campaign BeginGame done: players=2 level=1105
+wall=27529 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_SERVER_SYNC
+wall=27531 qt=-1 state SM_SERVER_SYNC -> SM_PLAYING_GAME
+wall=27687 qt=-1 level 1105 start: anim groups 36, anim pool 15 of 256 blocks, 1864 KB
+wall=27688 qt=-1 audio voices=0 top=- x0
+wall=27688 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3000,-3940,6612 yaw=899 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=27688 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=79 collidable=1 rideable=1
+wall=27688 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3000,-3940,6512 yaw=899 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=27688 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=136 collidable=1 rideable=1
+wall=28020 qt=-1 view 0 viewport=0,0,640,180 eye=-3011,-3792,6612 frames=1 views=2
+wall=28023 qt=-1 bodies view=0 drawn=0 frames=1 others=1 with_body=1
+wall=28054 qt=-1 view 1 viewport=0,180,640,360 eye=-3011,-3792,6512 frames=1 views=2
+wall=28054 qt=-1 bodies view=1 drawn=0 frames=1 others=1 with_body=1
+wall=30396 qt=-1 perf frames=874 in 5363 ms
+wall=30405 qt=-1 view 0 viewport=0,0,640,180 eye=-3013,-3790,6612 frames=2 views=2
+wall=30406 qt=-1 bodies view=0 drawn=0 frames=1 others=1 with_body=1
+wall=30416 qt=-1 view 1 viewport=0,180,640,360 eye=-3013,-3790,6512 frames=2 views=2
+wall=30417 qt=-1 bodies view=1 drawn=0 frames=1 others=1 with_body=1
+wall=30726 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3000,-3958,6612 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=30726 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=65 collidable=1 rideable=1
+wall=30726 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3000,-3958,6512 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=30726 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=129 collidable=1 rideable=1
+wall=31482 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3000,-3958,6612 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=31482 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=65 collidable=1 rideable=1
+wall=31482 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3000,-3958,6512 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=31482 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3050,-4000,6625 top=-3480 dist=129 collidable=1 rideable=1
+wall=31483 qt=-1 view 0 viewport=0,0,640,180 eye=-3012,-3789,6612 frames=9 views=2
+wall=31483 qt=-1 bodies view=0 drawn=0 frames=7 others=1 with_body=1
+wall=31484 qt=-1 view 1 viewport=0,180,640,360 eye=-3012,-3789,6512 frames=9 views=2
+wall=31485 qt=-1 bodies view=1 drawn=0 frames=7 others=1 with_body=1
+wall=32282 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3000,-4019,6612 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=32282 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3050,-4060,6625 top=-3541 dist=65 collidable=1 rideable=1
+wall=32282 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3000,-4019,6512 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=32282 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3050,-4060,6625 top=-3541 dist=129 collidable=1 rideable=1
+wall=32534 qt=-1 view 0 viewport=0,0,640,180 eye=-3013,-3878,6612 frames=17 views=2
+wall=32535 qt=-1 bodies view=0 drawn=0 frames=8 others=1 with_body=1
+wall=32536 qt=-1 view 1 viewport=0,180,640,360 eye=-3013,-3878,6512 frames=17 views=2
+wall=32536 qt=-1 bodies view=1 drawn=0 frames=8 others=1 with_body=1
+wall=33126 qt=-1 audio voices=2 top=ELEVATOR_START_LOOP x1
+wall=33126 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3000,-4109,6613 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33126 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3050,-4150,6625 top=-3631 dist=65 collidable=1 rideable=1
+wall=33126 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3000,-4109,6512 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33126 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3050,-4150,6625 top=-3631 dist=129 collidable=1 rideable=1
+wall=33701 qt=-1 view 0 viewport=0,0,640,180 eye=-3013,-4010,6613 frames=25 views=2
+wall=33701 qt=-1 bodies view=0 drawn=0 frames=8 others=1 with_body=1
+wall=33703 qt=-1 view 1 viewport=0,180,640,360 eye=-3013,-4010,6513 frames=25 views=2
+wall=33703 qt=-1 bodies view=1 drawn=0 frames=8 others=1 with_body=1
+wall=33960 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3001,-4217,6613 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33960 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3051,-4258,6625 top=-3739 dist=65 collidable=1 rideable=1
+wall=33960 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3001,-4217,6513 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33960 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3051,-4258,6625 top=-3739 dist=129 collidable=1 rideable=1
+wall=34796 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3001,-4340,6613 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=34797 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3051,-4381,6625 top=-3861 dist=65 collidable=1 rideable=1
+wall=34797 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3001,-4340,6513 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=34797 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3051,-4381,6625 top=-3861 dist=129 collidable=1 rideable=1
+wall=34797 qt=-1 view 0 viewport=0,0,640,180 eye=-3014,-4170,6613 frames=33 views=2
+wall=34797 qt=-1 bodies view=0 drawn=0 frames=8 others=1 with_body=1
+wall=34799 qt=-1 view 1 viewport=0,180,640,360 eye=-3014,-4170,6513 frames=33 views=2
+wall=34799 qt=-1 bodies view=1 drawn=0 frames=8 others=1 with_body=1
+wall=35465 qt=-1 perf frames=36 in 5069 ms
+wall=35598 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3002,-4475,6613 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=35598 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3052,-4516,6626 top=-3996 dist=65 collidable=1 rideable=1
+wall=35598 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3002,-4475,6513 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=35598 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3052,-4516,6626 top=-3996 dist=129 collidable=1 rideable=1
+wall=35900 qt=-1 view 0 viewport=0,0,640,180 eye=-3015,-4352,6613 frames=41 views=2
+wall=35901 qt=-1 bodies view=0 drawn=0 frames=8 others=1 with_body=1
+wall=35902 qt=-1 view 1 viewport=0,180,640,360 eye=-3015,-4352,6513 frames=41 views=2
+wall=35903 qt=-1 bodies view=1 drawn=0 frames=8 others=1 with_body=1
+wall=36436 qt=-1 audio voices=3 top=ELEVATOR_START_LOOP x1
+wall=36436 qt=-1 player 0 guid=913CD401 slot=0 pad=0 pos=-3003,-4619,6614 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=36436 qt=-1 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3053,-4660,6626 top=-4140 dist=65 collidable=1 rideable=1
+wall=36436 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-3003,-4619,6514 yaw=900 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=36436 qt=-1 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3053,-4660,6626 top=-4140 dist=129 collidable=1 rideable=1
+wall=36569 qt=-1 dialog stream STRM_EXCAV_ENTRY_ROOM id=00018047
+wall=36876 qt=0 armed: level running, no cinematic on any local player (script 0 ms)
+wall=36876 qt=0 loadout player 0: scanner=1 smp=1 pistol=1
+wall=36876 qt=0 loadout player 1: scanner=1 smp=1 pistol=1
+wall=36876 qt=0 equip player 0: pistol, 8 rounds per clip
+wall=36876 qt=0 equip player 1: pistol, 8 rounds per clip
+wall=36876 qt=0 profile player 0: index=0 name=Empty avatar=0
+wall=36876 qt=0 profile player 1: index=1 name=Splitscreen P2 avatar=1
+wall=36876 qt=0 share item=grenade p0 5->5 p1 5->5
+wall=36993 qt=100 pad 0 a = 0
+wall=36998 qt=200 view 0 viewport=0,0,640,180 eye=-3016,-4549,6614 frames=49 views=2
+wall=36999 qt=200 bodies view=0 drawn=0 frames=8 others=1 with_body=1
+wall=37001 qt=200 view 1 viewport=0,180,640,360 eye=-3016,-4549,6514 frames=49 views=2
+wall=37001 qt=200 bodies view=1 drawn=0 frames=8 others=1 with_body=1
+wall=37360 qt=400 player 0 guid=913CD401 slot=0 pad=0 pos=-3003,-4770,6614 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=37360 qt=400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3053,-4811,6626 top=-4291 dist=65 collidable=1 rideable=1
+wall=37360 qt=400 player 1 guid=00000003 slot=1 pad=1 pos=-3003,-4770,6514 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=37360 qt=400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3053,-4811,6626 top=-4291 dist=129 collidable=1 rideable=1
+wall=38080 qt=900 view 0 viewport=0,0,640,180 eye=-3017,-4729,6614 frames=56 views=2
+wall=38081 qt=900 bodies view=0 drawn=0 frames=7 others=1 with_body=1
+wall=38085 qt=900 view 1 viewport=0,180,640,360 eye=-3017,-4729,6514 frames=56 views=2
+wall=38086 qt=900 bodies view=1 drawn=0 frames=7 others=1 with_body=1
+wall=39738 qt=1000 player 0 guid=913CD401 slot=0 pad=0 pos=-3004,-4925,6614 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=39738 qt=1000 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3054,-4966,6627 top=-4446 dist=65 collidable=1 rideable=1
+wall=39738 qt=1000 player 1 guid=00000003 slot=1 pad=1 pos=-3004,-4925,6514 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=39738 qt=1000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3054,-4966,6627 top=-4446 dist=129 collidable=1 rideable=1
+wall=39738 qt=1000 view 0 viewport=0,0,640,180 eye=-3017,-4755,6614 frames=57 views=2
+wall=39739 qt=1000 bodies view=0 drawn=0 frames=1 others=1 with_body=1
+wall=39742 qt=1000 view 1 viewport=0,180,640,360 eye=-3017,-4755,6514 frames=57 views=2
+wall=39743 qt=1000 bodies view=1 drawn=0 frames=1 others=1 with_body=1
+wall=40587 qt=1300 perf frames=23 in 5122 ms
+wall=40790 qt=1500 view 0 viewport=0,0,640,180 eye=-3018,-4886,6615 frames=62 views=2
+wall=40791 qt=1500 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=40793 qt=1500 view 1 viewport=0,180,640,360 eye=-3018,-4886,6515 frames=62 views=2
+wall=40794 qt=1500 bodies view=1 drawn=0 frames=5 others=1 with_body=1
+wall=40993 qt=1600 player 0 guid=913CD401 slot=0 pad=0 pos=-3005,-5081,6615 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=40993 qt=1600 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3055,-5122,6627 top=-4602 dist=65 collidable=1 rideable=1
+wall=40993 qt=1600 player 1 guid=00000003 slot=1 pad=1 pos=-3005,-5081,6515 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=40993 qt=1600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3055,-5122,6627 top=-4602 dist=129 collidable=1 rideable=1
+wall=42378 qt=2000 view 0 viewport=0,0,640,180 eye=-3018,-5015,6615 frames=67 views=2
+wall=42379 qt=2000 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=42382 qt=2000 view 1 viewport=0,180,640,360 eye=-3018,-5015,6515 frames=67 views=2
+wall=42383 qt=2000 bodies view=1 drawn=0 frames=5 others=1 with_body=1
+wall=42847 qt=2200 audio voices=5 top=AMB_FOYER x2
+wall=42847 qt=2200 player 0 guid=913CD401 slot=0 pad=0 pos=-3006,-5236,6615 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=42847 qt=2200 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3056,-5277,6628 top=-4757 dist=65 collidable=1 rideable=1
+wall=42847 qt=2200 player 1 guid=00000003 slot=1 pad=1 pos=-3006,-5236,6515 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=42847 qt=2200 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3056,-5277,6628 top=-4757 dist=129 collidable=1 rideable=1
+wall=43528 qt=2400 view 0 viewport=0,0,640,180 eye=-3019,-5117,6615 frames=71 views=2
+wall=43529 qt=2400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=43531 qt=2400 view 1 viewport=0,180,640,360 eye=-3019,-5117,6515 frames=71 views=2
+wall=43532 qt=2400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=45115 qt=2800 player 0 guid=913CD401 slot=0 pad=0 pos=-3006,-5387,6616 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=45115 qt=2800 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3056,-5428,6628 top=-4908 dist=65 collidable=1 rideable=1
+wall=45115 qt=2800 player 1 guid=00000003 slot=1 pad=1 pos=-3006,-5387,6515 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=45115 qt=2800 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3056,-5428,6628 top=-4908 dist=129 collidable=1 rideable=1
+wall=45115 qt=2800 view 0 viewport=0,0,640,180 eye=-3019,-5217,6616 frames=75 views=2
+wall=45117 qt=2800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=45119 qt=2800 view 1 viewport=0,180,640,360 eye=-3019,-5217,6515 frames=75 views=2
+wall=45120 qt=2800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=45639 qt=2900 perf frames=16 in 5052 ms
+wall=46122 qt=3200 view 0 viewport=0,0,640,180 eye=-3020,-5314,6616 frames=79 views=2
+wall=46123 qt=3200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=46126 qt=3200 view 1 viewport=0,180,640,360 eye=-3020,-5314,6516 frames=79 views=2
+wall=46127 qt=3200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=46904 qt=3400 player 0 guid=913CD401 slot=0 pad=0 pos=-3007,-5531,6616 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=46904 qt=3400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3057,-5572,6628 top=-5052 dist=65 collidable=1 rideable=1
+wall=46904 qt=3400 player 1 guid=00000003 slot=1 pad=1 pos=-3007,-5531,6516 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=46904 qt=3400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3057,-5572,6628 top=-5052 dist=129 collidable=1 rideable=1
+wall=47142 qt=3500 view 0 viewport=0,0,640,180 eye=-3020,-5384,6616 frames=82 views=2
+wall=47143 qt=3500 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=47146 qt=3500 view 1 viewport=0,180,640,360 eye=-3020,-5384,6516 frames=82 views=2
+wall=47147 qt=3500 bodies view=1 drawn=0 frames=3 others=1 with_body=1
+wall=48165 qt=3800 view 0 viewport=0,0,640,180 eye=-3020,-5452,6616 frames=85 views=2
+wall=48166 qt=3800 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=48169 qt=3800 view 1 viewport=0,180,640,360 eye=-3020,-5452,6516 frames=85 views=2
+wall=48171 qt=3800 bodies view=1 drawn=0 frames=3 others=1 with_body=1
+wall=48778 qt=4000 player 0 guid=913CD401 slot=0 pad=0 pos=-3008,-5665,6616 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=48778 qt=4000 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3058,-5706,6629 top=-5187 dist=65 collidable=1 rideable=1
+wall=48778 qt=4000 player 1 guid=00000003 slot=1 pad=1 pos=-3008,-5665,6516 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=48778 qt=4000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3058,-5706,6629 top=-5187 dist=129 collidable=1 rideable=1
+wall=49314 qt=4200 view 0 viewport=0,0,640,180 eye=-3021,-5538,6616 frames=89 views=2
+wall=49316 qt=4200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=49319 qt=4200 view 1 viewport=0,180,640,360 eye=-3021,-5538,6516 frames=89 views=2
+wall=49320 qt=4200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=50508 qt=4600 audio voices=6 top=AMB_FOYER x2
+wall=50508 qt=4600 player 0 guid=913CD401 slot=0 pad=0 pos=-3008,-5787,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=50508 qt=4600 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3058,-5829,6629 top=-5309 dist=65 collidable=1 rideable=1
+wall=50508 qt=4600 player 1 guid=00000003 slot=1 pad=1 pos=-3008,-5787,6516 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=50508 qt=4600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3058,-5829,6629 top=-5309 dist=129 collidable=1 rideable=1
+wall=50509 qt=4600 view 0 viewport=0,0,640,180 eye=-3021,-5618,6617 frames=93 views=2
+wall=50510 qt=4600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=50513 qt=4600 view 1 viewport=0,180,640,360 eye=-3021,-5618,6516 frames=93 views=2
+wall=50514 qt=4600 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=50876 qt=4600 perf frames=17 in 5237 ms
+wall=51650 qt=4900 view 0 viewport=0,0,640,180 eye=-3021,-5674,6617 frames=96 views=2
+wall=51651 qt=4900 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=51654 qt=4900 view 1 viewport=0,180,640,360 eye=-3021,-5674,6517 frames=96 views=2
+wall=51655 qt=4900 bodies view=1 drawn=0 frames=3 others=1 with_body=1
+wall=52482 qt=5200 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-5895,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=52482 qt=5200 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3059,-5936,6629 top=-5416 dist=65 collidable=1 rideable=1
+wall=52482 qt=5200 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-5895,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=52482 qt=5200 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3059,-5936,6629 top=-5416 dist=129 collidable=1 rideable=1
+wall=52807 qt=5300 view 0 viewport=0,0,640,180 eye=-3022,-5742,6617 frames=100 views=2
+wall=52809 qt=5300 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=52812 qt=5300 view 1 viewport=0,180,640,360 eye=-3022,-5742,6517 frames=100 views=2
+wall=52813 qt=5300 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=53861 qt=5600 view 0 viewport=0,0,640,180 eye=-3022,-5787,6617 frames=103 views=2
+wall=53863 qt=5600 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=53866 qt=5600 view 1 viewport=0,180,640,360 eye=-3022,-5787,6517 frames=103 views=2
+wall=53867 qt=5600 bodies view=1 drawn=0 frames=3 others=1 with_body=1
+wall=54414 qt=5800 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-5985,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=54414 qt=5800 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3059,-6026,6629 top=-5506 dist=65 collidable=1 rideable=1
+wall=54414 qt=5800 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-5985,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=54414 qt=5800 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3059,-6026,6629 top=-5506 dist=129 collidable=1 rideable=1
+wall=55046 qt=6000 view 0 viewport=0,0,640,180 eye=-3022,-5841,6617 frames=107 views=2
+wall=55048 qt=6000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=55051 qt=6000 view 1 viewport=0,180,640,360 eye=-3022,-5841,6517 frames=107 views=2
+wall=55052 qt=6000 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=55899 qt=6200 perf frames=16 in 5023 ms
+wall=56196 qt=6400 player 0 guid=913CD401 slot=0 pad=0 pos=-3010,-6043,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=56196 qt=6400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=65 collidable=1 rideable=1
+wall=56196 qt=6400 player 1 guid=00000003 slot=1 pad=1 pos=-3010,-6043,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=56196 qt=6400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=129 collidable=1 rideable=1
+wall=56197 qt=6400 view 0 viewport=0,0,640,180 eye=-3022,-5874,6617 frames=111 views=2
+wall=56198 qt=6400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=56201 qt=6400 view 1 viewport=0,180,640,360 eye=-3022,-5874,6517 frames=111 views=2
+wall=56203 qt=6400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=57335 qt=6800 view 0 viewport=0,0,640,180 eye=-3022,-5890,6617 frames=115 views=2
+wall=57337 qt=6800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=57340 qt=6800 view 1 viewport=0,180,640,360 eye=-3022,-5890,6517 frames=115 views=2
+wall=57341 qt=6800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=57900 qt=7000 audio voices=6 top=AMB_FOYER x2
+wall=57900 qt=7000 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6062,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=57900 qt=7000 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=56 collidable=1 rideable=1
+wall=57900 qt=7000 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6062,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=57900 qt=7000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=125 collidable=1 rideable=1
+wall=58506 qt=7200 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=119 views=2
+wall=58508 qt=7200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=58511 qt=7200 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=119 views=2
+wall=58512 qt=7200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=59660 qt=7600 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=59660 qt=7600 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=59660 qt=7600 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=59660 qt=7600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=59660 qt=7600 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=123 views=2
+wall=59661 qt=7600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=59665 qt=7600 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=123 views=2
+wall=59666 qt=7600 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=60853 qt=8000 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=127 views=2
+wall=60854 qt=8000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=60857 qt=8000 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=127 views=2
+wall=60858 qt=8000 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=61161 qt=8000 perf frames=18 in 5262 ms
+wall=61450 qt=8200 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=61450 qt=8200 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=61450 qt=8200 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=61450 qt=8200 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=62026 qt=8400 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=131 views=2
+wall=62028 qt=8400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=62031 qt=8400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=131 views=2
+wall=62032 qt=8400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=63206 qt=8800 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=63206 qt=8800 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=63206 qt=8800 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=63206 qt=8800 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=63206 qt=8800 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=135 views=2
+wall=63207 qt=8800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=63210 qt=8800 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=135 views=2
+wall=63212 qt=8800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=64447 qt=9200 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=139 views=2
+wall=64449 qt=9200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=64452 qt=9200 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=139 views=2
+wall=64453 qt=9200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=65007 qt=9400 audio voices=5 top=AMB_FOYER x2
+wall=65007 qt=9400 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=65007 qt=9400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=65007 qt=9400 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=65007 qt=9400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=65614 qt=9600 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=143 views=2
+wall=65616 qt=9600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=65619 qt=9600 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=143 views=2
+wall=65620 qt=9600 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=66489 qt=9800 perf frames=18 in 5328 ms
+wall=66788 qt=10000 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=66788 qt=10000 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=66788 qt=10000 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=66788 qt=10000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=66788 qt=10000 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=147 views=2
+wall=66790 qt=10000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=66793 qt=10000 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=147 views=2
+wall=66794 qt=10000 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=67959 qt=10400 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=151 views=2
+wall=67960 qt=10400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=67964 qt=10400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=151 views=2
+wall=67965 qt=10400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=68573 qt=10600 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=68573 qt=10600 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=68573 qt=10600 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=68573 qt=10600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=69129 qt=10800 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=155 views=2
+wall=69131 qt=10800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=69134 qt=10800 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=155 views=2
+wall=69135 qt=10800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=70324 qt=11200 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=70324 qt=11200 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=70324 qt=11200 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=70324 qt=11200 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=70324 qt=11200 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=159 views=2
+wall=70326 qt=11200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=70329 qt=11200 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=159 views=2
+wall=70330 qt=11200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=71500 qt=11500 perf frames=17 in 5011 ms
+wall=71507 qt=11600 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=163 views=2
+wall=71509 qt=11600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=71512 qt=11600 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=163 views=2
+wall=71513 qt=11600 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=72126 qt=11800 audio voices=6 top=AMB_FOYER x2
+wall=72126 qt=11800 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=72126 qt=11800 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=72126 qt=11800 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=72126 qt=11800 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=72711 qt=12000 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=167 views=2
+wall=72713 qt=12000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=72716 qt=12000 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=167 views=2
+wall=72717 qt=12000 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=73926 qt=12400 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=73926 qt=12400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=73926 qt=12400 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=73926 qt=12400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=73926 qt=12400 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=171 views=2
+wall=73928 qt=12400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=73931 qt=12400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=171 views=2
+wall=73932 qt=12400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=75109 qt=12800 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=175 views=2
+wall=75111 qt=12800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=75114 qt=12800 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=175 views=2
+wall=75115 qt=12800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=75688 qt=13000 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=75688 qt=13000 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=75688 qt=13000 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=75688 qt=13000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=76306 qt=13200 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=179 views=2
+wall=76307 qt=13200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=76310 qt=13200 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=179 views=2
+wall=76312 qt=13200 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=76579 qt=13200 perf frames=17 in 5079 ms
+wall=77492 qt=13600 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=77492 qt=13600 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=77492 qt=13600 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=77492 qt=13600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=77492 qt=13600 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=183 views=2
+wall=77494 qt=13600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=77497 qt=13600 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=183 views=2
+wall=77498 qt=13600 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=78690 qt=14000 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=187 views=2
+wall=78692 qt=14000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=78695 qt=14000 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=187 views=2
+wall=78696 qt=14000 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=79296 qt=14200 audio voices=5 top=AMB_FOYER x2
+wall=79296 qt=14200 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=79296 qt=14200 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=79296 qt=14200 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=79296 qt=14200 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=79891 qt=14400 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=191 views=2
+wall=79892 qt=14400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=79896 qt=14400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=191 views=2
+wall=79897 qt=14400 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=81057 qt=14800 player 0 guid=913CD401 slot=0 pad=0 pos=-3009,-6063,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=81057 qt=14800 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=55 collidable=1 rideable=1
+wall=81057 qt=14800 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=81057 qt=14800 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=81057 qt=14800 view 0 viewport=0,0,640,180 eye=-3022,-5894,6617 frames=195 views=2
+wall=81059 qt=14800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=81062 qt=14800 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=195 views=2
+wall=81063 qt=14800 bodies view=1 drawn=0 frames=4 others=1 with_body=1
+wall=81665 qt=14900 perf frames=17 in 5086 ms
+wall=81945 qt=15000 pad 0 ly = -32767
+wall=82234 qt=15200 view 0 viewport=0,0,640,180 eye=-2962,-5893,6617 frames=199 views=2
+wall=82236 qt=15200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=82239 qt=15200 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=199 views=2
+wall=82240 qt=15200 bodies view=1 drawn=1 frames=4 others=1 with_body=1
+wall=84454 qt=15400 player 0 guid=913CD401 slot=0 pad=0 pos=-2833,-6081,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=84454 qt=15400 platform 0: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=227 collidable=1 rideable=1
+wall=84454 qt=15400 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=84454 qt=15400 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=84454 qt=15400 view 0 viewport=0,0,640,180 eye=-2845,-5911,6617 frames=201 views=2
+wall=84456 qt=15400 bodies view=0 drawn=0 frames=2 others=1 with_body=1
+wall=84459 qt=15400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=201 views=2
+wall=84460 qt=15400 bodies view=1 drawn=2 frames=2 others=1 with_body=1
+wall=85679 qt=15700 view 0 viewport=0,0,640,180 eye=-2669,-5914,6617 frames=204 views=2
+wall=85680 qt=15700 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=85683 qt=15700 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=204 views=2
+wall=85685 qt=15700 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=86595 qt=16000 player 0 guid=913CD401 slot=0 pad=0 pos=-2476,-6084,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=86595 qt=16000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=370 collidable=1 rideable=1
+wall=86595 qt=16000 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=86595 qt=16000 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=86852 qt=16000 perf frames=11 in 5187 ms
+wall=86858 qt=16100 view 0 viewport=0,0,640,180 eye=-2429,-5914,6617 frames=208 views=2
+wall=86860 qt=16100 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=86862 qt=16100 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=208 views=2
+wall=86864 qt=16100 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=87954 qt=16400 view 0 viewport=0,0,640,180 eye=-2249,-5934,6617 frames=211 views=2
+wall=87955 qt=16400 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=87958 qt=16400 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=211 views=2
+wall=87960 qt=16400 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=88524 qt=16600 audio voices=8 top=AMB_FOYER x2
+wall=88524 qt=16600 player 0 guid=913CD401 slot=0 pad=0 pos=-2116,-6108,6617 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=88524 qt=16600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=618 collidable=1 rideable=1
+wall=88524 qt=16600 player 1 guid=00000003 slot=1 pad=1 pos=-3009,-6063,6517 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=88524 qt=16600 platform 1: on=00000000 support=0 nearest=05FE5C00 at -3060,-6085,6630 top=-5565 dist=124 collidable=1 rideable=1
+wall=89103 qt=16800 view 0 viewport=0,0,640,180 eye=-2009,-5938,6617 frames=215 views=2
+wall=89105 qt=16800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=89107 qt=16800 view 1 viewport=0,180,640,360 eye=-3022,-5894,6517 frames=215 views=2
+wall=89109 qt=16800 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=90022 qt=17200 player 0 guid=913CD401 slot=0 pad=0 pos=-1936,-6108,6617 yaw=896 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=90022 qt=17200 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=770 collidable=1 rideable=1
+wall=90022 qt=17200 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=896 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=90022 qt=17200 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=90147 qt=17300 view 0 viewport=0,0,640,360 eye=-1956,-5936,6617 frames=220 views=1
+wall=90149 qt=17300 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=90834 qt=17400 dialog stream EDGAR_EXC_05 id=000180f5
+wall=90990 qt=17500 pad 0 ly = 0
+wall=91155 qt=17700 view 0 viewport=0,0,640,360 eye=-1781,-5977,6643 frames=224 views=1
+wall=91156 qt=17700 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=91316 qt=17800 player 0 guid=913CD401 slot=0 pad=0 pos=-1758,-6153,6644 yaw=947 pitch=158 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=91316 qt=17800 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=948 collidable=1 rideable=1
+wall=91316 qt=17800 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=911 pitch=120 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=91316 qt=17800 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=92007 qt=18100 perf frames=21 in 5155 ms
+wall=92181 qt=18300 view 0 viewport=0,0,640,360 eye=-1728,-6001,6652 frames=230 views=1
+wall=92182 qt=18300 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=92350 qt=18400 player 0 guid=913CD401 slot=0 pad=0 pos=-1703,-6176,6651 yaw=973 pitch=183 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=92350 qt=18400 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1007 collidable=1 rideable=1
+wall=92350 qt=18400 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=906 pitch=149 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=92350 qt=18400 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=92683 qt=18500 pad 1 ly = -32767
+wall=93234 qt=18900 view 0 viewport=0,0,640,360 eye=-1670,-6016,6658 frames=236 views=1
+wall=93235 qt=18900 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=93407 qt=19000 audio voices=10 top=AMB_FOYER x2
+wall=93407 qt=19000 player 0 guid=913CD401 slot=0 pad=0 pos=-1644,-6189,6657 yaw=956 pitch=-30 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=93407 qt=19000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1066 collidable=1 rideable=1
+wall=93407 qt=19000 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=888 pitch=57 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=93407 qt=19000 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=94346 qt=19500 view 0 viewport=0,0,640,360 eye=-1628,-6005,6665 frames=242 views=1
+wall=94347 qt=19500 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=94525 qt=19600 player 0 guid=913CD401 slot=0 pad=0 pos=-1598,-6172,6664 yaw=989 pitch=-80 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=94525 qt=19600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1101 collidable=1 rideable=1
+wall=94525 qt=19600 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=891 pitch=29 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=94525 qt=19600 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=95468 qt=20100 view 0 viewport=0,0,640,360 eye=-1586,-5966,6674 frames=248 views=1
+wall=95469 qt=20100 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=95634 qt=20200 player 0 guid=913CD401 slot=0 pad=0 pos=-1552,-6129,6671 yaw=1013 pitch=-223 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=95634 qt=20200 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1128 collidable=1 rideable=1
+wall=95635 qt=20200 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=889 pitch=-53 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=95635 qt=20200 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=96502 qt=20700 view 0 viewport=0,0,640,360 eye=-1542,-5920,6682 frames=254 views=1
+wall=96503 qt=20700 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=96671 qt=20800 player 0 guid=913CD401 slot=0 pad=0 pos=-1514,-6085,6675 yaw=1094 pitch=-104 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=96671 qt=20800 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1151 collidable=1 rideable=1
+wall=96671 qt=20800 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=899 pitch=-42 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=96671 qt=20800 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=97222 qt=21000 perf frames=29 in 5215 ms
+wall=97222 qt=21000 pad 1 ly = 0
+wall=97567 qt=21300 view 0 viewport=0,0,640,360 eye=-1518,-5894,6682 frames=260 views=1
+wall=97568 qt=21300 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=97734 qt=21400 audio voices=10 top=AMB_FOYER x2
+wall=97734 qt=21400 player 0 guid=913CD401 slot=0 pad=0 pos=-1497,-6066,6674 yaw=1123 pitch=-49 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=97734 qt=21400 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1161 collidable=1 rideable=1
+wall=97734 qt=21400 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=898 pitch=-47 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=97734 qt=21400 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=98616 qt=21900 view 0 viewport=0,0,640,360 eye=-1516,-5891,6681 frames=266 views=1
+wall=98617 qt=21900 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=98787 qt=22000 player 0 guid=913CD401 slot=0 pad=0 pos=-1495,-6063,6673 yaw=1113 pitch=-82 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=98787 qt=22000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1162 collidable=1 rideable=1
+wall=98787 qt=22000 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=895 pitch=-57 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=98787 qt=22000 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=98937 qt=22000 pad 0 lx = 32767
+wall=98937 qt=22000 pad 1 lx = -32767
+wall=99657 qt=22500 view 0 viewport=0,0,640,360 eye=-1516,-5889,6680 frames=272 views=1
+wall=99658 qt=22500 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=99814 qt=22600 player 0 guid=913CD401 slot=0 pad=0 pos=-1495,-6061,6671 yaw=1102 pitch=-106 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=99814 qt=22600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1162 collidable=1 rideable=1
+wall=99814 qt=22600 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=893 pitch=-64 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=99814 qt=22600 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=100664 qt=23100 view 0 viewport=0,0,640,360 eye=-1517,-5889,6677 frames=278 views=1
+wall=100665 qt=23100 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=100825 qt=23200 player 0 guid=913CD401 slot=0 pad=0 pos=-1496,-6061,6669 yaw=1090 pitch=-102 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=100825 qt=23200 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1161 collidable=1 rideable=1
+wall=100825 qt=23200 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=893 pitch=-63 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=100825 qt=23200 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=101666 qt=23700 view 0 viewport=0,0,640,360 eye=-1519,-5889,6674 frames=284 views=1
+wall=101667 qt=23700 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=101830 qt=23800 audio voices=11 top=AMB_FOYER x2
+wall=101830 qt=23800 player 0 guid=913CD401 slot=0 pad=0 pos=-1498,-6061,6667 yaw=1088 pitch=-85 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=101830 qt=23800 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1159 collidable=1 rideable=1
+wall=101830 qt=23800 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=895 pitch=-60 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=101830 qt=23800 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=102308 qt=24000 perf frames=30 in 5086 ms
+wall=102308 qt=24000 pad 0 lx = 0
+wall=102308 qt=24000 pad 1 lx = 0
+wall=102686 qt=24300 view 0 viewport=0,0,640,360 eye=-1521,-5890,6672 frames=290 views=1
+wall=102687 qt=24300 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=102854 qt=24400 player 0 guid=913CD401 slot=0 pad=0 pos=-1501,-6062,6664 yaw=1087 pitch=-74 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=102854 qt=24400 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1156 collidable=1 rideable=1
+wall=102854 qt=24400 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=898 pitch=-56 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=102854 qt=24400 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=103702 qt=24900 view 0 viewport=0,0,640,360 eye=-1525,-5891,6668 frames=296 views=1
+wall=103703 qt=24900 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=103871 qt=25000 player 0 guid=913CD401 slot=0 pad=0 pos=-1504,-6064,6661 yaw=1070 pitch=-79 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=103871 qt=25000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1153 collidable=1 rideable=1
+wall=103871 qt=25000 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=898 pitch=-57 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=103871 qt=25000 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=104030 qt=25000 pad 0 rx = 32767
+wall=104727 qt=25500 view 0 viewport=0,0,640,360 eye=-1530,-5893,6665 frames=302 views=1
+wall=104728 qt=25500 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=104889 qt=25600 player 0 guid=913CD401 slot=0 pad=0 pos=-1508,-6065,6658 yaw=1044 pitch=-100 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=104889 qt=25600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1150 collidable=1 rideable=1
+wall=104889 qt=25600 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=896 pitch=-61 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=104889 qt=25600 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=105765 qt=26100 view 0 viewport=0,0,640,360 eye=-1535,-5895,6660 frames=308 views=1
+wall=105766 qt=26100 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=105927 qt=26200 audio voices=10 top=AMB_FOYER x2
+wall=105927 qt=26200 player 0 guid=913CD401 slot=0 pad=0 pos=-1513,-6068,6655 yaw=1021 pitch=-120 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=105927 qt=26200 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1147 collidable=1 rideable=1
+wall=105927 qt=26200 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=894 pitch=-65 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=105927 qt=26200 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=106583 qt=26500 pad 0 rx = 0
+wall=106784 qt=26700 view 0 viewport=0,0,640,360 eye=-1539,-5897,6656 frames=314 views=1
+wall=106785 qt=26700 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=106950 qt=26800 player 0 guid=913CD401 slot=0 pad=0 pos=-1517,-6070,6651 yaw=1005 pitch=-133 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=106950 qt=26800 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1143 collidable=1 rideable=1
+wall=106950 qt=26800 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=894 pitch=-67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=106950 qt=26800 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=107437 qt=27000 perf frames=30 in 5129 ms
+wall=107823 qt=27300 view 0 viewport=0,0,640,360 eye=-1544,-5900,6653 frames=320 views=1
+wall=107824 qt=27300 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=107980 qt=27400 player 0 guid=913CD401 slot=0 pad=0 pos=-1520,-6072,6648 yaw=994 pitch=-137 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=107980 qt=27400 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1140 collidable=1 rideable=1
+wall=107980 qt=27400 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=895 pitch=-67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=107980 qt=27400 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=108292 qt=27500 pad 1 rx = -32767
+wall=108981 qt=28000 player 0 guid=913CD401 slot=0 pad=0 pos=-1524,-6074,6644 yaw=978 pitch=-135 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=108981 qt=28000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1138 collidable=1 rideable=1
+wall=108981 qt=28000 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=894 pitch=-65 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=108981 qt=28000 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=108982 qt=28000 view 0 viewport=0,0,640,360 eye=-1548,-5902,6648 frames=327 views=1
+wall=108983 qt=28000 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=109995 qt=28600 audio voices=10 top=AMB_FOYER x2
+wall=109995 qt=28600 player 0 guid=913CD401 slot=0 pad=0 pos=-1526,-6076,6641 yaw=955 pitch=-130 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=109995 qt=28600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1136 collidable=1 rideable=1
+wall=109995 qt=28600 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=892 pitch=-63 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=109995 qt=28600 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=109996 qt=28600 view 0 viewport=0,0,640,360 eye=-1550,-5904,6643 frames=333 views=1
+wall=109997 qt=28600 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=110792 qt=29000 pad 1 rx = 0
+wall=111007 qt=29200 player 0 guid=913CD401 slot=0 pad=0 pos=-1528,-6077,6638 yaw=940 pitch=-128 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=111007 qt=29200 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1135 collidable=1 rideable=1
+wall=111007 qt=29200 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=891 pitch=-61 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=111007 qt=29200 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=111008 qt=29200 view 0 viewport=0,0,640,360 eye=-1552,-5905,6639 frames=339 views=1
+wall=111009 qt=29200 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=111944 qt=29800 player 0 guid=913CD401 slot=0 pad=0 pos=-1528,-6077,6634 yaw=937 pitch=-132 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=111944 qt=29800 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1135 collidable=1 rideable=1
+wall=111944 qt=29800 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=893 pitch=-62 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=111944 qt=29800 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=112161 qt=29900 view 0 viewport=0,0,640,360 eye=-1552,-5905,6635 frames=346 views=1
+wall=112162 qt=29900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=112468 qt=30000 perf frames=30 in 5031 ms
+wall=112468 qt=30000 pad 0 a = 1
+wall=113134 qt=30300 pad 0 a = 0
+wall=113137 qt=30400 player 0 guid=913CD401 slot=0 pad=0 pos=-1527,-6077,6631 yaw=940 pitch=16 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=113137 qt=30400 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1136 collidable=1 rideable=1
+wall=113137 qt=30400 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=897 pitch=-21 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=113137 qt=30400 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=113292 qt=30500 view 0 viewport=0,0,640,360 eye=-1546,-5904,6632 frames=352 views=1
+wall=113293 qt=30500 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=114158 qt=31000 audio voices=11 top=AMB_FOYER x2
+wall=114158 qt=31000 player 0 guid=913CD401 slot=0 pad=0 pos=-1525,-6076,6628 yaw=930 pitch=378 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=114158 qt=31000 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1138 collidable=1 rideable=1
+wall=114158 qt=31000 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=897 pitch=89 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=114158 qt=31000 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=114368 qt=31100 view 0 viewport=0,0,640,360 eye=-1534,-5907,6627 frames=358 views=1
+wall=114369 qt=31100 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=114993 qt=31600 player 0 guid=913CD401 slot=0 pad=0 pos=-1522,-6075,6624 yaw=917 pitch=468 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=114993 qt=31600 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1140 collidable=1 rideable=1
+wall=114993 qt=31600 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=897 pitch=126 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=114993 qt=31600 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=115453 qt=32000 view 0 viewport=0,0,640,360 eye=-1527,-5907,6621 frames=367 views=1
+wall=115454 qt=32000 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=115546 qt=32000 pad 1 a = 1
+wall=115645 qt=32191 player 0 guid=913CD401 slot=0 pad=0 pos=-1518,-6073,6620 yaw=903 pitch=476 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=115645 qt=32191 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=1144 collidable=1 rideable=1
+wall=115645 qt=32191 player 1 guid=00000003 slot=1 pad=1 pos=-2026,-6108,6617 yaw=897 pitch=126 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=1
+wall=115645 qt=32191 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=693 collidable=1 rideable=1
+wall=115842 qt=32384 view 1 viewport=0,180,640,360 eye=-2039,-5939,6617 frames=217 views=2
+wall=115843 qt=32384 bodies view=1 drawn=2 frames=2 others=1 with_body=1
+wall=116092 qt=32384 pad 1 a = 0
+wall=116629 qt=32684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=374 views=2
+wall=116630 qt=32684 bodies view=0 drawn=0 frames=7 others=1 with_body=1
+wall=116884 qt=32784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=116884 qt=32784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=116884 qt=32784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=116884 qt=32784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=116888 qt=32784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=221 views=2
+wall=116888 qt=32784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=117694 qt=32984 perf frames=30 in 5226 ms
+wall=117697 qt=33084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=378 views=2
+wall=117698 qt=33084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=117949 qt=33184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=225 views=2
+wall=117950 qt=33184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=118488 qt=33384 audio voices=10 top=AMB_FOYER x2
+wall=118488 qt=33384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=118488 qt=33384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=118488 qt=33384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=118488 qt=33384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=118734 qt=33484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=382 views=2
+wall=118735 qt=33484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=118988 qt=33584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=229 views=2
+wall=118989 qt=33584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=119802 qt=33884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=386 views=2
+wall=119803 qt=33884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=120062 qt=33984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=120062 qt=33984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=120062 qt=33984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=120062 qt=33984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=120065 qt=33984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=233 views=2
+wall=120066 qt=33984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=120606 qt=34084 pad 0 rt = 32767
+wall=120866 qt=34284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=390 views=2
+wall=120868 qt=34284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=121131 qt=34384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=237 views=2
+wall=121132 qt=34384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=121835 qt=34584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=63 inclip=5 perclip=8 cinema=0
+wall=121835 qt=34584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=121835 qt=34584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=121835 qt=34584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=122066 qt=34684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=394 views=2
+wall=122067 qt=34684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=122328 qt=34784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=241 views=2
+wall=122329 qt=34784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=122745 qt=34784 perf frames=18 in 5051 ms
+wall=123266 qt=35084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=398 views=2
+wall=123267 qt=35084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=123532 qt=35184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=62 inclip=4 perclip=8 cinema=0
+wall=123532 qt=35184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=123532 qt=35184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=123532 qt=35184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=123536 qt=35184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=245 views=2
+wall=123537 qt=35184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=124343 qt=35484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=402 views=2
+wall=124344 qt=35484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=124602 qt=35584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=249 views=2
+wall=124603 qt=35584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=124898 qt=35584 pad 0 rt = -32768
+wall=125155 qt=35784 audio voices=14 top=AMB_FOYER x2
+wall=125155 qt=35784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=125155 qt=35784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=125155 qt=35784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=125155 qt=35784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=125420 qt=35884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=406 views=2
+wall=125422 qt=35884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=125688 qt=35984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=253 views=2
+wall=125689 qt=35984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=126471 qt=36284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=410 views=2
+wall=126472 qt=36284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=126735 qt=36384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=126735 qt=36384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=126735 qt=36384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=126735 qt=36384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=126739 qt=36384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=257 views=2
+wall=126740 qt=36384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=127530 qt=36584 pad 1 rt = 32767
+wall=127533 qt=36684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=414 views=2
+wall=127535 qt=36684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=127788 qt=36684 perf frames=19 in 5043 ms
+wall=127795 qt=36784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=261 views=2
+wall=127796 qt=36784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=128341 qt=36984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=128341 qt=36984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=128341 qt=36984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=63 inclip=5 perclip=8 cinema=0
+wall=128341 qt=36984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=128597 qt=37084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=418 views=2
+wall=128598 qt=37084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=128859 qt=37184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=265 views=2
+wall=128860 qt=37184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=129667 qt=37484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=422 views=2
+wall=129668 qt=37484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=129924 qt=37584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=129925 qt=37584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=129925 qt=37584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=62 inclip=4 perclip=8 cinema=0
+wall=129925 qt=37584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=129928 qt=37584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=269 views=2
+wall=129929 qt=37584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=130761 qt=37884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=426 views=2
+wall=130762 qt=37884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=131032 qt=37984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=273 views=2
+wall=131033 qt=37984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=131558 qt=38084 pad 1 rt = -32768
+wall=131561 qt=38184 audio voices=15 top=AMB_FOYER x2
+wall=131561 qt=38184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=131561 qt=38184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=131561 qt=38184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=131561 qt=38184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=131822 qt=38284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=430 views=2
+wall=131823 qt=38284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=132146 qt=38384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=277 views=2
+wall=132147 qt=38384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=132898 qt=38584 perf frames=19 in 5110 ms
+wall=132901 qt=38684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=434 views=2
+wall=132903 qt=38684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=133206 qt=38784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=133206 qt=38784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=133206 qt=38784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=133206 qt=38784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=133210 qt=38784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=281 views=2
+wall=133211 qt=38784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=133986 qt=39084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=438 views=2
+wall=133987 qt=39084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=134296 qt=39084 pad 0 x = 1
+wall=134303 qt=39184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=285 views=2
+wall=134304 qt=39184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=134548 qt=39184 reload start slot=0 item=2
+wall=134798 qt=39384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=134798 qt=39384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=134798 qt=39384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=134798 qt=39384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=135047 qt=39384 pad 0 x = 0
+wall=135050 qt=39484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=442 views=2
+wall=135051 qt=39484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=135365 qt=39584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=289 views=2
+wall=135367 qt=39584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=136144 qt=39884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=446 views=2
+wall=136145 qt=39884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=136467 qt=39984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=136467 qt=39984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=136467 qt=39984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=136467 qt=39984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=136471 qt=39984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=293 views=2
+wall=136472 qt=39984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=137236 qt=40284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=450 views=2
+wall=137237 qt=40284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=137570 qt=40384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=297 views=2
+wall=137571 qt=40384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=138092 qt=40484 perf frames=19 in 5194 ms
+wall=138095 qt=40584 audio voices=11 top=AMB_FOYER x2
+wall=138095 qt=40584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=138095 qt=40584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=138095 qt=40584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=138095 qt=40584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=138338 qt=40684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=454 views=2
+wall=138339 qt=40684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=138655 qt=40784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=301 views=2
+wall=138656 qt=40784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=139434 qt=41084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=458 views=2
+wall=139435 qt=41084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=139743 qt=41184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=139743 qt=41184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=139743 qt=41184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=139743 qt=41184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=139747 qt=41184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=305 views=2
+wall=139748 qt=41184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=140522 qt=41484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=462 views=2
+wall=140523 qt=41484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=140834 qt=41584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=309 views=2
+wall=140835 qt=41584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=141335 qt=41784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=141335 qt=41784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=141335 qt=41784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=141335 qt=41784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=141587 qt=41884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=466 views=2
+wall=141589 qt=41884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=141900 qt=41984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=313 views=2
+wall=141901 qt=41984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=142659 qt=42284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=470 views=2
+wall=142660 qt=42284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=142978 qt=42384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=142978 qt=42384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=142978 qt=42384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=142978 qt=42384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=142981 qt=42384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=317 views=2
+wall=142983 qt=42384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=143244 qt=42384 perf frames=19 in 5152 ms
+wall=143794 qt=42684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=474 views=2
+wall=143795 qt=42684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=144056 qt=42684 pad 1 x = 1
+wall=144062 qt=42784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=321 views=2
+wall=144063 qt=42784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=144314 qt=42784 reload start slot=1 item=2
+wall=144577 qt=42984 audio voices=11 top=AMB_FOYER x2
+wall=144577 qt=42984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=144577 qt=42984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=144577 qt=42984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=144577 qt=42984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=144884 qt=42984 pad 1 x = 0
+wall=144887 qt=43084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=478 views=2
+wall=144888 qt=43084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=145156 qt=43184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=325 views=2
+wall=145157 qt=43184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=145670 qt=43284 dialog stream STRM_EXCAV_ENTRY_ROOM id=0002805e
+wall=145982 qt=43484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=482 views=2
+wall=145984 qt=43484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=146248 qt=43584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=146248 qt=43584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=146248 qt=43584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=146248 qt=43584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=146252 qt=43584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=329 views=2
+wall=146253 qt=43584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=147071 qt=43884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=486 views=2
+wall=147072 qt=43884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=147339 qt=43984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=333 views=2
+wall=147340 qt=43984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=147826 qt=44184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=147826 qt=44184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=147826 qt=44184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=147826 qt=44184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=148155 qt=44284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=490 views=2
+wall=148156 qt=44284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=148421 qt=44284 perf frames=19 in 5177 ms
+wall=148428 qt=44384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=337 views=2
+wall=148429 qt=44384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=149242 qt=44684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=494 views=2
+wall=149243 qt=44684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=149514 qt=44784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=149514 qt=44784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=149514 qt=44784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=3 perclip=8 cinema=0
+wall=149514 qt=44784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=149518 qt=44784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=341 views=2
+wall=149519 qt=44784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=150358 qt=45084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=498 views=2
+wall=150359 qt=45084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=150625 qt=45184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=345 views=2
+wall=150626 qt=45184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=151119 qt=45384 audio voices=10 top=AMB_FOYER x2
+wall=151119 qt=45384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=151119 qt=45384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=151119 qt=45384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=151119 qt=45384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=151422 qt=45484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=502 views=2
+wall=151424 qt=45484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=151683 qt=45584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=349 views=2
+wall=151684 qt=45584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=152506 qt=45884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=506 views=2
+wall=152507 qt=45884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=152778 qt=45984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=152778 qt=45984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=152778 qt=45984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=152778 qt=45984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=152782 qt=45984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=353 views=2
+wall=152783 qt=45984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=153580 qt=46184 perf frames=19 in 5159 ms
+wall=153583 qt=46284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=510 views=2
+wall=153584 qt=46284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=153853 qt=46284 pad 0 rx = -13106
+wall=153853 qt=46284 pad 1 rx = -13106
+wall=153860 qt=46384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=357 views=2
+wall=153861 qt=46384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=154427 qt=46584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=154427 qt=46584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=154427 qt=46584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=154427 qt=46584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=154672 qt=46684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=514 views=2
+wall=154673 qt=46684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=154947 qt=46784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=361 views=2
+wall=154948 qt=46784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=155743 qt=47084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=518 views=2
+wall=155744 qt=47084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=155996 qt=47184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=155996 qt=47184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=155996 qt=47184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=155996 qt=47184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=156000 qt=47184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=365 views=2
+wall=156001 qt=47184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=156803 qt=47484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=522 views=2
+wall=156804 qt=47484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=157061 qt=47584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=369 views=2
+wall=157062 qt=47584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=157621 qt=47784 audio voices=11 top=AMB_FOYER x2
+wall=157621 qt=47784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=157621 qt=47784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=157621 qt=47784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=157621 qt=47784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=157884 qt=47784 pad 0 rx = 0
+wall=157884 qt=47784 pad 1 rx = 0
+wall=157887 qt=47884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=526 views=2
+wall=157889 qt=47884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=158156 qt=47984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=373 views=2
+wall=158157 qt=47984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=158705 qt=48084 perf frames=19 in 5125 ms
+wall=158973 qt=48284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=530 views=2
+wall=158974 qt=48284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=159234 qt=48284 command dmgtest (hook set)
+wall=159234 qt=48284 dmgtest: pain ignored (its current state ignores pain)
+wall=159234 qt=48284 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=159234 qt=48284 dmgtest: pain ignored (its current state ignores pain)
+wall=159234 qt=48284 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=159234 qt=48284 dmgtest: pain ignored (its current state ignores pain)
+wall=159234 qt=48284 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=159237 qt=48384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=159237 qt=48384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=159237 qt=48384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=159237 qt=48384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=159241 qt=48384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=377 views=2
+wall=159242 qt=48384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=160052 qt=48684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=534 views=2
+wall=160053 qt=48684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=160317 qt=48784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=381 views=2
+wall=160318 qt=48784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=160891 qt=48984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=160891 qt=48984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=160891 qt=48984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=160891 qt=48984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=161141 qt=49084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=538 views=2
+wall=161143 qt=49084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=161398 qt=49184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=385 views=2
+wall=161399 qt=49184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=162204 qt=49484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=542 views=2
+wall=162205 qt=49484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=162463 qt=49584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=162463 qt=49584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=162463 qt=49584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=162463 qt=49584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=162467 qt=49584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=389 views=2
+wall=162468 qt=49584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=163292 qt=49884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=546 views=2
+wall=163294 qt=49884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=163557 qt=49984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=393 views=2
+wall=163558 qt=49984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=163795 qt=49984 perf frames=19 in 5090 ms
+wall=164109 qt=50184 audio voices=10 top=AMB_FOYER x2
+wall=164109 qt=50184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=164109 qt=50184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=164109 qt=50184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=164109 qt=50184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=164372 qt=50284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=550 views=2
+wall=164373 qt=50284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=164652 qt=50384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=397 views=2
+wall=164653 qt=50384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=165463 qt=50684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=554 views=2
+wall=165464 qt=50684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=165729 qt=50784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=165729 qt=50784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=165729 qt=50784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=165729 qt=50784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=165733 qt=50784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=401 views=2
+wall=165734 qt=50784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=166560 qt=51084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=558 views=2
+wall=166561 qt=51084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=166817 qt=51184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=405 views=2
+wall=166818 qt=51184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=167367 qt=51384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=167367 qt=51384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=167367 qt=51384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=167367 qt=51384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=167618 qt=51484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=562 views=2
+wall=167619 qt=51484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=167876 qt=51584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=409 views=2
+wall=167877 qt=51584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=168705 qt=51884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=566 views=2
+wall=168706 qt=51884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=168969 qt=51884 perf frames=19 in 5174 ms
+wall=168972 qt=51984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=168972 qt=51984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=168972 qt=51984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=168972 qt=51984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=168977 qt=51984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=413 views=2
+wall=168978 qt=51984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=169770 qt=52284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=570 views=2
+wall=169771 qt=52284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=170033 qt=52284 pad 0 rx = 13106
+wall=170033 qt=52284 pad 1 rx = 13106
+wall=170040 qt=52384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=417 views=2
+wall=170041 qt=52384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=170627 qt=52584 audio voices=10 top=AMB_FOYER x2
+wall=170627 qt=52584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=170627 qt=52584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=170627 qt=52584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=170627 qt=52584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=170865 qt=52684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=574 views=2
+wall=170866 qt=52684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=171130 qt=52784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=421 views=2
+wall=171131 qt=52784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=171965 qt=53084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=578 views=2
+wall=171967 qt=53084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=172219 qt=53184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=172219 qt=53184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=172219 qt=53184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=172219 qt=53184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=172223 qt=53184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=425 views=2
+wall=172224 qt=53184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=173028 qt=53484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=582 views=2
+wall=173030 qt=53484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=173286 qt=53584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=429 views=2
+wall=173287 qt=53584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=173846 qt=53784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=173846 qt=53784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=173846 qt=53784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=173846 qt=53784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=174100 qt=53784 perf frames=19 in 5131 ms
+wall=174100 qt=53784 pad 0 rx = 0
+wall=174100 qt=53784 pad 1 rx = 0
+wall=174103 qt=53884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=586 views=2
+wall=174104 qt=53884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=174366 qt=53984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=433 views=2
+wall=174367 qt=53984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=175159 qt=54284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=590 views=2
+wall=175160 qt=54284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=175421 qt=54384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=175421 qt=54384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=175421 qt=54384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=175421 qt=54384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=175425 qt=54384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=437 views=2
+wall=175426 qt=54384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=176217 qt=54684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=594 views=2
+wall=176218 qt=54684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=176481 qt=54784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=441 views=2
+wall=176482 qt=54784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=177023 qt=54984 audio voices=10 top=AMB_FOYER x2
+wall=177023 qt=54984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=177023 qt=54984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=177023 qt=54984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=177023 qt=54984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=177273 qt=55084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=598 views=2
+wall=177274 qt=55084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=177529 qt=55184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=445 views=2
+wall=177530 qt=55184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=178323 qt=55484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=602 views=2
+wall=178325 qt=55484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=178572 qt=55584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=178572 qt=55584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=178572 qt=55584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=178572 qt=55584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=178576 qt=55584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=449 views=2
+wall=178577 qt=55584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=179126 qt=55684 perf frames=19 in 5026 ms
+wall=179382 qt=55884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=606 views=2
+wall=179383 qt=55884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=179649 qt=55984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=453 views=2
+wall=179650 qt=55984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=180184 qt=56184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=180184 qt=56184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=180184 qt=56184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=180184 qt=56184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=180452 qt=56284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=610 views=2
+wall=180454 qt=56284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=180728 qt=56384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=457 views=2
+wall=180729 qt=56384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=181517 qt=56684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=614 views=2
+wall=181518 qt=56684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=181784 qt=56784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=181784 qt=56784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=181784 qt=56784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=181784 qt=56784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=181788 qt=56784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=461 views=2
+wall=181789 qt=56784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=182604 qt=57084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=618 views=2
+wall=182605 qt=57084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=182864 qt=57184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=465 views=2
+wall=182865 qt=57184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=183417 qt=57384 audio voices=10 top=AMB_FOYER x2
+wall=183417 qt=57384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=183418 qt=57384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=183418 qt=57384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=183418 qt=57384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=183662 qt=57484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=622 views=2
+wall=183664 qt=57484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=183914 qt=57584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=469 views=2
+wall=183915 qt=57584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=184212 qt=57584 perf frames=19 in 5086 ms
+wall=184723 qt=57884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=626 views=2
+wall=184724 qt=57884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=184975 qt=57984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=184975 qt=57984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=184975 qt=57984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=184975 qt=57984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=184979 qt=57984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=473 views=2
+wall=184980 qt=57984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=185787 qt=58284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=630 views=2
+wall=185788 qt=58284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=186044 qt=58284 pad 0 rx = -13106
+wall=186044 qt=58284 pad 1 rx = -13106
+wall=186051 qt=58384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=477 views=2
+wall=186052 qt=58384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=186604 qt=58584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=186604 qt=58584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=186604 qt=58584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=186604 qt=58584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=186835 qt=58684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=634 views=2
+wall=186837 qt=58684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=187096 qt=58784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=481 views=2
+wall=187097 qt=58784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=187916 qt=59084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=638 views=2
+wall=187917 qt=59084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=188169 qt=59184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=188169 qt=59184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=188169 qt=59184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=188169 qt=59184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=188173 qt=59184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=485 views=2
+wall=188174 qt=59184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=188966 qt=59484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=642 views=2
+wall=188967 qt=59484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=189218 qt=59584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=489 views=2
+wall=189219 qt=59584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=189512 qt=59584 perf frames=20 in 5300 ms
+wall=189774 qt=59784 audio voices=11 top=AMB_FOYER x2
+wall=189774 qt=59784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=189774 qt=59784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=189774 qt=59784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=189774 qt=59784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=190026 qt=59784 pad 0 rx = 0
+wall=190026 qt=59784 pad 1 rx = 0
+wall=190029 qt=59884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=646 views=2
+wall=190031 qt=59884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=190292 qt=59984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=493 views=2
+wall=190293 qt=59984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=191103 qt=60284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=650 views=2
+wall=191104 qt=60284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=191364 qt=60384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=191364 qt=60384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=191364 qt=60384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=191364 qt=60384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=191368 qt=60384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=497 views=2
+wall=191369 qt=60384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=192256 qt=60684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=654 views=2
+wall=192257 qt=60684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=192565 qt=60784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=501 views=2
+wall=192566 qt=60784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=193068 qt=60984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=193068 qt=60984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=193068 qt=60984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=193068 qt=60984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=193318 qt=61084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=658 views=2
+wall=193320 qt=61084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=193622 qt=61184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=505 views=2
+wall=193623 qt=61184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=194366 qt=61484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=662 views=2
+wall=194367 qt=61484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=194664 qt=61484 perf frames=19 in 5152 ms
+wall=194667 qt=61584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=194667 qt=61584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=194667 qt=61584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=194667 qt=61584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=194671 qt=61584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=509 views=2
+wall=194672 qt=61584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=195426 qt=61884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=666 views=2
+wall=195427 qt=61884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=195734 qt=61984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=513 views=2
+wall=195735 qt=61984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=196220 qt=62184 audio voices=10 top=AMB_FOYER x2
+wall=196220 qt=62184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=196220 qt=62184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=196220 qt=62184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=196220 qt=62184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=196481 qt=62284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=670 views=2
+wall=196482 qt=62284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=196798 qt=62384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=517 views=2
+wall=196799 qt=62384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=197548 qt=62684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=674 views=2
+wall=197549 qt=62684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=197861 qt=62784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=197861 qt=62784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=197861 qt=62784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=197861 qt=62784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=197865 qt=62784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=521 views=2
+wall=197866 qt=62784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=198633 qt=63084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=678 views=2
+wall=198634 qt=63084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=198943 qt=63184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=525 views=2
+wall=198944 qt=63184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=199432 qt=63384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=199432 qt=63384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=199432 qt=63384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=199432 qt=63384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=199676 qt=63384 perf frames=19 in 5012 ms
+wall=199679 qt=63484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=682 views=2
+wall=199680 qt=63484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=199983 qt=63584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=529 views=2
+wall=199984 qt=63584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=200743 qt=63884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=686 views=2
+wall=200744 qt=63884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=201074 qt=63984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=201074 qt=63984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=201074 qt=63984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=201074 qt=63984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=201078 qt=63984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=533 views=2
+wall=201079 qt=63984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=201831 qt=64284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=690 views=2
+wall=201832 qt=64284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=202135 qt=64284 pad 0 rx = 13106
+wall=202135 qt=64284 pad 1 rx = 13106
+wall=202141 qt=64384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=537 views=2
+wall=202142 qt=64384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=202652 qt=64584 audio voices=10 top=AMB_FOYER x2
+wall=202652 qt=64584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=202652 qt=64584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=202652 qt=64584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=202652 qt=64584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=202887 qt=64684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=694 views=2
+wall=202888 qt=64684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=203210 qt=64784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=541 views=2
+wall=203211 qt=64784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=203973 qt=65084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=698 views=2
+wall=203974 qt=65084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=204278 qt=65184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=204278 qt=65184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=204278 qt=65184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=204278 qt=65184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=204281 qt=65184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=545 views=2
+wall=204282 qt=65184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=204773 qt=65284 perf frames=19 in 5097 ms
+wall=205031 qt=65484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=702 views=2
+wall=205032 qt=65484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=205337 qt=65584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=549 views=2
+wall=205338 qt=65584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=205842 qt=65784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=205842 qt=65784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=205842 qt=65784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=205842 qt=65784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=206099 qt=65784 pad 0 rx = 0
+wall=206099 qt=65784 pad 1 rx = 0
+wall=206102 qt=65884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=706 views=2
+wall=206103 qt=65884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=206416 qt=65984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=553 views=2
+wall=206417 qt=65984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=207155 qt=66284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=710 views=2
+wall=207156 qt=66284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=207471 qt=66384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=207471 qt=66384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=207471 qt=66384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=207471 qt=66384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=207475 qt=66384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=557 views=2
+wall=207476 qt=66384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=208222 qt=66684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=714 views=2
+wall=208223 qt=66684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=208529 qt=66784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=561 views=2
+wall=208530 qt=66784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=209038 qt=66984 audio voices=10 top=AMB_FOYER x2
+wall=209038 qt=66984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=209038 qt=66984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=209038 qt=66984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=209038 qt=66984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=209294 qt=67084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=718 views=2
+wall=209295 qt=67084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=209611 qt=67184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=565 views=2
+wall=209612 qt=67184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=209860 qt=67184 perf frames=19 in 5087 ms
+wall=210375 qt=67484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=722 views=2
+wall=210376 qt=67484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=210676 qt=67584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=210676 qt=67584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=210676 qt=67584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=210676 qt=67584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=210680 qt=67584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=569 views=2
+wall=210681 qt=67584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=211456 qt=67884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=726 views=2
+wall=211458 qt=67884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=211781 qt=67984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=573 views=2
+wall=211782 qt=67984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=212265 qt=68184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=212265 qt=68184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=212265 qt=68184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=212265 qt=68184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=212520 qt=68284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=730 views=2
+wall=212521 qt=68284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=212841 qt=68384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=577 views=2
+wall=212842 qt=68384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=213595 qt=68684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=734 views=2
+wall=213596 qt=68684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=213908 qt=68784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=213908 qt=68784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=213908 qt=68784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=213908 qt=68784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=213912 qt=68784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=581 views=2
+wall=213913 qt=68784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=214676 qt=69084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=738 views=2
+wall=214677 qt=69084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=214982 qt=69084 perf frames=19 in 5122 ms
+wall=214989 qt=69184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=585 views=2
+wall=214990 qt=69184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=215499 qt=69384 audio voices=10 top=AMB_FOYER x2
+wall=215499 qt=69384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=215499 qt=69384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=215499 qt=69384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=215499 qt=69384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=215803 qt=69484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=742 views=2
+wall=215804 qt=69484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=216077 qt=69584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=589 views=2
+wall=216078 qt=69584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=216901 qt=69884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=746 views=2
+wall=216902 qt=69884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=217168 qt=69984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=217168 qt=69984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=217168 qt=69984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=217168 qt=69984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=217172 qt=69984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=593 views=2
+wall=217173 qt=69984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=217957 qt=70284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=750 views=2
+wall=217959 qt=70284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=218218 qt=70284 pad 0 rx = -13106
+wall=218218 qt=70284 pad 1 rx = -13106
+wall=218225 qt=70384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=597 views=2
+wall=218226 qt=70384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=218735 qt=70584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=218735 qt=70584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=218735 qt=70584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=218735 qt=70584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=219016 qt=70684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=754 views=2
+wall=219017 qt=70684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=219279 qt=70784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=601 views=2
+wall=219280 qt=70784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=220098 qt=70984 perf frames=19 in 5116 ms
+wall=220101 qt=71084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=758 views=2
+wall=220102 qt=71084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=220358 qt=71184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=220358 qt=71184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=220358 qt=71184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=220358 qt=71184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=220362 qt=71184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=605 views=2
+wall=220363 qt=71184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=221166 qt=71484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=762 views=2
+wall=221167 qt=71484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=221423 qt=71584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=609 views=2
+wall=221424 qt=71584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=221933 qt=71784 audio voices=11 top=AMB_FOYER x2
+wall=221933 qt=71784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=221933 qt=71784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=221933 qt=71784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=221933 qt=71784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=222242 qt=71784 pad 0 rx = 0
+wall=222242 qt=71784 pad 1 rx = 0
+wall=222246 qt=71884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=766 views=2
+wall=222247 qt=71884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=222515 qt=71984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=613 views=2
+wall=222516 qt=71984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=223310 qt=72284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=770 views=2
+wall=223311 qt=72284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=223570 qt=72384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=223570 qt=72384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=223570 qt=72384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=223570 qt=72384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=223573 qt=72384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=617 views=2
+wall=223574 qt=72384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=224382 qt=72684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=774 views=2
+wall=224384 qt=72684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=224649 qt=72784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=621 views=2
+wall=224650 qt=72784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=225156 qt=72884 perf frames=19 in 5058 ms
+wall=225159 qt=72984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=225159 qt=72984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=225159 qt=72984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=225159 qt=72984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=225448 qt=73084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=778 views=2
+wall=225449 qt=73084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=225703 qt=73184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=625 views=2
+wall=225704 qt=73184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=226515 qt=73484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=782 views=2
+wall=226517 qt=73484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=226764 qt=73584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=226764 qt=73584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=226764 qt=73584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=226764 qt=73584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=226768 qt=73584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=629 views=2
+wall=226769 qt=73584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=227571 qt=73884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=786 views=2
+wall=227572 qt=73884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=227833 qt=73984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=633 views=2
+wall=227834 qt=73984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=228312 qt=74184 audio voices=10 top=AMB_FOYER x2
+wall=228312 qt=74184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=228312 qt=74184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=228312 qt=74184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=228312 qt=74184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=228619 qt=74284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=790 views=2
+wall=228621 qt=74284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=228890 qt=74384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=637 views=2
+wall=228891 qt=74384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=229681 qt=74684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=794 views=2
+wall=229682 qt=74684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=229937 qt=74784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=229937 qt=74784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=229937 qt=74784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=229937 qt=74784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=229941 qt=74784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=641 views=2
+wall=229942 qt=74784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=230201 qt=74784 perf frames=19 in 5045 ms
+wall=230752 qt=75084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=798 views=2
+wall=230754 qt=75084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=231012 qt=75184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=645 views=2
+wall=231013 qt=75184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=231519 qt=75384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=231519 qt=75384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=231519 qt=75384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=231519 qt=75384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=231824 qt=75484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=802 views=2
+wall=231825 qt=75484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=232082 qt=75584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=649 views=2
+wall=232083 qt=75584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=232887 qt=75884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=806 views=2
+wall=232888 qt=75884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=233145 qt=75984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=233145 qt=75984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=233145 qt=75984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=233145 qt=75984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=233149 qt=75984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=653 views=2
+wall=233150 qt=75984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=233937 qt=76284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=810 views=2
+wall=233938 qt=76284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=234197 qt=76284 pad 0 rx = 13106
+wall=234197 qt=76284 pad 1 rx = 13106
+wall=234204 qt=76384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=657 views=2
+wall=234205 qt=76384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=234722 qt=76584 audio voices=10 top=AMB_FOYER x2
+wall=234722 qt=76584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=234722 qt=76584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=234722 qt=76584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=914 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=234722 qt=76584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=234999 qt=76684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=814 views=2
+wall=235001 qt=76684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=235252 qt=76684 perf frames=19 in 5051 ms
+wall=235260 qt=76784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=661 views=2
+wall=235261 qt=76784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=236057 qt=77084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=818 views=2
+wall=236058 qt=77084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=236318 qt=77184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=236318 qt=77184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=236318 qt=77184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=907 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=236318 qt=77184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=236322 qt=77184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=665 views=2
+wall=236323 qt=77184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=237113 qt=77484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=822 views=2
+wall=237114 qt=77484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=237369 qt=77584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=669 views=2
+wall=237371 qt=77584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=237869 qt=77784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=237869 qt=77784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=237869 qt=77784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=901 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=237869 qt=77784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=238168 qt=77784 pad 0 rx = 0
+wall=238168 qt=77784 pad 1 rx = 0
+wall=238171 qt=77884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=826 views=2
+wall=238173 qt=77884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=238429 qt=77984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=673 views=2
+wall=238430 qt=77984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=239234 qt=78284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=830 views=2
+wall=239235 qt=78284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=239489 qt=78384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=239489 qt=78384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=239489 qt=78384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=239489 qt=78384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=239493 qt=78384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=677 views=2
+wall=239494 qt=78384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=240292 qt=78584 perf frames=19 in 5040 ms
+wall=240296 qt=78684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=834 views=2
+wall=240297 qt=78684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=240559 qt=78784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=681 views=2
+wall=240560 qt=78784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=241061 qt=78984 audio voices=10 top=AMB_FOYER x2
+wall=241061 qt=78984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=241061 qt=78984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=241061 qt=78984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=241061 qt=78984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=241366 qt=79084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=838 views=2
+wall=241367 qt=79084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=241615 qt=79184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=685 views=2
+wall=241616 qt=79184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=242394 qt=79484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=842 views=2
+wall=242395 qt=79484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=242646 qt=79584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=242646 qt=79584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=242646 qt=79584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=242647 qt=79584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=242650 qt=79584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=689 views=2
+wall=242651 qt=79584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=243454 qt=79884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=846 views=2
+wall=243455 qt=79884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=243717 qt=79984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=693 views=2
+wall=243718 qt=79984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=244190 qt=80184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=244190 qt=80184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=244190 qt=80184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=244190 qt=80184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=244496 qt=80284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=850 views=2
+wall=244498 qt=80284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=244764 qt=80384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=697 views=2
+wall=244765 qt=80384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=245557 qt=80584 perf frames=20 in 5265 ms
+wall=245560 qt=80684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=854 views=2
+wall=245561 qt=80684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=245820 qt=80784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=245820 qt=80784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=245820 qt=80784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=245820 qt=80784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=245824 qt=80784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=701 views=2
+wall=245825 qt=80784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=246623 qt=81084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=858 views=2
+wall=246624 qt=81084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=246878 qt=81184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=705 views=2
+wall=246879 qt=81184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=247373 qt=81384 audio voices=10 top=AMB_FOYER x2
+wall=247373 qt=81384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=247373 qt=81384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=247373 qt=81384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=247373 qt=81384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=247674 qt=81484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=862 views=2
+wall=247675 qt=81484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=247934 qt=81584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=709 views=2
+wall=247935 qt=81584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=248732 qt=81784 dialog stream STRM_EXCAV_ENTRY_ROOM id=0003806b
+wall=248734 qt=81884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=866 views=2
+wall=248736 qt=81884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=248992 qt=81984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=248992 qt=81984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=248992 qt=81984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=900 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=248992 qt=81984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=248996 qt=81984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=713 views=2
+wall=248997 qt=81984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=249798 qt=82284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6629 frames=870 views=2
+wall=249800 qt=82284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=250057 qt=82284 pad 0 rx = -13106
+wall=250057 qt=82284 pad 1 rx = -13106
+wall=250063 qt=82384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6629 frames=717 views=2
+wall=250064 qt=82384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=250563 qt=82484 perf frames=19 in 5006 ms
+wall=250566 qt=82584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=250566 qt=82584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=250566 qt=82584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=902 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=250566 qt=82584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=250843 qt=82684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=874 views=2
+wall=250844 qt=82684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=251104 qt=82784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=721 views=2
+wall=251106 qt=82784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=251909 qt=83084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=878 views=2
+wall=251911 qt=83084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=252163 qt=83184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=252163 qt=83184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=252163 qt=83184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=909 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=252163 qt=83184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=252167 qt=83184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=725 views=2
+wall=252168 qt=83184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=252969 qt=83484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=882 views=2
+wall=252971 qt=83484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=253219 qt=83584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=729 views=2
+wall=253220 qt=83584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=253731 qt=83784 audio voices=11 top=AMB_FOYER x2
+wall=253731 qt=83784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=253731 qt=83784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=253731 qt=83784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=915 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=253731 qt=83784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=254031 qt=83784 pad 0 rx = 0
+wall=254031 qt=83784 pad 1 rx = 0
+wall=254034 qt=83884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=886 views=2
+wall=254035 qt=83884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=254302 qt=83984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=733 views=2
+wall=254303 qt=83984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=255098 qt=84284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=890 views=2
+wall=255100 qt=84284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=255361 qt=84384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=255361 qt=84384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=255361 qt=84384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=255361 qt=84384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=255365 qt=84384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=737 views=2
+wall=255366 qt=84384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=255626 qt=84384 perf frames=19 in 5063 ms
+wall=256167 qt=84684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=894 views=2
+wall=256168 qt=84684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=256449 qt=84784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=741 views=2
+wall=256450 qt=84784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=256966 qt=84984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=256966 qt=84984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=256966 qt=84984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=256966 qt=84984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=257272 qt=85084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=898 views=2
+wall=257274 qt=85084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=257532 qt=85184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=745 views=2
+wall=257533 qt=85184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=258333 qt=85484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=902 views=2
+wall=258334 qt=85484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=258590 qt=85584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=258590 qt=85584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=258590 qt=85584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=258590 qt=85584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=258594 qt=85584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=749 views=2
+wall=258595 qt=85584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=259418 qt=85884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=906 views=2
+wall=259419 qt=85884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=259687 qt=85984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=753 views=2
+wall=259688 qt=85984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=260228 qt=86184 audio voices=10 top=AMB_FOYER x2
+wall=260228 qt=86184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=260228 qt=86184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=260228 qt=86184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=260228 qt=86184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=260493 qt=86284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=910 views=2
+wall=260494 qt=86284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=260758 qt=86284 perf frames=19 in 5132 ms
+wall=260765 qt=86384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=757 views=2
+wall=260766 qt=86384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=261579 qt=86684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=914 views=2
+wall=261581 qt=86684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=261837 qt=86784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=261837 qt=86784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=261837 qt=86784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=261837 qt=86784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=261841 qt=86784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=761 views=2
+wall=261842 qt=86784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=262665 qt=87084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=918 views=2
+wall=262667 qt=87084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=262929 qt=87184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=765 views=2
+wall=262930 qt=87184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=263476 qt=87384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=263476 qt=87384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=263476 qt=87384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=263476 qt=87384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=263727 qt=87484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=922 views=2
+wall=263728 qt=87484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=263982 qt=87584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=769 views=2
+wall=263984 qt=87584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=264796 qt=87884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=926 views=2
+wall=264798 qt=87884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=265063 qt=87984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=265063 qt=87984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=265063 qt=87984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=265063 qt=87984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=265067 qt=87984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=773 views=2
+wall=265068 qt=87984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=265873 qt=88184 perf frames=19 in 5115 ms
+wall=265876 qt=88284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=930 views=2
+wall=265877 qt=88284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=266147 qt=88384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=777 views=2
+wall=266148 qt=88384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=266704 qt=88584 audio voices=10 top=AMB_FOYER x2
+wall=266704 qt=88584 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=266704 qt=88584 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=266704 qt=88584 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=266704 qt=88584 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=266939 qt=88684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=934 views=2
+wall=266940 qt=88684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=267199 qt=88784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=781 views=2
+wall=267200 qt=88784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=268017 qt=89084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=938 views=2
+wall=268018 qt=89084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=268271 qt=89184 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=268271 qt=89184 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=268271 qt=89184 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=268271 qt=89184 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=268275 qt=89184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=785 views=2
+wall=268276 qt=89184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=269082 qt=89484 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=942 views=2
+wall=269083 qt=89484 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=269339 qt=89584 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=789 views=2
+wall=269340 qt=89584 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=269892 qt=89784 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=269892 qt=89784 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=269892 qt=89784 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=269892 qt=89784 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=270150 qt=89884 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=946 views=2
+wall=270151 qt=89884 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=270420 qt=89984 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=793 views=2
+wall=270421 qt=89984 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=270955 qt=90084 perf frames=19 in 5082 ms
+wall=271225 qt=90284 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=950 views=2
+wall=271226 qt=90284 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=271502 qt=90384 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=271502 qt=90384 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=271502 qt=90384 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=271502 qt=90384 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=271506 qt=90384 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=797 views=2
+wall=271507 qt=90384 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=272320 qt=90684 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=954 views=2
+wall=272321 qt=90684 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=272581 qt=90784 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=801 views=2
+wall=272582 qt=90784 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=273145 qt=90984 audio voices=10 top=AMB_FOYER x2
+wall=273145 qt=90984 player 0 guid=913CD401 slot=0 pad=0 pos=-1862,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=273145 qt=90984 platform 0: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=836 collidable=1 rideable=1
+wall=273145 qt=90984 player 1 guid=00000003 slot=1 pad=1 pos=-1962,-6109,6630 yaw=917 pitch=0 hp=100 weapon=EGL ammo=61 inclip=8 perclip=8 cinema=0
+wall=273145 qt=90984 platform 1: on=00000000 support=0 nearest=E3AD9001 at -2613,-5743,6669 top=-5727 dist=748 collidable=1 rideable=1
+wall=273398 qt=91084 view 0 viewport=0,0,640,180 eye=-1874,-5940,6630 frames=958 views=2
+wall=273400 qt=91084 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=273652 qt=91184 view 1 viewport=0,180,640,360 eye=-1974,-5940,6630 frames=805 views=2
+wall=273653 qt=91184 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=274197 qt=91284 script finished, asking the game to exit
+wall=274200 qt=91284 dialog stop - id=00000000
+wall=274200 qt=91284 dialog stop - id=00000000
+wall=274200 qt=91284 dialog stop - id=0003806b
+wall=274200 qt=91284 dialog stop - id=00000000
+wall=275091 qt=91284 QA bot shutting down (armed=1 finished=1)
+wall=275297 qt=91284 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_threads_posix.cpp:425 expr=[Joined] msg=[POSIX thread did not terminate before native join timeout.]
