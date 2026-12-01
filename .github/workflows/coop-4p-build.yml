@@ -48,6 +48,10 @@ on:
         description: 'OFFICIAL RELEASE: name after the version, e.g. Harder_Co-op -> v0.95.55_Harder_Co-op'
         type: string
         default: ''
+      stable_build:
+        description: 'STABLE ROLLBACK POINT: the test build number to keep as a Stable draft, e.g. 56 (nothing is rebuilt; later builds never remove it)'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -67,7 +71,7 @@ env:
 jobs:
   inspect-assets:
     name: Inspect the Asset Pack
-    if: ${{ !inputs.official_run && inputs.full_tests }}
+    if: ${{ !inputs.official_run && !inputs.stable_build && inputs.full_tests }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -95,7 +99,7 @@ jobs:
 
   windows:
     name: Windows x64 (MSVC), co-op build
-    if: ${{ !inputs.official_run && !inputs.test_run && !inputs.linux_only }}
+    if: ${{ !inputs.official_run && !inputs.stable_build && !inputs.test_run && !inputs.linux_only }}
     runs-on: windows-2022
     timeout-minutes: 300
     env:
@@ -199,7 +203,7 @@ jobs:
 
   linux-build:
     name: Linux x64 (GCC), co-op test build (OptDebug, bot compiled in)
-    if: ${{ !inputs.official_run && !inputs.test_run }}
+    if: ${{ !inputs.official_run && !inputs.stable_build && !inputs.test_run }}
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
@@ -1035,3 +1039,42 @@ jobs:
             git push -q origin HEAD:milestones
             echo "kept on branch milestones: $NAME/"
           fi
+
+  # A tested build kept as a Stable draft (owner, 2026-12-01): the exact files of test build N in a
+  # draft of its own, tag coop-4p-stable-vX.Y on the commit it was built from.  The test-build
+  # clean-up only removes coop-4p-run... releases, so this one stays until the owner deletes it.
+  stable:
+    name: Save a tested build as a Stable draft (rollback point)
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.stable_build != '' }}
+    steps:
+      - name: Copy the test build's files into a Stable draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ inputs.stable_build }}
+        run: |
+          set -e
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name | contains(\"(test build ${N})\")) | .id" | head -1)
+          if [ -z "$REL" ]; then echo "No release found for test build $N"; exit 1; fi
+          NAME=$(gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq .name)
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq .target_commitish)
+          VER=$(echo "$NAME" | grep -o 'v[0-9][0-9.]*' | head -1)
+          TAG="coop-4p-stable-${VER}"
+          echo "Build $N: $NAME, commit $SHA -> $TAG"
+          mkdir -p files
+          gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq '.assets[] | "\(.id) \(.name)"' | while read -r ID FILE; do
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > "files/$FILE"
+          done
+          ls -la files
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null || echo "tag $TAG exists already"
+          {
+            echo "**Stable rollback point** saved by the owner on $(date -u +%Y-%m-%d): the exact files of test build $N ($VER), kept in a draft of their own so later builds never remove them."
+            echo
+            echo "Code: tag \`$TAG\` (commit ${SHA:0:9})."
+            echo
+            echo "---"
+            echo
+            gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq .body
+          } > notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "AREA 51 SPLITSCREEN CO-OP 4P $VER STABLE (rollback point)" --notes-file notes.md files/*
