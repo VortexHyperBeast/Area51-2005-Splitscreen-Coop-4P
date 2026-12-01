@@ -98,7 +98,7 @@ ui_manager::dialog_tem PauseMenuDialog =
 {
     "IDS_PAUSE_MENU",
 #if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
-    1, 15,
+    1, 16,
 #else
     1, 11,
 #endif
