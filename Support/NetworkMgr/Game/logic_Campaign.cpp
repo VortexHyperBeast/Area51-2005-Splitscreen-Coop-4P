@@ -996,6 +996,16 @@ void logic_campaign::QaCommand( const char* pName )
         g_StateMgr.CoopApplyInputMap();
         const s32 RealAfter = (s32)g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( 0 ) ).GetSensitivity( profile_control_device::Gamepad, profile_control_axis::X );
         qa_bot_Log( "ctltest: back -> p1=%d p2=%d real profile p1=%d (was %d)", QA_SENS( 0 ), QA_SENS( 1 ), (int)RealAfter, (int)Real0 );
+        // the chosen device stays when the Controls page opens again (back from Mouse/Gamepad)
+        g_StateMgr.CoopCtlBeginEdit();
+        g_StateMgr.CoopCtlCycle( 1 );
+        g_StateMgr.CoopCtlCycle( 1 );
+        char Chosen[64];
+        x_strcpy( Chosen, g_StateMgr.CoopCtlTargetText() );
+        g_StateMgr.CoopCtlBeginEdit();
+        qa_bot_Log( "ctltest: reopen kept=%d (%s -> %s)", (int)( x_strcmp( Chosen, g_StateMgr.CoopCtlTargetText() ) == 0 ),
+                    Chosen, g_StateMgr.CoopCtlTargetText() );
+        g_StateMgr.CoopCtlEndEdit();
         #undef QA_SENS
         return;
     }

@@ -206,10 +206,7 @@ xbool dlg_profile_controls::Create( s32                       UserID,
 void dlg_profile_controls::Destroy( void )
 {
     g_SaveDataMgr.CancelCallbacks( this );
-#ifdef A51_LOCAL_COOP
-    g_StateMgr.CoopCtlEndEdit();
-#endif
-    ui_dialog::Destroy();
+    ui_dialog::Destroy();       // (co-op: the chosen device stays for the Mouse/Gamepad pages; state_mgr ends it)
     g_UiMgr->ResetScreenWipe();
 }
 

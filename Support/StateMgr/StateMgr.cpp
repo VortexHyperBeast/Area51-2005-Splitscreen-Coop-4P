@@ -1181,6 +1181,16 @@ void state_mgr::DummyScreen( const char* message, xbool canSkip, s32 waitTime )
 
 void state_mgr::EnterState( sm_states State )
 {
+#ifdef A51_LOCAL_COOP
+    // co-op control settings: the device chosen on the Controls page stays chosen on its
+    // Mouse, Gamepad and key binding pages and back (owner 2026-12-01); leaving them ends it
+    if( CoopCtlEditing() &&
+        (State != SM_PROFILE_CONTROLS)          && (State != SM_PROFILE_MOUSE_CONTROLS) &&
+        (State != SM_PROFILE_GAMEPAD_CONTROLS)  && (State != SM_PROFILE_KEYBOARD_BINDINGS) &&
+        (State != SM_CAMPAIGN_PROFILE_CONTROLS) && (State != SM_MANAGE_PROFILE_CONTROLS) &&
+        (State != SM_ONLINE_PROFILE_CONTROLS)   && (State != SM_PROFILE_CONTROLS_MP) )
+        CoopCtlEndEdit();
+#endif
     switch( State )
     {
         case SM_STARTUP_INFO:                      EnterStartupInfo();                 break;
@@ -2104,8 +2114,11 @@ void state_mgr::CoopCtlBeginEdit( void )
     }
     const s32 P1 = (m_ProfileListIndex[0] >= 0) ? m_ProfileListIndex[0] : 0;
     CoopCtlLoad( m_Profiles[P1] );
-    s_CoopCtlTarget = CoopCtlSetOfDevice( (m_ActiveControllerID >= 0) ? m_ActiveControllerID : 0 );
-    CoopCtlToProfile( s_CoopCtl[s_CoopCtlTarget], s_CoopCtl[s_CoopCtlTarget], m_PendingProfile );
+    // back from the Mouse, Gamepad or key binding page: the same device (or ALL) as before
+    if( s_CoopCtlTarget < 0 )
+        s_CoopCtlTarget = CoopCtlSetOfDevice( (m_ActiveControllerID >= 0) ? m_ActiveControllerID : 0 );
+    if( s_CoopCtlTarget < COOP_CTL_ALL )
+        CoopCtlToProfile( s_CoopCtl[s_CoopCtlTarget], s_CoopCtl[s_CoopCtlTarget], m_PendingProfile );
     CoopApplyControlSets();
     LocalCoop_Probe( "controls: editing %s", s_CoopCtlNames[s_CoopCtlTarget] );
 }
