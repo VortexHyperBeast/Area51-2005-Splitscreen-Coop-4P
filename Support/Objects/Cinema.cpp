@@ -1969,24 +1969,19 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
             qa_bot_Log( "cinema audio start %s length=%d ms", m_Descriptor,
                         (int)(g_AudioMgr.GetLengthSeconds( m_Descriptor ) * 1000.0f) );
 #endif
-#ifdef A51_LOCAL_COOP
-            if( LocalCoop_IsActive() )
-                LocalCoop_Probe( "t=%.1f cinema sound start %s length=%.1f s", x_GetTimeSec(), m_Descriptor,
-                                 g_AudioMgr.GetLengthSeconds( m_Descriptor ) );
-#endif
             LOG_MESSAGE( "cinema_object::OnAdvanceSimulation", "AUDIO_STATUS_PLAYING" );
             m_AudioStatus = AUDIO_STATUS_PLAYING;
         }
         break;
 
     case AUDIO_STATUS_PLAYING:
-#if defined( A51_LOCAL_COOP_QA ) || defined( A51_LOCAL_COOP )
+#ifdef A51_LOCAL_COOP_QA
         {
-            // Diagnostics: how loud the scene's sound track is, twice a second
+            // Test builds: how loud the scene's sound track is, twice a second
             // (the owner's co-op elevator scene loses its voices at a camera cut).
             static f32 s_NextSoundLog = 0.0f;
             const  f32 Now = (f32)x_GetTimeSec();
-            if( (Now >= s_NextSoundLog) && (LocalCoop_PlayerCount() > 0) )
+            if( Now >= s_NextSoundLog )
             {
                 s_NextSoundLog = Now + 0.5f;
                 f32 Positional = -1.0f;
@@ -2003,17 +1998,9 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
                         SoundZone = pAt->GetZone1();
                     }
                 }
-#ifdef A51_LOCAL_COOP_QA
-                qa_bot_Log( "cinema audio level %s vol=%.2f pos3d=%.2f zone=%d marker=%d at=%d,%d,%d 2d=%d",
-                            m_Descriptor, Volume, Positional, (int)ZoneID, (int)m_PositionMarkerIndex,
+                qa_bot_Log( "cinema audio level %s vol=%.2f pos3d=%.2f zone=%d/%d marker=%d at=%d,%d,%d 2d=%d",
+                            m_Descriptor, Volume, Positional, (int)ZoneID, (int)SoundZone, (int)m_PositionMarkerIndex,
                             (int)SoundPos.GetX(), (int)SoundPos.GetY(), (int)SoundPos.GetZ(), (int)m_bIs2D );
-#endif
-#ifdef A51_LOCAL_COOP
-                if( LocalCoop_IsActive() )
-                    LocalCoop_Probe( "t=%.1f cinema sound level %s vol=%.2f pos3d=%.2f zone=%d/%d marker=%d 2d=%d",
-                                     Now, m_Descriptor, Volume, Positional, (int)ZoneID, (int)SoundZone,
-                                     (int)m_PositionMarkerIndex, (int)m_bIs2D );
-#endif
             }
         }
 #endif
@@ -2021,10 +2008,6 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
         {
 #ifdef A51_LOCAL_COOP_QA
             qa_bot_Log( "cinema audio end %s", m_Descriptor );
-#endif
-#ifdef A51_LOCAL_COOP
-            if( LocalCoop_IsActive() )
-                LocalCoop_Probe( "t=%.1f cinema sound end %s", x_GetTimeSec(), m_Descriptor );
 #endif
             g_ConverseMgr.Stop( m_VoiceID );
             m_VoiceID = 0;

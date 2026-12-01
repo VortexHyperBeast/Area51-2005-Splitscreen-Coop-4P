@@ -146,7 +146,6 @@ static xbool GiveLevelSelectLoadout( const guid* pGuids, s32 nPlayers )
 
 static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaTime );   // below BeginGame
 #ifdef A51_LOCAL_COOP
-static void CoopTurretWatch( f32 DeltaTime );                                               // below BeginGame
 #endif
 
 void logic_campaign::AdvanceTime( f32 DeltaTime )
@@ -173,7 +172,6 @@ void logic_campaign::AdvanceTime( f32 DeltaTime )
 #ifdef A51_LOCAL_COOP
     WriteProbe( DeltaTime );
     SyncCoopCinema( DeltaTime );
-    CoopTurretWatch( DeltaTime );
 #endif
 #ifdef A51_LOCAL_COOP_QA
     ArmQaBot( DeltaTime );
@@ -227,86 +225,6 @@ extern guid g_HoldStartMovers[4];
 #include "Objects/Turret.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/Actions/action_man_turret.hpp"
-#ifdef A51_LOCAL_COOP
-//------------------------------------------------------------------------------
-//  Turret watch (owner 2026-11-30): the manned turrets of The Last Stand hang from an arm that
-//  lifts the pod when an NPC gets in.  Every 0.5 s, each manned turret, the arm that carries it
-//  (its animation and frame) and its gunner (also in the pod's own space) go to the probe log,
-//  only when something changed, to learn the fully lifted pose and where the NPC sits.
-//------------------------------------------------------------------------------
-static void CoopTurretWatch( f32 DeltaTime )
-{
-    static f32  s_Next = 0.0f;
-    static guid s_Guid[8];
-    static char s_Last[8][320];
-    s_Next -= DeltaTime;
-    if( s_Next > 0.0f )
-        return;
-    s_Next = 0.5f;
-
-    s32 n = 0;
-    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TURRET ); ( Slot != SLOT_NULL ) && ( n < 8 ); Slot = g_ObjMgr.GetNext( Slot ) )
-    {
-        object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
-        if( !pObj || !pObj->IsKindOf( turret::GetRTTI() ) ) continue;
-        const char* pGeom = pObj->GetGeomName();
-        if( !pGeom || !x_stristr( pGeom, "MANNED" ) ) continue;
-        turret& Tu = turret::GetSafeType( *pObj );
-        guid    G  = pObj->GetGuid();
-        guid    ArmG = coupler::FindParentOf( G );
-        object* pArm = g_ObjMgr.GetObjectByGuid( ArmG );
-        simple_anim_player* pAP = pArm ? pArm->GetSimpleAnimPlayer() : NULL;
-
-        // new turret (or new level): name the arm's animations once
-        if( s_Guid[n] != G )
-        {
-            s_Guid[n]    = G;
-            s_Last[n][0] = 0;
-            if( pAP && pAP->GetAnimGroup() )
-            {
-                const anim_group* pGrp = pAP->GetAnimGroup();
-                for( s32 a = 0; a < pGrp->GetNAnims(); a++ )
-                    LocalCoop_Probe( "turretwatch %08X arm %08X anim %d: %s (%d frames)", (unsigned)G.GetLow(), (unsigned)ArmG.GetLow(),
-                                     (int)a, pGrp->GetAnimInfo( a ).GetName(), (int)pGrp->GetAnimInfo( a ).GetNFrames() );
-            }
-        }
-
-        const matrix4 L2W = pObj->GetL2W();
-        const vector3 P   = L2W.GetTranslation();
-        const radian3 R   = L2W.GetRotation();
-        char Line[320];
-        char Arm[128]  = "arm none";
-        char Gun[128]  = "gunner none";
-        if( pArm )
-        {
-            const vector3 AP = pArm->GetPosition();
-            const radian3 AR = pArm->GetL2W().GetRotation();
-            x_sprintf( Arm, "arm pos=(%.0f %.0f %.0f) yaw=%.0f anim=%d frame=%.0f end=%d", AP.GetX(), AP.GetY(), AP.GetZ(),
-                       RAD_TO_DEG( AR.Yaw ), pAP ? (int)pAP->GetAnimIndex() : -1, pAP ? pAP->GetFrame() : -1.0f,
-                       pAP ? (int)pAP->IsAtEnd() : -1 );
-        }
-        guid    GunG = Tu.GetGunner();
-        object* pGun = g_ObjMgr.GetObjectByGuid( GunG );
-        if( pGun )
-        {
-            const vector3 GP = pGun->GetPosition();
-            matrix4 W2L = L2W;
-            W2L.InvertRT();
-            const vector3 LP = W2L.Transform( GP );
-            x_sprintf( Gun, "gunner %.24s at (%.0f %.0f %.0f) in pod (%.0f %.0f %.0f)", pGun->GetTypeDesc().GetTypeName(),
-                       GP.GetX(), GP.GetY(), GP.GetZ(), LP.GetX(), LP.GetY(), LP.GetZ() );
-        }
-        x_sprintf( Line, "pod pos=(%.0f %.0f %.0f) pitch=%.0f yaw=%.0f roll=%.0f | %s | %s",
-                   P.GetX(), P.GetY(), P.GetZ(), RAD_TO_DEG( R.Pitch ), RAD_TO_DEG( R.Yaw ), RAD_TO_DEG( R.Roll ), Arm, Gun );
-        if( x_strcmp( Line, s_Last[n] ) != 0 )
-        {
-            x_strcpy( s_Last[n], Line );
-            LocalCoop_Probe( "turretwatch t=%.1f %08X %s", x_GetTimeSec(), (unsigned)G.GetLow(), Line );
-        }
-        n++;
-    }
-}
-#endif
 
 static f32  s_StartHoldTime = 0.0f;         // seconds left to look for / hold a start surface
 static f32  s_StartHoldSettled = 0.0f;      // how long every player has stood on something
@@ -695,15 +613,6 @@ void logic_campaign::WriteProbe( f32 DeltaTime )
         return;
     }
     m_ProbeTimer = 2.0f;
-
-    // Sound: voices in use (to compare with the cutscene sound on a real PC).
-    {
-        s32         nUsed = 0, TopCount = 0;
-        const char* pTop  = "";
-        g_AudioMgr.DebugVoiceStats( nUsed, pTop, TopCount );
-        LocalCoop_Probe( "t=%.1f sound voices=%d top=%s x%d", x_GetTimeSec(), (int)nUsed,
-                         (pTop && pTop[0]) ? pTop : "-", (int)TopCount );
-    }
 
     for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
     {

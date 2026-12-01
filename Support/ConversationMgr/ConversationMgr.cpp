@@ -41,10 +41,6 @@ static void CoopSoundLog( const char* pWhat, const char* pDescriptor, u32 VoiceI
 #ifdef A51_LOCAL_COOP_QA
     qa_bot_Log( "%s %s id=%08x", pWhat, pDescriptor, (unsigned)VoiceID );
 #endif
-#ifdef A51_LOCAL_COOP
-    if( LocalCoop_IsActive() )
-        LocalCoop_Probe( "t=%.1f %s %s id=%08x", x_GetTimeSec(), pWhat, pDescriptor, (unsigned)VoiceID );
-#endif
     (void)pWhat; (void)pDescriptor; (void)VoiceID;
 }
 
