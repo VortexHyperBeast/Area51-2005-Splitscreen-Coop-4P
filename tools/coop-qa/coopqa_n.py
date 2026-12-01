@@ -141,7 +141,7 @@ def score_drop(log, n):
     text = "\n".join(getattr(log, "raw", []) or [])
     ins = re.findall(r"drop-in: player (\d+) joined .* now (\d+) players, slot=(-?\d+)", text)
     outs = re.findall(r"drop-out: player (\d+) left .* now (\d+) players", text)
-    want_in = [("3", "3", "2"), ("4", "4", "3"), ("4", "4", "3")]
+    want_in = [("3", "3", "2"), ("4", "4", "3"), ("2", "4", "1")]   # pad 2 rejoins as player 2, 2nd screen
     ok_in = ins[:3] == want_in
     res.append(R("drop_in", PASS if ok_in else FAIL, "joins (player, count, slot): %s, wanted %s" % (ins, want_in)))
     ok_out = outs[:1] == [("2", "3")]

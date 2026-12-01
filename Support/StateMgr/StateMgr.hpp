@@ -450,6 +450,10 @@ public:
     // or leaves (the slots after it move up one).
     void                    CoopProfileSlotAdded            ( s32 Slot );
     void                    CoopProfileSlotRemoved          ( s32 Slot );
+    void                    CoopProfilesFromDevices         ( void );
+    s32                     CoopProfileIndexOfSlot          ( s32 Slot );
+    s32                     CoopPlayerNumber                ( s32 Slot );       // pad N = player N
+    xbool                   CoopEnsureOtherProfile          ( s32 Slot );
 #endif
     void                    ActivatePendingProfile          ( xbool MarkDirty = FALSE );
     player_profile&         GetPendingProfile               ( void )                                { return m_PendingProfile; }

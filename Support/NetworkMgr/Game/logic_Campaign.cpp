@@ -594,6 +594,22 @@ xbool logic_campaign::CoopDropIn( s32 Device )
         Dev[i] = LocalCoop_DeviceForSlot( i );
     Dev[n] = Device;
 
+    // Pad N is player N (owner 2026-12-02): his screen goes where his pad number fits among the
+    // others (players 2-4 in pad order; player 1 stays first), not always last.
+    s32 At = n;
+    for( s32 i = 1; i < n; i++ )
+    {
+        if( Dev[i] > Device )
+        {
+            At = i;
+            break;
+        }
+    }
+    s32 Final[LOCAL_COOP_MAX_PLAYERS];
+    for( s32 i = 0, j = 0; i <= n; i++ )
+        Final[i] = (i == At) ? Device : Dev[j++];
+    const s32 Number = (Device >= 1) ? (Device + 1) : (LocalCoop_DeviceForSlot( 0 ) + 1);   // his pad's player number
+
     // the game's player limit is the starting count in a campaign: room for him
     if( GameMgr.GetMaxPlayers() < n + 1 )
         GameMgr.SetMaxPlayers( n + 1 );
@@ -602,7 +618,7 @@ xbool logic_campaign::CoopDropIn( s32 Device )
     const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( 0 );
     const s32 Skin = g_StateMgr.GetActiveProfile( (ProfileIndex >= 0) ? ProfileIndex : 0 ).GetAvatarID();
     s32 Net = -1;
-    GameMgr.Connect( Net, -1, (u64)( n + 1 ), xwstring( (const char*)xfs( "Player %d", (int)( n + 1 ) ) ), Skin, FALSE );
+    GameMgr.Connect( Net, -1, (u64)( n + 1 ), xwstring( (const char*)xfs( "Player %d", (int)Number ) ), Skin, FALSE );
     if( Net < 0 )
     {
         LocalCoop_Probe( "drop-in refused: the game had no room (max %d)", (int)GameMgr.GetMaxPlayers() );
@@ -640,12 +656,42 @@ xbool logic_campaign::CoopDropIn( s32 Device )
         pNew->SetNextWeapon2( pLeader->GetCurrentWeapon2(), TRUE );
         pNew->CoopMoveNextTo( *pLeader );
     }
-    g_StateMgr.CoopApplyInputMap();
+
+    // his screen moves to its place: the players from there on move down one
+    if( At < n )
+    {
+        g_NetworkMgr.GetServerObject().CoopMoveLocalPlayer( n, At );
+        const guid Moving = m_PlayerGuid[n];
+        for( s32 i = n; i > At; i-- )
+        {
+            m_PlayerGuid[i]         = m_PlayerGuid[i - 1];
+            m_CoopCinemaMismatch[i] = m_CoopCinemaMismatch[i - 1];
+        }
+        m_PlayerGuid[At]         = Moving;
+        m_CoopCinemaMismatch[At] = 0.0f;
+        CoopSaveInputs( n + 1, Final );
+        for( s32 i = n; i >= At; i-- )
+        {
+            player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+            if( p )
+                p->CoopReslot( i );
+        }
+    }
+    g_StateMgr.CoopApplyInputMap();             // inputs, and each player's profile from his pad
+    for( s32 i = 0; i <= n; i++ )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+        if( p )
+            p->CoopApplySkin();                 // the body of his own profile
+        const s32 NetI = g_NetworkMgr.GetServerObject().GetLocalPlayerSlot( i );
+        if( NetI >= 0 )
+            GameMgr.CoopSetPlayerName( NetI, xfs( "Player %d", (int)g_StateMgr.CoopPlayerNumber( i ) ) );
+    }
     LocalCoop_Probe( "drop-in: player %d joined on device %d (game player %d), now %d players, slot=%d",
-                     (int)( n + 1 ), (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
+                     (int)Number, (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
 #ifdef A51_LOCAL_COOP_QA
     qa_bot_Log( "drop-in: player %d joined on device %d (game player %d), now %d players, slot=%d",
-                (int)( n + 1 ), (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
+                (int)Number, (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
 #endif
     return pNew != NULL;
 }
@@ -667,6 +713,7 @@ xbool logic_campaign::CoopDropOut( s32 Slot )
     for( s32 i = Slot; i < n - 1; i++ )
         Dev[i] = Dev[i + 1];
 
+    const s32 Number = g_StateMgr.CoopPlayerNumber( Slot );
     const s32 Net = g_NetworkMgr.GetServerObject().GetLocalPlayerSlot( Slot );
     GameMgr.ExitGame( Net );                    // destroys his player object
     GameMgr.Disconnect( Net );
@@ -691,9 +738,15 @@ xbool logic_campaign::CoopDropOut( s32 Slot )
             p->CoopReslot( i );
     }
     g_StateMgr.CoopApplyInputMap();
-    LocalCoop_Probe( "drop-out: player %d left, now %d players", (int)( Slot + 1 ), (int)LocalCoop_PlayerCount() );
+    for( s32 i = 0; i < n - 1; i++ )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+        if( p )
+            p->CoopApplySkin();
+    }
+    LocalCoop_Probe( "drop-out: player %d left, now %d players", (int)Number, (int)LocalCoop_PlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
-    qa_bot_Log( "drop-out: player %d left (game player %d), now %d players", (int)( Slot + 1 ), (int)Net, (int)LocalCoop_PlayerCount() );
+    qa_bot_Log( "drop-out: player %d left (game player %d), now %d players", (int)Number, (int)Net, (int)LocalCoop_PlayerCount() );
 #endif
     return TRUE;
 }
@@ -1213,6 +1266,13 @@ void logic_campaign::QaCommand( const char* pName )
             player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[i] );
             if( !p || (p->GetLocalSlot() != i) )
                 bOk = FALSE;
+            // pad N is player N: his profile is his pad's, and players 2-4 are in pad order
+            const s32 Prof = g_StateMgr.GetProfileListIndex( i );
+            if( (i > 0) && (Prof != g_StateMgr.CoopProfileIndexOfSlot( i )) )
+                bOk = FALSE;
+            if( (i > 1) && (LocalCoop_DeviceForSlot( i ) < LocalCoop_DeviceForSlot( i - 1 )) )
+                bOk = FALSE;
+            x_strcat( Players, xfs( " | P%d prof=%d", (int)g_StateMgr.CoopPlayerNumber( i ), (int)Prof ) );
             const f32 Dist = ( p && pLead ) ? ( p->GetPosition() - pLead->GetPosition() ).Length() / 100.0f : -1.0f;
             x_strcat( Players, xfs( " | p%d slot=%d dev=%d pad=%d dead=%d %.1fm", (int)( i + 1 ), p ? (int)p->GetLocalSlot() : -9,
                                     (int)LocalCoop_DeviceForSlot( i ), (int)g_GameInput.GetPlayerDevice( i ),

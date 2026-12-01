@@ -1240,6 +1240,22 @@ void game_mgr::Connect(       s32&    PlayerIndex,
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Local co-op: a player's name is his player number ("Player 3"), set as is (no ".1" suffix).
+void game_mgr::CoopSetPlayerName( s32 PlayerIndex, const char* pName )
+{
+    if( !IN_RANGE( 0, PlayerIndex, 31 ) || !pName )
+        return;
+    player_score& Player = m_Score.Player[PlayerIndex];
+    xwstring Name( pName );
+    if( Name.GetLength() > NET_NAME_LENGTH-1 )
+        Name = Name.Left( NET_NAME_LENGTH-1 );
+    x_wstrcpy( Player.Name, (const xwchar*)Name );
+    x_mstrcpy( Player.NName, Player.Name );
+    m_PlayerBits |= (1 << PlayerIndex);
+}
+#endif
+
 void game_mgr::RegisterName( s32 PlayerIndex, const xwchar* pName )
 {
     s32      i;

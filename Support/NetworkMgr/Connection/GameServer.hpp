@@ -89,6 +89,7 @@ public:
         // player index goes last) or leaves (the ones after him move up one), mid-game.
         xbool               CoopAddLocalPlayer      ( s32 PlayerIndex );
         void                CoopRemoveLocalPlayer   ( s32 LocalIndex );
+        void                CoopMoveLocalPlayer     ( s32 From, s32 To );
 #endif
         void                ProvideExtendedLookup( netstream& BitStream);
         void                AcceptExtendedLookup( extended_lookup& Lookup, netstream& BitStream);

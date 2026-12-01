@@ -695,7 +695,7 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
             if( LocalCoop_PlayerCount() > 2 )
                 x_strncpy( Line2, xfs( "Your team can revive you: %d s left", (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 127 );
             else
-                x_strncpy( Line2, xfs( "Player %d can revive you: %d s left", pPartner ? pPartner->GetLocalSlot() + 1 : 0,
+                x_strncpy( Line2, xfs( "Player %d can revive you: %d s left", pPartner ? g_StateMgr.CoopPlayerNumber( pPartner->GetLocalSlot() ) : 0,
                              (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 127 );
         }
     }
@@ -703,7 +703,7 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
     {
         static char s_Line1[40];
         if( LocalCoop_PlayerCount() > 2 )
-            x_strncpy( s_Line1, xfs( "PLAYER %d IS DOWN", pPartner->GetLocalSlot() + 1 ), 39 );
+            x_strncpy( s_Line1, xfs( "PLAYER %d IS DOWN", g_StateMgr.CoopPlayerNumber( pPartner->GetLocalSlot() ) ), 39 );
         else
             x_strncpy( s_Line1, "YOUR PARTNER IS DOWN", 39 );
         pLine1 = s_Line1;
@@ -713,7 +713,7 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
         else
         {
             const f32 Dist = (pPartner->CoopDownSpot() - pSelf->GetPosition()).Length() / 100.0f;
-            x_strncpy( Line2, xfs( "Go to Player %d and hold USE (%d m, %d s left)", pPartner->GetLocalSlot() + 1,
+            x_strncpy( Line2, xfs( "Go to Player %d and hold USE (%d m, %d s left)", g_StateMgr.CoopPlayerNumber( pPartner->GetLocalSlot() ),
                          (s32)Dist, (s32)x_ceil( pPartner->CoopBleedoutLeft() ) ), 127 );
         }
     }

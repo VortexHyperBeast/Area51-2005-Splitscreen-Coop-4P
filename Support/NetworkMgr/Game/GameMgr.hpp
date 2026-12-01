@@ -348,6 +348,7 @@ public:
 
         void            SetMaxPlayers   ( s32 MaxPlayers );                        
         s32             GetMaxPlayers   ( void ) const { return m_MaxPlayers; }   // local co-op drop-in
+        void            CoopSetPlayerName( s32 PlayerIndex, const char* pName );  // local co-op: "Player N"
         void            SetVotePercent  ( s32 VotePercent );  // s32: 0 - 100
 
         f32             GetGameProgress ( void );

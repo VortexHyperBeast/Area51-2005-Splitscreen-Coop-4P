@@ -989,6 +989,19 @@ void game_server::CoopRemoveLocalPlayer( s32 LocalIndex )
     m_LocalPlayerCount--;
     m_LocalPlayerSlot[ m_LocalPlayerCount ] = -1;
 }
+
+//  A local player moves from local index From to To; the ones between shift by one.
+void game_server::CoopMoveLocalPlayer( s32 From, s32 To )
+{
+    if( (From < 0) || (From >= m_LocalPlayerCount) || (To < 0) || (To >= m_LocalPlayerCount) || (From == To) )
+        return;
+    const s32 Moving = m_LocalPlayerSlot[From];
+    if( From > To )
+        for( s32 i = From; i > To; i-- ) m_LocalPlayerSlot[i] = m_LocalPlayerSlot[i - 1];
+    else
+        for( s32 i = From; i < To; i++ ) m_LocalPlayerSlot[i] = m_LocalPlayerSlot[i + 1];
+    m_LocalPlayerSlot[To] = Moving;
+}
 #endif
 
 //==============================================================================

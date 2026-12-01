@@ -255,7 +255,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
             const s32 Slot = LocalCoop_IsActive() ? g_StateMgr.CoopPausingLocalSlot() : 0;
             if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && logic_campaign::CoopActive() )
             {
-                pLeave->SetLabel( xwstring( (const char*)xfs( "Leave game (Player %d)", (int)( Slot + 1 ) ) ) );
+                pLeave->SetLabel( xwstring( (const char*)xfs( "Leave game (Player %d)", (int)g_StateMgr.CoopPlayerNumber( Slot ) ) ) );
                 m_pButtonCoopLeave = pLeave;
             }
             else
@@ -653,7 +653,7 @@ void dlg_pause_main::CoopUpdateLabels( void )
         if( !m_pButtonCoop[1 + Slot] )
             continue;
         const s32 Skin = CoopBodyOf( Slot );
-        m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: %s %d", (int)(Slot + 1),
+        m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: %s %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
                                                                       s_CoopBodyNames[Skin >> 2], (int)((Skin & 3) + 1) ) ) );
     }
 #endif

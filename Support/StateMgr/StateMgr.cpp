@@ -1671,6 +1671,9 @@ void state_mgr::SetPaused( xbool bPause, s32 PausingController )
             }
             // force main pause menu to the active controller
             // (returns to all controllers in the EndPause state transition)
+#ifdef A51_LOCAL_COOP
+            SetActiveControllerID( PausingController );     // the menu shows who paused (co-op)
+#endif
             SetState( SM_PAUSE_MAIN_MENU );
         }
         else
@@ -1769,29 +1772,36 @@ void state_mgr::CoopPrepareSecondProfile( void )
 
     const s32 nPlayers = MIN( LocalCoop_PlayerCount(), (s32)SM_PROFILE_COUNT );
     for( s32 Slot = 1; Slot < nPlayers; Slot++ )
-    {
-        if( s_CoopOtherProfileReady[Slot] && (m_SelectedProfile[Slot] != 0) && (m_SelectedProfile[Slot] != m_SelectedProfile[0]) )
-            continue;
+        CoopEnsureOtherProfile( CoopProfileIndexOfSlot( Slot ) );
+}
 
-        static player_profile s_Profile;        // default settings (as ResetProfile)
-        s_Profile = player_profile();
-        s_Profile.SetProfileName( LocalCoop_ProfileName( Slot ) );
-        s_Profile.SetHash();
-        s_Profile.SetAvatarID( Slot );          // a different hazmat colour per player
+//  Profile slot Slot (1-3) holds "Splitscreen P<Slot+1>", loaded (or created) once. TRUE if ready.
+xbool state_mgr::CoopEnsureOtherProfile( s32 Slot )
+{
+    if( (Slot <= 0) || (Slot >= SM_PROFILE_COUNT) || (m_SelectedProfile[0] == 0) )
+        return FALSE;
+    if( s_CoopOtherProfileReady[Slot] && (m_SelectedProfile[Slot] != 0) && (m_SelectedProfile[Slot] != m_SelectedProfile[0]) )
+        return TRUE;
 
-        xbool bCreated = FALSE;
-        if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LocalCoop_ProfileName( Slot ), Slot, s_Profile, bCreated ) )
-            continue;
+    static player_profile s_Profile;        // default settings (as ResetProfile)
+    s_Profile = player_profile();
+    s_Profile.SetProfileName( LocalCoop_ProfileName( Slot ) );
+    s_Profile.SetHash();
+    s_Profile.SetAvatarID( Slot );          // a different hazmat colour per player
 
-        if( s_Profile.GetHash() == m_SelectedProfile[0] )
-            continue;   // player 1 chose this player's profile: keep sharing
+    xbool bCreated = FALSE;
+    if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LocalCoop_ProfileName( Slot ), Slot, s_Profile, bCreated ) )
+        return FALSE;
 
-        m_Profiles[Slot] = s_Profile;
-        m_Profiles[Slot].Checksum();
-        m_SelectedProfile[Slot]  = s_Profile.GetHash();
-        m_ProfileNotSaved[Slot]  = FALSE;
-        s_CoopOtherProfileReady[Slot] = TRUE;
-    }
+    if( s_Profile.GetHash() == m_SelectedProfile[0] )
+        return FALSE;   // player 1 chose this player's profile: keep sharing
+
+    m_Profiles[Slot] = s_Profile;
+    m_Profiles[Slot].Checksum();
+    m_SelectedProfile[Slot]  = s_Profile.GetHash();
+    m_ProfileNotSaved[Slot]  = FALSE;
+    s_CoopOtherProfileReady[Slot] = TRUE;
+    return TRUE;
 }
 
 //  Splitscreen co-op keeps its own campaign save: player 1 always plays the
@@ -1885,6 +1895,7 @@ void state_mgr::CoopSetSwapPads( xbool bSwap )
 //  Gives every local player the input the co-op input map says (LocalCoop_DeviceForSlot), live.
 void state_mgr::CoopApplyInputMap( void )
 {
+    CoopProfilesFromDevices();  // each player plays his device's profile (body, settings)
     CoopApplyControlSets();     // each player gets his (new) device's controls
     for( s32 Slot = 0; Slot < LocalCoop_PlayerCount(); Slot++ )
     {
@@ -2142,6 +2153,44 @@ void state_mgr::CoopProfileSlotAdded( s32 Slot )
     CoopApplyControlSets();
 }
 
+//  Pad N is player N (owner 2026-12-02): every player plays the profile of his device's number
+//  ("Splitscreen P3" on the third device: body, settings, save), wherever his screen is.
+//  Player 1 always keeps profile 0 (the campaign save); a player on player 1's usual device
+//  takes the profile player 1's device would have had.
+s32 state_mgr::CoopProfileIndexOfSlot( s32 Slot )
+{
+    if( Slot <= 0 )
+        return 0;
+    s32 k = LocalCoop_DeviceForSlot( Slot );
+    if( (k <= 0) || (k >= SM_PROFILE_COUNT) )
+        k = LocalCoop_DeviceForSlot( 0 );
+    if( (k <= 0) || (k >= SM_PROFILE_COUNT) )
+        k = Slot;
+    return k;
+}
+
+void state_mgr::CoopProfilesFromDevices( void )
+{
+    if( !LocalCoop_IsActive() || (m_ProfileListIndex[0] < 0) )
+        return;
+    const s32 n = MIN( LocalCoop_PlayerCount(), (s32)SM_PROFILE_COUNT );
+    for( s32 Slot = 1; Slot < n; Slot++ )
+    {
+        const s32 k = CoopProfileIndexOfSlot( Slot );
+        m_ProfileListIndex[Slot] = CoopEnsureOtherProfile( k ) ? k : m_ProfileListIndex[0];
+    }
+}
+
+//  The number a player is shown with: his pad's player number (1 for player 1).
+s32 state_mgr::CoopPlayerNumber( s32 Slot )
+{
+    if( Slot <= 0 )
+        return 1;
+    if( !LocalCoop_IsActive() || (Slot >= SM_PROFILE_COUNT) )
+        return Slot + 1;
+    return CoopProfileIndexOfSlot( Slot ) + 1;
+}
+
 void state_mgr::CoopProfileSlotRemoved( s32 Slot )
 {
     if( (Slot <= 0) || (Slot >= SM_PROFILE_COUNT) )
@@ -2184,7 +2233,7 @@ const char* state_mgr::CoopCtlTargetText( void )
     }
     const s32 Slot = CoopCtlSlotOfSet( s_CoopCtlTarget );
     if( Slot >= 0 )
-        x_sprintf( s_Text, "Settings for: %s (Player %d)", s_CoopCtlNames[s_CoopCtlTarget], (int)(Slot + 1) );
+        x_sprintf( s_Text, "Settings for: %s (Player %d)", s_CoopCtlNames[s_CoopCtlTarget], (int)CoopPlayerNumber( Slot ) );
     else
         x_sprintf( s_Text, "Settings for: %s (not playing)", s_CoopCtlNames[s_CoopCtlTarget] );
     return s_Text;
@@ -2376,10 +2425,11 @@ void state_mgr::SetupProfileListIndex( void )
         const s32 nPlayers = MIN( g_ActiveConfig.GetPlayerCount(), (s32)SM_PROFILE_COUNT );
         for( s32 Slot = 1; Slot < nPlayers; Slot++ )
         {
-            if( (m_ProfileListIndex[0] == 0) && (m_SelectedProfile[Slot] != 0) &&
-                (m_SelectedProfile[Slot] != m_SelectedProfile[0]) )
+            const s32 k = CoopProfileIndexOfSlot( Slot );     // pad N plays profile N
+            if( (m_ProfileListIndex[0] == 0) && (m_SelectedProfile[k] != 0) &&
+                (m_SelectedProfile[k] != m_SelectedProfile[0]) )
             {
-                m_ProfileListIndex[Slot] = Slot;
+                m_ProfileListIndex[Slot] = k;
             }
             else if( m_ProfileListIndex[Slot] == -1 )
             {
