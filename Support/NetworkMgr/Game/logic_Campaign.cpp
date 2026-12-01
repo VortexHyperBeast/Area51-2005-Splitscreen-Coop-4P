@@ -1010,7 +1010,8 @@ void logic_campaign::QaCommand( const char* pName )
             p2->GetEyesPitchYaw( Pitch, Yaw );
             vector3 Ahead( 0.0f, 0.0f, 200.0f );
             Ahead.RotateY( Yaw );
-            p1->Teleport( p2->GetPosition() + Ahead );
+            p1->Teleport( p2->GetPosition() + Ahead, (zone_mgr::zone_id)p2->GetZone1(), (zone_mgr::zone_id)p2->GetZone2(),
+                          PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
             p2->SetFlashlightActive( TRUE );
             g_QaFlashSelfSkipped = 0;
             g_QaFlashOtherKept   = 0;
