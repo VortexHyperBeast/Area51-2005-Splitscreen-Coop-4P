@@ -1,0 +1,44 @@
+coopqa score: expect=coop log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (3208 lines, 0 not understood)
+ FAIL        startup               armed, but too few player samples: [306, 0]
+ FAIL        asserts               2 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/UI/ui_dialog.cpp:159 expr=[(pControlTem->ny + pControlTem->nh) <= m; #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_array_private.hpp:56 expr=[Index < m_Count] 
+ INFO        cinema                a cinematic ran during the script (player 0: 17 samples)  (info)
+ INFO        enemy_targets         no enemy picked a target while the log was written  (info)
+ INFO        perf                  71 samples, frame rate min 0.1, mean 12.7, max 192.4 per second  (info)
+ FAIL        two_players           players seen: [0]
+ FAIL        separate_pads         second player missing
+ PASS        no_fall               no player sank below its start
+ PASS        alive                 every sample has hp > 0
+ PASS        bot_drove             36 of 36 scheduled control changes seen, both pads attached
+ FAIL        completed             no 'script finished' line (crash or hang?)
+ NO-EVIDENCE walk0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE walk1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE walkboth              the driven player never did it. no samples in any window
+ NO-EVIDENCE look0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE look1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE jump0                 the driven player never did it. no samples in any window  (info)
+ NO-EVIDENCE jump1                 the driven player never did it. no samples in any window  (info)
+ NO-EVIDENCE fire0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE fire1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE reload0               the driven player never did it. no samples in any window
+ NO-EVIDENCE reload1               the driven player never did it. no samples in any window
+ NO-EVIDENCE pad_mapping           pads with evidence: []
+ NO-EVIDENCE split_view            view lines: view0=174 view1=0
+ FAIL        split_pixels          only 0 of 61 screenshots show a uniform line between two drawn views
+ NO-EVIDENCE pause_view            no screenshot was taken while the game was paused
+ NO-EVIDENCE warp_view             the blue gun was never fired  (info)
+ NO-EVIDENCE warp_feet             the warp at the feet was never drawn  (info)
+ NO-EVIDENCE enemy_health          no player hit an enemy: 0 hits on enemies scaled; no living enemy in this level  (info)
+ FAIL        loadout               a player started without the scanner (player 1 scanner=0)  (info)
+ FAIL        partner_body          view 0: the other player's body was never drawn (1822 frames); view 1: no body lines
+ FAIL        shared_cinema         a scene ran for player 0 only (34 samples)
+ NO-EVIDENCE shared_items          no shared-item probe in the log
+ FAIL        scanner               player 1 did not get it; player 1 never held it; the game did not reach the end of the script after firing it
+ NO-EVIDENCE own_profiles          no profile lines for both players
+ FAIL        live_swap             swapped: (0, -1), back: (0, -1)
+ FAIL        carry_over            player 0: scanner 1, pistol 1; player 1: scanner -1, pistol -1
+ FAIL        mutation_independent  player 2 did not turn into the mutant (p2 mutated=-1)
+ FAIL        downed_revive         player 2 did not go down after lethal damage
+ NO-EVIDENCE downed_no_attack      the two snapshots of the downed player were not logged
+ FAIL        death_restart         the level restarted 4100 ms after the death, then the game did not finish
+ NO-EVIDENCE join_button           no samples around the Back press
+RESULT: FAIL (14 failed: startup,two_players,separate_pads,completed,split_pixels,partner_body,shared_cinema,scanner,live_swap,asserts,carry_over,mutation_independent,downed_revive,death_restart; 16 without evidence: walk0,walk1,walkboth,look0,look1,fire0,fire1,reload0,reload1,pad_mapping,split_view,shared_items,own_profiles,join_button,pause_view,downed_no_attack)

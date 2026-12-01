@@ -1,0 +1,33 @@
+mode=single expect=single window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/single/script.txt: 33 phases, 109 s of game time
+running under gdb
+game started, pid 3685
+game ended: exit code 0 after 394s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6686 lines, a51_qa_bot.log: 3208 lines
+screenshots taken: 64
+coopqa shots: 64 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 10 (0 could not start), stop calls: 1638
+  stream RAMIREZ_BLUSL0_06B                       x2
+  stream RAMIREZ_BLUSL0_06C                       x1
+  stream RAMIREZ_BLUSL0_45                        x2
+  stream RAMIREZ_BLUSL0_47                        x2
+  stream RAMIREZ_BLUSL0_77                        x1
+  stream RAMIREZ_BLUSL0_78B                       x1
+  stream SPEC41_BLUSL0_02                         x1
+voices in use: max 12 (top CRISPY_FOOTFALL_HEEL_HOLLOWMETAL x2), last 6
+coopqa score: expect=single log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (3208 lines, 0 not understood)
+ PASS        startup        level 1000 started, bot armed at wall=74267ms, samples per player [306]
+ INFO        asserts        2 assertion(s), 2 of them not known harmless. First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/UI/ui_dialog.cpp:159 expr=[(pControlTem->ny + pControlTem->nh) <= m; #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_array_private.hpp:56 expr=[Index < m_Count]   (info)
+ INFO        cinema         a cinematic ran during the script (player 0: 17 samples)  (info)
+ INFO        enemy_targets  no enemy picked a target while the log was written  (info)
+ INFO        perf           71 samples, frame rate min 0.1, mean 12.7, max 192.4 per second  (info)
+ PASS        one_player     only player 0 exists, renderer drew 1 view
+ PASS        bot_drove      36 of 36 scheduled control changes seen, both pads attached
+ FAIL        completed      no 'script finished' line (crash or hang?)
+ PASS        walk_single    the single player walked 1440cm in the best walk phase
+ INFO        no_split_line  0 of 61 screenshots show a uniform line across the middle (a one-view run should show none)  (info)
+RESULT: FAIL (1 failed: completed; 0 without evidence: -)
+control twin (single-player log judged as co-op): RESULT: FAIL (14 failed: startup,two_players,separate_pads,completed,split_pixels,partner_body,shared_cinema,scanner,live_swap,asserts,carry_over,mutation_independent,downed_revive,death_restart; 16 without evidence: walk0,walk1,walkboth,look0,look1,fire0,fire1,reload0,reload1,pad_mapping,split_view,shared_items,own_profiles,join_button,pause_view,downed_no_attack)
+RESULT: FAIL

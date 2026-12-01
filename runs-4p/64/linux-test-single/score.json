@@ -1,0 +1,60 @@
+{
+ "expect": "single",
+ "ok": false,
+ "failed": [
+  "completed"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "startup",
+   "status": "PASS",
+   "detail": "level 1000 started, bot armed at wall=74267ms, samples per player [306]"
+  },
+  {
+   "name": "asserts",
+   "status": "INFO",
+   "detail": "2 assertion(s), 2 of them not known harmless. First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/UI/ui_dialog.cpp:159 expr=[(pControlTem->ny + pControlTem->nh) <= m; #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_array_private.hpp:56 expr=[Index < m_Count] "
+  },
+  {
+   "name": "cinema",
+   "status": "INFO",
+   "detail": "a cinematic ran during the script (player 0: 17 samples)"
+  },
+  {
+   "name": "enemy_targets",
+   "status": "INFO",
+   "detail": "no enemy picked a target while the log was written"
+  },
+  {
+   "name": "perf",
+   "status": "INFO",
+   "detail": "71 samples, frame rate min 0.1, mean 12.7, max 192.4 per second"
+  },
+  {
+   "name": "one_player",
+   "status": "PASS",
+   "detail": "only player 0 exists, renderer drew 1 view"
+  },
+  {
+   "name": "bot_drove",
+   "status": "PASS",
+   "detail": "36 of 36 scheduled control changes seen, both pads attached"
+  },
+  {
+   "name": "completed",
+   "status": "FAIL",
+   "detail": "no 'script finished' line (crash or hang?)"
+  },
+  {
+   "name": "walk_single",
+   "status": "PASS",
+   "detail": "the single player walked 1440cm in the best walk phase"
+  },
+  {
+   "name": "no_split_line",
+   "status": "INFO",
+   "detail": "0 of 61 screenshots show a uniform line across the middle (a one-view run should show none)"
+  }
+ ]
+}

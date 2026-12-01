@@ -1,0 +1,12 @@
+coopqa score: expect=single log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (3208 lines, 0 not understood)
+ PASS        startup        level 1000 started, bot armed at wall=74267ms, samples per player [306]
+ INFO        asserts        2 assertion(s), 2 of them not known harmless. First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/UI/ui_dialog.cpp:159 expr=[(pControlTem->ny + pControlTem->nh) <= m; #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_array_private.hpp:56 expr=[Index < m_Count]   (info)
+ INFO        cinema         a cinematic ran during the script (player 0: 17 samples)  (info)
+ INFO        enemy_targets  no enemy picked a target while the log was written  (info)
+ INFO        perf           71 samples, frame rate min 0.1, mean 12.7, max 192.4 per second  (info)
+ PASS        one_player     only player 0 exists, renderer drew 1 view
+ PASS        bot_drove      36 of 36 scheduled control changes seen, both pads attached
+ FAIL        completed      no 'script finished' line (crash or hang?)
+ PASS        walk_single    the single player walked 1440cm in the best walk phase
+ INFO        no_split_line  0 of 61 screenshots show a uniform line across the middle (a one-view run should show none)  (info)
+RESULT: FAIL (1 failed: completed; 0 without evidence: -)
