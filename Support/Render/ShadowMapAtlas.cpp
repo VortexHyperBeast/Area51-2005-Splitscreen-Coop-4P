@@ -713,12 +713,11 @@ void RestoreShadowLightResolutions( ShadowLight* pShadowLights, s32 ShadowLightC
 
 //=========================================================================
 
-#ifdef A51_LOCAL_COOP_QA
-// test builds: how often a flashlight's own player (and his gun) was left out, and how often
-// another player was kept, as a caster for that flashlight
+// for the co-op bot test: how often a flashlight's own player was left out, and how often
+// another player was kept, as a caster for that flashlight (this library is built without
+// the test flag, so they are always here: two counters)
 s32 g_QaFlashSelfSkipped  = 0;
 s32 g_QaFlashOtherKept    = 0;
-#endif
 
 static
 void AddRelevantObjectCaster( object* pCandidate, ShadowLight const& ShadowLightData, ShadowConeTest const* pLightConeTest,
@@ -742,18 +741,14 @@ void AddRelevantObjectCaster( object* pCandidate, ShadowLight const& ShadowLight
     {
         if( pCandidate->GetGuid() == ShadowLightData.Owner )
         {
-#ifdef A51_LOCAL_COOP_QA
             g_QaFlashSelfSkipped++;
-#endif
             return;
         }
         if( pCandidate->IsKindOf( new_weapon::GetRTTI() ) &&
             ( ((new_weapon*)pCandidate)->GetParentGuid() == ShadowLightData.Owner ) )
             return;
-#ifdef A51_LOCAL_COOP_QA
         if( pCandidate->IsKindOf( player::GetRTTI() ) )
             g_QaFlashOtherKept++;
-#endif
     }
 
     bbox const& CandidateBBox = pCandidate->GetBBox();
