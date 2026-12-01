@@ -1170,6 +1170,11 @@ void game_mgr::Connect(       s32&    PlayerIndex,
             ASSERT( !m_Score.Player[0].IsConnected );
             s_PlayerCursor = 0;
         }
+#ifdef A51_LOCAL_COOP
+        // Co-op drop-in: reuse the lowest free index, so a player who joins after
+        // someone left stays inside the local-player range (0..3).
+        s_PlayerCursor = 0;
+#endif
     }
 
     if( (m_Score.NConnected == 0) && (!m_GameInProgress) )
