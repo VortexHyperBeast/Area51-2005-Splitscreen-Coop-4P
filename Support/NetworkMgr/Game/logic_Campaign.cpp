@@ -662,6 +662,12 @@ static logic_campaign* s_pQaCampaign = NULL;
 unsigned g_QaWarpUntilWall = 0;
 guid     g_QaWarpPlayer    = 0;
 
+namespace render
+{
+    extern s32 g_QaFlashSelfSkipped;    // Render/ShadowMapAtlas.cpp: flashlight self-shadow test
+    extern s32 g_QaFlashOtherKept;
+}
+
 void logic_campaign::QaCommand( const char* pName )
 {
     if( !s_pQaCampaign || !pName )
@@ -998,8 +1004,6 @@ void logic_campaign::QaCommand( const char* pName )
     {
         // player 2's flashlight next to player 1: player 2 must not shadow his own flashlight,
         // player 1 still must (owner 2026-12-01)
-        extern s32 g_QaFlashSelfSkipped;
-        extern s32 g_QaFlashOtherKept;
         player* p1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
         player* p2 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[ ( LocalCoop_PlayerCount() > 1 ) ? 1 : 0 ] );
         if( !p1 || !p2 ) return;
@@ -1013,13 +1017,13 @@ void logic_campaign::QaCommand( const char* pName )
             p1->Teleport( p2->GetPosition() + Ahead, (zone_mgr::zone_id)p2->GetZone1(), (zone_mgr::zone_id)p2->GetZone2(),
                           PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
             p2->SetFlashlightActive( TRUE );
-            g_QaFlashSelfSkipped = 0;
-            g_QaFlashOtherKept   = 0;
+            render::g_QaFlashSelfSkipped = 0;
+            render::g_QaFlashOtherKept   = 0;
             qa_bot_Log( "flashon: player 2 flashlight on=%d", (int)p2->IsFlashlightOn() );
             return;
         }
         qa_bot_Log( "flashcheck: on=%d self skipped=%d other players kept=%d", (int)p2->IsFlashlightOn(),
-                    (int)g_QaFlashSelfSkipped, (int)g_QaFlashOtherKept );
+                    (int)render::g_QaFlashSelfSkipped, (int)render::g_QaFlashOtherKept );
         return;
     }
 
