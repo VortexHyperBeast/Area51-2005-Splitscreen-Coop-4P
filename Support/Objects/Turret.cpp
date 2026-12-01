@@ -403,7 +403,9 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
             // only the pitch is limited here: the gunner's own turret boundaries already limit
             // where he can look, and the turret's yaw limits (set for its NPC use) held the yaw
             // still (QA run 40: pitch followed him, yaw did not)
-            const radian CoopYaw = m_Yaw;
+            // the pod's front is half a turn from its sensor's yaw (owner 2026-12-01, v0.42: the
+            // turret turned with the gunner but faced backwards)
+            const radian CoopYaw = x_ModAngle( m_Yaw + R_180 );
             LimitPitchYaw( m_Pitch, m_Yaw );
             m_Yaw = CoopYaw;
             UpdateTrackControllers();
