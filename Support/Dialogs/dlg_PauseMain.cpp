@@ -77,7 +77,7 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_SETUP_DONE,   "IDS_NULL",              "button",   10, 252, 220, 30, 0,13, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_SETUP_BACK,   "IDS_NULL",              "button",   10, 282, 220, 30, 0,14, 1, 1, ui_win::WF_VISIBLE },
     // co-op page: "Leave game" for the player who paused (2-4; player 1 always stays)
-    { IDC_PAUSE_MENU_COOP_LEAVE,   "IDS_NULL",              "button",   10, 300, 220, 40, 0,15, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_PAUSE_MENU_COOP_LEAVE,   "IDS_NULL",              "button",   10, 260, 220, 40, 0,15, 1, 1, ui_win::WF_VISIBLE },
 #endif
 #endif
 
@@ -743,8 +743,8 @@ void dlg_pause_main::SetupShowPage( xbool bShow )
 {
     if( !m_pButtonCoopBack )
         return;
-    ui_button* const pCoop[7] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack, m_pButtonCoopLeave };
-    for( s32 i = 0; i < 7; i++ )
+    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
+    for( s32 i = 0; i < 6; i++ )
     {
         if( !pCoop[i] )
             continue;
@@ -809,16 +809,16 @@ void dlg_pause_main::CoopShowPage( xbool bCoopPage )
 
     m_bCoopPage = bCoopPage;
 
-    ui_button* const pMain[5] = { m_pButtonResume, m_pButtonQuit, m_pButtonOptions, m_pButtonSettings, m_pButtonCoopOpen };
-    for( s32 i = 0; i < 5; i++ )
+    ui_button* const pMain[6] = { m_pButtonResume, m_pButtonQuit, m_pButtonOptions, m_pButtonSettings, m_pButtonCoopOpen, m_pButtonCoopLeave };
+    for( s32 i = 0; i < 6; i++ )
     {
         if( !pMain[i] )
             continue;
         pMain[i]->SetFlag( ui_win::WF_VISIBLE,  !bCoopPage );
         pMain[i]->SetFlag( ui_win::WF_DISABLED,  bCoopPage );
     }
-    ui_button* const pCoop[7] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack, m_pButtonCoopLeave };
-    for( s32 i = 0; i < 7; i++ )
+    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
+    for( s32 i = 0; i < 6; i++ )
     {
         if( !pCoop[i] )
             continue;
@@ -877,6 +877,11 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             {
                 // main page first; the co-op rows wait behind "Splitscreen Co-op"
                 m_pButtonCoopOpen->SetFlag( ui_win::WF_VISIBLE, TRUE );
+                if( m_pButtonCoopLeave )    // "Leave game" sits under "Splitscreen Co-op"
+                {
+                    m_pButtonCoopLeave->SetFlag( ui_win::WF_VISIBLE,  TRUE );
+                    m_pButtonCoopLeave->SetFlag( ui_win::WF_DISABLED, FALSE );
+                }
                 for( s32 Row = 0; Row < 5; Row++ )
                     if( m_pButtonCoop[Row] )
                         m_pButtonCoop[Row]->SetFlag( ui_win::WF_DISABLED, TRUE );

@@ -1895,6 +1895,10 @@ void state_mgr::CoopApplyInputMap( void )
         if( ProfileIndex >= 0 )
             g_Input.EnableFeedback( m_Profiles[ProfileIndex].GetVibration(), Pad );
     }
+    // Slots past the player count (a player dropped out) lose their device, so that
+    // controller no longer opens the pause menu and its START can drop in again.
+    for( s32 Slot = LocalCoop_PlayerCount(); Slot < LOCAL_COOP_MAX_PLAYERS; Slot++ )
+        g_GameInput.ClearPlayerDevice( Slot );
 }
 
 //  The local player (slot) whose pad opened the pause menu, 0 if unknown.
