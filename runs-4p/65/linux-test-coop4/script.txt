@@ -1,0 +1,50 @@
+# coopqa_n script players=4 kbm=0 settle=15000 cycles=2
+# start_ms end_ms pad control value   (game time since the bot was armed; pad 9 = keyboard)
+# walk0 cycle 0
+15000 17500 0 ly 100
+# look0 cycle 0
+18500 20000 0 rx 100
+# walk1 cycle 0
+21000 23500 1 ly 100
+# look1 cycle 0
+24500 26000 1 rx 100
+# walk2 cycle 0
+27000 29500 2 ly 100
+# look2 cycle 0
+30500 32000 2 rx 100
+# walk3 cycle 0
+33000 35500 3 ly 100
+# look3 cycle 0
+36500 38000 3 rx 100
+# walkall cycle 0
+39000 41000 0 lx 100
+39000 41000 1 lx -100
+39000 41000 2 lx 100
+39000 41000 3 lx -100
+# walk0 cycle 1
+42000 44500 0 ly -100
+# look0 cycle 1
+45500 47000 0 rx -100
+# walk1 cycle 1
+48000 50500 1 ly -100
+# look1 cycle 1
+51500 53000 1 rx -100
+# walk2 cycle 1
+54000 56500 2 ly -100
+# look2 cycle 1
+57500 59000 2 rx -100
+# walk3 cycle 1
+60000 62500 3 ly -100
+# look3 cycle 1
+63500 65000 3 rx -100
+# walkall cycle 1
+66000 68000 0 lx -100
+66000 68000 1 lx 100
+66000 68000 2 lx -100
+66000 68000 3 lx 100
+# player 4 joins player 1, goes down, player 1 revives him
+69000 69300 3 back 100
+cmd 70500 down3
+71500 77500 0 x 100
+cmd 79500 dmgtest
+quit 82500
