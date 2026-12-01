@@ -212,7 +212,9 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          sudo apt-get update
+          # Ubuntu's package servers sometimes answer 503 for a while: retry (2026-12-01, run 48)
+          echo 'Acquire::Retries "8";' | sudo tee /etc/apt/apt.conf.d/80-a51-retries >/dev/null
+          for try in 1 2 3; do sudo apt-get update && break; sleep 60; done
           sudo apt-get install -y \
             ninja-build pkg-config ccache \
             libasound2-dev libpulse-dev libaudio-dev libjack-dev libsndio-dev \
@@ -332,7 +334,9 @@ jobs:
 
       - name: Install runtime dependencies (virtual display, software Vulkan, gdb)
         run: |
-          sudo apt-get update
+          # Ubuntu's package servers sometimes answer 503 for a while: retry (2026-12-01, run 48)
+          echo 'Acquire::Retries "8";' | sudo tee /etc/apt/apt.conf.d/80-a51-retries >/dev/null
+          for try in 1 2 3; do sudo apt-get update && break; sleep 60; done
           sudo apt-get install -y \
             xvfb mesa-vulkan-drivers libvulkan1 vulkan-tools gdb unzip imagemagick \
             libx11-6 libxext6 libxrandr2 libxcursor1 libxfixes3 libxi6 libxss1 libxtst6 \
@@ -435,7 +439,9 @@ jobs:
 
       - name: Install runtime dependencies (virtual display, software Vulkan, gdb)
         run: |
-          sudo apt-get update
+          # Ubuntu's package servers sometimes answer 503 for a while: retry (2026-12-01, run 48)
+          echo 'Acquire::Retries "8";' | sudo tee /etc/apt/apt.conf.d/80-a51-retries >/dev/null
+          for try in 1 2 3; do sudo apt-get update && break; sleep 60; done
           sudo apt-get install -y \
             xvfb mesa-vulkan-drivers libvulkan1 vulkan-tools gdb unzip imagemagick \
             libx11-6 libxext6 libxrandr2 libxcursor1 libxfixes3 libxi6 libxss1 libxtst6 \
