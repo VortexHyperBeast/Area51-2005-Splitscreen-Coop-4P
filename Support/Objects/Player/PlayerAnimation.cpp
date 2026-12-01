@@ -17,6 +17,7 @@
 #include "Objects/JumpingBeanProjectile.hpp"
 #include "Objects/WeaponMutation.hpp"
 #include "GameLib/DebugCheats.hpp"
+#include "Objects/Turret.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -669,6 +670,15 @@ void player::OnEvent( const event& Event )
                     m_ReticleShotPenalty = MIN( MaxPenalty, m_ReticleShotPenalty );
                     pWeapon->SetTarget( GetEnemyOnReticle() );
                     pWeapon->FireWeapon( GetEyesPosition() , m_ForwardVelocity + m_StrafeVelocity, m_WpnHoldTime, GetProjectileTrajectory() , GetGuid(), iFirePoint );
+#ifdef A51_LOCAL_COOP
+                    // seated in a lifted turret: the turret flashes for the partners
+                    if( m_bInTurret && m_bCoopSeated )
+                    {
+                        object* pTurretObj = g_ObjMgr.GetObjectByGuid( m_Turret.TurretGuid );
+                        if( pTurretObj && pTurretObj->IsKindOf( turret::GetRTTI() ) )
+                            turret::GetSafeType( *pTurretObj ).CoopGunnerFired();
+                    }
+#endif
                 }
 
                 //ShakeView( s_FireShakeTime, s_FireShakeAmount, s_FireShakeSpeed );

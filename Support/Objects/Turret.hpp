@@ -155,6 +155,7 @@ public:
     // Local co-op: the player manning this turret.  It stays hidden in that player's own view
     // (and for collision), but the others see it, turned to where the gunner looks.
     void                SetCoopGunner           ( guid Gunner );    // local co-op: a player mans it (0: he left)
+    void                CoopGunnerFired         ( void );           // local co-op: he fired: the turret's own shot animation (flashes, no bullets)
     void                GetMannedBoundaryGuids  ( guid& Left, guid& Right, guid& Upper, guid& Lower ) { Left = m_LeftBoundary; Right = m_RightBoundary; Upper = m_UpperBoundary; Lower = m_LowerBoundary; }
 
 protected:
@@ -307,6 +308,7 @@ protected:
     type            m_Type;
     guid            m_CoopGunner;           // local co-op: the player manning it (0 = none)
     xbool           m_bCoopWasActive;       // local co-op: was it active before a player manned it
+    xbool           m_bCoopShooting;        // local co-op: playing its shot animation for the player's shots
     xbool           CoopShownInThisView ( void );
     radian          m_Pitch;
     radian          m_Yaw;   

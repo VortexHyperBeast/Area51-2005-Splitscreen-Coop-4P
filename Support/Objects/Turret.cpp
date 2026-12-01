@@ -275,6 +275,7 @@ turret::turret( void ) :
     m_IsHidden                  = FALSE;
     m_CoopGunner                = 0;
     m_bCoopWasActive            = TRUE;
+    m_bCoopShooting             = FALSE;
 }
 
 //=============================================================================
@@ -412,6 +413,14 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
             // the tracks only reach the bones when the animation advances (owner 2026-12-01:
             // the others saw the turret but it did not turn)
             m_AnimPlayer.Advance( DeltaTime );
+            // its animation events (muzzle flashes of CoopGunnerFired's shots); its weapon
+            // events make no bullets while a player mans it (OnEvent)
+            g_EventMgr.HandleSuperEvents( m_AnimPlayer, this );
+            if( m_bCoopShooting && m_AnimPlayer.IsAtEnd() )
+            {
+                m_bCoopShooting = FALSE;
+                m_AnimPlayer.SetAnim( "ACTIVE_IDLE", TRUE );
+            }
             return;
         }
         m_CoopGunner = 0;       // he left (or is gone)
@@ -2845,6 +2854,22 @@ void turret::SetCoopGunner( guid Gunner )
 
 //=========================================================================
 
+//  Local co-op: the gunner's own (turret) weapon fired: the turret plays its shot animation, as
+//  when an NPC fires it, so the partners see its muzzle flashes (owner 2026-12-01); the bullets
+//  are the player's weapon's.
+void turret::CoopGunnerFired( void )
+{
+    if( ( m_CoopGunner == 0 ) || !m_bHasFire )
+        return;
+    // a new shot restarts it once the last one is half done (fast fire keeps flashing)
+    if( m_bCoopShooting && ( m_AnimPlayer.GetFrame() < ( m_AnimPlayer.GetNFrames() * 0.5f ) ) )
+        return;
+    m_AnimPlayer.SetAnim( "SHOOT", FALSE );
+    m_bCoopShooting = TRUE;
+}
+
+//=========================================================================
+
 void turret::UpdateTrackControllers()
 {
     radian Pitch = x_ModAngle2( m_Pitch );
@@ -2896,6 +2921,15 @@ void turret::OnEvent( const event& Event )
     {
     case event::EVENT_WEAPON:
         {
+#ifdef A51_LOCAL_COOP
+            if( m_CoopGunner != 0 )
+            {
+                // a player mans it: his weapon fires the bullets; only the muzzle light here
+                const weapon_event& CoopEvent = weapon_event::GetSafeType( Event );
+                render::GetRenderPipeline().GetLightSystem().AddFadingLight( CoopEvent.Pos, xcolor( 76, 76, 38 ), 200.0f, 3.0f, 0.1f, TRUE );
+                break;
+            }
+#endif
             xbool bAimToHit = (x_frand(0,100) < m_HitPercentage)?TRUE:FALSE;
 
             const weapon_event& WeaponEvent = weapon_event::GetSafeType( Event );
