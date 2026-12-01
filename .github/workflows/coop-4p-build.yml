@@ -1069,11 +1069,12 @@ jobs:
           {
             echo "**Stable rollback point** saved by the owner on $(date -u +%Y-%m-%d): the exact files of test build $N ($VER), kept in a draft of their own so later builds never remove them."
             echo
-            echo "Code: commit \`${SHA}\` on coop/4player (the tag \`$TAG\` is made from it if this draft is ever published)."
+            echo "Code: build $N was made from commit \`${SHA}\` on coop/4player. This draft points at \`${GITHUB_SHA}\`, the commit that saved it; the game code there must be the same (check with: git diff --stat ${SHA} ${GITHUB_SHA} -- . ':!.github')."
             echo
             echo "---"
             echo
             gh api "repos/$GITHUB_REPOSITORY/releases/$REL" --jq .body
           } > notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$SHA" \
+          # (the Actions token may only make a release on this run's own commit: HTTP 403 otherwise)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
             --title "AREA 51 SPLITSCREEN CO-OP 4P $VER STABLE (rollback point)" --notes-file notes.md files/*
