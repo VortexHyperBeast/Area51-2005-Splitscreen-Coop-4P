@@ -1,0 +1,41 @@
+mode=coop4-enemy expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-enemy/script.txt for 4 players
+running under gdb
+game started, pid 3452
+game ended: exit code 0 after 314s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6479 lines, a51_qa_bot.log: 3463 lines
+screenshots taken: 45
+coopqa shots: 45 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 364 (2 could not start), stop calls: 29
+  stream BATTLE_AMBIENCE                          x1
+  stream CRISPYA_KILL                             x1
+  stream CRISPYA_UNDERFIRE                        x2  (1 failed)
+  stream RAMIREZA_GRENADETHROW                    x1  (1 failed)
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x1
+  stream SPEC41A_HIT                              x2
+  stream SPEC41A_KILL                             x5
+  stream SPEC41A_UNDERFIRE                        x2
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x8
+  voice  Mutant1_Vox_Death01                      x2
+  voice  Mutant1_Vox_Death03                      x2
+  voice  Mutant1_Vox_Evade                        x12
+  voice  Mutant1_Vox_MeleeAttack01                x3
+  voice  Mutant1_Vox_ReactRage                    x5
+  voice  Mutant1_Vox_ReactSight                   x1
+  voice  Mutant1_Vox_ReactSound                   x5
+  voice  Mutant1_Vox_Run                          x271
+  voice  Mutant1_Vox_Walk                         x37
+voices in use: max 34 (top GLASS_IMPACT x6), last 20
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (3463 lines)
+ PASS        startup       level 1040, 4 players, samples per player [99, 99, 99, 99]
+ PASS        n_players     4 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ FAIL        asserts       1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Navigation/nav_map.cpp:2183 expr=[iConnection<m_nConnectionData] ms
+ PASS        enemy_health  12 hits scaled to 200% (4 players)
+RESULT: FAIL (1 failed: asserts; 0 without evidence: -)
+RESULT: FAIL
