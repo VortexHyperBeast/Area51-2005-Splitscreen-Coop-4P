@@ -319,6 +319,13 @@ void hud_object::InitHud( void )
 
     s32 i = 0;
     slot_id PlayerSlot = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+    for( s32 h = 0; h < NET_MAX_PER_CLIENT; h++ )
+    {
+        m_PlayerHuds[ h ].m_Active    = FALSE;
+        m_PlayerHuds[ h ].m_LocalSlot = -1;
+    }
+#endif
 
     // If a player hasn't been created yet, abort.
     if( PlayerSlot == SLOT_NULL )
@@ -364,6 +371,11 @@ void hud_object::OnAdvanceSimulation( f32 DeltaTime )
     // This is due to the orders in which the game and the editor create the
     // objects. It should only take a couple of frames to work itself out.
     m_LogicRunning = TRUE;
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+    // Drop-in/drop-out: the local player count changed mid-level, so rebuild the per-player huds.
+    if( m_Initialized && (m_NumHuds != g_NetworkMgr.GetLocalPlayerCount()) )
+        m_Initialized = FALSE;
+#endif
     if( !m_Initialized )
     {
         return;
@@ -555,6 +567,11 @@ void hud_object::OnRender( void )
         return;
 #endif
 
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+    // Drop-in/drop-out: the local player count changed mid-level, so rebuild the per-player huds.
+    if( m_Initialized && (m_NumHuds != g_NetworkMgr.GetLocalPlayerCount()) )
+        m_Initialized = FALSE;
+#endif
     // Try to initialize the hud every frame until it works.
     if( !m_Initialized )
     {
@@ -941,6 +958,15 @@ player_hud& hud_object::GetPlayerHud( s32 LocalSlot )
         }
     }
 
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+    // A player joined mid-level and the huds have not been rebuilt yet: rebuild now.
+    InitHud();
+    for( i = 0; i < m_NumHuds; i++ )
+    {
+        if( m_PlayerHuds[ i ].m_LocalSlot == LocalSlot )
+            return m_PlayerHuds[ i ];
+    }
+#endif
     ASSERTS( FALSE, "No valid hud for player found!" );
     return m_PlayerHuds[ 0 ];
 }
