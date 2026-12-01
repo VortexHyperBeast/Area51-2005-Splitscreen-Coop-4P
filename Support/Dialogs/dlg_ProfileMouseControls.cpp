@@ -21,6 +21,23 @@
 #include "AudioMgr/AudioMgr.hpp"
 #include "SaveData/SaveDataMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
+
+#ifdef A51_LOCAL_COOP
+//  Co-op: whose control settings this page shows ("Settings for: PAD 2 (Player 3)"), above it.
+static void CoopRenderControlsTracker( const irect& Pos, xbool bCanChange )
+{
+    if( !g_StateMgr.CoopCtlEditing() )
+        return;
+    const s32 iFont = g_UiMgr->FindFont( "small" );
+    const irect Line( Pos.l + 22, Pos.t - 34, Pos.r - 23, Pos.t - 4 );
+    g_UiMgr->RenderGouraudRect( Line, xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), FALSE );
+    g_UiMgr->RenderText( iFont, irect( Line.l + 8, Line.t, Line.r - 8, Line.b ), ui_font::h_left | ui_font::v_center,
+                         g_StateMgr.CoopCtlTargetColor(), g_StateMgr.CoopCtlTargetText() );
+    if( bCanChange )
+        g_UiMgr->RenderText( iFont, irect( Line.l + 8, Line.t, Line.r - 8, Line.b ), ui_font::h_right | ui_font::v_center,
+                             xcolor( 200, 200, 200, 255 ), "< LEFT / RIGHT >" );
+}
+#endif
 #include "StringMgr/StringMgr.hpp"
 #include "dlg_PopUp.hpp"
 
@@ -225,6 +242,9 @@ void dlg_profile_mouse_controls::Render( s32 ox, s32 oy )
     }
 
     ui_dialog::Render( ox, oy );
+#ifdef A51_LOCAL_COOP
+    CoopRenderControlsTracker( m_CurrPos, FALSE );
+#endif
     g_UiMgr->RenderGlowBar();
 }
 
@@ -239,6 +259,9 @@ void dlg_profile_mouse_controls::OnAccept( ui_win* pWin )
 
     player_profile Profile = m_OriginalProfile;
     ApplyControls( Profile );
+#ifdef A51_LOCAL_COOP
+    g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
+#endif
     if( !Profile.HasChanged() )
     {
         g_AudioMgr.Play( "Select_Norm" );
@@ -261,6 +284,9 @@ void dlg_profile_mouse_controls::OnCancel( ui_win* pWin )
     {
         player_profile Profile = m_OriginalProfile;
         ApplyControls( Profile );
+#ifdef A51_LOCAL_COOP
+        g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
+#endif
         if( !Profile.HasChanged() )
         {
             g_AudioMgr.Play( "Backup" );

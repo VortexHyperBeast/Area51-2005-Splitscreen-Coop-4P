@@ -35,7 +35,11 @@ void player::BuildLookInputSample( const PlayerLookInput& Input, PlayerLookSampl
     PlayerLookSettings Settings;
 
 #if !defined(X_EDITOR)
+#ifdef A51_LOCAL_COOP
+    player_profile& Profile = g_StateMgr.CoopControlsProfile( m_LocalSlot );   // co-op: his input device's controls
+#else
     player_profile& Profile = g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( m_LocalSlot ) );
+#endif
 
     Settings.MouseInvertYaw          = Profile.IsAxisInverted( profile_control_device::Mouse,   profile_control_axis::X );
     Settings.GamepadInvertYaw        = Profile.IsAxisInverted( profile_control_device::Gamepad, profile_control_axis::X );

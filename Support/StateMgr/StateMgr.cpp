@@ -1875,6 +1875,7 @@ void state_mgr::CoopSetSwapPads( xbool bSwap )
 //  Gives every local player the input the co-op input map says (LocalCoop_DeviceForSlot), live.
 void state_mgr::CoopApplyInputMap( void )
 {
+    CoopApplyControlSets();     // each player gets his (new) device's controls
     for( s32 Slot = 0; Slot < LocalCoop_PlayerCount(); Slot++ )
     {
         const s32 Pad = LocalCoop_DeviceForSlot( Slot );
@@ -1905,6 +1906,288 @@ s32 state_mgr::CoopPausingProfileIndex( void )
 
     const s32 Index = m_ProfileListIndex[ CoopPausingLocalSlot() ];
     return (Index >= 0) ? Index : 0;
+}
+
+//------------------------------------------------------------------------------
+//  Control settings per input device (owner 2026-12-01).  Five sets: PAD 1-4 and KB+M,
+//  kept in a51_coop_controls.cfg next to the game.  Only the controls: controller and
+//  mouse sensitivity, invert, toggle aim, toggle crouch and vibration; nothing else of the
+//  profiles (graphics, sound, difficulty...) is touched.  Each player gets the set of the
+//  device he plays with; unpaired KB+M (sharing PAD 1's player) adds only its mouse values.
+//------------------------------------------------------------------------------
+
+enum { COOP_CTL_PADS = 4, COOP_CTL_KBM = 4, COOP_CTL_SETS = 5, COOP_CTL_ALL = 5 };
+
+struct coop_ctl_set
+{
+    s32 GamepadSens[2];
+    s32 MouseSens[2];
+    s32 GamepadInvert[2];
+    s32 MouseInvert[2];
+    s32 AimToggle;
+    s32 CrouchOn;
+    s32 Vibration;
+};
+
+static coop_ctl_set s_CoopCtl[COOP_CTL_SETS];
+static xbool        s_bCoopCtlLoaded = FALSE;
+static s32          s_CoopCtlTarget  = -1;      // the set the Controls page edits; COOP_CTL_ALL: every set; -1: none
+static const char*  s_CoopCtlNames[COOP_CTL_SETS + 1] = { "PAD 1", "PAD 2", "PAD 3", "PAD 4", "KB+M", "ALL" };
+static const char*  s_CoopCtlFile = "a51_coop_controls.cfg";
+
+static void CoopCtlFromProfile( coop_ctl_set& S, const player_profile& P )
+{
+    for( s32 a = 0; a < 2; a++ )
+    {
+        const profile_control_axis Axis = a ? profile_control_axis::Y : profile_control_axis::X;
+        S.GamepadSens[a]   = (s32)P.GetSensitivity( profile_control_device::Gamepad, Axis );
+        S.MouseSens[a]     = (s32)P.GetSensitivity( profile_control_device::Mouse,   Axis );
+        S.GamepadInvert[a] = P.IsAxisInverted( profile_control_device::Gamepad, Axis ) ? 1 : 0;
+        S.MouseInvert[a]   = P.IsAxisInverted( profile_control_device::Mouse,   Axis ) ? 1 : 0;
+    }
+    S.AimToggle = P.IsAimToggleEnabled() ? 1 : 0;
+    S.CrouchOn  = P.GetCrouchOn() ? 1 : 0;
+    S.Vibration = P.GetVibration() ? 1 : 0;
+}
+
+static void CoopCtlToProfile( const coop_ctl_set& Pad, const coop_ctl_set& Mouse, player_profile& P )
+{
+    for( s32 a = 0; a < 2; a++ )
+    {
+        const profile_control_axis Axis = a ? profile_control_axis::Y : profile_control_axis::X;
+        P.SetSensitivity( profile_control_device::Gamepad, Axis, (u32)MIN( MAX( Pad.GamepadSens[a], 0 ), (s32)GAMEPAD_SENSITIVITY_MAX ) );
+        P.SetSensitivity( profile_control_device::Mouse,   Axis, (u32)MIN( MAX( Mouse.MouseSens[a], 0 ), (s32)MOUSE_SENSITIVITY_MAX ) );
+        P.SetAxisInverted( profile_control_device::Gamepad, Axis, Pad.GamepadInvert[a] != 0 );
+        P.SetAxisInverted( profile_control_device::Mouse,   Axis, Mouse.MouseInvert[a] != 0 );
+    }
+    P.SetAimToggleEnabled( Pad.AimToggle != 0 );
+    P.SetCrouchOn( Pad.CrouchOn != 0 );
+    P.SetVibration( Pad.Vibration != 0 );
+}
+
+static void CoopCtlSave( void )
+{
+    FILE* pFile = fopen( s_CoopCtlFile, "w" );
+    if( !pFile )
+        return;
+    fputs( "# Area 51 co-op: control settings per input device (set in the Controls menu)\n", pFile );
+    for( s32 i = 0; i < COOP_CTL_SETS; i++ )
+    {
+        const coop_ctl_set& S = s_CoopCtl[i];
+        fprintf( pFile, "%d %d %d %d %d %d %d %d %d %d %d %d\n", (int)i,
+                 (int)S.GamepadSens[0], (int)S.GamepadSens[1], (int)S.MouseSens[0], (int)S.MouseSens[1],
+                 (int)S.GamepadInvert[0], (int)S.GamepadInvert[1], (int)S.MouseInvert[0], (int)S.MouseInvert[1],
+                 (int)S.AimToggle, (int)S.CrouchOn, (int)S.Vibration );
+    }
+    fclose( pFile );
+}
+
+//  The sets, from the file; any set not in it starts as player 1's profile (nobody loses what he had).
+static void CoopCtlLoad( const player_profile& Player1 )
+{
+    if( s_bCoopCtlLoaded )
+        return;
+    s_bCoopCtlLoaded = TRUE;
+    xbool bHave[COOP_CTL_SETS] = { FALSE, FALSE, FALSE, FALSE, FALSE };
+    FILE* pFile = fopen( s_CoopCtlFile, "r" );
+    if( pFile )
+    {
+        char Line[160];
+        while( fgets( Line, sizeof(Line), pFile ) )
+        {
+            int v[12];
+            if( sscanf( Line, "%d %d %d %d %d %d %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5],
+                        &v[6], &v[7], &v[8], &v[9], &v[10], &v[11] ) != 12 )
+                continue;
+            if( (v[0] < 0) || (v[0] >= COOP_CTL_SETS) )
+                continue;
+            coop_ctl_set& S = s_CoopCtl[v[0]];
+            S.GamepadSens[0] = MIN( MAX( v[1], 0 ), (s32)GAMEPAD_SENSITIVITY_MAX );
+            S.GamepadSens[1] = MIN( MAX( v[2], 0 ), (s32)GAMEPAD_SENSITIVITY_MAX );
+            S.MouseSens[0]   = MIN( MAX( v[3], 0 ), (s32)MOUSE_SENSITIVITY_MAX );
+            S.MouseSens[1]   = MIN( MAX( v[4], 0 ), (s32)MOUSE_SENSITIVITY_MAX );
+            S.GamepadInvert[0] = v[5] ? 1 : 0;  S.GamepadInvert[1] = v[6] ? 1 : 0;
+            S.MouseInvert[0]   = v[7] ? 1 : 0;  S.MouseInvert[1]   = v[8] ? 1 : 0;
+            S.AimToggle = v[9] ? 1 : 0;  S.CrouchOn = v[10] ? 1 : 0;  S.Vibration = v[11] ? 1 : 0;
+            bHave[v[0]] = TRUE;
+        }
+        fclose( pFile );
+    }
+    for( s32 i = 0; i < COOP_CTL_SETS; i++ )
+    {
+        if( !bHave[i] )
+            CoopCtlFromProfile( s_CoopCtl[i], Player1 );
+    }
+}
+
+//  The set of an input device (the game's device number), as the players page names them.
+static s32 CoopCtlSetOfDevice( s32 Device )
+{
+    if( LocalCoop_KbmSeparate() )
+        return (Device <= 0) ? COOP_CTL_KBM : MIN( Device - 1, COOP_CTL_PADS - 1 );
+    return MIN( MAX( Device, 0 ), COOP_CTL_PADS - 1 );
+}
+
+//  The player (slot) a set plays, -1 if none.
+static s32 CoopCtlSlotOfSet( s32 Set )
+{
+    if( !LocalCoop_IsActive() )
+        return -1;
+    for( s32 Slot = 0; Slot < LocalCoop_PlayerCount(); Slot++ )
+    {
+        const s32 Device = LocalCoop_DeviceForSlot( Slot );
+        if( CoopCtlSetOfDevice( Device ) == Set )
+            return Slot;
+        // unpaired KB+M shares device 0 with PAD 1: its mouse plays that player too
+        if( (Set == COOP_CTL_KBM) && !LocalCoop_KbmSeparate() && (Device == 0) )
+            return Slot;
+    }
+    return -1;
+}
+
+//  Each player's controls: a copy of his profile with his device's set in it.  The game's real
+//  profiles are not changed (3-4 players can share player 1's profile).
+static player_profile s_CoopSlotProfile[SM_PROFILE_COUNT];
+static xbool          s_bCoopSlotProfile[SM_PROFILE_COUNT] = { FALSE, FALSE, FALSE, FALSE };
+
+static void CoopCtlCopyControls( player_profile& To, const player_profile& From )
+{
+    coop_ctl_set S;
+    CoopCtlFromProfile( S, From );
+    CoopCtlToProfile( S, S, To );
+}
+
+void state_mgr::CoopApplyControlSets( void )
+{
+    for( s32 Slot = 0; Slot < SM_PROFILE_COUNT; Slot++ )
+        s_bCoopSlotProfile[Slot] = FALSE;
+    if( !LocalCoop_IsActive() )
+        return;
+    const s32 P1 = (m_ProfileListIndex[0] >= 0) ? m_ProfileListIndex[0] : 0;
+    CoopCtlLoad( m_Profiles[P1] );
+    for( s32 Slot = 0; (Slot < LocalCoop_PlayerCount()) && (Slot < SM_PROFILE_COUNT); Slot++ )
+    {
+        const s32 Index = m_ProfileListIndex[Slot];
+        if( (Index < 0) || (Index >= SM_PROFILE_COUNT) )
+            continue;
+        const s32 Device = LocalCoop_DeviceForSlot( Slot );
+        const s32 Set    = CoopCtlSetOfDevice( Device );
+        // the mouse values: KB+M's when the keyboard and mouse play this player
+        const xbool bKbmHere = ( Set == COOP_CTL_KBM ) || ( !LocalCoop_KbmSeparate() && (Device == 0) );
+        s_CoopSlotProfile[Slot] = m_Profiles[Index];
+        CoopCtlToProfile( s_CoopCtl[Set], s_CoopCtl[ bKbmHere ? COOP_CTL_KBM : Set ], s_CoopSlotProfile[Slot] );
+        s_bCoopSlotProfile[Slot] = TRUE;
+        g_Input.EnableFeedback( s_CoopSlotProfile[Slot].GetVibration(), Device );
+    }
+}
+
+//  The profile a player's controls come from: his co-op copy, else his profile.
+player_profile& state_mgr::CoopControlsProfile( s32 Slot )
+{
+    // first use in a game (the copies are made when co-op starts and when inputs change)
+    if( LocalCoop_IsActive() && (Slot >= 0) && (Slot < LocalCoop_PlayerCount()) && (Slot < SM_PROFILE_COUNT) &&
+        !s_bCoopSlotProfile[Slot] && (m_ProfileListIndex[Slot] >= 0) )
+        CoopApplyControlSets();
+    if( LocalCoop_IsActive() && (Slot >= 0) && (Slot < SM_PROFILE_COUNT) && s_bCoopSlotProfile[Slot] )
+        return s_CoopSlotProfile[Slot];
+    const s32 Index = ( (Slot >= 0) && (Slot < SM_PROFILE_COUNT) && (m_ProfileListIndex[Slot] >= 0) ) ? m_ProfileListIndex[Slot] : 0;
+    return m_Profiles[Index];
+}
+
+//  The Controls page opens in the pause menu: it edits the set of the device that opened the menu.
+void state_mgr::CoopCtlBeginEdit( void )
+{
+    if( !LocalCoop_IsActive() )
+    {
+        s_CoopCtlTarget = -1;
+        return;
+    }
+    const s32 P1 = (m_ProfileListIndex[0] >= 0) ? m_ProfileListIndex[0] : 0;
+    CoopCtlLoad( m_Profiles[P1] );
+    s_CoopCtlTarget = CoopCtlSetOfDevice( (m_ActiveControllerID >= 0) ? m_ActiveControllerID : 0 );
+    CoopCtlToProfile( s_CoopCtl[s_CoopCtlTarget], s_CoopCtl[s_CoopCtlTarget], m_PendingProfile );
+    CoopApplyControlSets();
+    LocalCoop_Probe( "controls: editing %s", s_CoopCtlNames[s_CoopCtlTarget] );
+}
+
+void state_mgr::CoopCtlEndEdit( void )
+{
+    s_CoopCtlTarget = -1;
+}
+
+void state_mgr::CoopCtlTakeControls( player_profile& To )
+{
+    CoopCtlCopyControls( To, m_PendingProfile );
+}
+
+xbool state_mgr::CoopCtlEditing( void ) const
+{
+    return s_CoopCtlTarget >= 0;
+}
+
+//  The tracker: the page now shows (and edits) another set; ALL shows the one it had.
+void state_mgr::CoopCtlCycle( s32 Dir )
+{
+    if( s_CoopCtlTarget < 0 )
+        return;
+    s_CoopCtlTarget = ( s_CoopCtlTarget + ( (Dir < 0) ? COOP_CTL_SETS : 1 ) ) % ( COOP_CTL_SETS + 1 );
+    if( s_CoopCtlTarget != COOP_CTL_ALL )
+        CoopCtlToProfile( s_CoopCtl[s_CoopCtlTarget], s_CoopCtl[s_CoopCtlTarget], m_PendingProfile );
+}
+
+const char* state_mgr::CoopCtlTargetText( void )
+{
+    static char s_Text[64];
+    if( s_CoopCtlTarget < 0 )
+        return "";
+    if( s_CoopCtlTarget == COOP_CTL_ALL )
+    {
+        x_sprintf( s_Text, "Settings for: ALL" );
+        return s_Text;
+    }
+    const s32 Slot = CoopCtlSlotOfSet( s_CoopCtlTarget );
+    if( Slot >= 0 )
+        x_sprintf( s_Text, "Settings for: %s (Player %d)", s_CoopCtlNames[s_CoopCtlTarget], (int)(Slot + 1) );
+    else
+        x_sprintf( s_Text, "Settings for: %s (not playing)", s_CoopCtlNames[s_CoopCtlTarget] );
+    return s_Text;
+}
+
+xcolor state_mgr::CoopCtlTargetColor( void )
+{
+    static const xcolor s_Colors[4] = { xcolor( 90, 200, 255, 255 ), xcolor( 255, 120, 90, 255 ),
+                                        xcolor( 120, 230, 110, 255 ), xcolor( 255, 210, 80, 255 ) };
+    const s32 Slot = ( (s_CoopCtlTarget >= 0) && (s_CoopCtlTarget < COOP_CTL_ALL) ) ? CoopCtlSlotOfSet( s_CoopCtlTarget ) : -1;
+    return (Slot >= 0) ? s_Colors[Slot & 3] : xcolor( 230, 230, 230, 255 );
+}
+
+//  A control page closes (accept or back): its control values go to the set it edits (every set
+//  for ALL), the players get them now, and the page's profile is put back so the game's own
+//  profile save only sees what is not a co-op control (auto switch).  FALSE: not editing sets.
+xbool state_mgr::CoopCtlCommitPage( player_profile& Profile, const player_profile& Original )
+{
+    if( !LocalCoop_IsActive() || (s_CoopCtlTarget < 0) )
+        return FALSE;
+    coop_ctl_set Edited;
+    CoopCtlFromProfile( Edited, Profile );
+    for( s32 i = 0; i < COOP_CTL_SETS; i++ )
+    {
+        if( (s_CoopCtlTarget == COOP_CTL_ALL) || (s_CoopCtlTarget == i) )
+            s_CoopCtl[i] = Edited;
+    }
+    CoopCtlSave();
+    CoopApplyControlSets();
+    LocalCoop_Probe( "controls: saved for %s (gamepad %d/%d mouse %d/%d aim %d crouch %d vib %d)",
+                     s_CoopCtlNames[s_CoopCtlTarget], (int)Edited.GamepadSens[0], (int)Edited.GamepadSens[1],
+                     (int)Edited.MouseSens[0], (int)Edited.MouseSens[1], (int)Edited.AimToggle,
+                     (int)Edited.CrouchOn, (int)Edited.Vibration );
+    // the page shows the set's new values next time (the other pages read the pending profile)
+    CoopCtlToProfile( Edited, Edited, m_PendingProfile );
+    // nothing of the controls changes the real profile
+    CoopCtlCopyControls( Profile, Original );
+    if( Profile.HasChanged() && (m_PendingProfileIndex >= 0) && (m_PendingProfileIndex < SM_PROFILE_COUNT) )
+        CoopCtlCopyControls( Profile, m_Profiles[m_PendingProfileIndex] );
+    return TRUE;
 }
 
 #endif // A51_LOCAL_COOP
@@ -1938,6 +2221,11 @@ void state_mgr::InitPendingProfile( s32 index )
     ASSERT(index < SM_PROFILE_COUNT); 
     m_PendingProfile = m_Profiles[index]; 
     m_PendingProfileIndex = index;
+#ifdef A51_LOCAL_COOP
+    // co-op control pages: they keep showing the set they edit
+    if( LocalCoop_IsActive() && CoopCtlEditing() && (s_CoopCtlTarget < COOP_CTL_ALL) )
+        CoopCtlToProfile( s_CoopCtl[s_CoopCtlTarget], s_CoopCtl[s_CoopCtlTarget], m_PendingProfile );
+#endif
 }
 
 //=========================================================================
@@ -1947,6 +2235,12 @@ void state_mgr::ActivatePendingProfile( xbool MarkDirty )
     // copy the pending profile into the actual profile data
     ASSERT( m_PendingProfileIndex >= 0 );
     ASSERT( m_PendingProfileIndex < SM_PROFILE_COUNT );
+#ifdef A51_LOCAL_COOP
+    // co-op control pages: the controls live in the device sets, never in the real profile
+    const xbool bCoopCtl = LocalCoop_IsActive() && CoopCtlEditing();
+    if( bCoopCtl )
+        CoopCtlCopyControls( m_PendingProfile, m_Profiles[m_PendingProfileIndex] );
+#endif
     m_Profiles[m_PendingProfileIndex] = m_PendingProfile; 
     m_Profiles[m_PendingProfileIndex].Checksum();
     for( s32 LocalIndex = 0; LocalIndex < MAX_LOCAL_PLAYERS; LocalIndex++ )
@@ -2055,6 +2349,7 @@ void state_mgr::SetupProfileListIndex( void )
                 m_ProfileListIndex[Slot] = m_ProfileListIndex[0];
             }
         }
+        CoopApplyControlSets();     // each player's controls from his input device
     }
 #endif
 }

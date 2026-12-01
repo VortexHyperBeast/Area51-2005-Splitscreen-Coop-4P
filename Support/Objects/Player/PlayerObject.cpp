@@ -773,7 +773,11 @@ void player::SetLocalPlayer( s32 LocalIndex )
     g_GameInput.SetPlayerDevice( LocalIndex, iPad );
 
     // enable vibration based on profile settings.
+#ifdef A51_LOCAL_COOP
+    player_profile& Profile = g_StateMgr.CoopControlsProfile( LocalIndex );   // co-op: his input device's controls
+#else
     player_profile& Profile = g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( LocalIndex ) );
+#endif
     g_Input.EnableFeedback( Profile.GetVibration(), iPad );
 
 #else
@@ -801,8 +805,12 @@ void player::OnAdvanceSimulation( f32 DeltaTime )
     if( m_LocalSlot != -1 )
     {
         const s32 iPad = g_GameInput.GetPlayerDevice( m_LocalSlot );
+#ifdef A51_LOCAL_COOP
+        player_profile& Profile = g_StateMgr.CoopControlsProfile( m_LocalSlot );   // co-op: his input device's controls
+#else
         player_profile& Profile =
             g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( m_LocalSlot ) );
+#endif
         g_Input.EnableFeedback( Profile.GetVibration(), iPad );
     }
 #endif

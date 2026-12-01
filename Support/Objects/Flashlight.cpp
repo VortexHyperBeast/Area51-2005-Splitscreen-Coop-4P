@@ -72,7 +72,9 @@ void flashlight_Register( player& Player )
     const f32 InnerAngle  = MAX( 1.0f, OuterAngle * s_FlashlightInnerConeScale );
     const f32 InnerRadius = MAX( 0.0f, s_FlashlightRange * ( 1.0f - s_FlashlightFalloff ) );
 
-    render::GetRenderPipeline().GetLightSystem().AddDynamicLight( L2W.GetTranslation(),
+    render::LightSystem& Lights = render::GetRenderPipeline().GetLightSystem();
+    const s32 nBefore = Lights.GetNDynamicLights();
+    Lights.AddDynamicLight( L2W.GetTranslation(),
                                 s_FlashlightColor,
                                 s_FlashlightRange,
                                 s_FlashlightIntensity,
@@ -88,4 +90,7 @@ void flashlight_Register( player& Player )
                                 4,
                                 s_FlashlightCookie,
                                 TRUE );
+    // the light knows its player, so his own body and gun cast no shadow from it
+    if( Lights.GetNDynamicLights() > nBefore )
+        Lights.SetDynamicLightOwner( nBefore, Player.GetGuid() );
 }

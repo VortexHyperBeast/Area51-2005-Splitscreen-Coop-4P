@@ -65,6 +65,9 @@ public:
     virtual void        OnCancel               ( ui_win* pWin );
     virtual void        OnDelete               ( ui_win* pWin );
     virtual void        OnUpdate               ( ui_win* pWin, f32 DeltaTime );
+#ifdef A51_LOCAL_COOP
+    virtual void        OnNavigate             ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
+#endif
 
     void                EnableBlackout         ( void ) { m_bRenderBlackout = TRUE; }
 

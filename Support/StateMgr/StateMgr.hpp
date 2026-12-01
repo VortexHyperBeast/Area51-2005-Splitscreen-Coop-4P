@@ -435,6 +435,17 @@ public:
     s32                     CoopPausingLocalSlot            ( void );
     void                    CoopSetSwapPads                 ( xbool bSwap );
     void                    CoopApplyInputMap                 ( void );
+    // Control settings per input device (PAD 1-4, KB+M): owner 2026-12-01.
+    void                    CoopApplyControlSets            ( void );           // each player gets his device's controls
+    void                    CoopCtlBeginEdit                ( void );           // the Controls page opens (pause menu)
+    void                    CoopCtlEndEdit                  ( void );           // ... and closes
+    void                    CoopCtlCycle                    ( s32 Dir );        // the tracker: next / previous device, ALL
+    xbool                   CoopCtlEditing                  ( void ) const;
+    const char*             CoopCtlTargetText               ( void );           // "Settings for: PAD 2 (Player 3)"
+    xcolor                  CoopCtlTargetColor              ( void );
+    xbool                   CoopCtlCommitPage               ( player_profile& Profile, const player_profile& Original );
+    player_profile&         CoopControlsProfile             ( s32 Slot );       // where a player's controls come from
+    void                    CoopCtlTakeControls             ( player_profile& To );   // the controls the pages show now
 #endif
     void                    ActivatePendingProfile          ( xbool MarkDirty = FALSE );
     player_profile&         GetPendingProfile               ( void )                                { return m_PendingProfile; }

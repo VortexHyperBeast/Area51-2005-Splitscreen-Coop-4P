@@ -20,6 +20,31 @@
 #include "AudioMgr/AudioMgr.hpp"
 #include "SaveData/SaveDataMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
+
+#ifdef A51_LOCAL_COOP
+//  Co-op: the page's control values are the pending profile's (the gamepad and mouse pages
+//  may have changed them); only toggle aim and crouch come from this page.
+static void CoopTakePageControls( player_profile& Profile )
+{
+    if( g_StateMgr.CoopCtlEditing() )
+        g_StateMgr.CoopCtlTakeControls( Profile );
+}
+
+//  Co-op: whose control settings this page shows ("Settings for: PAD 2 (Player 3)"), above it.
+static void CoopRenderControlsTracker( const irect& Pos, xbool bCanChange )
+{
+    if( !g_StateMgr.CoopCtlEditing() )
+        return;
+    const s32 iFont = g_UiMgr->FindFont( "small" );
+    const irect Line( Pos.l + 22, Pos.t - 34, Pos.r - 23, Pos.t - 4 );
+    g_UiMgr->RenderGouraudRect( Line, xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), xcolor( 0, 0, 0, 200 ), FALSE );
+    g_UiMgr->RenderText( iFont, irect( Line.l + 8, Line.t, Line.r - 8, Line.b ), ui_font::h_left | ui_font::v_center,
+                         g_StateMgr.CoopCtlTargetColor(), g_StateMgr.CoopCtlTargetText() );
+    if( bCanChange )
+        g_UiMgr->RenderText( iFont, irect( Line.l + 8, Line.t, Line.r - 8, Line.b ), ui_font::h_right | ui_font::v_center,
+                             xcolor( 200, 200, 200, 255 ), "< LEFT / RIGHT >" );
+}
+#endif
 #include "StringMgr/StringMgr.hpp"
 #include "dlg_PopUp.hpp"
 
@@ -122,6 +147,9 @@ xbool dlg_profile_controls::Create( s32                       UserID,
     m_pAimText          = static_cast<ui_text*>( FindChildByID( IDC_CONTROLS_AIM_TEXT ) );
     m_pAutoSwitchText   = static_cast<ui_text*>( FindChildByID( IDC_CONTROLS_AUTO_SWITCH_TEXT ) );
 
+#ifdef A51_LOCAL_COOP
+    g_StateMgr.CoopCtlBeginEdit();      // co-op: the controls of the device that opened the menu
+#endif
     player_profile& Profile = g_StateMgr.GetPendingProfile();
     m_OriginalProfile = Profile;
     m_OriginalProfile.Checksum();
@@ -178,6 +206,9 @@ xbool dlg_profile_controls::Create( s32                       UserID,
 void dlg_profile_controls::Destroy( void )
 {
     g_SaveDataMgr.CancelCallbacks( this );
+#ifdef A51_LOCAL_COOP
+    g_StateMgr.CoopCtlEndEdit();
+#endif
     ui_dialog::Destroy();
     g_UiMgr->ResetScreenWipe();
 }
@@ -216,8 +247,38 @@ void dlg_profile_controls::Render( s32 ox, s32 oy )
     }
 
     ui_dialog::Render( ox, oy );
+#ifdef A51_LOCAL_COOP
+    CoopRenderControlsTracker( m_CurrPos, TRUE );
+#endif
     g_UiMgr->RenderGlowBar();
 }
+
+//==============================================================================
+
+#ifdef A51_LOCAL_COOP
+//  Co-op: left / right switch whose controls the page shows (PAD 1-4, KB+M, ALL); what was
+//  changed for the last one is kept first.
+void dlg_profile_controls::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
+{
+    if( (m_State == DIALOG_STATE_ACTIVE) && g_StateMgr.CoopCtlEditing() &&
+        ((Code == ui_navigation::Left) || (Code == ui_navigation::Right)) )
+    {
+        player_profile Profile = m_OriginalProfile;
+        CoopTakePageControls( Profile );
+        ApplyCommonControls( Profile );
+        g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );
+        g_StateMgr.CoopCtlCycle( (Code == ui_navigation::Left) ? -1 : 1 );
+        player_profile& Pending = g_StateMgr.GetPendingProfile();
+        m_pToggleCrouch->SetChecked( Pending.GetCrouchOn() );
+        m_pToggleAim->SetChecked( Pending.IsAimToggleEnabled() );
+        m_OriginalProfile = Pending;        // auto switch stays as the page has it (not a co-op control)
+        m_OriginalProfile.Checksum();
+        g_AudioMgr.Play( "Select_Norm" );
+        return;
+    }
+    ui_dialog::OnNavigate( pWin, Code, Presses, Repeats, WrapX, WrapY );
+}
+#endif
 
 //==============================================================================
 
@@ -249,7 +310,13 @@ void dlg_profile_controls::OnAccept( ui_win* pWin )
     else if( pWin == static_cast<ui_win*>( m_pButtonAccept ) )
     {
         player_profile Profile = m_OriginalProfile;
+#ifdef A51_LOCAL_COOP
+        CoopTakePageControls( Profile );
+#endif
         ApplyCommonControls( Profile );
+#ifdef A51_LOCAL_COOP
+        g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
+#endif
         if( !Profile.HasChanged() )
         {
             g_AudioMgr.Play( "Select_Norm" );
@@ -272,7 +339,13 @@ void dlg_profile_controls::OnCancel( ui_win* pWin )
     if( m_State == DIALOG_STATE_ACTIVE )
     {
         player_profile Profile = m_OriginalProfile;
+#ifdef A51_LOCAL_COOP
+        CoopTakePageControls( Profile );
+#endif
         ApplyCommonControls( Profile );
+#ifdef A51_LOCAL_COOP
+        g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
+#endif
         if( !Profile.HasChanged() )
         {
             g_AudioMgr.Play( "Backup" );

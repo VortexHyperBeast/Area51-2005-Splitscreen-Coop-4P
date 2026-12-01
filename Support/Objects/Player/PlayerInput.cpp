@@ -340,7 +340,11 @@ void player::OnButtonInput( f32 DeltaTime )
         }
     }
 
+#ifdef A51_LOCAL_COOP
+    player_profile& p = g_StateMgr.CoopControlsProfile( m_LocalSlot );   // co-op: his input device's controls
+#else
     player_profile& p = g_StateMgr.GetActiveProfile(g_StateMgr.GetProfileListIndex(m_LocalSlot));
+#endif
     if( p.GetCrouchOn() )
     {
         xbool CrouchKeyPressed = Input.WasPressed( PlayerAction::Crouch );

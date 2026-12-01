@@ -668,6 +668,21 @@ void LightSystem::AddDynamicLight( vector3 const& Position, xcolor const& Color,
 
 //=========================================================================
 
+void LightSystem::SetDynamicLightOwner( s32 Index, guid Owner )
+{
+    if( ( Index >= 0 ) && ( Index < m_nDynamicLights ) )
+        m_DynamicLights[Index].Owner = Owner;
+}
+
+guid LightSystem::GetDynamicLightOwner( s32 Index ) const
+{
+    if( ( Index >= 0 ) && ( Index < m_nDynamicLights ) )
+        return m_DynamicLights[Index].Owner;
+    return 0;
+}
+
+//=========================================================================
+
 void LightSystem::GetDynamicLight( s32 Index, vector3& Position, f32& Radius, xcolor& Color,
                                  s32& Shape, xbool& CastShadows, f32& InnerRadius,
                                  vector3& Direction, f32& Falloff, f32& InnerAngle, f32& OuterAngle,

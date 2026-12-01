@@ -938,6 +938,90 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "ctltest" ) == 0 )
+    {
+        // control settings per input device (owner 2026-12-01): edit PAD 2's set as if PAD 2
+        // opened the menu, then ALL, then swap players 1 and 2's devices
+        #define QA_SENS( s ) ( (int)g_StateMgr.CoopControlsProfile( s ).GetSensitivity( profile_control_device::Gamepad, profile_control_axis::X ) )
+        const s32 Real0 = (s32)g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( 0 ) ).GetSensitivity( profile_control_device::Gamepad, profile_control_axis::X );
+        qa_bot_Log( "ctltest: start p1=%d p2=%d real profile p1=%d", QA_SENS( 0 ), QA_SENS( 1 ), (int)Real0 );
+        const s32 Dev2 = LocalCoop_DeviceForSlot( 1 );
+        g_StateMgr.SetActiveControllerID( Dev2 );
+        g_StateMgr.CoopCtlBeginEdit();
+        qa_bot_Log( "ctltest: %s", g_StateMgr.CoopCtlTargetText() );
+        player_profile Original = g_StateMgr.GetPendingProfile();
+        Original.Checksum();
+        player_profile Page = Original;
+        Page.SetSensitivity( profile_control_device::Gamepad, profile_control_axis::X, 150 );
+        g_StateMgr.CoopCtlCommitPage( Page, Original );
+        qa_bot_Log( "ctltest: PAD set 150 -> p1=%d p2=%d page changed=%d", QA_SENS( 0 ), QA_SENS( 1 ), (int)Page.HasChanged() );
+        // ALL: every device to 120
+        for( s32 k = 0; k < 6; k++ )
+        {
+            g_StateMgr.CoopCtlCycle( 1 );
+            if( x_stristr( g_StateMgr.CoopCtlTargetText(), "ALL" ) ) break;
+        }
+        qa_bot_Log( "ctltest: %s", g_StateMgr.CoopCtlTargetText() );
+        Original = g_StateMgr.GetPendingProfile();
+        Original.Checksum();
+        Page = Original;
+        Page.SetSensitivity( profile_control_device::Gamepad, profile_control_axis::X, 120 );
+        g_StateMgr.CoopCtlCommitPage( Page, Original );
+        qa_bot_Log( "ctltest: ALL 120 -> p1=%d p2=%d p3=%d p4=%d", QA_SENS( 0 ), QA_SENS( 1 ), QA_SENS( 2 ), QA_SENS( 3 ) );
+        // back to PAD 2 = 150, then swap players 1 and 2: the 150 goes with PAD 2 to player 1
+        for( s32 k = 0; k < 6; k++ )
+        {
+            g_StateMgr.CoopCtlCycle( 1 );
+            if( g_StateMgr.CoopCtlTargetText()[0] && x_stristr( g_StateMgr.CoopCtlTargetText(), "Player 2" ) ) break;
+        }
+        Original = g_StateMgr.GetPendingProfile();
+        Original.Checksum();
+        Page = Original;
+        Page.SetSensitivity( profile_control_device::Gamepad, profile_control_axis::X, 150 );
+        g_StateMgr.CoopCtlCommitPage( Page, Original );
+        g_StateMgr.CoopCtlEndEdit();
+        const s32 Keep0 = LocalCoop_InputMap()[0], Keep1 = LocalCoop_InputMap()[1];
+        LocalCoop_InputMap()[0] = LocalCoop_DeviceForSlot( 1 );
+        LocalCoop_InputMap()[1] = ( Keep0 >= 0 ) ? Keep0 : 0;
+        g_StateMgr.CoopApplyInputMap();
+        qa_bot_Log( "ctltest: swapped -> p1=%d p2=%d", QA_SENS( 0 ), QA_SENS( 1 ) );
+        LocalCoop_InputMap()[0] = Keep0;
+        LocalCoop_InputMap()[1] = Keep1;
+        g_StateMgr.CoopApplyInputMap();
+        const s32 RealAfter = (s32)g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( 0 ) ).GetSensitivity( profile_control_device::Gamepad, profile_control_axis::X );
+        qa_bot_Log( "ctltest: back -> p1=%d p2=%d real profile p1=%d (was %d)", QA_SENS( 0 ), QA_SENS( 1 ), (int)RealAfter, (int)Real0 );
+        #undef QA_SENS
+        return;
+    }
+
+    if( ( x_strcmp( pName, "flashon" ) == 0 ) || ( x_strcmp( pName, "flashcheck" ) == 0 ) )
+    {
+        // player 2's flashlight next to player 1: player 2 must not shadow his own flashlight,
+        // player 1 still must (owner 2026-12-01)
+        extern s32 g_QaFlashSelfSkipped;
+        extern s32 g_QaFlashOtherKept;
+        player* p1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        player* p2 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[ ( LocalCoop_PlayerCount() > 1 ) ? 1 : 0 ] );
+        if( !p1 || !p2 ) return;
+        if( x_strcmp( pName, "flashon" ) == 0 )
+        {
+            // player 1 stands 2 m in front of player 2, in his light
+            radian Pitch, Yaw;
+            p2->GetEyesPitchYaw( Pitch, Yaw );
+            vector3 Ahead( 0.0f, 0.0f, 200.0f );
+            Ahead.RotateY( Yaw );
+            p1->Teleport( p2->GetPosition() + Ahead );
+            p2->SetFlashlightActive( TRUE );
+            g_QaFlashSelfSkipped = 0;
+            g_QaFlashOtherKept   = 0;
+            qa_bot_Log( "flashon: player 2 flashlight on=%d", (int)p2->IsFlashlightOn() );
+            return;
+        }
+        qa_bot_Log( "flashcheck: on=%d self skipped=%d other players kept=%d", (int)p2->IsFlashlightOn(),
+                    (int)g_QaFlashSelfSkipped, (int)g_QaFlashOtherKept );
+        return;
+    }
+
     if( x_strcmp( pName, "turretyaw" ) == 0 )
     {
         // player 2 looks 40 degrees to the side and 10 down (the turret should turn with him)

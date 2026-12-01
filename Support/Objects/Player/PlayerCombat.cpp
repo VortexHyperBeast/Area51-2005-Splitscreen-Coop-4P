@@ -40,7 +40,11 @@ xbool player::IsAltFirePressed( void )
 xbool player::IsAimToggleEnabled( void )
 {
 #ifndef X_EDITOR
+#ifdef A51_LOCAL_COOP
+    player_profile& Profile = g_StateMgr.CoopControlsProfile( m_LocalSlot );   // co-op: his input device's controls
+#else
     player_profile& Profile = g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex( m_LocalSlot ) );
+#endif
     return Profile.IsAimToggleEnabled();
 #else
     return TRUE;

@@ -13,6 +13,7 @@
 #include "x_array.hpp"
 #include "../Objects/object.hpp"
 #include "../Objects/Player/Player.hpp"
+#include "../Objects/NewWeapon.hpp"
 #include "../Obj_mgr/obj_mgr.hpp"
 #include "../PlaySurfaceMgr/PlaySurfaceMgr.hpp"
 #include "../ZoneMgr/ZoneMgr.hpp"
@@ -54,6 +55,7 @@ struct ShadowLight
     s32     RelevantCasterStart;
     s32     RelevantCasterCount;
     f32     Score;
+    guid    Owner;              // a flashlight's player: he and what he holds cast no shadow from it
 };
 
 //-------------------------------------------------------------------------
@@ -562,6 +564,7 @@ xbool BuildShadowLightCandidate( ShadowLight& ShadowLightData, s32 LightIndex, p
 
     DynamicLightData.ShadowMapResolution = ClampShadowMapResolution( ShadowMapResolution );
     ShadowLightData.DynamicLightIndex = LightIndex;
+    ShadowLightData.Owner = GetRenderPipeline().GetLightSystem().GetDynamicLightOwner( LightIndex );
 
     ShadowLightData.Shape = DynamicLightData.Shape;
     ShadowLightData.Pos = DynamicLightData.Pos;
@@ -710,6 +713,13 @@ void RestoreShadowLightResolutions( ShadowLight* pShadowLights, s32 ShadowLightC
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+// test builds: how often a flashlight's own player (and his gun) was left out, and how often
+// another player was kept, as a caster for that flashlight
+s32 g_QaFlashSelfSkipped  = 0;
+s32 g_QaFlashOtherKept    = 0;
+#endif
+
 static
 void AddRelevantObjectCaster( object* pCandidate, ShadowLight const& ShadowLightData, ShadowConeTest const* pLightConeTest,
                               xarray<ShadowCasterRecord>& RelevantCasters )
@@ -725,6 +735,26 @@ void AddRelevantObjectCaster( object* pCandidate, ShadowLight const& ShadowLight
         return;
     }
 #endif
+
+    // a player's own flashlight: his third-person body and gun sit at the light and would throw
+    // their own bobbing shadows ahead of him in the partners' views (owner 2026-12-01)
+    if( ShadowLightData.Owner != 0 )
+    {
+        if( pCandidate->GetGuid() == ShadowLightData.Owner )
+        {
+#ifdef A51_LOCAL_COOP_QA
+            g_QaFlashSelfSkipped++;
+#endif
+            return;
+        }
+        if( pCandidate->IsKindOf( new_weapon::GetRTTI() ) &&
+            ( ((new_weapon*)pCandidate)->GetParentGuid() == ShadowLightData.Owner ) )
+            return;
+#ifdef A51_LOCAL_COOP_QA
+        if( pCandidate->IsKindOf( player::GetRTTI() ) )
+            g_QaFlashOtherKept++;
+#endif
+    }
 
     bbox const& CandidateBBox = pCandidate->GetBBox();
     if( !ShadowCasterBoundsAreRelevant( CandidateBBox, static_cast<u8>( pCandidate->GetZone1() ),

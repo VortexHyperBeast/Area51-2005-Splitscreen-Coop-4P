@@ -98,6 +98,7 @@ protected:
         s32     ShadowPriority;
         xbool   CastShadows;
         xbool   IsFlashlight;
+        guid    Owner;          // the player whose flashlight this is (0: none); he casts no shadow from it
         s32     CookieIndex;
         vector3 CookieU;
         vector3 CookieV;
@@ -186,6 +187,8 @@ public:
                            xbool IsFlashlight = FALSE );
     void OnUpdate          ( f32 DeltaTime );
     s32  GetNDynamicLights ( void ) const;
+    void SetDynamicLightOwner( s32 Index, guid Owner );         // a flashlight's player (no self-shadow)
+    guid GetDynamicLightOwner( s32 Index ) const;
     s32  GetNCharLights    ( void ) const { return m_nCharLights; }
     s32  GetNFadingLights  ( void ) const { return m_nFadingLights; }
     void GetDynamicLight   ( s32 Index, vector3& Position, f32& Radius, xcolor& Color,
