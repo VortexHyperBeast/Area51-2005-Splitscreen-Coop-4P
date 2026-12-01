@@ -1,0 +1,6 @@
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (4459 lines)
+ PASS        asserts   the game hit no assertion
+ FAIL        drop_in   joins (player, count, slot): [], wanted [('3', '3', '2'), ('4', '4', '3'), ('4', '4', '3')]
+ FAIL        drop_out  leaves (player, count): [], wanted [('2', '3')]
+ PASS        counts    7 checks, 0 mismatched (co-op, network, server, config counts and each player's number)
+RESULT: FAIL (2 failed: drop_in,drop_out; 0 without evidence: -)

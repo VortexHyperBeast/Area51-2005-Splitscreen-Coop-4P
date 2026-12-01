@@ -1,0 +1,31 @@
+{
+ "players": 2,
+ "ok": false,
+ "failed": [
+  "drop_in",
+  "drop_out"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "drop_in",
+   "status": "FAIL",
+   "detail": "joins (player, count, slot): [], wanted [('3', '3', '2'), ('4', '4', '3'), ('4', '4', '3')]"
+  },
+  {
+   "name": "drop_out",
+   "status": "FAIL",
+   "detail": "leaves (player, count): [], wanted [('2', '3')]"
+  },
+  {
+   "name": "counts",
+   "status": "PASS",
+   "detail": "7 checks, 0 mismatched (co-op, network, server, config counts and each player's number)"
+  }
+ ]
+}
