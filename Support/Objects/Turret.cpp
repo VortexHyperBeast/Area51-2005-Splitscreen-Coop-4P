@@ -274,6 +274,7 @@ turret::turret( void ) :
 
     m_IsHidden                  = FALSE;
     m_CoopGunner                = 0;
+    m_bCoopWasActive            = TRUE;
 }
 
 //=============================================================================
@@ -401,6 +402,9 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
             m_Yaw   = x_ModAngle( Yaw );
             LimitPitchYaw( m_Pitch, m_Yaw );
             UpdateTrackControllers();
+            // the tracks only reach the bones when the animation advances (owner 2026-12-01:
+            // the others saw the turret but it did not turn)
+            m_AnimPlayer.Advance( DeltaTime );
             return;
         }
         m_CoopGunner = 0;       // he left (or is gone)
@@ -2809,6 +2813,27 @@ void turret::LimitPitchYaw( radian& Pitch, radian& Yaw )
 vector3 turret::GetTargetPos( void )
 {
     return GetObjectAimAt( m_TargetGuid );    
+}
+
+//=========================================================================
+
+//  Local co-op: a player mans the turret (Gunner), or leaves it (0).  The turret is kept active
+//  while he is in it, so it advances and turns with his aim for the others, even after the
+//  script switched it off when the NPCs left; then back as it was.
+void turret::SetCoopGunner( guid Gunner )
+{
+    if( ( Gunner != 0 ) && ( m_CoopGunner == 0 ) )
+    {
+        m_bCoopWasActive = IsActive();
+        if( !m_bCoopWasActive )
+            OnActivate( TRUE );
+    }
+    else if( ( Gunner == 0 ) && ( m_CoopGunner != 0 ) && !m_bCoopWasActive )
+    {
+        OnActivate( FALSE );
+        m_bCoopWasActive = TRUE;
+    }
+    m_CoopGunner = Gunner;
 }
 
 //=========================================================================

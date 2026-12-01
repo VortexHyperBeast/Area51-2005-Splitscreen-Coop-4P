@@ -1017,9 +1017,28 @@ void logic_campaign::QaCommand( const char* pName )
         const vector3 P  = p->GetPosition();
         const vector3 LP = W2L.Transform( P );
         const vector3 Pod = pPod->GetPosition();
+        vector3 SensorPos( 0.0f, 0.0f, 0.0f );
+        radian3 SensorRot( 0.0f, 0.0f, 0.0f );
+        if( pPod->IsKindOf( turret::GetRTTI() ) )
+            turret::GetSafeType( *pPod ).GetSensorInfo( SensorPos, SensorRot );
+        qa_bot_Log( "turretcheck: active=%d sensor=(%.0f %.0f %.0f) sensor yaw=%.0f pitch=%.0f", (int)pPod->IsActive(),
+                    SensorPos.GetX(), SensorPos.GetY(), SensorPos.GetZ(), RAD_TO_DEG( SensorRot.Yaw ), RAD_TO_DEG( SensorRot.Pitch ) );
         qa_bot_Log( "turretcheck: in turret=%d pod=(%.0f %.0f %.0f) arm anim=%d frame=%.0f player=(%.0f %.0f %.0f) in pod (%.0f %.0f %.0f)",
                     (int)p->InTurret(), Pod.GetX(), Pod.GetY(), Pod.GetZ(), pAP ? (int)pAP->GetAnimIndex() : -1,
                     pAP ? pAP->GetFrame() : -1.0f, P.GetX(), P.GetY(), P.GetZ(), LP.GetX(), LP.GetY(), LP.GetZ() );
+        return;
+    }
+
+    if( x_strcmp( pName, "turretyaw" ) == 0 )
+    {
+        // player 2 looks 40 degrees to the side and 10 down (the turret should turn with him)
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[ ( LocalCoop_PlayerCount() > 1 ) ? 1 : 0 ] );
+        if( !p ) return;
+        radian Pitch, Yaw;
+        p->GetEyesPitchYaw( Pitch, Yaw );
+        p->SetYaw( Yaw + DEG_TO_RAD( 40.0f ) );
+        p->SetPitch( Pitch + DEG_TO_RAD( 10.0f ) );
+        qa_bot_Log( "turretyaw: from yaw %.0f pitch %.0f", RAD_TO_DEG( Yaw ), RAD_TO_DEG( Pitch ) );
         return;
     }
 
