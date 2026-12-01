@@ -119,6 +119,41 @@ def make_trace_script(n):
     return "\n".join(lines) + "\n"
 
 
+def make_drop_script(n):
+    """--drop: drop-in / drop-out (owner 2026-12-01) on The Last Stand, starting with 2 players:
+    a 3rd and a 4th join, player 2 leaves (3 and 4 move up), a 4th joins again; killnear keeps
+    the room quiet and lets a team death reload the checkpoint with the new count."""
+    lines = ["# coopqa_n script players=%d drop=1 settle=%d" % (n, SETTLE_MS)]
+    lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
+    cmds = [(ms, "killnear") for ms in range(500, 30000, 2000)]
+    cmds += [(5100, "dropcheck"), (8100, "dropin"), (10100, "dropcheck"), (12100, "dropin"), (14100, "dropcheck"),
+             (16100, "dropout1"), (18100, "dropcheck"), (20100, "dropin"), (22100, "dropcheck"),
+             (60100, "dropcheck"), (120100, "dropcheck")]
+    for ms, c in sorted(cmds):
+        lines.append("cmd %d %s" % (ms, c))
+    lines.append("quit %d" % 140000)
+    return "\n".join(lines) + "\n"
+
+
+def score_drop(log, n):
+    res = [Q.check_asserts(log, required=True)]
+    req = ["asserts"]
+    text = "\n".join(getattr(log, "raw", []) or [])
+    ins = re.findall(r"drop-in: player (\d+) joined .* now (\d+) players, slot=(-?\d+)", text)
+    outs = re.findall(r"drop-out: player (\d+) left .* now (\d+) players", text)
+    want_in = [("3", "3", "2"), ("4", "4", "3"), ("4", "4", "3")]
+    ok_in = ins[:3] == want_in
+    res.append(R("drop_in", PASS if ok_in else FAIL, "joins (player, count, slot): %s, wanted %s" % (ins, want_in)))
+    ok_out = outs[:1] == [("2", "3")]
+    res.append(R("drop_out", PASS if ok_out else FAIL, "leaves (player, count): %s, wanted [('2', '3')]" % (outs,)))
+    checks = re.findall(r"dropcheck: (consistent|MISMATCH)[^\n]*", text)
+    bad = [c for c in checks if c != "consistent"]
+    res.append(R("counts", PASS if checks and not bad else FAIL,
+                 "%d checks, %d mismatched (co-op, network, server, config counts and each player's number)" % (len(checks), len(bad))))
+    req += ["drop_in", "drop_out", "counts"]
+    return res, req
+
+
 def score_trace(log, n):
     res = [check_startup(log, n), check_players(log, n), Q.check_asserts(log, required=True)]
     req = ["startup", "n_players", "asserts"]
@@ -698,6 +733,7 @@ def main(argv=None):
     g.add_argument("--enemy", action="store_true")
     g.add_argument("--trace", action="store_true")
     g.add_argument("--reload", action="store_true")
+    g.add_argument("--drop", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[2, 3, 4])
@@ -706,11 +742,13 @@ def main(argv=None):
     s.add_argument("--enemy", action="store_true")
     s.add_argument("--trace", action="store_true")
     s.add_argument("--reload", action="store_true")
+    s.add_argument("--drop", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_reload_script(a.players) if a.reload else
+            f.write(make_drop_script(a.players) if a.drop else
+                    make_reload_script(a.players) if a.reload else
                     make_trace_script(a.players) if a.trace else
                     make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
@@ -724,7 +762,8 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = (score_reload(log, a.players) if a.reload else
+        res, req = (score_drop(log, a.players) if a.drop else
+                    score_reload(log, a.players) if a.reload else
                     score_trace(log, a.players) if a.trace else
                     score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm))
         ok, failed, noev = Q.verdict(res, req)

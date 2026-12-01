@@ -446,6 +446,10 @@ public:
     xbool                   CoopCtlCommitPage               ( player_profile& Profile, const player_profile& Original );
     player_profile&         CoopControlsProfile             ( s32 Slot );       // where a player's controls come from
     void                    CoopCtlTakeControls             ( player_profile& To );   // the controls the pages show now
+    // Drop-in / drop-out: a local player slot joins (uses player 1's profile unless it has its own)
+    // or leaves (the slots after it move up one).
+    void                    CoopProfileSlotAdded            ( s32 Slot );
+    void                    CoopProfileSlotRemoved          ( s32 Slot );
 #endif
     void                    ActivatePendingProfile          ( xbool MarkDirty = FALSE );
     player_profile&         GetPendingProfile               ( void )                                { return m_PendingProfile; }

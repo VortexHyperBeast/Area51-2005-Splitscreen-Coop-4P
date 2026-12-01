@@ -46,6 +46,7 @@ enum pause_main_controls
     IDC_PAUSE_MENU_SETUP_PLAYERS,   //   players (shown, fixed in game)
     IDC_PAUSE_MENU_SETUP_DONE,      //   done (applies at once)
     IDC_PAUSE_MENU_SETUP_BACK,      //   back
+    IDC_PAUSE_MENU_COOP_LEAVE,      // local co-op page: "Leave game" (players 2-4, drop-out)
 };
 
 #ifndef CONFIG_RETAIL
@@ -100,6 +101,7 @@ protected:
     ui_button*          m_pButtonCoop[5];       // controllers, body 1-4 (NULL when not co-op / no such player)
     ui_button*          m_pButtonCoopOpen;      // "Splitscreen Co-op" on the main page
     ui_button*          m_pButtonCoopBack;      // "Back" on the co-op page
+    ui_button*          m_pButtonCoopLeave;     // "Leave game" on the co-op page (the pausing player, 2-4)
     xbool               m_bCoopPage;            // the co-op page is showing
     void                CoopShowPage        ( xbool bCoopPage );
     void                CoopUpdateLabels    ( void );

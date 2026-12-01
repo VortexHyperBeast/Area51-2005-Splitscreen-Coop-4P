@@ -8,6 +8,7 @@
 //    INCLUDES
 //==============================================================================
 
+#include "Entropy.hpp"
 #include "logic_Campaign.hpp"
 #include "PerceptionMgr/PerceptionMgr.hpp"
 #include "Objects/Actor/Actor.hpp"
@@ -38,12 +39,24 @@ logic_campaign::logic_campaign( void ) :
     m_LevelSelectLoadoutTimer( 0.0f             ),
     m_LevelSelectLoadoutCheck( 0.0f             )
 {
+#ifdef A51_LOCAL_COOP
+    m_bCoopSession = FALSE;
+    m_CoopJoinWait = 3.0f;
+#endif
 }
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+static logic_campaign* s_pCoopCampaign = NULL;     // the running campaign (drop-in / drop-out)
+#endif
+
 logic_campaign::~logic_campaign( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( s_pCoopCampaign == this )
+        s_pCoopCampaign = NULL;
+#endif
 }
 
 //==============================================================================
@@ -65,7 +78,9 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
 #ifdef A51_LOCAL_COOP
     // Co-op prototype (shared fate): the death of any local player ends the attempt.
     // (any of the 2 to 4 local players: players 3 and 4 bleeding out ended nothing before)
-    if( ((Victim == 0) || (LocalCoop_IsActive() && (Victim > 0) && (Victim < LocalCoop_PlayerCount()))) && m_Alive )
+    // (Victim is the game's player index: the local player number after a drop-in or drop-out)
+    const s32 VictimLocal = g_NetworkMgr.GetLocalSlot( Victim );
+    if( ((Victim == 0) || (LocalCoop_IsActive() && (VictimLocal >= 0) && (VictimLocal < LocalCoop_PlayerCount()))) && m_Alive )
 #else
     if( (Victim == 0) && m_Alive )
 #endif
@@ -172,6 +187,7 @@ void logic_campaign::AdvanceTime( f32 DeltaTime )
 #ifdef A51_LOCAL_COOP
     WriteProbe( DeltaTime );
     SyncCoopCinema( DeltaTime );
+    CoopScanDropIn( DeltaTime );
 #endif
 #ifdef A51_LOCAL_COOP_QA
     ArmQaBot( DeltaTime );
@@ -222,6 +238,10 @@ void logic_campaign::SetPlayerSpawnInfo( const vector3& Position,
 extern guid g_HoldAnimSurfaceGuid;
 extern guid g_HoldStartMovers[4];
 #include "Objects/Coupler.hpp"
+#include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Connection/GameServer.hpp"
+#include "NetworkMgr/Game/GameMgr.hpp"
+#include "Configuration/GameConfig.hpp"
 #include "Objects/Turret.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/Actions/action_man_turret.hpp"
@@ -435,6 +455,9 @@ void logic_campaign::BeginGame( void )
     {
         CreateExtraPlayer( i, CoopPosition, CoopPitch, CoopYaw, CoopZone1, CoopZone2 );
     }
+    m_bCoopSession = LocalCoop_IsActive();
+    m_CoopJoinWait = 3.0f;      // no joining in the first seconds of a level
+    s_pCoopCampaign = this;
 #else
     pPlayer->SetAttrBits( pPlayer->GetAttrBits() & ~object::ATTR_CAST_SHADOWS );
 #endif
@@ -456,6 +479,13 @@ void logic_campaign::BeginGame( void )
 
 guid logic_campaign::GetCampaignPlayerGuid( s32 PlayerIndex ) const
 {
+    // PlayerIndex is the game's player index; after a drop-out or drop-in it can differ from
+    // the local player number, which m_PlayerGuid uses
+    const s32 Local = g_NetworkMgr.GetLocalSlot( PlayerIndex );
+    if( (Local >= 0) && (Local < LOCAL_COOP_MAX_PLAYERS) && (m_PlayerGuid[Local] != 0) )
+    {
+        return m_PlayerGuid[Local];
+    }
     if( (PlayerIndex >= 0) && (PlayerIndex < LOCAL_COOP_MAX_PLAYERS) )
     {
         return m_PlayerGuid[PlayerIndex];
@@ -504,6 +534,180 @@ void logic_campaign::CreateExtraPlayer( s32 Index, const vector3& Position,
                        FALSE );
 
     pPlayer->OnSpawn();
+}
+
+//==============================================================================
+//  Drop-in / drop-out (owner 2026-12-01).  The engine already lets players enter and leave a
+//  running game (its online multiplayer): GameMgr.Connect / EnterGame make a player object a
+//  local player, ExitGame / Disconnect remove it.  Here the local co-op bookkeeping goes with
+//  it: the server's local players, the network manager's and the game config's player count,
+//  the co-op count and input map (a51_coop.cfg, so a checkpoint reload or the next level keeps
+//  them), the profile slots, and this logic's player list.  Player 1 never leaves.
+
+logic_campaign* logic_campaign::CoopActive( void )
+{
+    return ( s_pCoopCampaign && s_pCoopCampaign->m_bCoopSession ) ? s_pCoopCampaign : NULL;
+}
+
+//  The co-op count and each player's input, into a51_coop.cfg and the running game.
+static void CoopSaveInputs( s32 Count, const s32* pDevice )
+{
+    static const char* const s_Keys[LOCAL_COOP_MAX_PLAYERS] = { "input_p1", "input_p2", "input_p3", "input_p4" };
+    LocalCoop_SetConfigValue( "players", Count );
+    for( s32 i = 0; i < LOCAL_COOP_MAX_PLAYERS; i++ )
+        LocalCoop_SetConfigValue( s_Keys[i], (i < Count) ? pDevice[i] : -1 );
+    LocalCoop_SetPlayerCount( Count );          // reads the inputs back from the file
+    g_ActiveConfig.SetPlayerCount( Count );
+}
+
+xbool logic_campaign::CoopDropIn( s32 Device )
+{
+    const s32 n = LocalCoop_PlayerCount();
+    if( !m_bCoopSession || (n < 2) || (n >= LOCAL_COOP_MAX_PLAYERS) || !g_NetworkMgr.IsServer() )
+        return FALSE;
+
+    // next to a living teammate (player 1 first)
+    player* pLeader = NULL;
+    for( s32 i = 0; (i < n) && !pLeader; i++ )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+        if( p && !p->IsDead() && !p->CoopIsDowned() && !p->InTurret() )
+            pLeader = p;
+    }
+    if( !pLeader )
+        return FALSE;
+
+    s32 Dev[LOCAL_COOP_MAX_PLAYERS];
+    for( s32 i = 0; i < n; i++ )
+        Dev[i] = LocalCoop_DeviceForSlot( i );
+    Dev[n] = Device;
+
+    // a game player for him (as an online player joining), then a local one
+    const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( 0 );
+    const s32 Skin = g_StateMgr.GetActiveProfile( (ProfileIndex >= 0) ? ProfileIndex : 0 ).GetAvatarID();
+    s32 Net = -1;
+    GameMgr.Connect( Net, -1, (u64)( n + 1 ), xwstring( (const char*)xfs( "Player %d", (int)( n + 1 ) ) ), Skin, FALSE );
+    if( Net < 0 )
+        return FALSE;
+    if( !g_NetworkMgr.GetServerObject().CoopAddLocalPlayer( Net ) )
+    {
+        GameMgr.Disconnect( Net );
+        return FALSE;
+    }
+    g_NetworkMgr.SetLocalPlayerCount( n + 1 );
+    CoopSaveInputs( n + 1, Dev );
+    g_StateMgr.CoopProfileSlotAdded( n );
+
+    vector3 Pos = pLeader->GetPosition();
+    radian  Pitch, Yaw;
+    pLeader->GetEyesPitchYaw( Pitch, Yaw );
+    CreateExtraPlayer( n, Pos, Pitch, Yaw, pLeader->GetZone1(), pLeader->GetZone2() );
+    m_CoopCinemaMismatch[n] = 0.0f;
+    GameMgr.EnterGame( Net );                   // the object becomes local player n
+
+    player* pNew = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[n] );
+    if( pNew )
+    {
+        // the engine gives a joining player an empty inventory: the leader's weapons and ammo
+        pNew->GetInventory2() = pLeader->GetInventory2();
+        pNew->CreateAllWeaponObjects();
+        pNew->SetNextWeapon2( pLeader->GetCurrentWeapon2(), TRUE );
+        pNew->CoopMoveNextTo( *pLeader );
+    }
+    g_StateMgr.CoopApplyInputMap();
+    LocalCoop_Probe( "drop-in: player %d joined on device %d (game player %d), now %d players, slot=%d",
+                     (int)( n + 1 ), (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "drop-in: player %d joined on device %d (game player %d), now %d players, slot=%d",
+                (int)( n + 1 ), (int)Device, (int)Net, (int)LocalCoop_PlayerCount(), pNew ? (int)pNew->GetLocalSlot() : -9 );
+#endif
+    return pNew != NULL;
+}
+
+xbool logic_campaign::CoopDropOut( s32 Slot )
+{
+    const s32 n = LocalCoop_PlayerCount();
+    // player 1 stays; and at least 2 players (a co-op game does not turn single player)
+    if( !m_bCoopSession || (Slot <= 0) || (Slot >= n) || (n <= 2) || !g_NetworkMgr.IsServer() )
+        return FALSE;
+
+    player* pGone = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[Slot] );
+    if( pGone && pGone->InTurret() )
+        pGone->ExitTurret();
+
+    s32 Dev[LOCAL_COOP_MAX_PLAYERS];
+    for( s32 i = 0; i < n; i++ )
+        Dev[i] = LocalCoop_DeviceForSlot( i );
+    for( s32 i = Slot; i < n - 1; i++ )
+        Dev[i] = Dev[i + 1];
+
+    const s32 Net = g_NetworkMgr.GetServerObject().GetLocalPlayerSlot( Slot );
+    GameMgr.ExitGame( Net );                    // destroys his player object
+    GameMgr.Disconnect( Net );
+    g_NetworkMgr.GetServerObject().CoopRemoveLocalPlayer( Slot );
+    g_NetworkMgr.SetLocalPlayerCount( n - 1 );
+
+    for( s32 i = Slot; i < n - 1; i++ )
+    {
+        m_PlayerGuid[i]         = m_PlayerGuid[i + 1];
+        m_CoopCinemaMismatch[i] = m_CoopCinemaMismatch[i + 1];
+    }
+    m_PlayerGuid[n - 1]         = NULL_GUID;
+    m_CoopCinemaMismatch[n - 1] = 0.0f;
+
+    g_StateMgr.CoopProfileSlotRemoved( Slot );
+    CoopSaveInputs( n - 1, Dev );
+    // the players after him move up one number (their input, skin and controls follow)
+    for( s32 i = Slot; i < n - 1; i++ )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+        if( p )
+            p->CoopReslot( i );
+    }
+    g_StateMgr.CoopApplyInputMap();
+    LocalCoop_Probe( "drop-out: player %d left, now %d players", (int)( Slot + 1 ), (int)LocalCoop_PlayerCount() );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "drop-out: player %d left (game player %d), now %d players", (int)( Slot + 1 ), (int)Net, (int)LocalCoop_PlayerCount() );
+#endif
+    return TRUE;
+}
+
+//  A controller that plays no one presses START: its player joins (not during a scene, a
+//  team death or the first seconds of a level).
+void logic_campaign::CoopScanDropIn( f32 DeltaTime )
+{
+    if( !m_bCoopSession || !m_Alive )
+        return;
+    if( m_CoopJoinWait > 0.0f )
+    {
+        m_CoopJoinWait -= DeltaTime;
+        return;
+    }
+    const s32 n = LocalCoop_PlayerCount();
+    if( (n < 2) || (n >= LOCAL_COOP_MAX_PLAYERS) || g_StateMgr.IsPaused() )
+        return;
+    for( s32 i = 0; i < n; i++ )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+        if( !p || p->IsCinemaRunning() )
+            return;
+    }
+    const input_snapshot& Snap = g_Input.GetFrameSnapshot();
+    const s32 First = LocalCoop_KbmSeparate() ? 1 : 0;      // device 0 is the keyboard then
+    for( s32 Device = First; Device < LOCAL_COOP_MAX_PLAYERS; Device++ )
+    {
+        xbool bUsed = FALSE;
+        for( s32 i = 0; i < n; i++ )
+            bUsed |= ( LocalCoop_DeviceForSlot( i ) == Device );
+        if( bUsed || !g_Input.IsDevicePresent( INPUT_DEVICE_GAMEPAD, Device ) )
+            continue;
+        if( Snap.WasPressed( INPUT_XBOX_BTN_START, Device ) )
+        {
+            m_CoopJoinWait = 2.0f;
+            CoopDropIn( Device );
+            return;
+        }
+    }
 }
 
 //==============================================================================
@@ -941,6 +1145,55 @@ void logic_campaign::QaCommand( const char* pName )
         qa_bot_Log( "turretcheck: in turret=%d pod=(%.0f %.0f %.0f) arm anim=%d frame=%.0f player=(%.0f %.0f %.0f) in pod (%.0f %.0f %.0f)",
                     (int)p->InTurret(), Pod.GetX(), Pod.GetY(), Pod.GetZ(), pAP ? (int)pAP->GetAnimIndex() : -1,
                     pAP ? pAP->GetFrame() : -1.0f, P.GetX(), P.GetY(), P.GetZ(), LP.GetX(), LP.GetY(), LP.GetZ() );
+        return;
+    }
+
+    if( x_strcmp( pName, "dropin" ) == 0 )
+    {
+        // drop-in: the first input device no player uses joins (as if its START was pressed)
+        const s32 n = LocalCoop_PlayerCount();
+        for( s32 Device = LocalCoop_KbmSeparate() ? 1 : 0; Device < LOCAL_COOP_MAX_PLAYERS; Device++ )
+        {
+            xbool bUsed = FALSE;
+            for( s32 i = 0; i < n; i++ )
+                bUsed |= ( LocalCoop_DeviceForSlot( i ) == Device );
+            if( bUsed ) continue;
+            const xbool bOk = s_pQaCampaign->CoopDropIn( Device );
+            qa_bot_Log( "dropin: device %d -> %s", (int)Device, bOk ? "joined" : "REFUSED" );
+            return;
+        }
+        qa_bot_Log( "dropin: no free device" );
+        return;
+    }
+    if( x_strcmp( pName, "dropout1" ) == 0 )
+    {
+        const xbool bOk = s_pQaCampaign->CoopDropOut( 1 );
+        qa_bot_Log( "dropout1: %s", bOk ? "left" : "REFUSED" );
+        return;
+    }
+    if( x_strcmp( pName, "dropcheck" ) == 0 )
+    {
+        // every count of local players agrees, and each player has the number he is listed under
+        const s32 Coop   = LocalCoop_PlayerCount();
+        const s32 Net    = g_NetworkMgr.GetLocalPlayerCount();
+        const s32 Server = g_NetworkMgr.GetServerObject().GetLocalPlayerCount();
+        const s32 Config = g_ActiveConfig.GetPlayerCount();
+        xbool bOk = (Coop == Net) && (Net == Server) && (Server == Config);
+        char Players[256];
+        Players[0] = 0;
+        player* pLead = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        for( s32 i = 0; i < Coop; i++ )
+        {
+            player* p = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[i] );
+            if( !p || (p->GetLocalSlot() != i) )
+                bOk = FALSE;
+            const f32 Dist = ( p && pLead ) ? ( p->GetPosition() - pLead->GetPosition() ).Length() / 100.0f : -1.0f;
+            x_strcat( Players, xfs( " | p%d slot=%d dev=%d pad=%d dead=%d %.1fm", (int)( i + 1 ), p ? (int)p->GetLocalSlot() : -9,
+                                    (int)LocalCoop_DeviceForSlot( i ), (int)g_GameInput.GetPlayerDevice( i ),
+                                    p ? (int)p->IsDead() : -1, Dist ) );
+        }
+        qa_bot_Log( "dropcheck: %s coop=%d net=%d server=%d config=%d%s", bOk ? "consistent" : "MISMATCH",
+                    (int)Coop, (int)Net, (int)Server, (int)Config, Players );
         return;
     }
 

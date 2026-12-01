@@ -2128,6 +2128,26 @@ void state_mgr::CoopCtlEndEdit( void )
     s_CoopCtlTarget = -1;
 }
 
+void state_mgr::CoopProfileSlotAdded( s32 Slot )
+{
+    if( (Slot <= 0) || (Slot >= SM_PROFILE_COUNT) )
+        return;
+    if( m_ProfileListIndex[Slot] < 0 )
+        m_ProfileListIndex[Slot] = (m_ProfileListIndex[0] >= 0) ? m_ProfileListIndex[0] : 0;
+    SetControllerRequested( Slot, TRUE );
+    CoopApplyControlSets();
+}
+
+void state_mgr::CoopProfileSlotRemoved( s32 Slot )
+{
+    if( (Slot <= 0) || (Slot >= SM_PROFILE_COUNT) )
+        return;
+    for( s32 i = Slot; i < SM_PROFILE_COUNT - 1; i++ )
+        m_ProfileListIndex[i] = m_ProfileListIndex[i + 1];
+    m_ProfileListIndex[SM_PROFILE_COUNT - 1] = -1;
+    CoopApplyControlSets();
+}
+
 void state_mgr::CoopCtlTakeControls( player_profile& To )
 {
     CoopCtlCopyControls( To, m_PendingProfile );

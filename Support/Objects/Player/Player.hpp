@@ -818,6 +818,7 @@ public:
             void                CoopTurretPartsManned       ( xbool bManned );  // local co-op: the turret's body and arm for the partners
     virtual void                OnRenderWeapon              ( void );           // local co-op: no gun in the hands while seated in a turret
             xbool               CoopTurretLift              ( xbool bUp );      // local co-op: the turret's arm to its lifted pose and back
+            void                CoopReslot                  ( s32 NewSlot );    // local co-op drop-out: this player's number moves up
             void                CoopTurretSeatUpdate        ( void );           // local co-op: keeps the gunner in the lifted pod's seat
 #endif
     //------------------------------------------------------------------------------

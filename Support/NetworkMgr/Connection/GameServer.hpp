@@ -84,6 +84,12 @@ public:
         s32                 GetClientPlayerSlot ( s32 ClientIndex, s32 PlayerIndex );
         s32                 GetLocalPlayerCount ( void );
         s32                 GetLocalPlayerSlot  ( s32 Player );
+#ifdef A51_LOCAL_COOP
+        // Local co-op drop-in / drop-out (owner 2026-12-01): a local player joins (his game
+        // player index goes last) or leaves (the ones after him move up one), mid-game.
+        xbool               CoopAddLocalPlayer      ( s32 PlayerIndex );
+        void                CoopRemoveLocalPlayer   ( s32 LocalIndex );
+#endif
         void                ProvideExtendedLookup( netstream& BitStream);
         void                AcceptExtendedLookup( extended_lookup& Lookup, netstream& BitStream);
 

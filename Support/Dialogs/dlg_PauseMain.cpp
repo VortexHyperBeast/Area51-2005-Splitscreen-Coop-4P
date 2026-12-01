@@ -30,6 +30,7 @@
 #endif
 #include "Objects/Player/Player.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/logic_Campaign.hpp"
 #include "InputMgr/GamePad.hpp"
 
 extern          s32         g_Changelist;
@@ -75,6 +76,8 @@ ui_manager::control_tem PauseMenuControls[] =
     { IDC_PAUSE_MENU_SETUP_PLAYERS,"IDS_NULL",              "button",   10, 222, 220, 30, 0,12, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_SETUP_DONE,   "IDS_NULL",              "button",   10, 252, 220, 30, 0,13, 1, 1, ui_win::WF_VISIBLE },
     { IDC_PAUSE_MENU_SETUP_BACK,   "IDS_NULL",              "button",   10, 282, 220, 30, 0,14, 1, 1, ui_win::WF_VISIBLE },
+    // co-op page: "Leave game" for the player who paused (2-4; player 1 always stays)
+    { IDC_PAUSE_MENU_COOP_LEAVE,   "IDS_NULL",              "button",   10, 300, 220, 40, 0,15, 1, 1, ui_win::WF_VISIBLE },
 #endif
 #endif
 
@@ -193,6 +196,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
     for( s32 i = 0; i < 5; i++ )
         m_pButtonCoop[i] = NULL;
     m_pButtonCoopOpen = m_pButtonCoopBack = NULL;
+    m_pButtonCoopLeave = NULL;
     m_bCoopPage = FALSE;
     for( s32 i = 0; i < 16; i++ )
         m_CoopPortrait[i] = -1;
@@ -241,6 +245,24 @@ xbool dlg_pause_main::Create( s32                        UserID,
         }
         if( LocalCoop_IsActive() )
             m_Setup.Init( pSetup[0], pSetup[1], pSetup[2], pSetup[3] );
+    }
+    {
+        // "Leave game": the player who paused, if he is player 2-4 and more than 2 play
+        ui_button* pLeave = (ui_button*)FindChildByID( IDC_PAUSE_MENU_COOP_LEAVE );
+        if( pLeave )
+        {
+            pLeave->SetFlag( ui_win::WF_VISIBLE, FALSE );
+            const s32 Slot = LocalCoop_IsActive() ? g_StateMgr.CoopPausingLocalSlot() : 0;
+            if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && logic_campaign::CoopActive() )
+            {
+                pLeave->SetLabel( xwstring( (const char*)xfs( "Leave game (Player %d)", (int)( Slot + 1 ) ) ) );
+                m_pButtonCoopLeave = pLeave;
+            }
+            else
+            {
+                pLeave->SetFlag( ui_win::WF_DISABLED, TRUE );
+            }
+        }
     }
     if( LocalCoop_IsActive() )
     {
@@ -555,6 +577,22 @@ void dlg_pause_main::OnAccept( ui_win* pWin )
             g_AudioMgr.Play("Select_Norm");
             CoopShowPage( FALSE );
         }
+        else if( m_pButtonCoopLeave && (pWin == (ui_win*)m_pButtonCoopLeave) )
+        {
+            // drop-out: he leaves now, the game goes on (resume)
+            logic_campaign* pCampaign = logic_campaign::CoopActive();
+            if( pCampaign && pCampaign->CoopDropOut( g_StateMgr.CoopPausingLocalSlot() ) )
+            {
+                g_AudioMgr.Play("Select_Norm");
+                g_UiMgr->DisableScreenHighlight();
+                m_CurrentControl = IDC_PAUSE_MENU_RESUME;
+                m_State = DIALOG_STATE_SELECT;
+            }
+            else
+            {
+                g_AudioMgr.Play("Backup");
+            }
+        }
         else
         {
             for( s32 Row = 0; Row < 5; Row++ )
@@ -705,8 +743,8 @@ void dlg_pause_main::SetupShowPage( xbool bShow )
 {
     if( !m_pButtonCoopBack )
         return;
-    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
-    for( s32 i = 0; i < 6; i++ )
+    ui_button* const pCoop[7] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack, m_pButtonCoopLeave };
+    for( s32 i = 0; i < 7; i++ )
     {
         if( !pCoop[i] )
             continue;
@@ -779,8 +817,8 @@ void dlg_pause_main::CoopShowPage( xbool bCoopPage )
         pMain[i]->SetFlag( ui_win::WF_VISIBLE,  !bCoopPage );
         pMain[i]->SetFlag( ui_win::WF_DISABLED,  bCoopPage );
     }
-    ui_button* const pCoop[6] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack };
-    for( s32 i = 0; i < 6; i++ )
+    ui_button* const pCoop[7] = { m_pButtonCoop[0], m_pButtonCoop[1], m_pButtonCoop[2], m_pButtonCoop[3], m_pButtonCoop[4], m_pButtonCoopBack, m_pButtonCoopLeave };
+    for( s32 i = 0; i < 7; i++ )
     {
         if( !pCoop[i] )
             continue;
@@ -968,6 +1006,11 @@ void dlg_pause_main::OnUpdate ( ui_win* pWin, f32 DeltaTime )
         {
             highLight = 10;
             g_UiMgr->SetScreenHighlight( m_pButtonCoopBack->GetPosition() );
+        }
+        else if( m_pButtonCoopLeave && m_pButtonCoopLeave->IsFocused() )
+        {
+            highLight = 15;
+            g_UiMgr->SetScreenHighlight( m_pButtonCoopLeave->GetPosition() );
         }
         for( s32 Row = 0; Row < 5; Row++ )
         {

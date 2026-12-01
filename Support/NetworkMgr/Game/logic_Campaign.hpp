@@ -34,6 +34,11 @@ virtual void    PlayerDied          ( s32 Victim, s32 Killer, s32 PainType );
 virtual void    RequestSpawn        ( s32 PlayerIndex, xbool Immediate = FALSE );
 #ifdef A51_LOCAL_COOP
         guid    GetCampaignPlayerGuid( s32 PlayerIndex ) const;
+        // Drop-in / drop-out (owner 2026-12-01): a free controller's player joins now, next to a
+        // teammate; player Slot (2-4, never player 1) leaves now and the ones after him move up.
+        xbool   CoopDropIn      ( s32 Device );
+        xbool   CoopDropOut     ( s32 Slot );
+static  logic_campaign* CoopActive( void );         // the running campaign (co-op), or NULL
 #endif
 virtual void    SetPlayerSpawnInfo  ( const vector3& Position, 
                                             radian   Pitch, 
@@ -53,6 +58,7 @@ virtual void    BeginGame       ( void );
         void    CreateExtraPlayer( s32 Index, const vector3& Position, radian Pitch, radian Yaw, s32 Zone1, s32 Zone2 );
         void    WriteProbe      ( f32 DeltaTime );
         void    SyncCoopCinema  ( f32 DeltaTime );
+        void    CoopScanDropIn  ( f32 DeltaTime );
 #endif
 #ifdef A51_LOCAL_COOP_QA
         void    ArmQaBot        ( f32 DeltaTime );
@@ -96,6 +102,8 @@ virtual void    ProvideUpdate   (       bitstream& BitStream, u32& DirtyBits );
         f32     m_LevelSelectLoadoutTimer;  // > 0: still watching for unarmed players (level select)
         f32     m_LevelSelectLoadoutCheck;  // seconds to the next check
         f32     m_CoopCinemaMismatch[ LOCAL_COOP_MAX_PLAYERS ];
+        xbool   m_bCoopSession;     // the level started in co-op: players may join and leave
+        f32     m_CoopJoinWait;     // seconds before the next join is looked for
 #endif
 #ifdef A51_LOCAL_COOP_QA
         f32     m_QaProbeTimer;

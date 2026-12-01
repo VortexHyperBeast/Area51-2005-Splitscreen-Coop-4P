@@ -723,6 +723,18 @@ xbool player::CanSeeObject(object* pObject)
 
 //===========================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Local co-op drop-out (owner 2026-12-01): a player before this one left, so this player's
+//  number moves up one (player 3 becomes player 2): his input, skin and controls follow.
+void player::CoopReslot( s32 NewSlot )
+{
+    if( (NewSlot < 0) || (NewSlot >= MAX_LOCAL_PLAYERS) || (NewSlot == m_LocalSlot) )
+        return;
+    m_LocalSlot = -1;
+    SetLocalPlayer( NewSlot );
+}
+#endif
+
 void player::SetLocalPlayer( s32 LocalIndex )
 {
     ASSERT( IN_RANGE( 0, LocalIndex, MAX_LOCAL_PLAYERS-1 ) );

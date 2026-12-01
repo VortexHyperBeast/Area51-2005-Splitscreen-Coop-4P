@@ -966,6 +966,31 @@ s32 game_server::GetLocalPlayerSlot( s32 Player )
     return( m_LocalPlayerSlot[ Player ] );
 }
 
+#ifdef A51_LOCAL_COOP
+//==============================================================================
+
+xbool game_server::CoopAddLocalPlayer( s32 PlayerIndex )
+{
+    if( (m_LocalPlayerCount < 0) || (m_LocalPlayerCount >= NET_MAX_PER_CLIENT) )
+        return FALSE;
+    m_LocalPlayerSlot[ m_LocalPlayerCount ] = PlayerIndex;
+    m_LocalPlayerCount++;
+    return TRUE;
+}
+
+//==============================================================================
+
+void game_server::CoopRemoveLocalPlayer( s32 LocalIndex )
+{
+    if( (LocalIndex < 0) || (LocalIndex >= m_LocalPlayerCount) )
+        return;
+    for( s32 i = LocalIndex; i < m_LocalPlayerCount - 1; i++ )
+        m_LocalPlayerSlot[i] = m_LocalPlayerSlot[i + 1];
+    m_LocalPlayerCount--;
+    m_LocalPlayerSlot[ m_LocalPlayerCount ] = -1;
+}
+#endif
+
 //==============================================================================
 
 voice_proxy& game_server::GetVoiceProxy( s32 ClientIndex )
