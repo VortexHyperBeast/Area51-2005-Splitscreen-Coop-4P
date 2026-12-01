@@ -400,7 +400,12 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
             Delta.GetPitchYaw( Pitch, Yaw );
             m_Pitch = x_ModAngle( Pitch );
             m_Yaw   = x_ModAngle( Yaw );
+            // only the pitch is limited here: the gunner's own turret boundaries already limit
+            // where he can look, and the turret's yaw limits (set for its NPC use) held the yaw
+            // still (QA run 40: pitch followed him, yaw did not)
+            const radian CoopYaw = m_Yaw;
             LimitPitchYaw( m_Pitch, m_Yaw );
+            m_Yaw = CoopYaw;
             UpdateTrackControllers();
             // the tracks only reach the bones when the animation advances (owner 2026-12-01:
             // the others saw the turret but it did not turn)
