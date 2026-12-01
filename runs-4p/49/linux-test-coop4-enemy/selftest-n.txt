@@ -1,0 +1,59 @@
+players=3 good run: PASS 
+players=3 fault missing_player         caught  (failed: startup,n_players,pads,bodies)
+players=3 fault crossed_pad            caught  (failed: walk0,look0)
+players=3 fault frozen_pad             caught  (failed: walkall,walk2,look2)
+players=3 fault wrong_layout           caught  (failed: layout)
+players=3 fault no_body                caught  (failed: bodies)
+players=3 fault one_pad_two_players    caught  (failed: pads)
+players=3 fault assert                 caught  (failed: asserts)
+players=3 fault no_finish              caught  (failed: completed)
+players=3 fault wrong_health           caught  (failed: enemy_health)
+players=3 fault no_revive              caught  (failed: revive)
+players=3 fault bled_out               caught  (failed: revive)
+players=4 good run: PASS 
+players=4 fault missing_player         caught  (failed: startup,n_players,pads,bodies)
+players=4 fault crossed_pad            caught  (failed: walk0,look0)
+players=4 fault frozen_pad             caught  (failed: walkall,walk3,look3)
+players=4 fault wrong_layout           caught  (failed: layout)
+players=4 fault no_body                caught  (failed: bodies)
+players=4 fault one_pad_two_players    caught  (failed: pads)
+players=4 fault assert                 caught  (failed: asserts)
+players=4 fault no_finish              caught  (failed: completed)
+players=4 fault wrong_health           caught  (failed: enemy_health)
+players=4 fault no_revive              caught  (failed: revive)
+players=4 fault bled_out               caught  (failed: revive)
+players=3 kbm good run: PASS 
+players=3 kbm fault missing_player         caught  (failed: startup,n_players,pads,bodies)
+players=3 kbm fault crossed_pad            caught  (failed: walk1,look1)
+players=3 kbm fault frozen_pad             caught  (failed: walkall,walk2,look2)
+players=3 kbm fault wrong_layout           caught  (failed: layout)
+players=3 kbm fault no_body                caught  (failed: bodies)
+players=3 kbm fault one_pad_two_players    caught  (failed: pads)
+players=3 kbm fault assert                 caught  (failed: asserts)
+players=3 kbm fault no_finish              caught  (failed: completed)
+players=3 kbm fault wrong_health           caught  (failed: enemy_health)
+players=3 kbm fault no_revive              caught  (failed: revive)
+players=3 kbm fault bled_out               caught  (failed: revive)
+players=3 kbm fault pad_moves_kbm_player   caught  (failed: walk1,look1)
+players=3 kbm fault keyboard_dead          caught  (failed: walkall,walk0)
+players=4 kbm good run: PASS 
+players=4 kbm fault missing_player         caught  (failed: startup,n_players,pads,bodies)
+players=4 kbm fault crossed_pad            caught  (failed: walk1,look1)
+players=4 kbm fault frozen_pad             caught  (failed: walkall,walk3,look3)
+players=4 kbm fault wrong_layout           caught  (failed: layout)
+players=4 kbm fault no_body                caught  (failed: bodies)
+players=4 kbm fault one_pad_two_players    caught  (failed: pads)
+players=4 kbm fault assert                 caught  (failed: asserts)
+players=4 kbm fault no_finish              caught  (failed: completed)
+players=4 kbm fault wrong_health           caught  (failed: enemy_health)
+players=4 kbm fault no_revive              caught  (failed: revive)
+players=4 kbm fault bled_out               caught  (failed: revive)
+players=4 kbm fault pad_moves_kbm_player   caught  (failed: walk1,look1)
+players=4 kbm fault keyboard_dead          caught  (failed: walkall,walk0)
+enemy good           ok
+enemy no hit         ok
+enemy wrong scale    ok
+setup good           ok
+setup wrong move     ok
+setup count lost     ok
+SELFTEST: PASS
