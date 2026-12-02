@@ -14,7 +14,7 @@ An unofficial, experimental local co-op modification for the **Area 51 (2005) PC
 [![Latest release](https://img.shields.io/github/v/release/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P?display_name=release&label=latest%20release)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)
 ![Players](https://img.shields.io/badge/players-2%20to%204%20local-purple)
-![Status](https://img.shields.io/badge/status-experimental-orange)
+![Status](https://img.shields.io/badge/status-Stable-brightgreen)
 
 [**Download v0.79 (Stable build)**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest/download/AREA51_SplitscreenCoop_4P_v0.79.zip) · [**All releases**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases) · [**4-player source branch**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/tree/coop/4player) · [**2-player mod**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop) · [**Report a bug**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/issues)
 
