@@ -11,7 +11,7 @@
 An unofficial, experimental local co-op modification for the **Area 51 (2005) PC port**.
 
 [![4P co-op build](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/actions/workflows/coop-4p-build.yml/badge.svg?branch=coop%2F4player)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/actions/workflows/coop-4p-build.yml)
-[![Latest release](https://img.shields.io/github/v/release/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P?label=latest%20release)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P?display_name=release&label=latest%20release)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)
 ![Players](https://img.shields.io/badge/players-2%20to%204%20local-purple)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
@@ -24,7 +24,7 @@ An unofficial, experimental local co-op modification for the **Area 51 (2005) PC
 
 <div align="center">
 
-<img src="docs/images/header.jpg" alt="Area 51 Split-Screen Co-op character artwork" width="100%">
+<img src="docs/images/header-4p-squad.jpg" alt="Area 51 Split-Screen Co-op character artwork" width="100%">
 
 </div>
 
