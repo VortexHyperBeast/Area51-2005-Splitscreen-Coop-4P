@@ -17,6 +17,9 @@
 #include "dlg_ProfileOptions.hpp"
 
 #include "StateMgr/StateMgr.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 #include "StringMgr/StringMgr.hpp"
 #include "SaveData/SaveDataMgr.hpp"
 
@@ -267,6 +270,9 @@ xbool dlg_profile_options::Create( s32                        UserID,
 
     // set the type
     m_Type = PROFILE_OPTIONS_NORMAL;
+#ifdef A51_LOCAL_COOP
+    m_bCoopNoDifficulty = FALSE;
+#endif
 
     // clear create flag
     m_bCreate = FALSE;
@@ -290,6 +296,11 @@ void dlg_profile_options::Configure( profile_dlg_types Type, xbool bCreate )
 
     // set type
     m_Type = Type;
+#ifdef A51_LOCAL_COOP
+    // Splitscreen Co-op (owner 2026-12-02): Campaign Difficulty is on the campaign menu, so
+    // "Edit Profiles / Campaign" has none (the pause menu's Profile Options keeps it).
+    m_bCoopNoDifficulty = LocalCoop_IsActive() && (Type == PROFILE_OPTIONS_NORMAL);
+#endif
 
     // reconfigure for pause state
     if( Type != PROFILE_OPTIONS_NORMAL )
@@ -782,6 +793,14 @@ void dlg_profile_options::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     (void)DeltaTime;
 
     s32 highLight = -1;
+
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopNoDifficulty && m_pButtonDifficulty )
+    {
+        m_pButtonDifficulty->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+        m_pButtonDifficulty->SetFlag( ui_win::WF_DISABLED, TRUE );
+    }
+#endif
 
     // scale window if necessary
     if( g_UiMgr->IsScreenScaling() )

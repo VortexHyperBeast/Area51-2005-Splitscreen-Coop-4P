@@ -22,6 +22,7 @@
 
 #include "Configuration/GameConfig.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "SaveData/SaveDataMgr.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -43,25 +44,26 @@ ui_manager::control_tem CampaignMenuControls[] =
 #endif
 #ifdef A51_LOCAL_COOP
     // Splitscreen Co-op layout (labels set in code; the hidden pages' rows are disabled).
-    { IDC_CAMPAIGN_MENU_COOP_SETTINGS,      "IDS_NULL",                         "button",   60, 180, 160, 40, 0,  7, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_COOP_EXTRAS,        "IDS_NULL",                         "button",   60, 220, 160, 40, 0,  8, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_X_LEVEL,            "IDS_NULL",                         "button",   60,  60, 160, 40, 0,  9, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_X_LORE,             "IDS_NULL",                         "button",   60, 100, 160, 40, 0, 10, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_X_SECRETS,          "IDS_NULL",                         "button",   60, 140, 160, 40, 0, 11, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_X_BONUS,            "IDS_NULL",                         "button",   60, 180, 160, 40, 0, 12, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_X_BACK,             "IDS_NULL",                         "button",   60, 220, 160, 40, 0, 13, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 0,       "IDS_NULL",                         "button",   20,  40, 240, 40, 0, 14, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 1,       "IDS_NULL",                         "button",   20,  80, 240, 40, 0, 15, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 2,       "IDS_NULL",                         "button",   20, 120, 240, 40, 0, 16, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 3,       "IDS_NULL",                         "button",   20, 160, 240, 40, 0, 17, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 4,       "IDS_NULL",                         "button",   20, 200, 240, 40, 0, 18, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 5,       "IDS_NULL",                         "button",   20, 240, 240, 40, 0, 19, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SET_ROW0 + 6,       "IDS_NULL",                         "button",   20, 280, 240, 40, 0, 20, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_COOP_DIFFICULTY,    "IDS_NULL",                         "button",   10, 180, 260, 40, 0,  7, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_COOP_SETTINGS,      "IDS_NULL",                         "button",   60, 220, 160, 40, 0,  8, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_COOP_EXTRAS,        "IDS_NULL",                         "button",   60, 260, 160, 40, 0,  9, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_LEVEL,            "IDS_NULL",                         "button",   60,  60, 160, 40, 0,  10, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_LORE,             "IDS_NULL",                         "button",   60, 100, 160, 40, 0, 11, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_SECRETS,          "IDS_NULL",                         "button",   60, 140, 160, 40, 0, 12, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_BONUS,            "IDS_NULL",                         "button",   60, 180, 160, 40, 0, 13, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_BACK,             "IDS_NULL",                         "button",   60, 220, 160, 40, 0, 14, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 0,       "IDS_NULL",                         "button",   20,  40, 240, 40, 0, 15, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 1,       "IDS_NULL",                         "button",   20,  80, 240, 40, 0, 16, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 2,       "IDS_NULL",                         "button",   20, 120, 240, 40, 0, 17, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 3,       "IDS_NULL",                         "button",   20, 160, 240, 40, 0, 18, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 4,       "IDS_NULL",                         "button",   20, 200, 240, 40, 0, 19, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 5,       "IDS_NULL",                         "button",   20, 240, 240, 40, 0, 20, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 6,       "IDS_NULL",                         "button",   20, 280, 240, 40, 0, 21, 1, 1, ui_win::WF_VISIBLE },
     // Controllers Swap: the players and controllers page (preview drawn in code, buttons under it).
-    { IDC_CAMPAIGN_MENU_SETUP_KBM,          "IDS_NULL",                         "button",   30, 192, 220, 30, 0, 21, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_PLAYERS,      "IDS_NULL",                         "button",   30, 222, 220, 30, 0, 22, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_DONE,         "IDS_NULL",                         "button",   30, 252, 220, 30, 0, 23, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_BACK,         "IDS_NULL",                         "button",   30, 282, 220, 30, 0, 24, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_KBM,          "IDS_NULL",                         "button",   30, 192, 220, 30, 0, 22, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_PLAYERS,      "IDS_NULL",                         "button",   30, 222, 220, 30, 0, 23, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_DONE,         "IDS_NULL",                         "button",   30, 252, 220, 30, 0, 24, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_BACK,         "IDS_NULL",                         "button",   30, 282, 220, 30, 0, 25, 1, 1, ui_win::WF_VISIBLE },
 #endif
 }; 
 
@@ -69,7 +71,7 @@ ui_manager::dialog_tem CampaignMenuDialog =
 {
     "IDS_CAMPAIGN_MENU",
 #ifdef A51_LOCAL_COOP
-    1, 25,
+    1, 26,
 #else
     1, 9,
 #endif
@@ -163,6 +165,7 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
     m_bCoopMenu      = LocalCoop_IsActive();
     m_CoopPage       = PAGE_MAIN;
     m_pCoopFocus     = NULL;
+    m_pCoopDifficulty = NULL;
     m_bLoreLocked    = FALSE;
     m_bSecretsLocked = FALSE;
     m_bResumeLocked  = FALSE;
@@ -181,6 +184,12 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
         for( s32 i = 0; i < coop_settings_page::ROWS; i++ )
             pRows[i] = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_ROW0 + i );
         m_Settings.Init( pRows );
+        m_pCoopDifficulty = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_COOP_DIFFICULTY );
+        if( m_pCoopDifficulty )
+        {
+            m_pCoopDifficulty->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+            m_pCoopDifficulty->SetFlag( ui_win::WF_DISABLED, TRUE );
+        }
         m_Setup.Init( (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_KBM ),  (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_PLAYERS ),
                       (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_DONE ), (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_BACK ) );
     }
@@ -302,6 +311,9 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
             pOld[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             pOld[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
+        // Edit Profile has no Campaign Difficulty in co-op (it is on this menu): renamed
+        m_pButtonEditProfile->SetLabel( xwstring( "Edit Profiles / Campaign" ) );
+        CoopDifficultyLabel();
         // back from Databank, Secrets, Bonus Content or Level Select: on the Extras page again
         CoopOpenAt( g_StateMgr.GetCurrentControl() );
     }
@@ -713,6 +725,11 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
                 g_UiMgr->SetScreenHighlight( m_pCoop[i]->GetPosition() );
                 highLight = 7 + i;
             }
+        if( m_pCoopDifficulty && m_pCoopDifficulty->IsFocused() )
+        {
+            g_UiMgr->SetScreenHighlight( m_pCoopDifficulty->GetPosition() );
+            highLight = 26;
+        }
         if( m_Settings.FocusedRow() >= 0 )
         {
             g_UiMgr->SetScreenHighlight( m_Settings.RowButton( m_Settings.FocusedRow() )->GetPosition() );
@@ -761,6 +778,7 @@ void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
     CoopShowButton( m_pButtonNewCampaign,    bMain, FALSE );
     CoopShowButton( m_pButtonResumeCampaign, bMain, m_bResumeLocked );
     CoopShowButton( m_pButtonEditProfile,    bMain, FALSE );
+    CoopShowButton( m_pCoopDifficulty,       bMain, FALSE );
     CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ), bMain, FALSE );
     CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS ),   bMain, FALSE );
     CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ),   bExtras, !m_bCoopLevelSelect );
@@ -823,6 +841,41 @@ void dlg_campaign_menu::CoopOpenAt( s32 iControl )
     m_CurrentControl = (Page == PAGE_EXTRAS) ? iControl : IDC_CAMPAIGN_MENU_RESUME_CAMPAIGN;
 }
 
+//  "Campaign Difficulty: Medium": the game's difficulty of player 1's profile (the campaign save).
+void dlg_campaign_menu::CoopDifficultyLabel( void )
+{
+    if( !m_pCoopDifficulty )
+        return;
+    static const char* const s_Names[3] = { "Easy", "Medium", "Hard" };
+    const s32 Idx   = MAX( 0, g_StateMgr.GetProfileListIndex( 0 ) );
+    const s32 Level = MIN( 2, (s32)g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel() );
+    m_pCoopDifficulty->SetLabel( xwstring( (const char*)xfs( "Campaign Difficulty: %s", s_Names[Level] ) ) );
+}
+
+//  Easy -> Medium -> Hard (A or right; left goes back), as Edit Profile did: the profile is
+//  changed the same way (a started campaign is marked as changed, as in the original game) and
+//  saved at once.
+void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
+{
+    const s32 Idx = g_StateMgr.GetProfileListIndex( 0 );
+    if( (Idx < 0) || (Idx >= SM_PROFILE_COUNT) )
+        return;
+    g_StateMgr.InitPendingProfile( Idx );
+    player_profile& Profile = g_StateMgr.GetPendingProfile();
+    const s32 Level = ( (s32)Profile.GetDifficultyLevel() + Direction + 3 ) % 3;
+    if( Profile.GetCheckpoint( 0 ).MapID != -1 )
+        Profile.SetDifficultyChanged( TRUE );
+    Profile.SetDifficultyLevel( (u8)Level );
+    g_StateMgr.ActivatePendingProfile();
+    if( !g_StateMgr.GetProfileNotSaved( Idx ) )
+    {
+        player_profile& Active = g_StateMgr.GetActiveProfile( Idx );
+        if( g_SaveDataMgr.CoopSaveProfileSync( Idx, Active ) )
+            Active.Checksum();
+    }
+    CoopDifficultyLabel();
+}
+
 //  B on a co-op page: back one page.  FALSE on the main page (back to the main menu as before).
 xbool dlg_campaign_menu::CoopBack( void )
 {
@@ -857,6 +910,12 @@ xbool dlg_campaign_menu::CoopAccept( ui_win* pWin )
             g_AudioMgr.Play("Select_Norm");
             return TRUE;
         }
+    }
+    if( m_pCoopDifficulty && (pWin == (ui_win*)m_pCoopDifficulty) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        CoopChangeDifficulty( 1 );
+        return TRUE;
     }
     if( pWin == (ui_win*)CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ) )
     {
@@ -914,6 +973,13 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
         // Controllers Swap: left/right on a controller moves that controller's icon (Update)
         if( m_CoopPage == PAGE_SWAP )
             return;
+        // Campaign Difficulty: left/right changes it
+        if( m_pCoopDifficulty && m_pCoopDifficulty->IsFocused() )
+        {
+            g_AudioMgr.Play("Cusor_Norm");
+            CoopChangeDifficulty( (Code == ui_navigation::Right) ? 1 : -1 );
+            return;
+        }
         // Co-op Settings: left/right on a setting changes it (A goes forward)
         const s32 Row = m_Settings.FocusedRow();
         if( (Row >= 0) && (Row < coop_settings_page::ROW_SWAP) )
@@ -1030,6 +1096,31 @@ void dlg_campaign_menu::CoopSelfTest( void )
     CM_CHECK( CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_BACK ) ) && (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == pSettings),
               "Co-op Settings Back returns to the main page" );
     CM_CHECK( (m_Settings.FocusedRow() < 0) && CM_HIDDEN( m_Settings.RowButton( 0 ) ), "main page again: settings rows hidden" );
+
+    // Campaign Difficulty on the main page, Edit Profiles / Campaign renamed
+    CM_CHECK( CM_USABLE( m_pCoopDifficulty ), "main page: Campaign Difficulty usable" );
+    CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Edit Profiles / Campaign" ) == 0, "Edit Profile is named Edit Profiles / Campaign" );
+    {
+        const s32 Idx = g_StateMgr.GetProfileListIndex( 0 );
+        player_profile& P1 = g_StateMgr.GetActiveProfile( Idx );
+        const s32   Before   = P1.GetDifficultyLevel();
+        const xbool bChanged = P1.GetDifficultyChanged();
+        extern s32 g_Difficulty;
+        s32 Seen[3];
+        for( s32 k = 0; k < 3; k++ )
+        {
+            CoopAccept( m_pCoopDifficulty );
+            Seen[k] = g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel();
+        }
+        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (game %d) label \"%s\"", (int)Before,
+                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)g_Difficulty, (const char*)xstring( m_pCoopDifficulty->GetLabel() ) );
+        CM_CHECK( (Seen[0] == (Before + 1) % 3) && (Seen[1] == (Before + 2) % 3) && (Seen[2] == Before) && (g_Difficulty == Before),
+                  "Campaign Difficulty cycles Easy, Medium and Hard and back (and the game follows)" );
+        CoopChangeDifficulty( -1 );
+        CM_CHECK( g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel() == (Before + 2) % 3, "Campaign Difficulty: left goes back one" );
+        CoopChangeDifficulty( 1 );
+        g_StateMgr.GetActiveProfile( Idx ).SetDifficultyChanged( bChanged );     // as it was
+    }
 
     // the B button goes back one page at a time
     CoopAccept( pSettings );

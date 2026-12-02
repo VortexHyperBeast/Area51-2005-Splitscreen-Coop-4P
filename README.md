@@ -167,7 +167,7 @@ The difficulty applies to existing and new Splitscreen Co-op campaigns. Changes 
 
 ### Co-op Settings and Extras (Splitscreen Co-op campaign menu)
 
-Choose **Splitscreen Co-op**, pick the players and press **Start**. The campaign menu shows New Campaign, Resume Campaign, Edit Profile, **Co-op Settings** and **Extras**. In Co-op Settings, select a row and press **A** or left/right to change it; a help line explains the selected option, and **Back** (or B) returns to the campaign menu. **Extras** holds Level Select, Databank, Secrets and **Bonus Content** (the game's own Extras: movies and unlockables). Single Player keeps the original menu.
+Choose **Splitscreen Co-op**, pick the players and press **Start**. The campaign menu shows New Campaign, Resume Campaign, **Edit Profiles / Campaign**, **Campaign Difficulty** (the game's Easy / Medium / Hard for the campaign save; A or left/right to change, saved at once), **Co-op Settings** and **Extras**. In Co-op Settings, select a row and press **A** or left/right to change it; a help line explains the selected option, and **Back** (or B) returns to the campaign menu. **Extras** holds Level Select, Databank, Secrets and **Bonus Content** (the game's own Extras: movies and unlockables). Single Player keeps the original menu.
 
 Available options:
 

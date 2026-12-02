@@ -52,6 +52,7 @@ enum campaign_menu_controls
     IDC_CAMPAIGN_MENU_SETUP_PLAYERS,
     IDC_CAMPAIGN_MENU_SETUP_DONE,
     IDC_CAMPAIGN_MENU_SETUP_BACK,
+    IDC_CAMPAIGN_MENU_COOP_DIFFICULTY,      // the game's Campaign Difficulty (player 1's profile)
 #endif
 };
 
@@ -124,6 +125,9 @@ protected:
     xbool               m_bSecretsLocked;
     xbool               m_bResumeLocked;
     ui_button*          m_pCoopFocus;           // the button focused when the page shows
+    ui_button*          m_pCoopDifficulty;      // "Campaign Difficulty: Medium" (owner 2026-12-02)
+    void                CoopDifficultyLabel ( void );
+    void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
     coop_setup_page     m_Setup;
     void                CoopShowPage        ( coop_page Page, ui_button* pFocus );
