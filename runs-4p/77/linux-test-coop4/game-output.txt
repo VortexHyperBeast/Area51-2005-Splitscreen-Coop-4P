@@ -1,0 +1,150 @@
+=== first 150 lines
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff27ac6c0 (LWP 4091)]
+[New Thread 0x7ffff17ab6c0 (LWP 4092)]
+[New Thread 0x7ffff039a6c0 (LWP 4093)]
+[New Thread 0x7fffed3716c0 (LWP 4094)]
+[New Thread 0x7fffecb706c0 (LWP 4095)]
+[New Thread 0x7fffe7fff6c0 (LWP 4096)]
+[New Thread 0x7fffe77fe6c0 (LWP 4097)]
+[New Thread 0x7fffe6ffd6c0 (LWP 4098)]
+[New Thread 0x7fffe67fc6c0 (LWP 4099)]
+[New Thread 0x7fffe5ffb6c0 (LWP 4100)]
+[New Thread 0x7fffe57fa6c0 (LWP 4101)]
+[New Thread 0x7fffccfff6c0 (LWP 4103)]
+[New Thread 0x7fffcbffe6c0 (LWP 4104)]
+[New Thread 0x7fffcaffd6c0 (LWP 4105)]
+[New Thread 0x7fffc9ffc6c0 (LWP 4106)]
+[New Thread 0x7fffbbfff6c0 (LWP 4107)]
+[New Thread 0x7fffbaffe6c0 (LWP 4108)]
+[New Thread 0x7fffb9ffd6c0 (LWP 4109)]
+[New Thread 0x7fffabfff6c0 (LWP 4110)]
+[New Thread 0x7fffaaffe6c0 (LWP 4111)]
+[New Thread 0x7fffa9ffd6c0 (LWP 4112)]
+[New Thread 0x7fff9afff6c0 (LWP 4113)]
+[New Thread 0x7fff99ffe6c0 (LWP 4114)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[New Thread 0x7fff8ffff6c0 (LWP 4115)]
+[New Thread 0x7fff8effe6c0 (LWP 4116)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff99ffe6c0 (LWP 4114) exited]
+[Thread 0x7fff9afff6c0 (LWP 4113) exited]
+[New Thread 0x7fff99ffe6c0 (LWP 4117)]
+[New Thread 0x7fff9afff6c0 (LWP 4118)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff8effe6c0 (LWP 4116) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4115) exited]
+[New Thread 0x7fffee0e46c0 (LWP 4119)]
+[New Thread 0x7fff8effe6c0 (LWP 4120)]
+[New Thread 0x7fff8ffff6c0 (LWP 4121)]
+[New Thread 0x7fff8dffd6c0 (LWP 4122)]
+[New Thread 0x7fffee0676c0 (LWP 4123)]
+[New Thread 0x7fffec1ca6c0 (LWP 4125)]
+A51 pipeline begin: request=1 name='CompositePipeline' vs=cdbe9185db135730 ps=c53c87ef65c7964c
+A51 pipeline ready: request=1 ms=0.58
+A51 pipeline begin: request=2 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=2 ms=0.69
+A51 pipeline begin: request=3 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=3 ms=0.66
+A51 pipeline begin: request=4 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=4 ms=0.62
+A51 pipeline begin: request=5 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=5 ms=0.63
+A51 pipeline begin: request=6 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=6 ms=0.65
+A51 pipeline begin: request=7 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=7 ms=0.62
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x000055555586e516 in player_profile::GetDifficultyLevel() const ()
+#0  0x000055555586e516 in player_profile::GetDifficultyLevel() const ()
+#1  0x0000555555d9d8be in dlg_campaign_menu::CoopSelfTest() ()
+#2  0x0000555555d99eed in dlg_campaign_menu::Create(int, ui_manager*, ui_manager::dialog_tem*, irect const&, ui_win*, int, void*) ()
+#3  0x0000555555d9901a in dlg_campaign_menu_factory(int, ui_manager*, ui_manager::dialog_tem*, irect const&, ui_win*, int, void*) ()
+#4  0x000055555566df7c in ui_manager::OpenDialog(int, char const*, irect, ui_win*, int, void*) ()
+#5  0x000055555585c809 in state_mgr::EnterCampaignMenu() ()
+#6  0x0000555555855298 in state_mgr::EnterState(sm_states) ()
+#7  0x00005555558533e2 in state_mgr::SetState(sm_states, int) ()
+#8  0x000055555585de64 in state_mgr::UpdateProfileSelect() ()
+#9  0x0000555555855eee in state_mgr::UpdateState(sm_states, float) ()
+#10 0x00005555558546a7 in state_mgr::Update(float) ()
+#11 0x000055555565b91d in UpdateFrontEnd(FramePacer&, FrameTiming&) ()
+#12 0x000055555565e7cb in RunFrontEnd() ()
+#13 0x000055555565f775 in AppMain(int, char**) ()
+#14 0x000055555565fe54 in main ()
+=== last 300 lines
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff27ac6c0 (LWP 4091)]
+[New Thread 0x7ffff17ab6c0 (LWP 4092)]
+[New Thread 0x7ffff039a6c0 (LWP 4093)]
+[New Thread 0x7fffed3716c0 (LWP 4094)]
+[New Thread 0x7fffecb706c0 (LWP 4095)]
+[New Thread 0x7fffe7fff6c0 (LWP 4096)]
+[New Thread 0x7fffe77fe6c0 (LWP 4097)]
+[New Thread 0x7fffe6ffd6c0 (LWP 4098)]
+[New Thread 0x7fffe67fc6c0 (LWP 4099)]
+[New Thread 0x7fffe5ffb6c0 (LWP 4100)]
+[New Thread 0x7fffe57fa6c0 (LWP 4101)]
+[New Thread 0x7fffccfff6c0 (LWP 4103)]
+[New Thread 0x7fffcbffe6c0 (LWP 4104)]
+[New Thread 0x7fffcaffd6c0 (LWP 4105)]
+[New Thread 0x7fffc9ffc6c0 (LWP 4106)]
+[New Thread 0x7fffbbfff6c0 (LWP 4107)]
+[New Thread 0x7fffbaffe6c0 (LWP 4108)]
+[New Thread 0x7fffb9ffd6c0 (LWP 4109)]
+[New Thread 0x7fffabfff6c0 (LWP 4110)]
+[New Thread 0x7fffaaffe6c0 (LWP 4111)]
+[New Thread 0x7fffa9ffd6c0 (LWP 4112)]
+[New Thread 0x7fff9afff6c0 (LWP 4113)]
+[New Thread 0x7fff99ffe6c0 (LWP 4114)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[New Thread 0x7fff8ffff6c0 (LWP 4115)]
+[New Thread 0x7fff8effe6c0 (LWP 4116)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff99ffe6c0 (LWP 4114) exited]
+[Thread 0x7fff9afff6c0 (LWP 4113) exited]
+[New Thread 0x7fff99ffe6c0 (LWP 4117)]
+[New Thread 0x7fff9afff6c0 (LWP 4118)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff8effe6c0 (LWP 4116) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4115) exited]
+[New Thread 0x7fffee0e46c0 (LWP 4119)]
+[New Thread 0x7fff8effe6c0 (LWP 4120)]
+[New Thread 0x7fff8ffff6c0 (LWP 4121)]
+[New Thread 0x7fff8dffd6c0 (LWP 4122)]
+[New Thread 0x7fffee0676c0 (LWP 4123)]
+[New Thread 0x7fffec1ca6c0 (LWP 4125)]
+A51 pipeline begin: request=1 name='CompositePipeline' vs=cdbe9185db135730 ps=c53c87ef65c7964c
+A51 pipeline ready: request=1 ms=0.58
+A51 pipeline begin: request=2 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=2 ms=0.69
+A51 pipeline begin: request=3 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=3 ms=0.66
+A51 pipeline begin: request=4 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=4 ms=0.62
+A51 pipeline begin: request=5 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=5 ms=0.63
+A51 pipeline begin: request=6 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=6 ms=0.65
+A51 pipeline begin: request=7 name='UIPipeline' vs=b0e971d67f829a2d ps=6ba9bc98999c2c15
+A51 pipeline ready: request=7 ms=0.62
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x000055555586e516 in player_profile::GetDifficultyLevel() const ()
+#0  0x000055555586e516 in player_profile::GetDifficultyLevel() const ()
+#1  0x0000555555d9d8be in dlg_campaign_menu::CoopSelfTest() ()
+#2  0x0000555555d99eed in dlg_campaign_menu::Create(int, ui_manager*, ui_manager::dialog_tem*, irect const&, ui_win*, int, void*) ()
+#3  0x0000555555d9901a in dlg_campaign_menu_factory(int, ui_manager*, ui_manager::dialog_tem*, irect const&, ui_win*, int, void*) ()
+#4  0x000055555566df7c in ui_manager::OpenDialog(int, char const*, irect, ui_win*, int, void*) ()
+#5  0x000055555585c809 in state_mgr::EnterCampaignMenu() ()
+#6  0x0000555555855298 in state_mgr::EnterState(sm_states) ()
+#7  0x00005555558533e2 in state_mgr::SetState(sm_states, int) ()
+#8  0x000055555585de64 in state_mgr::UpdateProfileSelect() ()
+#9  0x0000555555855eee in state_mgr::UpdateState(sm_states, float) ()
+#10 0x00005555558546a7 in state_mgr::Update(float) ()
+#11 0x000055555565b91d in UpdateFrontEnd(FramePacer&, FrameTiming&) ()
+#12 0x000055555565e7cb in RunFrontEnd() ()
+#13 0x000055555565f775 in AppMain(int, char**) ()
+#14 0x000055555565fe54 in main ()

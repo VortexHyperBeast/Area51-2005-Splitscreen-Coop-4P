@@ -1,0 +1,37 @@
+mode=coop4 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4/script.txt for 4 players
+running under gdb
+game started, pid 4075
+game ended: exit code 0 after 5s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 74 lines, a51_qa_bot.log: 25 lines
+screenshots taken: 0
+coopqa shots: 1 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: no cinema sound and no voice lines in the log
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (25 lines)
+ FAIL        startup       the game never started a campaign level (last states: SM_PRESS_START_SCREEN, SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU)
+ FAIL        n_players     player 0: guids []
+ FAIL        pads          players [0, 1, 2, 3] not on their own pad and slot: P0 device [] slot []; P1 device [] slot []; P2 device [] slot []; P3 device [] slot []
+ PASS        no_fall       no player sank below its start
+ PASS        alive         every sample has hp > 0
+ FAIL        bot_drove     only 0 of 24 scheduled control changes appear in the log
+ FAIL        completed     no 'script finished' line (crash or hang?)
+ NO-EVIDENCE walk0         the driven player never did it. no samples in any window
+ NO-EVIDENCE look0         the driven player never did it. no samples in any window
+ NO-EVIDENCE walk1         the driven player never did it. no samples in any window
+ NO-EVIDENCE look1         the driven player never did it. no samples in any window
+ NO-EVIDENCE walk2         the driven player never did it. no samples in any window
+ NO-EVIDENCE look2         the driven player never did it. no samples in any window
+ NO-EVIDENCE walk3         the driven player never did it. no samples in any window
+ NO-EVIDENCE look3         the driven player never did it. no samples in any window
+ NO-EVIDENCE walkall       the driven player never did it. no samples in any window
+ NO-EVIDENCE layout        view lines per view: [0, 0, 0, 0]
+ NO-EVIDENCE bodies        no body lines
+ FAIL        asserts       1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/StateMgr/StateMgr.hpp:414 expr=[playerID < SM_PROFILE_COUNT] msg=[]
+ NO-EVIDENCE revive        the down command for player 4 never ran
+ PASS        setup_page    moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (6 failed: startup,n_players,pads,bot_drove,completed,asserts; 12 without evidence: layout,bodies,walkall,revive,walk0,look0,walk1,look1,walk2,look2,walk3,look3)
+campaign menu: no selftest line (the co-op campaign menu never opened)
+RESULT: FAIL

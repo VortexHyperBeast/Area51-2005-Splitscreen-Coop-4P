@@ -1,0 +1,138 @@
+{
+ "players": 4,
+ "ok": false,
+ "failed": [
+  "startup",
+  "n_players",
+  "pads",
+  "bot_drove",
+  "completed",
+  "asserts"
+ ],
+ "no_evidence": [
+  "layout",
+  "bodies",
+  "walkall",
+  "revive",
+  "walk0",
+  "look0",
+  "walk1",
+  "look1",
+  "walk2",
+  "look2",
+  "walk3",
+  "look3"
+ ],
+ "results": [
+  {
+   "name": "startup",
+   "status": "FAIL",
+   "detail": "the game never started a campaign level (last states: SM_PRESS_START_SCREEN, SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU)"
+  },
+  {
+   "name": "n_players",
+   "status": "FAIL",
+   "detail": "player 0: guids []"
+  },
+  {
+   "name": "pads",
+   "status": "FAIL",
+   "detail": "players [0, 1, 2, 3] not on their own pad and slot: P0 device [] slot []; P1 device [] slot []; P2 device [] slot []; P3 device [] slot []"
+  },
+  {
+   "name": "no_fall",
+   "status": "PASS",
+   "detail": "no player sank below its start"
+  },
+  {
+   "name": "alive",
+   "status": "PASS",
+   "detail": "every sample has hp > 0"
+  },
+  {
+   "name": "bot_drove",
+   "status": "FAIL",
+   "detail": "only 0 of 24 scheduled control changes appear in the log"
+  },
+  {
+   "name": "completed",
+   "status": "FAIL",
+   "detail": "no 'script finished' line (crash or hang?)"
+  },
+  {
+   "name": "walk0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walk1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walk2",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look2",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walk3",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look3",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walkall",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "layout",
+   "status": "NO-EVIDENCE",
+   "detail": "view lines per view: [0, 0, 0, 0]"
+  },
+  {
+   "name": "bodies",
+   "status": "NO-EVIDENCE",
+   "detail": "no body lines"
+  },
+  {
+   "name": "asserts",
+   "status": "FAIL",
+   "detail": "1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/StateMgr/StateMgr.hpp:414 expr=[playerID < SM_PROFILE_COUNT] msg=[]"
+  },
+  {
+   "name": "revive",
+   "status": "NO-EVIDENCE",
+   "detail": "the down command for player 4 never ran"
+  },
+  {
+   "name": "setup_page",
+   "status": "PASS",
+   "detail": "moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored"
+  },
+  {
+   "name": "enemy_health",
+   "status": "INFO",
+   "detail": "no hit on an enemy in this run"
+  }
+ ]
+}
