@@ -149,8 +149,8 @@ def make_diff_script(n):
         t += 2000
     for l in range(3):
         cmds.append((t, "coopdiff%d" % l))
-        cmds.append((t + 500, "dmgtest"))
-        t += 2000
+        cmds += [(t + 500 + 700 * k, "dmgtest") for k in range(4)]   # retried: an enemy may ignore pain for a moment
+        t += 3500
     cmds += [(t, "gamediff1"), (t + 200, "coopdiff1")]
     for ms, c in sorted(cmds):
         lines.append("cmd %d %s" % (ms, c))
