@@ -1,0 +1,118 @@
+{
+ "players": 4,
+ "ok": true,
+ "failed": [],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "startup",
+   "status": "PASS",
+   "detail": "level 1000, 4 players, samples per player [163, 163, 163, 163]"
+  },
+  {
+   "name": "n_players",
+   "status": "PASS",
+   "detail": "4 separate player objects"
+  },
+  {
+   "name": "pads",
+   "status": "PASS",
+   "detail": "P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]"
+  },
+  {
+   "name": "no_fall",
+   "status": "PASS",
+   "detail": "no player sank below its start"
+  },
+  {
+   "name": "alive",
+   "status": "PASS",
+   "detail": "every sample has hp > 0"
+  },
+  {
+   "name": "bot_drove",
+   "status": "PASS",
+   "detail": "24 of 24 control changes seen, 4 pads"
+  },
+  {
+   "name": "completed",
+   "status": "PASS",
+   "detail": "script played to the end, last sample at 82000ms"
+  },
+  {
+   "name": "walk0",
+   "status": "PASS",
+   "detail": "c0: P0 1500cm P1 0cm P2 0cm P3 0cm; c1: P0 0cm P1 0cm P2 0cm P3 0cm"
+  },
+  {
+   "name": "look0",
+   "status": "PASS",
+   "detail": "c0: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 96.2deg P1 0.0deg P2 0.0deg P3 0.0deg"
+  },
+  {
+   "name": "walk1",
+   "status": "PASS",
+   "detail": "c0: P0 0cm P1 1498cm P2 0cm P3 0cm; c1: P0 0cm P1 1173cm P2 0cm P3 0cm"
+  },
+  {
+   "name": "look1",
+   "status": "PASS",
+   "detail": "c0: P0 0.0deg P1 96.2deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.3deg P2 0.0deg P3 0.0deg"
+  },
+  {
+   "name": "walk2",
+   "status": "PASS",
+   "detail": "c0: P0 0cm P1 0cm P2 1405cm P3 0cm; c1: P0 26cm P1 0cm P2 115cm P3 0cm"
+  },
+  {
+   "name": "look2",
+   "status": "PASS",
+   "detail": "c0: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg"
+  },
+  {
+   "name": "walk3",
+   "status": "PASS",
+   "detail": "c0: P0 0cm P1 0cm P2 0cm P3 1469cm; c1: P0 0cm P1 0cm P2 0cm P3 990cm"
+  },
+  {
+   "name": "look3",
+   "status": "PASS",
+   "detail": "c0: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.2deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.3deg"
+  },
+  {
+   "name": "walkall",
+   "status": "PASS",
+   "detail": "c0: P0 1188cm P1 1162cm P2 1192cm P3 1123cm; c1: P0 38cm P1 880cm P2 3cm P3 1195cm"
+  },
+  {
+   "name": "layout",
+   "status": "PASS",
+   "detail": "4 views [(0, 0, 320, 180), (320, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 1476 eye samples on their own player"
+  },
+  {
+   "name": "bodies",
+   "status": "PASS",
+   "detail": "view 0: bodies drawn in 486 frames; view 1: bodies drawn in 326 frames; view 2: bodies drawn in 420 frames; view 3: bodies drawn in 568 frames"
+  },
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "revive",
+   "status": "PASS",
+   "detail": "player 4 of 4 went down and player 1 revived him after 5200 ms"
+  },
+  {
+   "name": "setup_page",
+   "status": "PASS",
+   "detail": "moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored"
+  },
+  {
+   "name": "enemy_health",
+   "status": "INFO",
+   "detail": "no hit on an enemy in this run"
+  }
+ ]
+}
