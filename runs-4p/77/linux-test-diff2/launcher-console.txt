@@ -1,0 +1,43 @@
+mode=diff2 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/diff2/script.txt for 2 players
+running under gdb
+game started, pid 3631
+game ended: exit code 0 after 197s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6480 lines, a51_qa_bot.log: 1622 lines
+screenshots taken: 19
+coopqa shots: 19 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 272 (4 could not start), stop calls: 37
+  stream BATTLE_AMBIENCE                          x1
+  stream CRISPYA_UNDERFIRE                        x2  (1 failed)
+  stream RAMIREZA_COVER                           x1
+  stream RAMIREZA_KILL                            x1  (1 failed)
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x1
+  stream SPEC41A_GRENADETHROW                     x3
+  stream SPEC41A_HIT                              x1
+  stream SPEC41A_KILL                             x3  (1 failed)
+  stream SPEC41A_RELOAD                           x1  (1 failed)
+  stream SPEC41A_UNDERFIRE                        x1
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x4
+  voice  Mutant1_Vox_Death01                      x1
+  voice  Mutant1_Vox_Evade                        x10
+  voice  Mutant1_Vox_ReactRage                    x1
+  voice  Mutant1_Vox_ReactSight                   x2
+  voice  Mutant1_Vox_ReactSound                   x3
+  voice  Mutant1_Vox_Run                          x206
+  voice  Mutant1_Vox_Walk                         x27
+voices in use: max 36 (top EXPLOSION_DEBRIS_IMPACT x14), last 35
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (1622 lines)
+ PASS        asserts        the game hit no assertion
+ PASS        game_setting   0 -> 0 (Easy); 1 -> 1 (Medium); 2 -> 2 (Hard)
+ INFO        values_easy    GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0  (info)
+ INFO        values_medium  GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0  (info)
+ INFO        values_hard    GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0  (info)
+ PASS        game_damage    Easy lost 0.80 (scalar -20.0%), Medium lost 1.00 (scalar +0.0%), Hard lost 1.20 (scalar +20.0%)
+ PASS        coop_scaling   Easy 100% (12 hits), Normal 150% (12 hits), Hard 200% (12 hits)
+RESULT: PASS
+RESULT: PASS
