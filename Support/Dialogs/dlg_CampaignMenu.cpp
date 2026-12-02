@@ -22,6 +22,9 @@
 
 #include "Configuration/GameConfig.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 //=========================================================================
 //  Main Menu Dialog
@@ -38,12 +41,38 @@ ui_manager::control_tem CampaignMenuControls[] =
 #if !defined(CONFIG_RETAIL) || defined(A51_LOCAL_COOP)     // co-op build: Level Select in splitscreen co-op
     { IDC_CAMPAIGN_MENU_LEVEL_SELECT,       "IDS_CAMPAIGN_MENU_LEVEL_SELECT",   "button",   80, 300, 120, 40, 0, 6, 1, 1, ui_win::WF_VISIBLE },
 #endif
+#ifdef A51_LOCAL_COOP
+    // Splitscreen Co-op layout (labels set in code; the hidden pages' rows are disabled).
+    { IDC_CAMPAIGN_MENU_COOP_SETTINGS,      "IDS_NULL",                         "button",   60, 180, 160, 40, 0,  7, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_COOP_EXTRAS,        "IDS_NULL",                         "button",   60, 220, 160, 40, 0,  8, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_LEVEL,            "IDS_NULL",                         "button",   60,  60, 160, 40, 0,  9, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_LORE,             "IDS_NULL",                         "button",   60, 100, 160, 40, 0, 10, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_SECRETS,          "IDS_NULL",                         "button",   60, 140, 160, 40, 0, 11, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_BONUS,            "IDS_NULL",                         "button",   60, 180, 160, 40, 0, 12, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_X_BACK,             "IDS_NULL",                         "button",   60, 220, 160, 40, 0, 13, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 0,       "IDS_NULL",                         "button",   20,  40, 240, 40, 0, 14, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 1,       "IDS_NULL",                         "button",   20,  80, 240, 40, 0, 15, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 2,       "IDS_NULL",                         "button",   20, 120, 240, 40, 0, 16, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 3,       "IDS_NULL",                         "button",   20, 160, 240, 40, 0, 17, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 4,       "IDS_NULL",                         "button",   20, 200, 240, 40, 0, 18, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 5,       "IDS_NULL",                         "button",   20, 240, 240, 40, 0, 19, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SET_ROW0 + 6,       "IDS_NULL",                         "button",   20, 280, 240, 40, 0, 20, 1, 1, ui_win::WF_VISIBLE },
+    // Controllers Swap: the players and controllers page (preview drawn in code, buttons under it).
+    { IDC_CAMPAIGN_MENU_SETUP_KBM,          "IDS_NULL",                         "button",   30, 192, 220, 30, 0, 21, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_PLAYERS,      "IDS_NULL",                         "button",   30, 222, 220, 30, 0, 22, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_DONE,         "IDS_NULL",                         "button",   30, 252, 220, 30, 0, 23, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_SETUP_BACK,         "IDS_NULL",                         "button",   30, 282, 220, 30, 0, 24, 1, 1, ui_win::WF_VISIBLE },
+#endif
 }; 
 
 ui_manager::dialog_tem CampaignMenuDialog =
 {
     "IDS_CAMPAIGN_MENU",
+#ifdef A51_LOCAL_COOP
+    1, 25,
+#else
     1, 9,
+#endif
     sizeof(CampaignMenuControls)/sizeof(ui_manager::control_tem),
     &CampaignMenuControls[0],
     0
@@ -125,6 +154,36 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 #else
     m_bCoopLevelSelect = TRUE;
 #endif
+#endif
+
+#ifdef A51_LOCAL_COOP
+    // Splitscreen Co-op layout (owner 2026-12-02): Co-op Settings moves here from the main menu,
+    // and Level Select, Databank, Secrets and the game's Extras ("Bonus Content") go on an
+    // Extras page.  Single Player keeps the original menu.
+    m_bCoopMenu      = LocalCoop_IsActive();
+    m_CoopPage       = PAGE_MAIN;
+    m_pCoopFocus     = NULL;
+    m_bLoreLocked    = FALSE;
+    m_bSecretsLocked = FALSE;
+    m_bResumeLocked  = FALSE;
+    {
+        static const char* const s_Labels[COOP_BUTTONS] = { "Co-op Settings", "Extras", "Level Select", "Databank", "Secrets", "Bonus Content", "Back" };
+        for( s32 i = 0; i < COOP_BUTTONS; i++ )
+        {
+            m_pCoop[i] = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_COOP_SETTINGS + i );
+            if( !m_pCoop[i] )
+                continue;
+            m_pCoop[i]->SetLabel( xwstring( s_Labels[i] ) );
+            m_pCoop[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+            m_pCoop[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
+        }
+        ui_button* pRows[coop_settings_page::ROWS];
+        for( s32 i = 0; i < coop_settings_page::ROWS; i++ )
+            pRows[i] = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_ROW0 + i );
+        m_Settings.Init( pRows );
+        m_Setup.Init( (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_KBM ),  (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_PLAYERS ),
+                      (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_DONE ), (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_BACK ) );
+    }
 #endif
 
     m_CurrHL            = 0;
@@ -224,9 +283,38 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 
 #endif // OPM
 
-
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopMenu )
+    {
+        // the Extras page's buttons take over the originals' locks and "new" pulses
+        m_bResumeLocked  = DisableCheckpoints;
+        m_bLoreLocked    = ( m_pButtonLore->GetFlags()    & ui_win::WF_DISABLED ) != 0;
+        m_bSecretsLocked = ( m_pButtonSecrets->GetFlags() & ui_win::WF_DISABLED ) != 0;
+        if( !m_bLoreLocked && Profile.IsNewLoreUnlocked() )
+            CoopButton( IDC_CAMPAIGN_MENU_X_LORE )->EnablePulse();
+        if( !m_bSecretsLocked && Profile.IsNewSecretUnlocked() )
+            CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS )->EnablePulse();
+        ui_button* const pOld[4] = { m_pButtonLore, m_pButtonSecrets, m_pButtonExtras, m_pButtonLevelSelect };
+        for( s32 i = 0; i < 4; i++ )
+        {
+            if( !pOld[i] )
+                continue;
+            pOld[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+            pOld[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
+        }
+        // back from Databank, Secrets, Bonus Content or Level Select: on the Extras page again
+        CoopOpenAt( g_StateMgr.GetCurrentControl() );
+    }
+#endif
 
     s32 iControl = g_StateMgr.GetCurrentControl();
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopMenu )
+    {
+        // the page shows when the screen has scaled in (OnUpdate)
+    }
+    else
+#endif
     if( (iControl == -1) || (GotoControl( iControl )==NULL) )
     {
         if( DisableCheckpoints )
@@ -269,6 +357,11 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 
     // make the dialog active
     m_State = DIALOG_STATE_ACTIVE;
+
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+    if( m_bCoopMenu && x_getenv( "A51_QA_CAMPAIGN_MENU_SELFTEST" ) )
+        CoopSelfTest();
+#endif
 
     // Return success code
     return Success;
@@ -342,6 +435,12 @@ void dlg_campaign_menu::Render( s32 ox, s32 oy )
         extern void LocalCoop_RenderFrontEndBanner( const char* pBackground );
         LocalCoop_RenderFrontEndBanner( NULL );     // only in Splitscreen Co-op
     }
+    if( m_bCoopMenu )
+    {
+        m_Settings.RenderHelp( m_CurrPos, "Back to the campaign menu." );
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Render();
+    }
 #endif
 
 }
@@ -355,6 +454,10 @@ void dlg_campaign_menu::OnAccept( ui_win* pWin )
 
     if ( m_State == DIALOG_STATE_ACTIVE )
     {
+#ifdef A51_LOCAL_COOP
+        if( m_bCoopMenu && CoopAccept( pWin ) )
+            return;
+#endif
         if( pWin == (ui_win*)m_pButtonNewCampaign )
         {
             g_StateMgr.SetActiveControllerID( g_UiMgr->GetActiveController() );
@@ -434,6 +537,11 @@ void dlg_campaign_menu::OnCancel( ui_win* pWin )
 
     if( m_State == DIALOG_STATE_ACTIVE )
     {
+#ifdef A51_LOCAL_COOP
+        // co-op pages: back one page (Controllers Swap -> Co-op Settings -> main page)
+        if( m_bCoopMenu && CoopBack() )
+            return;
+#endif
         m_State = DIALOG_STATE_BACK;
         g_AudioMgr.Play("Backup");
     }
@@ -448,9 +556,25 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
 
     s32 highLight = -1;
 
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopMenu && m_Setup.IsShown() && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Update( DeltaTime );
+    }
+#endif
+
     // scale window if necessary
     if( g_UiMgr->IsScreenScaling() )
     {
+#ifdef A51_LOCAL_COOP
+        if( m_bCoopMenu )
+        {
+            if( UpdateScreenScaling( DeltaTime ) == FALSE )
+                CoopShowPage( m_CoopPage, m_pCoopFocus );
+        }
+        else
+#endif
         if( UpdateScreenScaling( DeltaTime ) == FALSE )
         {
             // turn on the buttons
@@ -531,6 +655,13 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     // update button pulse
     m_pButtonLore    ->OnUpdate( pWin, DeltaTime );
     m_pButtonSecrets ->OnUpdate( pWin, DeltaTime );
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopMenu )
+    {
+        CoopButton( IDC_CAMPAIGN_MENU_X_LORE    )->OnUpdate( pWin, DeltaTime );
+        CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS )->OnUpdate( pWin, DeltaTime );
+    }
+#endif
 
     // update the glow bar
     g_UiMgr->UpdateGlowBar(DeltaTime);
@@ -572,6 +703,28 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
         highLight = 6;
     }
 #endif
+#ifdef A51_LOCAL_COOP
+    else if( m_bCoopMenu )
+    {
+        // the co-op pages' buttons: 7.. (main page and Extras), 14.. (settings), 21.. (swap)
+        for( s32 i = 0; i < COOP_BUTTONS; i++ )
+            if( m_pCoop[i] && m_pCoop[i]->IsFocused() )
+            {
+                g_UiMgr->SetScreenHighlight( m_pCoop[i]->GetPosition() );
+                highLight = 7 + i;
+            }
+        if( m_Settings.FocusedRow() >= 0 )
+        {
+            g_UiMgr->SetScreenHighlight( m_Settings.RowButton( m_Settings.FocusedRow() )->GetPosition() );
+            highLight = 14 + m_Settings.FocusedRow();
+        }
+        if( m_Setup.FocusedRow() >= 0 )
+        {
+            g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
+            highLight = 21 + m_Setup.FocusedRow();
+        }
+    }
+#endif
 
     if( highLight != m_CurrHL )
     {
@@ -583,3 +736,321 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
 }
 
 //=========================================================================
+
+#ifdef A51_LOCAL_COOP
+//=========================================================================
+//  Splitscreen Co-op layout (owner 2026-12-02)
+//    main page:  New Campaign, Resume Campaign, Edit Profile, Co-op Settings, Extras
+//    Extras:     Level Select, Databank, Secrets, Bonus Content (the game's Extras), Back
+//    Co-op Settings (CoopSettingsPage.cpp) and its Controllers Swap (CoopSetupPage.cpp)
+//=========================================================================
+
+static void CoopShowButton( ui_button* pButton, xbool bShow, xbool bLocked )
+{
+    if( !pButton )
+        return;
+    pButton->SetFlag( ui_win::WF_VISIBLE,  bShow );
+    pButton->SetFlag( ui_win::WF_DISABLED, !bShow || bLocked );
+}
+
+void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
+{
+    m_CoopPage = Page;
+    const xbool bMain   = (Page == PAGE_MAIN);
+    const xbool bExtras = (Page == PAGE_EXTRAS);
+    CoopShowButton( m_pButtonNewCampaign,    bMain, FALSE );
+    CoopShowButton( m_pButtonResumeCampaign, bMain, m_bResumeLocked );
+    CoopShowButton( m_pButtonEditProfile,    bMain, FALSE );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ), bMain, FALSE );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS ),   bMain, FALSE );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ),   bExtras, !m_bCoopLevelSelect );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_LORE ),    bExtras, m_bLoreLocked );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS ), bExtras, m_bSecretsLocked );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_BONUS ),   bExtras, FALSE );
+    CoopShowButton( CoopButton( IDC_CAMPAIGN_MENU_X_BACK ),    bExtras, FALSE );
+    if( m_Settings.IsShown() != (Page == PAGE_SETTINGS) )
+        m_Settings.Show( Page == PAGE_SETTINGS );
+    if( m_Setup.IsShown() != (Page == PAGE_SWAP) )
+    {
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Show( Page == PAGE_SWAP, TRUE, TRUE );  // the player count is chosen: inputs only
+    }
+
+    // the focus: the one asked for if it can be used, else the page's first usable button
+    if( pFocus && ( pFocus->GetFlags() & ui_win::WF_DISABLED ) )
+        pFocus = NULL;
+    if( !pFocus )
+    {
+        switch( Page )
+        {
+            case PAGE_MAIN:     pFocus = m_bResumeLocked ? m_pButtonNewCampaign : m_pButtonResumeCampaign; break;
+            case PAGE_EXTRAS:   pFocus = m_bCoopLevelSelect ? CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ) : CoopButton( IDC_CAMPAIGN_MENU_X_BONUS ); break;
+            case PAGE_SETTINGS: pFocus = m_Settings.RowButton( 0 ); break;
+            default:            pFocus = m_Setup.RowButton( coop_setup_page::ROW_DONE ); break;
+        }
+    }
+    m_pCoopFocus = pFocus;
+    if( pFocus )
+    {
+        GotoControl( (ui_control*)pFocus );
+        g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
+    }
+}
+
+//  The page and button to show for a control the state manager remembers (coming back from
+//  Databank, Secrets, Bonus Content, Level Select or Edit Profile).
+void dlg_campaign_menu::CoopOpenAt( s32 iControl )
+{
+    coop_page   Page   = PAGE_MAIN;
+    ui_button*  pFocus = NULL;
+    switch( iControl )
+    {
+        case IDC_CAMPAIGN_MENU_LORE:         Page = PAGE_EXTRAS; pFocus = CoopButton( IDC_CAMPAIGN_MENU_X_LORE );    break;
+        case IDC_CAMPAIGN_MENU_SECRETS:      Page = PAGE_EXTRAS; pFocus = CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS ); break;
+        case IDC_CAMPAIGN_MENU_EXTRAS:       Page = PAGE_EXTRAS; pFocus = CoopButton( IDC_CAMPAIGN_MENU_X_BONUS );   break;
+        case IDC_CAMPAIGN_MENU_LEVEL_SELECT: Page = PAGE_EXTRAS; pFocus = CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL );   break;
+        case IDC_CAMPAIGN_MENU_EDIT_PROFILE:                     pFocus = m_pButtonEditProfile;                     break;
+        case IDC_CAMPAIGN_MENU_NEW_CAMPAIGN:                     pFocus = m_pButtonNewCampaign;                     break;
+        default: break;
+    }
+    // shown when the screen has scaled in; until then only remembered
+    m_CoopPage = Page;
+    if( pFocus && ( Page == PAGE_EXTRAS ) &&
+        ( ( (pFocus == CoopButton( IDC_CAMPAIGN_MENU_X_LORE ))    && m_bLoreLocked ) ||
+          ( (pFocus == CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS )) && m_bSecretsLocked ) ) )
+        pFocus = NULL;
+    m_pCoopFocus = pFocus;
+    m_CurrentControl = (Page == PAGE_EXTRAS) ? iControl : IDC_CAMPAIGN_MENU_RESUME_CAMPAIGN;
+}
+
+//  B on a co-op page: back one page.  FALSE on the main page (back to the main menu as before).
+xbool dlg_campaign_menu::CoopBack( void )
+{
+    if( m_CoopPage == PAGE_MAIN )
+        return FALSE;
+    g_AudioMgr.Play("Backup");
+    if( m_CoopPage == PAGE_SWAP )
+        CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+    else
+        CoopShowPage( PAGE_MAIN, (m_CoopPage == PAGE_SETTINGS) ? CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS )
+                                                              : CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS ) );
+    return TRUE;
+}
+
+//  A on a co-op button.  TRUE when handled here.
+xbool dlg_campaign_menu::CoopAccept( ui_win* pWin )
+{
+    // the Extras page's games screens: the state manager goes by the original controls
+    static const s32 s_Act[4][2] =
+    {
+        { IDC_CAMPAIGN_MENU_X_LEVEL,   IDC_CAMPAIGN_MENU_LEVEL_SELECT },
+        { IDC_CAMPAIGN_MENU_X_LORE,    IDC_CAMPAIGN_MENU_LORE },
+        { IDC_CAMPAIGN_MENU_X_SECRETS, IDC_CAMPAIGN_MENU_SECRETS },
+        { IDC_CAMPAIGN_MENU_X_BONUS,   IDC_CAMPAIGN_MENU_EXTRAS },
+    };
+    for( s32 i = 0; i < 4; i++ )
+    {
+        if( pWin == (ui_win*)CoopButton( s_Act[i][0] ) )
+        {
+            m_CurrentControl = s_Act[i][1];
+            m_State = DIALOG_STATE_SELECT;
+            g_AudioMgr.Play("Select_Norm");
+            return TRUE;
+        }
+    }
+    if( pWin == (ui_win*)CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        CoopShowPage( PAGE_SETTINGS, NULL );
+        return TRUE;
+    }
+    if( pWin == (ui_win*)CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS ) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        CoopShowPage( PAGE_EXTRAS, NULL );
+        return TRUE;
+    }
+    if( pWin == (ui_win*)CoopButton( IDC_CAMPAIGN_MENU_X_BACK ) )
+    {
+        g_AudioMgr.Play("Backup");
+        CoopShowPage( PAGE_MAIN, CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS ) );
+        return TRUE;
+    }
+    const s32 SetRow = m_Settings.FocusedRow();
+    if( (SetRow >= 0) && (pWin == (ui_win*)m_Settings.RowButton( SetRow )) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        switch( m_Settings.Change( SetRow, 1 ) )
+        {
+            case coop_settings_page::RESULT_SWAP: CoopShowPage( PAGE_SWAP, NULL ); break;
+            case coop_settings_page::RESULT_BACK: CoopShowPage( PAGE_MAIN, CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ) ); break;
+            default: break;
+        }
+        return TRUE;
+    }
+    const s32 SetupRow = m_Setup.FocusedRow();
+    if( (SetupRow >= 0) && (pWin == (ui_win*)m_Setup.RowButton( SetupRow )) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        switch( m_Setup.Accept( SetupRow ) )
+        {
+            case coop_setup_page::RESULT_DONE:
+            case coop_setup_page::RESULT_BACK:
+                CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+                break;
+            default:
+                break;
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
+{
+    const xbool bLeftRight = (Code == ui_navigation::Left) || (Code == ui_navigation::Right);
+    if( m_bCoopMenu && bLeftRight && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        // Controllers Swap: left/right on a controller moves that controller's icon (Update)
+        if( m_CoopPage == PAGE_SWAP )
+            return;
+        // Co-op Settings: left/right on a setting changes it (A goes forward)
+        const s32 Row = m_Settings.FocusedRow();
+        if( (Row >= 0) && (Row < coop_settings_page::ROW_SWAP) )
+        {
+            g_AudioMgr.Play("Cusor_Norm");
+            m_Settings.Change( Row, (Code == ui_navigation::Right) ? 1 : -1 );
+            return;
+        }
+    }
+    ui_dialog::OnNavigate( pWin, Code, Presses, Repeats, WrapX, WrapY );
+}
+
+void dlg_campaign_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && m_Setup.PointerDown( x, y ) )
+        return;
+    ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_campaign_menu::OnPointerMove( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_bCoopMenu && m_Setup.PointerMove( x, y ) )
+        return;
+    ui_dialog::OnPointerMove( pWin, x, y );
+}
+
+void dlg_campaign_menu::OnPointerUp( ui_win* pWin, s32 x, s32 y )
+{
+    if( m_bCoopMenu && m_Setup.PointerUp( x, y ) )
+        return;
+    ui_dialog::OnPointerUp( pWin, x, y );
+}
+
+#ifdef A51_LOCAL_COOP_QA
+//  Test only (A51_QA_CAMPAIGN_MENU_SELFTEST): goes through the co-op campaign menu's pages the
+//  way a player does (the same accept / back / left-right code) and checks what shows, what can
+//  be selected and what each Extras button opens.  Puts the settings back afterwards.
+void dlg_campaign_menu::CoopSelfTest( void )
+{
+    s32 nChecks = 0, nFailed = 0;
+    #define CM_CHECK( Cond, What ) do { nChecks++; if( !(Cond) ) { nFailed++; qa_bot_Log( "campaign menu selftest FAIL: %s", What ); } } while( 0 )
+    #define CM_USABLE( p ) ( (p) && ( (p)->GetFlags() & ui_win::WF_VISIBLE ) && !( (p)->GetFlags() & ui_win::WF_DISABLED ) )
+    #define CM_HIDDEN( p ) ( !(p) || !( (p)->GetFlags() & ui_win::WF_VISIBLE ) )
+    ui_button* const pSettings = CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS );
+    ui_button* const pExtras   = CoopButton( IDC_CAMPAIGN_MENU_COOP_EXTRAS );
+
+    // main page
+    CoopShowPage( PAGE_MAIN, NULL );
+    CM_CHECK( CM_USABLE( m_pButtonNewCampaign ) && CM_USABLE( m_pButtonEditProfile ) && CM_USABLE( pSettings ) && CM_USABLE( pExtras ),
+              "main page: New Campaign, Edit Profile, Co-op Settings and Extras usable" );
+    CM_CHECK( CM_HIDDEN( m_pButtonLore ) && CM_HIDDEN( m_pButtonSecrets ) && CM_HIDDEN( m_pButtonExtras ) && CM_HIDDEN( m_pButtonLevelSelect ),
+              "main page: Databank, Secrets, Bonus Content and Level Select not on it" );
+    CM_CHECK( CM_HIDDEN( CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ) ) && CM_HIDDEN( CoopButton( IDC_CAMPAIGN_MENU_X_BACK ) ) && (m_Settings.FocusedRow() < 0),
+              "main page: other pages hidden" );
+
+    // Extras page, and what each of its buttons opens
+    CM_CHECK( CoopAccept( pExtras ) && (m_CoopPage == PAGE_EXTRAS), "Extras opens the Extras page" );
+    CM_CHECK( CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ) ) && CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_BONUS ) ) &&
+              CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_BACK ) ) && CM_HIDDEN( m_pButtonNewCampaign ) && CM_HIDDEN( pSettings ),
+              "Extras page: Level Select, Bonus Content and Back usable, main page hidden" );
+    CM_CHECK( ( m_bLoreLocked    ? !CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_LORE ) )    : CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_LORE ) ) ) &&
+              ( m_bSecretsLocked ? !CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS ) ) : CM_USABLE( CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS ) ) ) &&
+              !CM_HIDDEN( CoopButton( IDC_CAMPAIGN_MENU_X_LORE ) ) && !CM_HIDDEN( CoopButton( IDC_CAMPAIGN_MENU_X_SECRETS ) ),
+              "Extras page: Databank and Secrets shown, locked as before" );
+    static const s32 s_Act[4][2] = { { IDC_CAMPAIGN_MENU_X_LEVEL, IDC_CAMPAIGN_MENU_LEVEL_SELECT }, { IDC_CAMPAIGN_MENU_X_LORE, IDC_CAMPAIGN_MENU_LORE },
+                                     { IDC_CAMPAIGN_MENU_X_SECRETS, IDC_CAMPAIGN_MENU_SECRETS },   { IDC_CAMPAIGN_MENU_X_BONUS, IDC_CAMPAIGN_MENU_EXTRAS } };
+    static const char* const s_ActName[4] = { "Level Select opens the level select", "Databank opens the Databank",
+                                              "Secrets opens Secrets", "Bonus Content opens the game's Extras" };
+    for( s32 i = 0; i < 4; i++ )
+    {
+        m_State = DIALOG_STATE_ACTIVE;
+        const xbool bOk = CoopAccept( CoopButton( s_Act[i][0] ) );
+        CM_CHECK( bOk && (m_State == DIALOG_STATE_SELECT) && (m_CurrentControl == s_Act[i][1]), s_ActName[i] );
+    }
+    m_State = DIALOG_STATE_ACTIVE;
+    for( s32 i = 0; i < 4; i++ )
+    {
+        CoopOpenAt( s_Act[i][1] );
+        CoopShowPage( m_CoopPage, m_pCoopFocus );
+        const xbool bLocked = ( (i == 1) && m_bLoreLocked ) || ( (i == 2) && m_bSecretsLocked );
+        CM_CHECK( (m_CoopPage == PAGE_EXTRAS) && ( bLocked || (m_pCoopFocus == CoopButton( s_Act[i][0] )) ),
+                  "coming back from an Extras screen returns to the Extras page on that button" );
+    }
+    CM_CHECK( CoopAccept( CoopButton( IDC_CAMPAIGN_MENU_X_BACK ) ) && (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == pExtras),
+              "Extras page Back returns to the main page" );
+
+    // Co-op Settings: rows, a change both ways, Controllers Swap and back
+    CM_CHECK( CoopAccept( pSettings ) && (m_CoopPage == PAGE_SETTINGS), "Co-op Settings opens its page" );
+    xbool bRows = TRUE;
+    for( s32 r = 0; r < coop_settings_page::ROWS; r++ )
+        bRows &= CM_USABLE( m_Settings.RowButton( r ) );
+    CM_CHECK( bRows && CM_HIDDEN( m_pButtonNewCampaign ), "Co-op Settings page: all 7 rows usable, main page hidden" );
+    const f32 PctBefore = LocalCoop_ReviveRules().EnemyHealthPct;
+    m_Settings.Change( coop_settings_page::ROW_DIFFICULTY, 1 );
+    const f32 PctNext = LocalCoop_ReviveRules().EnemyHealthPct;
+    m_Settings.Change( coop_settings_page::ROW_DIFFICULTY, -1 );
+    const f32 PctBack = LocalCoop_ReviveRules().EnemyHealthPct;
+    qa_bot_Log( "campaign menu selftest: difficulty %.0f -> %.0f -> %.0f", PctBefore, PctNext, PctBack );
+    CM_CHECK( (PctNext != PctBefore) && (PctBack == PctBefore), "Co-op Settings: difficulty changes and changes back" );
+    const xbool bDownedBefore = LocalCoop_ReviveRules().bEnabled;
+    m_Settings.Change( coop_settings_page::ROW_DOWNED, 1 );
+    const xbool bDownedNext = LocalCoop_ReviveRules().bEnabled;
+    m_Settings.Change( coop_settings_page::ROW_DOWNED, 1 );
+    CM_CHECK( (bDownedNext != bDownedBefore) && (LocalCoop_ReviveRules().bEnabled == bDownedBefore), "Co-op Settings: downed and revive toggles and back" );
+    GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+    CM_CHECK( CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_SWAP ) ) && (m_CoopPage == PAGE_SWAP) && m_Setup.IsShown() &&
+              CM_USABLE( m_Setup.RowButton( coop_setup_page::ROW_DONE ) ) && !CM_USABLE( m_Setup.RowButton( coop_setup_page::ROW_PLAYERS ) ),
+              "Controllers Swap opens the controllers page (player count fixed)" );
+    CM_CHECK( (m_Setup.m_Players == LocalCoop_PlayerCount()), "Controllers Swap shows the chosen player count" );
+    GotoControl( (ui_control*)m_Setup.RowButton( coop_setup_page::ROW_BACK ) );
+    CM_CHECK( CoopAccept( m_Setup.RowButton( coop_setup_page::ROW_BACK ) ) && (m_CoopPage == PAGE_SETTINGS) && !m_Setup.IsShown(),
+              "controllers page Back returns to Co-op Settings" );
+    GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_BACK ) );
+    CM_CHECK( CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_BACK ) ) && (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == pSettings),
+              "Co-op Settings Back returns to the main page" );
+    CM_CHECK( (m_Settings.FocusedRow() < 0) && CM_HIDDEN( m_Settings.RowButton( 0 ) ), "main page again: settings rows hidden" );
+
+    // the B button goes back one page at a time
+    CoopAccept( pSettings );
+    GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+    CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+    CoopBack();
+    CM_CHECK( m_CoopPage == PAGE_SETTINGS, "B on Controllers Swap: back to Co-op Settings" );
+    CoopBack();
+    CM_CHECK( m_CoopPage == PAGE_MAIN, "B on Co-op Settings: back to the main page" );
+    CoopAccept( pExtras );
+    CoopBack();
+    CM_CHECK( (m_CoopPage == PAGE_MAIN) && (m_State == DIALOG_STATE_ACTIVE), "B on Extras: back to the main page" );
+
+    // back to how a player finds the menu
+    m_State = DIALOG_STATE_ACTIVE;
+    CoopOpenAt( -1 );
+    CoopShowPage( m_CoopPage, m_pCoopFocus );
+    qa_bot_Log( "campaign menu selftest: %s (%d checks, %d failed)", nFailed ? "FAIL" : "PASS", (int)nChecks, (int)nFailed );
+    #undef CM_HIDDEN
+    #undef CM_USABLE
+    #undef CM_CHECK
+}
+#endif
+#endif // A51_LOCAL_COOP

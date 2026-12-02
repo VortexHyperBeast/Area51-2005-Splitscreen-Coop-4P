@@ -132,6 +132,8 @@ if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_K
 if [ -n "${TRACE:-}" ]; then export A51_QA_TRACE=1; else unset A51_QA_TRACE; fi
 if [ "${NPLAYERS:-}" = 4 ] && [ "$MODE" != coop4-enemy ] && [ -z "${TRACE:-}" ] && [ -z "${RELOAD:-}" ]; then export A51_QA_SETUP_SELFTEST=1; else unset A51_QA_SETUP_SELFTEST; fi
 if [ "$MODE" = menu-coop ]; then export A51_QA_MENU_COOP=1; else unset A51_QA_MENU_COOP; fi
+# the co-op campaign menu's pages (owner 2026-12-02: Co-op Settings and the Extras page) checked by the game itself
+case "$MODE" in coop|coop4|menu-coop) export A51_QA_CAMPAIGN_MENU_SELFTEST=1; CM_SELFTEST=1 ;; *) unset A51_QA_CAMPAIGN_MENU_SELFTEST; CM_SELFTEST= ;; esac
 if [ "$EXPECT" = probe ]; then export A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1010}"; elif [ "$EXPECT" = coopn ] && [ -n "${QA_LEVEL_ID:-}" ]; then export A51_QA_LEVEL_ID="$QA_LEVEL_ID"; else unset A51_QA_LEVEL_ID; fi
 if [ "$MODE" = swap ]; then
   export A51_COOP_SWAP_PADS=1 A51_COOP_SKIN_P1=6 A51_COOP_SKIN_P2=9
@@ -274,6 +276,12 @@ SCORE_RC=$?
 cat "$OUT/score.txt"
 
 FINAL=$SCORE_RC
+if [ -n "${CM_SELFTEST:-}" ]; then
+  CM_LINE="$(grep -a "campaign menu selftest: \(PASS\|FAIL\)" "$OUT/a51_qa_bot.log" | tail -n 1)"
+  grep -a "campaign menu selftest" "$OUT/a51_qa_bot.log" | head -40 > "$OUT/campaign-menu.txt"
+  say "campaign menu: ${CM_LINE:-no selftest line (the co-op campaign menu never opened)}"
+  case "$CM_LINE" in *"selftest: PASS"*) ;; *) FINAL=1 ;; esac
+fi
 if [ "$MODE" = single ]; then
   # The control twin: the very same log judged as a co-op run must fail.
   python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect coop --shots "$OUT/shots.txt" > "$OUT/score-twin-as-coop.txt" 2>&1

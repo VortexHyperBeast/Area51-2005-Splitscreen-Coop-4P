@@ -105,15 +105,6 @@ protected:
     xbool               m_bCheckKeySequence;
 
 #ifdef A51_LOCAL_COOP
-    enum { COOP_ROWS = 7 };
-    ui_button*          m_pButtonCoop[COOP_ROWS];
-    xbool               m_bCoopPage;
-    void                CoopShowPage        ( xbool bCoopPage );
-    void                CoopUpdateLabels    ( void );
-    void                CoopChange          ( s32 Row, s32 Direction );
-    s32                 CoopFocusedRow      ( void ) const;
-    void                CoopRenderHelp      ( void );
-
     // Players and controllers page (CoopSetupPage.cpp, shared with the pause menu).
     coop_setup_page     m_Setup;
     void                SetupShowPage       ( xbool bShow, xbool bFromSettings );
