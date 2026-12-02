@@ -182,7 +182,7 @@ def score_diff(log, n):
         m = re.search(r"player damage: \S+ difficulty=(\w+) scalar=([-+\d.]+)% raw=([\d.]+) taken=([\d.]+)", ln)
         if m:
             last_pd = m.groups(); continue
-        m = re.search(r"hurttest: .* lost ([-\d.]+)", ln)
+        m = re.search(r"hurttest: .*\(lost ([-\d.]+)", ln)
         if m and cur is not None and cur in per:
             per[cur].append((float(m.group(1)), last_pd))
             last_pd = None

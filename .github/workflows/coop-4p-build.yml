@@ -331,7 +331,7 @@ jobs:
       fail-fast: false
       matrix:
         # Pushes: the core tests only (private repository: limited build minutes). full_tests: all.
-        mode: ${{ fromJSON(inputs.modes != '' && inputs.modes || inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4","coop3-kbm","coop4-kbm","coop4-enemy"]' || '["coop","coop3","coop4","coop4-kbm","coop4-enemy","swap","single"]') }}
+        mode: ${{ fromJSON(inputs.modes != '' && inputs.modes || inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4","coop3-kbm","coop4-kbm","coop4-enemy"]' || '["coop","coop3","coop4","coop4-kbm","coop4-enemy","swap","single","drop2","diff2"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
