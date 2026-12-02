@@ -1,0 +1,12 @@
+wall=473 qt=-1 QA bot starting (wall limit 3300 s, menu pulses 1)
+wall=473 qt=-1 script '/mnt/pack/work/menu-coop/script.txt' loaded: 54 events, quit at 193700 ms
+wall=473 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=473 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1529 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1549 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=1661 qt=-1 main menu: Splitscreen Co-op chosen (test start)
+wall=1669 qt=-1 main menu: splitscreen profile ready
+wall=1670 qt=-1 state SM_MAIN_MENU -> SM_CAMPAIGN_MENU
+wall=1670 qt=-1 campaign menu selftest: difficulty 150 -> 200 -> 150
+wall=1670 qt=-1 setup page: players=2 kbm=0 inputs 2 3 0 0 ingame=1
+wall=1670 qt=-1 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/StateMgr/StateMgr.hpp:414 expr=[playerID < SM_PROFILE_COUNT] msg=[]
