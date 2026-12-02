@@ -1108,41 +1108,61 @@ void logic_campaign::QaCommand( const char* pName )
     if( x_strcmp( pName, "dmgtest" ) == 0 )
     {
         // Enemy health rule: player 1 hits the nearest living enemy with a small generic pain
-        // three times; the "enemy damage:" lines show raw vs taken damage and the health.
+        // three times; the "enemy damage:" lines show raw vs taken damage and the health.  An
+        // enemy whose state ignores pain right now is passed over for the next nearest; the
+        // enemy's health is restored afterwards.
         player* p0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
-        character* pBest = NULL;
-        f32 Best = F32_MAX;
-        for( s32 t = 0; p0 && ( t < object::TYPE_END_OF_LIST ); t++ )
-        {
-            for( slot_id Slot = g_ObjMgr.GetFirst( (object::type)t ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
-            {
-                object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
-                if( !pObj || !pObj->IsKindOf( character::GetRTTI() ) ) continue;
-                character& C = character::GetSafeType( *pObj );
-                if( C.GetHealth() <= 0.0f ) continue;
-                // an enemy of the players (friendly NPCs ignore the players' pain)
-                if( !C.IsEnemyFaction( C.GetFactionForGuid( p0->GetGuid() ) ) ) continue;
-                const f32 D = ( pObj->GetPosition() - p0->GetPosition() ).LengthSquared();
-                if( D < Best ) { Best = D; pBest = &C; }
-            }
-        }
-        if( !pBest ) { qa_bot_Log( "dmgtest: no living enemy in this level" ); return; }
+        guid Tried[8];
+        s32  nTried = 0;
         extern guid g_QaDmgTarget;
-        g_QaDmgTarget = pBest->GetGuid();
-        const f32 Start = pBest->GetHealth();
-        for( s32 k = 0; k < 3; k++ )
+        for( s32 Attempt = 0; p0 && (Attempt < 8); Attempt++ )
         {
-            const f32 Before = pBest->GetHealth();
-            pain Pain;
-            Pain.Setup( "GENERIC_1", p0->GetGuid(), pBest->GetPosition() );
-            Pain.SetDirectHitGuid( pBest->GetGuid() );
-            Pain.ApplyToObject( pBest );
-            qa_bot_Log( "dmgtest: %s health %.1f -> %.1f (max %.1f)", pBest->GetTypeDesc().GetTypeName(),
-                        Before, pBest->GetHealth(), pBest->GetMaxHealth() );
+            character* pBest = NULL;
+            f32 Best = F32_MAX;
+            for( s32 t = 0; t < object::TYPE_END_OF_LIST; t++ )
+            {
+                for( slot_id Slot = g_ObjMgr.GetFirst( (object::type)t ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+                {
+                    object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+                    if( !pObj || !pObj->IsKindOf( character::GetRTTI() ) ) continue;
+                    character& C = character::GetSafeType( *pObj );
+                    if( C.GetHealth() <= 0.0f ) continue;
+                    // an enemy of the players (friendly NPCs ignore the players' pain)
+                    if( !C.IsEnemyFaction( C.GetFactionForGuid( p0->GetGuid() ) ) ) continue;
+                    xbool bTried = FALSE;
+                    for( s32 k = 0; k < nTried; k++ ) bTried |= ( Tried[k] == C.GetGuid() );
+                    if( bTried ) continue;
+                    const f32 D = ( pObj->GetPosition() - p0->GetPosition() ).LengthSquared();
+                    if( D < Best ) { Best = D; pBest = &C; }
+                }
+            }
+            if( !pBest )
+            {
+                qa_bot_Log( "dmgtest: no living enemy in this level%s", nTried ? " that takes pain now" : "" );
+                return;
+            }
+            Tried[nTried++] = pBest->GetGuid();
+            g_QaDmgTarget = pBest->GetGuid();
+            const f32 Start = pBest->GetHealth();
+            for( s32 k = 0; k < 3; k++ )
+            {
+                const f32 Before = pBest->GetHealth();
+                pain Pain;
+                Pain.Setup( "GENERIC_1", p0->GetGuid(), pBest->GetPosition() );
+                Pain.SetDirectHitGuid( pBest->GetGuid() );
+                Pain.ApplyToObject( pBest );
+                qa_bot_Log( "dmgtest: %s health %.1f -> %.1f (max %.1f)", pBest->GetTypeDesc().GetTypeName(),
+                            Before, pBest->GetHealth(), pBest->GetMaxHealth() );
+                if( (k == 0) && (pBest->GetHealth() == Before) )
+                    break;                          // ignores pain now: try the next enemy
+            }
+            g_QaDmgTarget = 0;
+            const xbool bTook = (pBest->GetHealth() != Start);
+            if( pBest->GetHealth() > 0.0f )
+                pBest->ResetHealth( Start );        // the test's hits don't use up the level's enemies
+            if( bTook )
+                return;
         }
-        g_QaDmgTarget = 0;
-        if( pBest->GetHealth() > 0.0f )
-            pBest->ResetHealth( Start );    // the test's hits don't use up the level's enemies
         return;
     }
 
