@@ -50,6 +50,14 @@ These in-game screenshots show local players exploring and fighting through the 
 
 <div align="center">
 
+<img src="docs/images/splitscreen-4-players.jpg" alt="Four-player split-screen co-op: four views in quarters, each player fighting in the same room" width="100%">
+
+<em>Four players, four views, one fight.</em>
+
+</div>
+
+<div align="center">
+
 <table>
 <tr>
 <td width="50%"><img src="docs/images/splitscreen-1.jpg" alt="Split-screen co-op gameplay showing the upper and lower player views" width="100%"></td>
@@ -57,7 +65,7 @@ These in-game screenshots show local players exploring and fighting through the 
 </tr>
 </table>
 
-<em>Several perspectives. One shared campaign.</em>
+<em>Two players: top and bottom.</em>
 
 </div>
 
