@@ -1,0 +1,103 @@
+{
+ "players": 3,
+ "ok": true,
+ "failed": [],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "startup",
+   "status": "PASS",
+   "detail": "level 1000, 3 players, samples per player [143, 143, 143]"
+  },
+  {
+   "name": "n_players",
+   "status": "PASS",
+   "detail": "3 separate player objects"
+  },
+  {
+   "name": "pads",
+   "status": "PASS",
+   "detail": "P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]"
+  },
+  {
+   "name": "no_fall",
+   "status": "PASS",
+   "detail": "no player sank below its start"
+  },
+  {
+   "name": "alive",
+   "status": "PASS",
+   "detail": "every sample has hp > 0"
+  },
+  {
+   "name": "bot_drove",
+   "status": "PASS",
+   "detail": "18 of 18 control changes seen, 3 pads"
+  },
+  {
+   "name": "completed",
+   "status": "PASS",
+   "detail": "script played to the end, last sample at 70500ms"
+  },
+  {
+   "name": "walk0",
+   "status": "PASS",
+   "detail": "c0: P0 1500cm P1 0cm P2 0cm; c1: P0 17cm P1 0cm P2 0cm"
+  },
+  {
+   "name": "look0",
+   "status": "PASS",
+   "detail": "c0: P0 96.2deg P1 0.0deg P2 0.0deg; c1: P0 96.2deg P1 0.0deg P2 0.0deg"
+  },
+  {
+   "name": "walk1",
+   "status": "PASS",
+   "detail": "c0: P0 0cm P1 1426cm P2 0cm; c1: P0 0cm P1 832cm P2 0cm"
+  },
+  {
+   "name": "look1",
+   "status": "PASS",
+   "detail": "c0: P0 0.0deg P1 96.2deg P2 0.0deg; c1: P0 0.0deg P1 96.2deg P2 0.0deg"
+  },
+  {
+   "name": "walk2",
+   "status": "PASS",
+   "detail": "c0: P0 0cm P1 0cm P2 1469cm; c1: P0 0cm P1 0cm P2 15cm"
+  },
+  {
+   "name": "look2",
+   "status": "PASS",
+   "detail": "c0: P0 0.0deg P1 0.0deg P2 96.2deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg"
+  },
+  {
+   "name": "walkall",
+   "status": "PASS",
+   "detail": "c0: P0 1194cm P1 1170cm P2 1199cm; c1: P0 0cm P1 1189cm P2 0cm"
+  },
+  {
+   "name": "layout",
+   "status": "PASS",
+   "detail": "3 views [(0, 0, 640, 180), (0, 180, 320, 360), (320, 180, 640, 360)] on a 640x360 screen, 907 eye samples on their own player"
+  },
+  {
+   "name": "bodies",
+   "status": "PASS",
+   "detail": "view 0: bodies drawn in 214 frames; view 1: bodies drawn in 368 frames; view 2: bodies drawn in 544 frames"
+  },
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "revive",
+   "status": "PASS",
+   "detail": "player 3 of 3 went down and player 1 revived him after 5200 ms"
+  },
+  {
+   "name": "enemy_health",
+   "status": "INFO",
+   "detail": "no hit on an enemy in this run"
+  }
+ ]
+}
