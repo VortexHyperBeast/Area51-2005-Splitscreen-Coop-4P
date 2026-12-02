@@ -140,7 +140,7 @@ Open **Pause Menu → Splitscreen Co-op** to configure the local players.
 
 - Choose a body for Player 1 and Player 2 independently.
 - Select from **12 human character appearances**: Hazmat, Spec Ops and Technician styles, with four colour variants per style.
-- Swap controller assignments in the pause menu or from the main-menu Co-op Settings page.
+- Swap controller assignments in the pause menu or from Co-op Settings in the Splitscreen Co-op campaign menu.
 - Keyboard and mouse control the first controller slot. With controllers swapped, keyboard and mouse move the player assigned to that slot.
 
 ### Campaign and menus
@@ -153,7 +153,7 @@ Open **Pause Menu → Splitscreen Co-op** to configure the local players.
 
 ### Co-op difficulty
 
-The main menu now has a dedicated **Co-op Settings** entry (replacing Online). Choose one of three co-op-only enemy and boss health levels:
+The Splitscreen Co-op campaign menu (after choosing the players and pressing Start) has a **Co-op Settings** entry. Choose one of three co-op-only enemy and boss health levels:
 
 - **Easy — 100%:** normal single-player enemy and boss health.
 - **Normal — 150% (default):** enemies and bosses have 1.5x their normal health.
@@ -165,9 +165,9 @@ The difficulty applies to existing and new Splitscreen Co-op campaigns. Changes 
 
 ## Screens, options and configuration
 
-### Main-menu Co-op Settings
+### Co-op Settings and Extras (Splitscreen Co-op campaign menu)
 
-The **Co-op Settings** entry replaces Online in the main menu. Select a row and press **A** or left/right to change it. A help line explains the selected option, and **Back** returns to the main menu.
+Choose **Splitscreen Co-op**, pick the players and press **Start**. The campaign menu shows New Campaign, Resume Campaign, Edit Profile, **Co-op Settings** and **Extras**. In Co-op Settings, select a row and press **A** or left/right to change it; a help line explains the selected option, and **Back** (or B) returns to the campaign menu. **Extras** holds Level Select, Databank, Secrets and **Bonus Content** (the game's own Extras: movies and unlockables). Single Player keeps the original menu.
 
 Available options:
 
