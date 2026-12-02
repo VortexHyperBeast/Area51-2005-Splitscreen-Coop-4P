@@ -11,11 +11,12 @@
 An unofficial, experimental local co-op modification for the **Area 51 (2005) PC port**.
 
 [![4P co-op build](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/actions/workflows/coop-4p-build.yml/badge.svg?branch=coop%2F4player)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/actions/workflows/coop-4p-build.yml)
+[![Latest release](https://img.shields.io/github/v/release/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P?label=latest%20release)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)
 ![Players](https://img.shields.io/badge/players-2%20to%204%20local-purple)
 ![Status](https://img.shields.io/badge/status-experimental-orange)
 
-[**Releases**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases) · [**4-player source branch**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/tree/coop/4player) · [**2-player mod**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop) · [**Report a bug**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/issues)
+[**Download v0.79 (Stable build)**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/download/untagged-c38b5f4c36217a309785/AREA51_SplitscreenCoop_4P_v0.79.zip) · [**All releases**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases) · [**4-player source branch**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/tree/coop/4player) · [**2-player mod**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop) · [**Report a bug**](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/issues)
 
 </div>
 
@@ -71,15 +72,14 @@ These in-game screenshots show local players exploring and fighting through the 
 ## Project status
 
 <table>
-<tr><td><strong>Development stage</strong></td><td>4-player line — experimental test builds</td></tr>
-<tr><td><strong>Latest test build</strong></td><td>v0.79 (test build 79)</td></tr>
-<tr><td><strong>Official 4-player release</strong></td><td>Not yet released</td></tr>
+<tr><td><strong>Development stage</strong></td><td>4-player line — experimental</td></tr>
+<tr><td><strong>Official release</strong></td><td><a href="https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest">v0.79 (Stable build)</a> — the first and current official 4-player release</td></tr>
 <tr><td><strong>Development branch</strong></td><td><a href="https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/tree/coop/4player">coop/4player</a></td></tr>
 <tr><td><strong>Players supported</strong></td><td>2, 3 or 4 local players</td></tr>
 <tr><td><strong>Platform</strong></td><td>Windows 64-bit build</td></tr>
 </table>
 
-The mod version is shown in the top-left corner of the in-game main menu. The project is still experimental; a successful automated test or level start does not mean that every mission and encounter has been completed in a full human playthrough.
+The mod version is shown in the top-left corner of the in-game main menu. v0.79 (Stable build) is the one official 4-player release so far. The project is still experimental; a successful automated test or level start does not mean that every mission and encounter has been completed in a full human playthrough.
 
 ---
 
@@ -268,9 +268,15 @@ The per-controller control settings are kept in `a51_coop_controls.cfg`, which t
 
 ## Download and installation
 
-There is no official 4-player release yet. Test builds of the 4-player line are published on the [Releases page](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases) when they are made public. For the stable 2-player mod, see [Area51-2005-Splitscreen-Coop](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop/releases/latest).
+<div align="center">
 
-1. Download a co-op package. It is intended for an existing Dreamland-51 PC port installation.
+### [GET v0.79 (STABLE BUILD)](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest)
+
+</div>
+
+There is one official 4-player release: **v0.79 (Stable build)**. The 2-player mod has its own releases in [Area51-2005-Splitscreen-Coop](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop/releases/latest).
+
+1. Download [AREA51_SplitscreenCoop_4P_v0.79.zip](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/download/untagged-c38b5f4c36217a309785/AREA51_SplitscreenCoop_4P_v0.79.zip) from the [latest release](https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P/releases/latest). It is intended for an existing Dreamland-51 PC port installation.
 2. Back up your original `A51.exe` and `SHADERS` folder.
 3. Extract the contents of the co-op ZIP into the Dreamland-51 game folder containing `A51.exe`. Allow the co-op files to replace the existing executable and shader files.
 4. Keep your existing game data in place. The co-op package does **not** include the original Area 51 game data or an asset downloader.

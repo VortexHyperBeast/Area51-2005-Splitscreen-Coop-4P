@@ -901,9 +901,10 @@ jobs:
             --jq '.[] | select((.tagName | startswith("coop-4p-run")) and (.isDraft | not)) | .tagName' \
             | while read -r PUB; do gh release edit "$PUB" --repo "$GITHUB_REPOSITORY" --draft=true || true; done
 
-          # keep the newest three builds, remove older ones
-          gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("coop-4p-run"))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
+          # keep the newest five test builds, remove older ones (drafts only: a release the owner
+          # published, such as v0.79 (Stable build), is never removed)
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,createdAt,isDraft \
+            --jq '[.[] | select((.tagName | startswith("coop-4p-run")) and .isDraft)] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' \
             | while read -r OLD; do gh release delete "$OLD" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true; done
 
       - name: Release names (test builds and official releases)
