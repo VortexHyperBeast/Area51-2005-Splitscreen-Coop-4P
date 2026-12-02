@@ -1,0 +1,45 @@
+{
+ "players": 2,
+ "ok": false,
+ "failed": [],
+ "no_evidence": [
+  "coop_scaling"
+ ],
+ "results": [
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "game_setting",
+   "status": "PASS",
+   "detail": "0 -> 0 (Easy); 1 -> 1 (Medium); 2 -> 2 (Hard)"
+  },
+  {
+   "name": "values_easy",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0"
+  },
+  {
+   "name": "values_medium",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0"
+  },
+  {
+   "name": "values_hard",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0"
+  },
+  {
+   "name": "game_damage",
+   "status": "PASS",
+   "detail": "Easy lost 0.80 (scalar -20.0%), Medium lost 1.00 (scalar +0.0%), Hard lost 1.20 (scalar +20.0%)"
+  },
+  {
+   "name": "coop_scaling",
+   "status": "NO-EVIDENCE",
+   "detail": "not every co-op difficulty hit an enemy: Easy -% (0 hits), Normal 150% (3 hits), Hard -% (0 hits)"
+  }
+ ]
+}

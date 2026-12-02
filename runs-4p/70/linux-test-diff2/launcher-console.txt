@@ -1,0 +1,42 @@
+mode=diff2 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/diff2/script.txt for 2 players
+running under gdb
+game started, pid 3448
+game ended: exit code 0 after 111s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6480 lines, a51_qa_bot.log: 1295 lines
+screenshots taken: 10
+coopqa shots: 10 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 245 (4 could not start), stop calls: 60
+  stream BATTLE_AMBIENCE                          x1
+  stream CRISPYA_UNDERFIRE                        x3
+  stream RAMIREZA_RELOAD                          x1  (1 failed)
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x1
+  stream SPEC41A_COVER                            x1
+  stream SPEC41A_GRENADETHROW                     x3  (1 failed)
+  stream SPEC41A_HIT                              x2
+  stream SPEC41A_KILL                             x4  (2 failed)
+  stream SPEC41A_UNDERFIRE                        x1
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x5
+  voice  Mutant1_Vox_Death01                      x1
+  voice  Mutant1_Vox_Evade                        x8
+  voice  Mutant1_Vox_ReactRage                    x5
+  voice  Mutant1_Vox_ReactSight                   x1
+  voice  Mutant1_Vox_ReactSound                   x3
+  voice  Mutant1_Vox_Run                          x176
+  voice  Mutant1_Vox_Walk                         x26
+voices in use: max 48 (top SMP_FIRE_OS_NPC x9), last 21
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (1295 lines)
+ PASS        asserts        the game hit no assertion
+ PASS        game_setting   0 -> 0 (Easy); 1 -> 1 (Medium); 2 -> 2 (Hard)
+ INFO        values_easy    GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0  (info)
+ INFO        values_medium  GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0  (info)
+ INFO        values_hard    GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0  (info)
+ PASS        game_damage    Easy lost 0.80 (scalar -20.0%), Medium lost 1.00 (scalar +0.0%), Hard lost 1.20 (scalar +20.0%)
+ NO-EVIDENCE coop_scaling   not every co-op difficulty hit an enemy: Easy -% (0 hits), Normal 150% (3 hits), Hard -% (0 hits)
+RESULT: FAIL (0 failed: -; 1 without evidence: coop_scaling)
+RESULT: FAIL
