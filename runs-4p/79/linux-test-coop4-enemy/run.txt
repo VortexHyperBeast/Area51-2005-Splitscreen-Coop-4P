@@ -1,0 +1,36 @@
+mode=coop4-enemy expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop4-enemy/script.txt for 4 players
+running under gdb
+game started, pid 3450
+game ended: exit code 1 after 232s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6521 lines, a51_qa_bot.log: 3112 lines
+screenshots taken: 32
+coopqa shots: 32 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 358 (2 could not start), stop calls: 45
+  stream BATTLE_AMBIENCE                          x1
+  stream CRISPYA_KILL                             x3
+  stream CRISPYA_UNDERFIRE                        x3
+  stream RAMIREZA_KILL                            x1
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x1
+  stream SPEC41A_GRENADETHROW                     x2
+  stream SPEC41A_HIT                              x3  (2 failed)
+  stream SPEC41A_HITMELEE                         x1
+  stream SPEC41A_KILL                             x3
+  stream SPEC41A_UNDERFIRE                        x1
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x7
+  voice  Mutant1_Vox_Death01                      x2
+  voice  Mutant1_Vox_Death03                      x1
+  voice  Mutant1_Vox_Evade                        x11
+  voice  Mutant1_Vox_MeleeAttack01                x5
+  voice  Mutant1_Vox_ReactRage                    x3
+  voice  Mutant1_Vox_ReactSight                   x3
+  voice  Mutant1_Vox_ReactSound                   x2
+  voice  Mutant1_Vox_Run                          x272
+  voice  Mutant1_Vox_Walk                         x30
+voices in use: max 34 (top SMP_FIRE_OS_NPC x6), last 24
+RESULT: PASS
