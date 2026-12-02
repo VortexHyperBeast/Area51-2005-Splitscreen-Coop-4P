@@ -1,0 +1,57 @@
+mode=coop expect=coop window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/coop/script.txt: 33 phases, 109 s of game time
+running under gdb
+game started, pid 3628
+game ended: exit code 0 after 5s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 74 lines, a51_qa_bot.log: 11 lines
+screenshots taken: 0
+coopqa shots: 1 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: no cinema sound and no voice lines in the log
+coopqa score: expect=coop log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (11 lines, 0 not understood)
+ FAIL        startup               the game never started a campaign level (last states: SM_PRESS_START_SCREEN, SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU)
+ FAIL        asserts               1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/StateMgr/StateMgr.hpp:414 expr=[playerID < SM_PROFILE_COUNT] msg=[]
+ INFO        cinema                no cinematic during the script  (info)
+ INFO        enemy_targets         no enemy picked a target while the log was written  (info)
+ INFO        perf                  no frame-rate lines in the log  (info)
+ FAIL        two_players           players seen: []
+ FAIL        separate_pads         second player missing
+ PASS        no_fall               no player sank below its start
+ PASS        alive                 every sample has hp > 0
+ FAIL        bot_drove             only 0 of 36 scheduled control changes appear in the log
+ FAIL        completed             no 'script finished' line (crash or hang?)
+ NO-EVIDENCE walk0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE walk1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE walkboth              the driven player never did it. no samples in any window
+ NO-EVIDENCE look0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE look1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE jump0                 the driven player never did it. no samples in any window  (info)
+ NO-EVIDENCE jump1                 the driven player never did it. no samples in any window  (info)
+ NO-EVIDENCE fire0                 the driven player never did it. no samples in any window
+ NO-EVIDENCE fire1                 the driven player never did it. no samples in any window
+ NO-EVIDENCE reload0               the driven player never did it. no samples in any window
+ NO-EVIDENCE reload1               the driven player never did it. no samples in any window
+ NO-EVIDENCE pad_mapping           pads with evidence: []
+ NO-EVIDENCE split_view            view lines: view0=0 view1=0
+ NO-EVIDENCE split_pixels          no screenshot could be read
+ NO-EVIDENCE pause_view            the pause command never ran
+ NO-EVIDENCE warp_view             the blue gun was never fired  (info)
+ NO-EVIDENCE warp_feet             the warp at the feet was never drawn  (info)
+ NO-EVIDENCE enemy_health          no player hit an enemy: 0 hits on enemies scaled; no dmgtest  (info)
+ INFO        loadout               the start inventory was not logged  (info)
+ NO-EVIDENCE partner_body          no body lines in the log (older build?)
+ INFO        shared_cinema         no scripted scene ran while the log was written
+ NO-EVIDENCE shared_items          no shared-item probe in the log
+ NO-EVIDENCE scanner               the scanner command never ran
+ NO-EVIDENCE own_profiles          no profile lines for both players
+ NO-EVIDENCE live_swap             no swap test lines
+ NO-EVIDENCE carry_over            no carry-over lines
+ NO-EVIDENCE mutation_independent  the two mutation snapshots were not logged
+ NO-EVIDENCE downed_revive         the down command never ran
+ NO-EVIDENCE downed_no_attack      the two snapshots of the downed player were not logged
+ NO-EVIDENCE death_restart         the kill command never ran
+ NO-EVIDENCE join_button           no samples around the Back press
+RESULT: FAIL (6 failed: startup,two_players,separate_pads,bot_drove,completed,asserts; 24 without evidence: walk0,walk1,walkboth,look0,look1,fire0,fire1,reload0,reload1,pad_mapping,split_view,split_pixels,partner_body,shared_items,scanner,own_profiles,live_swap,carry_over,join_button,pause_view,mutation_independent,downed_revive,downed_no_attack,death_restart)
+campaign menu: no selftest line (the co-op campaign menu never opened)
+RESULT: FAIL

@@ -1,0 +1,250 @@
+{
+ "expect": "coop",
+ "ok": false,
+ "failed": [
+  "startup",
+  "two_players",
+  "separate_pads",
+  "bot_drove",
+  "completed",
+  "asserts"
+ ],
+ "no_evidence": [
+  "walk0",
+  "walk1",
+  "walkboth",
+  "look0",
+  "look1",
+  "fire0",
+  "fire1",
+  "reload0",
+  "reload1",
+  "pad_mapping",
+  "split_view",
+  "split_pixels",
+  "partner_body",
+  "shared_items",
+  "scanner",
+  "own_profiles",
+  "live_swap",
+  "carry_over",
+  "join_button",
+  "pause_view",
+  "mutation_independent",
+  "downed_revive",
+  "downed_no_attack",
+  "death_restart"
+ ],
+ "results": [
+  {
+   "name": "startup",
+   "status": "FAIL",
+   "detail": "the game never started a campaign level (last states: SM_PRESS_START_SCREEN, SM_MAIN_MENU, SM_PROFILE_SELECT, SM_CAMPAIGN_MENU)"
+  },
+  {
+   "name": "asserts",
+   "status": "FAIL",
+   "detail": "1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/StateMgr/StateMgr.hpp:414 expr=[playerID < SM_PROFILE_COUNT] msg=[]"
+  },
+  {
+   "name": "cinema",
+   "status": "INFO",
+   "detail": "no cinematic during the script"
+  },
+  {
+   "name": "enemy_targets",
+   "status": "INFO",
+   "detail": "no enemy picked a target while the log was written"
+  },
+  {
+   "name": "perf",
+   "status": "INFO",
+   "detail": "no frame-rate lines in the log"
+  },
+  {
+   "name": "two_players",
+   "status": "FAIL",
+   "detail": "players seen: []"
+  },
+  {
+   "name": "separate_pads",
+   "status": "FAIL",
+   "detail": "second player missing"
+  },
+  {
+   "name": "no_fall",
+   "status": "PASS",
+   "detail": "no player sank below its start"
+  },
+  {
+   "name": "alive",
+   "status": "PASS",
+   "detail": "every sample has hp > 0"
+  },
+  {
+   "name": "bot_drove",
+   "status": "FAIL",
+   "detail": "only 0 of 36 scheduled control changes appear in the log"
+  },
+  {
+   "name": "completed",
+   "status": "FAIL",
+   "detail": "no 'script finished' line (crash or hang?)"
+  },
+  {
+   "name": "walk0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walk1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "walkboth",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "look1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "jump0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "jump1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "fire0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "fire1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "reload0",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "reload1",
+   "status": "NO-EVIDENCE",
+   "detail": "the driven player never did it. no samples in any window"
+  },
+  {
+   "name": "pad_mapping",
+   "status": "NO-EVIDENCE",
+   "detail": "pads with evidence: []"
+  },
+  {
+   "name": "split_view",
+   "status": "NO-EVIDENCE",
+   "detail": "view lines: view0=0 view1=0"
+  },
+  {
+   "name": "split_pixels",
+   "status": "NO-EVIDENCE",
+   "detail": "no screenshot could be read"
+  },
+  {
+   "name": "pause_view",
+   "status": "NO-EVIDENCE",
+   "detail": "the pause command never ran"
+  },
+  {
+   "name": "warp_view",
+   "status": "NO-EVIDENCE",
+   "detail": "the blue gun was never fired"
+  },
+  {
+   "name": "warp_feet",
+   "status": "NO-EVIDENCE",
+   "detail": "the warp at the feet was never drawn"
+  },
+  {
+   "name": "enemy_health",
+   "status": "NO-EVIDENCE",
+   "detail": "no player hit an enemy: 0 hits on enemies scaled; no dmgtest"
+  },
+  {
+   "name": "loadout",
+   "status": "INFO",
+   "detail": "the start inventory was not logged"
+  },
+  {
+   "name": "partner_body",
+   "status": "NO-EVIDENCE",
+   "detail": "no body lines in the log (older build?)"
+  },
+  {
+   "name": "shared_cinema",
+   "status": "INFO",
+   "detail": "no scripted scene ran while the log was written"
+  },
+  {
+   "name": "shared_items",
+   "status": "NO-EVIDENCE",
+   "detail": "no shared-item probe in the log"
+  },
+  {
+   "name": "scanner",
+   "status": "NO-EVIDENCE",
+   "detail": "the scanner command never ran"
+  },
+  {
+   "name": "own_profiles",
+   "status": "NO-EVIDENCE",
+   "detail": "no profile lines for both players"
+  },
+  {
+   "name": "live_swap",
+   "status": "NO-EVIDENCE",
+   "detail": "no swap test lines"
+  },
+  {
+   "name": "carry_over",
+   "status": "NO-EVIDENCE",
+   "detail": "no carry-over lines"
+  },
+  {
+   "name": "mutation_independent",
+   "status": "NO-EVIDENCE",
+   "detail": "the two mutation snapshots were not logged"
+  },
+  {
+   "name": "downed_revive",
+   "status": "NO-EVIDENCE",
+   "detail": "the down command never ran"
+  },
+  {
+   "name": "downed_no_attack",
+   "status": "NO-EVIDENCE",
+   "detail": "the two snapshots of the downed player were not logged"
+  },
+  {
+   "name": "death_restart",
+   "status": "NO-EVIDENCE",
+   "detail": "the kill command never ran"
+  },
+  {
+   "name": "join_button",
+   "status": "NO-EVIDENCE",
+   "detail": "no samples around the Back press"
+  }
+ ]
+}
