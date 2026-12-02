@@ -1,0 +1,22 @@
+mode=drop2 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/drop2/script.txt for 2 players
+running under gdb
+game started, pid 3715
+game ended: exit code 0 after 1043s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6122 lines, a51_qa_bot.log: 9242 lines
+screenshots taken: 190
+coopqa shots: 190 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 28 (0 could not start), stop calls: 1671
+  stream AMB_STRM_BATTLE_FAR                      x1
+  voice  Mutant1_Vox_Run                          x24
+  voice  Mutant1_Vox_Walk                         x3
+voices in use: max 13 (top MUTANT1_FOOTFALL_TOE_CONCRETE x3), last 6
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (9242 lines)
+ PASS        asserts   the game hit no assertion
+ PASS        drop_in   joins (player, count, slot): [('3', '3', '2'), ('4', '4', '3'), ('2', '4', '1')], wanted [('3', '3', '2'), ('4', '4', '3'), ('2', '4', '1')]
+ PASS        drop_out  leaves (player, count): [('2', '3')], wanted [('2', '3')]
+ PASS        counts    7 checks, 0 mismatched (co-op, network, server, config counts and each player's number)
+RESULT: PASS
+RESULT: PASS
