@@ -225,7 +225,11 @@ xbool dlg_profile_options::Create( s32                        UserID,
     m_pDifficultySelect->AddItem  ( g_StringTableMgr( "ui", "IDS_DIFFICULTY_MEDIUM" ), DIFFICULTY_MEDIUM );
     // check if hard is available
     player_profile& Profile = g_StateMgr.GetPendingProfile();
+#ifdef A51_LOCAL_COOP
+    if( TRUE )      // owner 2026-12-02: Hard without finishing the game first
+#else
     if( Profile.GetHardUnlocked() )
+#endif
     {
         m_pDifficultySelect->AddItem  ( g_StringTableMgr( "ui", "IDS_DIFFICULTY_HARD"   ), DIFFICULTY_HARD   );
     }

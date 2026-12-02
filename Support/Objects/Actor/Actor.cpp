@@ -67,6 +67,9 @@ static const f32 DISPLACE_PARTICLE_EXTENT = 20.0f;
 
 extern s32 g_Difficulty;
 extern const char* DifficultyText[];
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 extern xbool   g_bBloodEnabled;
 extern xbool   g_RenderBoneBBoxes;
@@ -4701,6 +4704,15 @@ f32 actor::ModifyDamageByDifficulty( f32 Damage )
             // Scale damage based on difficulty level
             // the scalar could be +/- and is a whole percentage i.e. -20
             f32 NewDamage = Damage + ( Damage * (DamageScalar/100.0f) );  
+#ifdef A51_LOCAL_COOP_QA
+            static s32 s_nDiffLogged = 0;
+            if( s_nDiffLogged < 200 )
+            {
+                s_nDiffLogged++;
+                qa_bot_Log( "player damage: %s difficulty=%s scalar=%+.1f%% raw=%.2f taken=%.2f",
+                            GetLogicalName(), DifficultyText[g_Difficulty], DamageScalar, Damage, NewDamage );
+            }
+#endif
 
             return NewDamage;
         }

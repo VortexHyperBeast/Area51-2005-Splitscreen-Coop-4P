@@ -135,6 +135,88 @@ def make_drop_script(n):
     return "\n".join(lines) + "\n"
 
 
+def make_diff_script(n):
+    """--diff: difficulties (owner 2026-12-02).  The game's Campaign Difficulty Easy/Medium/Hard
+    (set like the pause menu's Profile Options) and the damage player 1 takes from an enemy's hit
+    on each; then our Splitscreen Co-op difficulty Easy/Normal/Hard and the damage enemies take
+    from player 1 on each.  Ends on Medium and Normal."""
+    lines = ["# coopqa_n script players=%d diff=1 settle=%d" % (n, SETTLE_MS)]
+    lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
+    cmds, t = [], 4000
+    for d in range(3):
+        cmds.append((t, "gamediff%d" % d))
+        cmds += [(t + 400 * (k + 1), "hurttest") for k in range(3)]
+        t += 2000
+    for l in range(3):
+        cmds.append((t, "coopdiff%d" % l))
+        cmds.append((t + 500, "dmgtest"))
+        t += 2000
+    cmds += [(t, "gamediff1"), (t + 200, "coopdiff1")]
+    for ms, c in sorted(cmds):
+        lines.append("cmd %d %s" % (ms, c))
+    lines.append("quit %d" % (t + 6000))
+    return "\n".join(lines) + "\n"
+
+
+def score_diff(log, n):
+    res = [Q.check_asserts(log, required=True)]
+    req = ["asserts", "game_setting", "game_damage", "coop_scaling"]
+    raw = getattr(log, "raw", []) or []
+    names = ["Easy", "Medium", "Hard"]
+    # the game's difficulty is set (Hard too) ...
+    sets = []
+    for ln in raw:
+        m = re.search(r"gamediff: set (\d) now g_Difficulty=(\d) \((\w+)\) profile=(\d) \| (.*)", ln)
+        if m:
+            sets.append(m.groups())
+    ok_set = [s[0] for s in sets[:3]] == ["0", "1", "2"] and all(s[0] == s[1] == s[3] for s in sets)
+    res.append(R("game_setting", PASS if ok_set else FAIL, "; ".join("%s -> %s (%s)" % (s[0], s[1], s[2]) for s in sets[:3]) or "no gamediff lines"))
+    for s in sets[:3]:
+        res.append(R("values_" + names[int(s[0])].lower(), INFO, s[4]))
+    # ... and changes the damage player 1 takes from the same enemy hit
+    cur, last_pd, per = None, None, {0: [], 1: [], 2: []}
+    for ln in raw:
+        m = re.search(r"gamediff: set (\d)", ln)
+        if m:
+            cur = int(m.group(1)); continue
+        m = re.search(r"player damage: \S+ difficulty=(\w+) scalar=([-+\d.]+)% raw=([\d.]+) taken=([\d.]+)", ln)
+        if m:
+            last_pd = m.groups(); continue
+        m = re.search(r"hurttest: .* lost ([-\d.]+)", ln)
+        if m and cur is not None and cur in per:
+            per[cur].append((float(m.group(1)), last_pd))
+            last_pd = None
+    lost = {d: (sum(x[0] for x in v) / len(v) if v else None) for d, v in per.items()}
+    detail = ", ".join("%s lost %s (scalar %s)" % (names[d], "%.2f" % lost[d] if lost[d] is not None else "-",
+                                                    per[d][0][1][1] + "%" if per[d] and per[d][0][1] else "?") for d in range(3))
+    if any(lost[d] is None for d in range(3)):
+        res.append(R("game_damage", NOEV, "no hurttest on every difficulty: " + detail))
+    elif lost[0] <= lost[1] <= lost[2] and lost[0] < lost[2]:
+        res.append(R("game_damage", PASS, detail))
+    else:
+        res.append(R("game_damage", FAIL, "damage taken does not grow Easy -> Hard: " + detail))
+    # our co-op difficulty: enemies take 100/pct of the players' damage
+    want = {"Easy": 100.0, "Normal": 150.0, "Hard": 200.0}
+    extra = 25.0 * max(0, n - 2)
+    cur, seen, bad = None, {}, []
+    for ln in raw:
+        m = re.search(r"coopdiff: (\w+) ", ln)
+        if m:
+            cur = m.group(1); continue
+        m = re.search(r"enemy damage: .* raw=([\d.]+) taken=([\d.]+) .* pct=(\d+)", ln)
+        if m and cur in want:
+            r_, t_, p_ = float(m.group(1)), float(m.group(2)), float(m.group(3))
+            seen.setdefault(cur, []).append(p_)
+            if abs(p_ - (want[cur] + extra)) > 0.5 or abs(t_ - r_ * 100.0 / p_) > 0.02:
+                bad.append("%s raw=%.2f taken=%.2f pct=%.0f" % (cur, r_, t_, p_))
+    detail = ", ".join("%s %s%% (%d hits)" % (k, "%.0f" % seen[k][0] if seen.get(k) else "-", len(seen.get(k, []))) for k in want)
+    if len(seen) < 3:
+        res.append(R("coop_scaling", NOEV, "not every co-op difficulty hit an enemy: " + detail))
+    else:
+        res.append(R("coop_scaling", FAIL if bad else PASS, ("wrong: " + "; ".join(bad[:3])) if bad else detail))
+    return res, req
+
+
 def score_drop(log, n):
     res = [Q.check_asserts(log, required=True)]
     req = ["asserts"]
@@ -734,6 +816,7 @@ def main(argv=None):
     g.add_argument("--trace", action="store_true")
     g.add_argument("--reload", action="store_true")
     g.add_argument("--drop", action="store_true")
+    g.add_argument("--diff", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[2, 3, 4])
@@ -743,11 +826,13 @@ def main(argv=None):
     s.add_argument("--trace", action="store_true")
     s.add_argument("--reload", action="store_true")
     s.add_argument("--drop", action="store_true")
+    s.add_argument("--diff", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         with open(a.out, "w") as f:
-            f.write(make_drop_script(a.players) if a.drop else
+            f.write(make_diff_script(a.players) if a.diff else
+                    make_drop_script(a.players) if a.drop else
                     make_reload_script(a.players) if a.reload else
                     make_trace_script(a.players) if a.trace else
                     make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
@@ -762,7 +847,8 @@ def main(argv=None):
             print("cannot read %s: %s\nRESULT: FAIL (no log)" % (a.log, e))
             return 1
         log = Q.parse_log(text)
-        res, req = (score_drop(log, a.players) if a.drop else
+        res, req = (score_diff(log, a.players) if a.diff else
+                    score_drop(log, a.players) if a.drop else
                     score_reload(log, a.players) if a.reload else
                     score_trace(log, a.players) if a.trace else
                     score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm))

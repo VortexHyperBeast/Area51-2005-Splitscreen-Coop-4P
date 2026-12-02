@@ -243,6 +243,7 @@ extern guid g_HoldStartMovers[4];
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "Configuration/GameConfig.hpp"
 #include "Objects/Turret.hpp"
+#include "TweakMgr/TweakMgr.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/Actions/action_man_turret.hpp"
 
@@ -1035,6 +1036,72 @@ void logic_campaign::QaCommand( const char* pName )
         g_RenderWarpKeepInside = ( x_strcmp( pName, "warpraw" ) == 0 );
         g_QaWarpUntilWall = qa_bot_WallMs() + 6000;
         qa_bot_Log( "warp feet: on raw=%d", (int)g_RenderWarpKeepInside );
+        return;
+    }
+
+    // Difficulty test (owner 2026-12-02): "gamediff0/1/2" sets the game's Campaign Difficulty
+    // (Easy/Medium/Hard) the way the pause menu's Profile Options does and logs its values;
+    // "hurttest" has the nearest enemy hit player 1 with a small generic pain (health restored);
+    // "coopdiff0/1/2" sets our Splitscreen Co-op difficulty (Easy/Normal/Hard) like its menu.
+    if( (x_strncmp( pName, "gamediff", 8 ) == 0) && (pName[8] >= '0') && (pName[8] <= '2') )
+    {
+        extern s32 g_Difficulty;
+        extern const char* DifficultyText[];
+        const s32 d = pName[8] - '0';
+        const s32 Idx = g_StateMgr.GetProfileListIndex( 0 );
+        g_StateMgr.InitPendingProfile( Idx );
+        g_StateMgr.GetPendingProfile().SetDifficultyLevel( (u8)d );
+        g_StateMgr.ActivatePendingProfile();
+        const char* T = DifficultyText[g_Difficulty];
+        f32 v[7];
+        const char* const Names[7] = { "GENERIC_Damage", "AmmoAmount", "Weapon_Drop", "Ammo_Drop", "Grenade_Drop", "Inventory_Drop", "PLAYER_Damage" };
+        for( s32 i = 0; i < 7; i++ )
+        {
+            tweak_handle H( xfs( "%s_%s", Names[i], T ) );
+            v[i] = H.Exists() ? H.GetF32() : -999.0f;
+        }
+        qa_bot_Log( "gamediff: set %d now g_Difficulty=%d (%s) profile=%d | GENERIC_Damage=%.1f AmmoAmount=%.1f Weapon_Drop=%.1f Ammo_Drop=%.1f Grenade_Drop=%.1f Inventory_Drop=%.1f PLAYER_Damage=%.1f",
+                    (int)d, (int)g_Difficulty, T, (int)g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel(),
+                    v[0], v[1], v[2], v[3], v[4], v[5], v[6] );
+        return;
+    }
+    if( x_strcmp( pName, "hurttest" ) == 0 )
+    {
+        player* p0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        character* pBest = NULL;
+        f32 Best = F32_MAX;
+        for( s32 t = 0; p0 && ( t < object::TYPE_END_OF_LIST ); t++ )
+        {
+            for( slot_id Slot = g_ObjMgr.GetFirst( (object::type)t ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+            {
+                object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+                if( !pObj || !pObj->IsKindOf( character::GetRTTI() ) ) continue;
+                character& C = character::GetSafeType( *pObj );
+                if( C.GetHealth() <= 0.0f ) continue;
+                if( !C.IsEnemyFaction( C.GetFactionForGuid( p0->GetGuid() ) ) ) continue;
+                const f32 D = ( pObj->GetPosition() - p0->GetPosition() ).LengthSquared();
+                if( D < Best ) { Best = D; pBest = &C; }
+            }
+        }
+        if( !p0 || !pBest ) { qa_bot_Log( "hurttest: no living enemy in this level" ); return; }
+        const f32 Before = p0->GetHealth();
+        pain Pain;
+        Pain.Setup( "GENERIC_1", pBest->GetGuid(), p0->GetPosition() );
+        Pain.SetDirectHitGuid( p0->GetGuid() );
+        Pain.ApplyToObject( p0 );
+        const f32 After = p0->GetHealth();
+        p0->ResetHealth( Before );
+        qa_bot_Log( "hurttest: %s hit player 1: health %.2f -> %.2f (lost %.2f), restored", pBest->GetTypeDesc().GetTypeName(), Before, After, Before - After );
+        return;
+    }
+    if( (x_strncmp( pName, "coopdiff", 8 ) == 0) && (pName[8] >= '0') && (pName[8] <= '2') )
+    {
+        const s32 l = pName[8] - '0';
+        LocalCoop_SetConfigValue( "enemy_health_percent", LocalCoop_DifficultyPercent( l ) );
+        LocalCoop_ReloadRules();
+        qa_bot_Log( "coopdiff: %s enemy_health_percent=%.0f for %d players -> %.0f",
+                    LocalCoop_DifficultyName( l ), LocalCoop_ReviveRules().EnemyHealthPct, (int)LocalCoop_PlayerCount(),
+                    LocalCoop_EnemyHealthPctForPlayers( LocalCoop_PlayerCount() ) );
         return;
     }
 

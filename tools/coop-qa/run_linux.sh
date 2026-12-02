@@ -51,6 +51,7 @@ case "$MODE" in
   reload2|reload4) EXPECT=coopn; NPLAYERS=${MODE#reload}; RELOAD=1 ;;   # reloads: 1st-person arms and gun in sync
   trace3|trace4) EXPECT=coopn; NPLAYERS=${MODE#trace}; TRACE=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1050}" ;;   # a level's script traced (The Last Stand by default)
   drop2) EXPECT=coopn; NPLAYERS=2; DROP=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1050}" ;;   # drop-in / drop-out from 2 players (The Last Stand)
+  diff2)  EXPECT=coopn; NPLAYERS=2; DIFF=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # difficulties: the game's Easy/Medium/Hard and ours (owner 2026-12-02)
   coop4-enemy) EXPECT=coopn; NPLAYERS=4; ENEMY=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # 4 players on a level with enemies (enemy health scaled for 4)
   swap)   EXPECT=coop-swapped ;;   # co-op with the CO-OP-SETTINGS options: controllers swapped, other skins
   single) EXPECT=single ;;
@@ -60,7 +61,7 @@ case "$MODE" in
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -102,7 +103,7 @@ printf 'AutoCampaign=1\n' > "$INSTALL/Config.ini"
 say "install ready ($(find "$INSTALL/SHADERS" -name '*.ecs' | wc -l) shader packages)"
 
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} | tee -a "$OUT/run.txt"
+  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} | tee -a "$OUT/run.txt"
 elif [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --chain | tee -a "$OUT/run.txt"
 elif [ "$MODE" = sweep ]; then
@@ -265,7 +266,7 @@ if [ "$EXPECT" = probe ]; then
   exit 0
 fi
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 else
   python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect "$EXPECT" --shots "$OUT/shots.txt" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 fi
