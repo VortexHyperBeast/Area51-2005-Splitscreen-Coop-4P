@@ -847,8 +847,7 @@ void dlg_campaign_menu::CoopDifficultyLabel( void )
     if( !m_pCoopDifficulty )
         return;
     static const char* const s_Names[3] = { "Easy", "Medium", "Hard" };
-    const s32 Idx   = MAX( 0, g_StateMgr.GetProfileListIndex( 0 ) );
-    const s32 Level = MIN( 2, (s32)g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel() );
+    const s32 Level = MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
     m_pCoopDifficulty->SetLabel( xwstring( (const char*)xfs( "Campaign Difficulty: %s", s_Names[Level] ) ) );
 }
 
@@ -857,15 +856,18 @@ void dlg_campaign_menu::CoopDifficultyLabel( void )
 //  saved at once.
 void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
 {
-    const s32 Idx = g_StateMgr.GetProfileListIndex( 0 );
-    if( (Idx < 0) || (Idx >= SM_PROFILE_COUNT) )
-        return;
-    g_StateMgr.InitPendingProfile( Idx );
+    // the campaign menu shows the pending profile (player 1's, chosen before this menu)
     player_profile& Profile = g_StateMgr.GetPendingProfile();
     const s32 Level = ( (s32)Profile.GetDifficultyLevel() + Direction + 3 ) % 3;
     if( Profile.GetCheckpoint( 0 ).MapID != -1 )
         Profile.SetDifficultyChanged( TRUE );
     Profile.SetDifficultyLevel( (u8)Level );
+    const s32 Idx = g_StateMgr.GetPendingProfileIndex();
+    if( (Idx < 0) || (Idx >= SM_PROFILE_COUNT) )
+    {
+        CoopDifficultyLabel();                  // no profile slot yet: kept in the pending profile
+        return;
+    }
     g_StateMgr.ActivatePendingProfile();
     if( !g_StateMgr.GetProfileNotSaved( Idx ) )
     {
@@ -1101,25 +1103,27 @@ void dlg_campaign_menu::CoopSelfTest( void )
     CM_CHECK( CM_USABLE( m_pCoopDifficulty ), "main page: Campaign Difficulty usable" );
     CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Edit Profiles / Campaign" ) == 0, "Edit Profile is named Edit Profiles / Campaign" );
     {
-        const s32 Idx = g_StateMgr.GetProfileListIndex( 0 );
-        player_profile& P1 = g_StateMgr.GetActiveProfile( Idx );
-        const s32   Before   = P1.GetDifficultyLevel();
-        const xbool bChanged = P1.GetDifficultyChanged();
+        const s32   Idx      = g_StateMgr.GetPendingProfileIndex();
+        const xbool bSlot    = (Idx >= 0) && (Idx < SM_PROFILE_COUNT);
+        const s32   Before   = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
+        const xbool bChanged = g_StateMgr.GetPendingProfile().GetDifficultyChanged();
         extern s32 g_Difficulty;
         s32 Seen[3];
         for( s32 k = 0; k < 3; k++ )
         {
             CoopAccept( m_pCoopDifficulty );
-            Seen[k] = g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel();
+            Seen[k] = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
         }
-        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (game %d) label \"%s\"", (int)Before,
-                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)g_Difficulty, (const char*)xstring( m_pCoopDifficulty->GetLabel() ) );
-        CM_CHECK( (Seen[0] == (Before + 1) % 3) && (Seen[1] == (Before + 2) % 3) && (Seen[2] == Before) && (g_Difficulty == Before),
+        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)Before,
+                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Idx, (int)g_Difficulty, (const char*)xstring( m_pCoopDifficulty->GetLabel() ) );
+        CM_CHECK( (Seen[0] == (Before + 1) % 3) && (Seen[1] == (Before + 2) % 3) && (Seen[2] == Before) && (!bSlot || (g_Difficulty == Before)),
                   "Campaign Difficulty cycles Easy, Medium and Hard and back (and the game follows)" );
         CoopChangeDifficulty( -1 );
-        CM_CHECK( g_StateMgr.GetActiveProfile( Idx ).GetDifficultyLevel() == (Before + 2) % 3, "Campaign Difficulty: left goes back one" );
+        CM_CHECK( g_StateMgr.GetPendingProfile().GetDifficultyLevel() == (Before + 2) % 3, "Campaign Difficulty: left goes back one" );
         CoopChangeDifficulty( 1 );
-        g_StateMgr.GetActiveProfile( Idx ).SetDifficultyChanged( bChanged );     // as it was
+        g_StateMgr.GetPendingProfile().SetDifficultyChanged( bChanged );     // as it was
+        if( bSlot )
+            g_StateMgr.GetActiveProfile( Idx ).SetDifficultyChanged( bChanged );
     }
 
     // the B button goes back one page at a time
