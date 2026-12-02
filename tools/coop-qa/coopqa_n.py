@@ -143,14 +143,14 @@ def make_diff_script(n):
     lines = ["# coopqa_n script players=%d diff=1 settle=%d" % (n, SETTLE_MS)]
     lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))   # switches the bot on
     cmds, t = [], 4000
+    for l in range(3):      # co-op first, while the level's enemies are still alive
+        cmds.append((t, "coopdiff%d" % l))
+        cmds += [(t + 500 + 700 * k, "dmgtest") for k in range(4)]   # retried: an enemy may ignore pain for a moment
+        t += 3500
     for d in range(3):
         cmds.append((t, "gamediff%d" % d))
         cmds += [(t + 400 * (k + 1), "hurttest") for k in range(3)]
         t += 2000
-    for l in range(3):
-        cmds.append((t, "coopdiff%d" % l))
-        cmds += [(t + 500 + 700 * k, "dmgtest") for k in range(4)]   # retried: an enemy may ignore pain for a moment
-        t += 3500
     cmds += [(t, "gamediff1"), (t + 200, "coopdiff1")]
     for ms, c in sorted(cmds):
         lines.append("cmd %d %s" % (ms, c))

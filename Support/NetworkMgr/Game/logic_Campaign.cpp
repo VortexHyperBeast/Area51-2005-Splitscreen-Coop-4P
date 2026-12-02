@@ -1129,6 +1129,7 @@ void logic_campaign::QaCommand( const char* pName )
         if( !pBest ) { qa_bot_Log( "dmgtest: no living enemy in this level" ); return; }
         extern guid g_QaDmgTarget;
         g_QaDmgTarget = pBest->GetGuid();
+        const f32 Start = pBest->GetHealth();
         for( s32 k = 0; k < 3; k++ )
         {
             const f32 Before = pBest->GetHealth();
@@ -1140,6 +1141,8 @@ void logic_campaign::QaCommand( const char* pName )
                         Before, pBest->GetHealth(), pBest->GetMaxHealth() );
         }
         g_QaDmgTarget = 0;
+        if( pBest->GetHealth() > 0.0f )
+            pBest->ResetHealth( Start );    // the test's hits don't use up the level's enemies
         return;
     }
 
