@@ -376,11 +376,9 @@ inline f32 LocalCoop_HealthPctFor( xbool bBoss, s32 nPlayers )
 //  Bosses (the Theta / mutant tank fights).  Character.cpp.
 xbool LocalCoop_IsBossGuid( guid Guid );
 
-//  A level's spawn (Object Spawner, or a trigger's Create Template with no script variable)
-//  just made Created from template TemplateIdx (g_TemplateStringMgr) at Pos: in Realistic
-//  Co-op, queue extra copies of it at the same spot, one after another.  The copies are not put
-//  in the spawn's group, variable or count, so the level's scripts see only the original ones.
-//  logic_Campaign.cpp.
+//  A level's spawn (Object Spawner, or a trigger's Create Template) just made Created from
+//  template TemplateIdx (g_TemplateStringMgr) at Pos: in Realistic Co-op its copies come out of
+//  that spot (enemies placed in the map use their place).  logic_Campaign.cpp.
 void LocalCoop_RealisticOnSpawn( guid Created, s32 TemplateIdx, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 );
 
 //  How many players Splitscreen Co-op starts with (a51_coop.cfg "players", 2 to 4; set by the

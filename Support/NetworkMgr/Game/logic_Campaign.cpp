@@ -171,48 +171,70 @@ static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaT
 #include "NetworkMgr/Game/GameMgr.hpp"
 
 //==============================================================================
-//  Realistic Co-op: extra enemies at the levels' own spawns (owner 2026-12-04).
+//  Realistic Co-op: extra enemies at the levels' own spawn spots (owner 2026-12-04).
 //
-//  When a level's spawn (Object Spawner, or a trigger's Create Template without a script
-//  variable) makes an enemy, LocalCoop_RealisticOnSpawn queues copies of the same blueprint at
-//  the same spot: realistic_extra_percent (100) per player beyond the first, so 2 players get 1
-//  extra, 4 players 3.  The copies come out one by one, 1.5 s apart and only once the spot is
-//  clear, so they never stand inside each other.  They are never added to the spawn's group,
-//  variable or alive/total count and never notify it on death: kill counts, doors that open on
-//  a group's deaths and the other scripted moments only see the level's own enemies, exactly as
-//  in single player.  Bosses, friendly characters, scripted characters and anything made during
-//  a cutscene get no copies.  At most realistic_max_extra_alive (8) copies per extra player are
-//  alive at once.  The queue is emptied on every level start and checkpoint reload.
+//  Every enemy of the level is remembered with the spot where it first appeared: its place in
+//  the map for the enemies placed there, or the marker or spawner for the ones the level makes
+//  later.  When it first comes within 35 m of a player (awake, not in a scripted action, no
+//  cutscene running), copies of it come out of that same spot, one by one, 1.5 s apart:
+//  realistic_extra_percent (100) per player beyond the first, so 2 players get 1 copy, 4 get 3.
+//  No spawn point is added: if the spot itself is taken, the copy stands up to 2 m beside it
+//  where nothing is in the way and there is floor.
+//
+//  The copies are not part of the level's scripts: they are never in a group, a script
+//  variable or a spawner's count, have no "activate on death" / "notify on death" link, no
+//  turret and no name.  Kill counts, doors that open on deaths and every other scripted moment
+//  see only the level's own enemies, as in single player.  Bosses, friendly characters and the
+//  copies themselves get no copies.  At most realistic_max_extra_alive (8) copies per extra
+//  player are alive at once.  Everything is forgotten on each level start and checkpoint reload.
 //==============================================================================
 
-struct realistic_extra
+struct realistic_seen
 {
-    s32     TemplateIdx;
-    vector3 Pos;
+    guid    Guid;
+    vector3 Spot;
     radian3 Rot;
     u16     Zone1;
     u16     Zone2;
-    f32     Wait;       // seconds until it may come out
-    f32     Age;        // seconds since it was queued
+    s32     TemplateIdx;    // blueprint when a spawn made it, else -1 (copied from the enemy itself)
+    xbool   bDone;          // copies queued (or never: a copy, a boss, a friend)
 };
 
+struct realistic_extra
+{
+    guid    Source;         // the enemy it copies
+    s32     TemplateIdx;
+    vector3 Spot;
+    radian3 Rot;
+    u16     Zone1;
+    u16     Zone2;
+    f32     Wait;           // seconds until it may come out
+    f32     Age;            // seconds since it was queued
+};
+
+static const s32        REALISTIC_SEEN_MAX  = 1024;
 static const s32        REALISTIC_QUEUE_MAX = 64;
 static const s32        REALISTIC_ALIVE_MAX = 64;
+static realistic_seen   s_RealisticSeen[REALISTIC_SEEN_MAX];
+static s32              s_nRealisticSeen    = 0;
 static realistic_extra  s_RealisticQueue[REALISTIC_QUEUE_MAX];
 static s32              s_nRealisticQueue   = 0;
 static guid             s_RealisticAlive[REALISTIC_ALIVE_MAX];
 static s32              s_nRealisticAlive   = 0;
-static f32              s_RealisticFraction = 0.0f;    // part of an extra carried to the next spawn
+static f32              s_RealisticFraction = 0.0f;    // part of a copy carried to the next enemy
+static f32              s_RealisticScan     = 0.0f;
 static s32              s_nRealisticMade    = 0;       // copies made this level (tests)
-static s32              s_nRealisticSpawns  = 0;       // level spawns seen this level (tests)
+static s32              s_nRealisticWoken   = 0;       // enemies that got copies this level (tests)
 
 static void RealisticReset( void )
 {
+    s_nRealisticSeen    = 0;
     s_nRealisticQueue   = 0;
     s_nRealisticAlive   = 0;
     s_RealisticFraction = 0.0f;
+    s_RealisticScan     = 0.0f;
     s_nRealisticMade    = 0;
-    s_nRealisticSpawns  = 0;
+    s_nRealisticWoken   = 0;
 }
 
 static xbool RealisticAnyCinema( void )
@@ -232,13 +254,36 @@ static xbool RealisticIsPlainEnemy( object* pObject )
     if( !pObject || !pObject->IsKindOf( character::GetRTTI() ) || pObject->IsKindOf( mutant_tank::GetRTTI() ) )
         return FALSE;
     character& Char = character::GetSafeType( *pObject );
-    if( !Char.IsAlive() )
+    if( !Char.IsAlive() || ( Char.GetHealth() <= 0.0f ) )
         return FALSE;
     slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
     object* pPlayer = (Slot != SLOT_NULL) ? g_ObjMgr.GetObjectBySlot( Slot ) : NULL;
     if( !pPlayer )
         return FALSE;
     return Char.IsEnemyFaction( Char.GetFactionForGuid( pPlayer->GetGuid() ) );
+}
+
+static realistic_seen* RealisticFind( guid Guid )
+{
+    for( s32 i = 0; i < s_nRealisticSeen; i++ )
+        if( s_RealisticSeen[i].Guid == Guid )
+            return &s_RealisticSeen[i];
+    return NULL;
+}
+
+static realistic_seen* RealisticRemember( object* pObject, const vector3& Spot, const radian3& Rot, u16 Zone1, u16 Zone2, s32 TemplateIdx, xbool bDone )
+{
+    if( s_nRealisticSeen >= REALISTIC_SEEN_MAX )
+        return NULL;
+    realistic_seen& S = s_RealisticSeen[s_nRealisticSeen++];
+    S.Guid        = pObject->GetGuid();
+    S.Spot        = Spot;
+    S.Rot         = Rot;
+    S.Zone1       = Zone1;
+    S.Zone2       = Zone2;
+    S.TemplateIdx = TemplateIdx;
+    S.bDone       = bDone;
+    return &S;
 }
 
 static s32 RealisticCountAlive( void )
@@ -260,50 +305,22 @@ static s32 RealisticAliveCap( void )
     return MIN( REALISTIC_ALIVE_MAX, (s32)( LocalCoop_ReviveRules().RealisticMaxExtras * (f32)Extra + 0.5f ) );
 }
 
+//  A spawn of the level (Object Spawner, trigger Create Template) made Created: remember the spot.
 void LocalCoop_RealisticOnSpawn( guid Created, s32 TemplateIdx, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 )
 {
-#ifdef A51_LOCAL_COOP_QA
-    {
-        static s32 s_nSeen = 0;
-        object* pSeen = g_ObjMgr.GetObjectByGuid( Created );
-        if( s_nSeen++ < 200 )
-            qa_bot_Log( "realistic: spawn %08X %s template=%d active=%d realistic=%d campaign=%d enemy=%d cinema=%d",
-                        (unsigned)Created.GetLow(), pSeen ? pSeen->GetTypeDesc().GetTypeName() : "none", (int)TemplateIdx,
-                        (int)LocalCoop_IsActive(), (int)LocalCoop_IsRealistic(), (int)( GameMgr.GetGameType() == GAME_CAMPAIGN ),
-                        (int)RealisticIsPlainEnemy( pSeen ), (int)RealisticAnyCinema() );
-    }
-#endif
-    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() || (TemplateIdx < 0) || (Created == NULL_GUID) )
+    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() || (Created == NULL_GUID) )
         return;
-    if( GameMgr.GetGameType() != GAME_CAMPAIGN )
+    object* pObject = g_ObjMgr.GetObjectByGuid( Created );
+    if( !pObject || RealisticFind( Created ) || !pObject->IsKindOf( character::GetRTTI() ) )
         return;
-    if( !RealisticIsPlainEnemy( g_ObjMgr.GetObjectByGuid( Created ) ) )
-        return;
-    if( RealisticAnyCinema() )
-        return;
-
-    s_nRealisticSpawns++;
-    s_RealisticFraction += LocalCoop_ReviveRules().RealisticExtraPct / 100.0f * (f32)( LocalCoop_PlayerCount() - 1 );
-    s32 nExtra = (s32)s_RealisticFraction;
-    s_RealisticFraction -= (f32)nExtra;
-    for( s32 k = 0; ( k < nExtra ) && ( s_nRealisticQueue < REALISTIC_QUEUE_MAX ); k++ )
-    {
-        realistic_extra& E = s_RealisticQueue[s_nRealisticQueue++];
-        E.TemplateIdx = TemplateIdx;
-        E.Pos         = Pos;
-        E.Rot         = Rot;
-        E.Zone1       = Zone1;
-        E.Zone2       = Zone2;
-        E.Wait        = 1.5f * (f32)( k + 1 );
-        E.Age         = 0.0f;
-    }
+    RealisticRemember( pObject, Pos, Rot, Zone1, Zone2, TemplateIdx, !RealisticIsPlainEnemy( pObject ) );
 }
 
 //  Is a living character standing on the spot?
 static xbool RealisticSpotTaken( const vector3& Pos )
 {
     xbool bTaken = FALSE;
-    g_ObjMgr.SelectBBox( object::ATTR_LIVING, bbox( Pos + vector3( 0.0f, 90.0f, 0.0f ), 70.0f ), object::TYPE_ALL_TYPES );
+    g_ObjMgr.SelectBBox( object::ATTR_LIVING, bbox( Pos + vector3( 0.0f, 90.0f, 0.0f ), 60.0f ), object::TYPE_ALL_TYPES );
     for( slot_id Slot = g_ObjMgr.StartLoop(); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNextResult( Slot ) )
     {
         object* pObject = g_ObjMgr.GetObjectBySlot( Slot );
@@ -314,17 +331,160 @@ static xbool RealisticSpotTaken( const vector3& Pos )
     return bTaken;
 }
 
+//  A free place at the spot, or right beside it (nothing in the way from the spot, floor under it).
+static xbool RealisticFreePlace( const vector3& Spot, vector3& Place )
+{
+    if( !RealisticSpotTaken( Spot ) )
+    {
+        Place = Spot;
+        return TRUE;
+    }
+    static const f32 s_Dist[2] = { 110.0f, 190.0f };
+    for( s32 d = 0; d < 2; d++ )
+    {
+        for( s32 k = 0; k < 8; k++ )
+        {
+            const radian  Yaw  = R_45 * (f32)k;
+            const vector3 Cand = Spot + vector3( x_sin( Yaw ) * s_Dist[d], 0.0f, x_cos( Yaw ) * s_Dist[d] );
+            // nothing between the spot and the place, at waist height
+            g_CollisionMgr.SphereSetup( 0, Spot + vector3( 0.0f, 90.0f, 0.0f ), Cand + vector3( 0.0f, 90.0f, 0.0f ), 40.0f );
+            g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_CHARACTER, object::ATTR_COLLISION_PERMEABLE );
+            if( g_CollisionMgr.m_nCollisions != 0 )
+                continue;
+            // floor under it, no more than 60 cm below the spot
+            g_CollisionMgr.RaySetup( 0, Cand + vector3( 0.0f, 60.0f, 0.0f ), Cand - vector3( 0.0f, 60.0f, 0.0f ) );
+            g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_CHARACTER, object::ATTR_COLLISION_PERMEABLE );
+            if( g_CollisionMgr.m_nCollisions == 0 )
+                continue;
+            const vector3 Floor = g_CollisionMgr.m_Collisions[0].Point;
+            if( RealisticSpotTaken( Floor ) )
+                continue;
+            Place = Floor;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+//  A copy of Source made from its own settings, without its links to the level's scripts.
+static guid RealisticCopyOf( object* pSource, const vector3& Place, const radian3& Rot, u16 Zone1, u16 Zone2 )
+{
+    if( !pSource || !pSource->IsKindOf( character::GetRTTI() ) || !pSource->GetTypeDesc().IsDynamic() )
+        return NULL_GUID;
+    character& Source = character::GetSafeType( *pSource );
+    xarray<prop_container> Props;
+    pSource->OnCopy( Props );
+    for( s32 i = 0; i < Props.GetCount(); i++ )
+    {
+        prop_container& P = Props[i];
+        const char* pName = P.GetName();
+        if(      x_stricmp( pName, "Base\\Position" ) == 0 )               P.InitVector3( pName, Place );
+        else if( x_stricmp( pName, "Base\\Rotation" ) == 0 )               P.InitRotation( pName, Rot );
+        else if( x_stricmp( pName, "Base\\Name" ) == 0 )                   P.InitString( pName, "" );
+        else if( x_stricmp( pName, "Character\\Health" ) == 0 )           P.InitFloat( pName, Source.GetMaxHealth() );
+        else if( x_stricmp( pName, "Character\\Activate On Death" ) == 0 ) P.InitGUID( pName, NULL_GUID );
+        else if( x_stricmp( pName, "Character\\Sticky Turret" ) == 0 )     P.InitGUID( pName, NULL_GUID );
+        else if( x_stricmp( pName, "Character\\Start Active" ) == 0 )      P.InitBool( pName, TRUE );     // its source is awake
+    }
+    const guid New = g_ObjMgr.CreateObject( pSource->GetTypeDesc() );
+    object* pNew = g_ObjMgr.GetObjectByGuid( New );
+    if( !pNew )
+        return NULL_GUID;
+    pNew->OnPaste( Props );
+    pNew->SetZone1( Zone1 );
+    pNew->SetZone2( Zone2 );
+    if( pNew->IsKindOf( character::GetRTTI() ) )
+        character::GetSafeType( *pNew ).SetNotifyOnDeathGuid( NULL_GUID );
+    if( pNew->IsKindOf( actor::GetRTTI() ) )
+        ((actor*)pNew)->InitZoneTracking();
+    return New;
+}
+
+//  Remember enemies not seen yet (their spot), and queue copies of those that came near a player.
+static void RealisticScan( void )
+{
+    const s32 nPlayers = LocalCoop_PlayerCount();
+    object*   pPlayers[LOCAL_COOP_MAX_PLAYERS];
+    s32       nFound = 0;
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); (Slot != SLOT_NULL) && (nFound < LOCAL_COOP_MAX_PLAYERS); Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        object* p = g_ObjMgr.GetObjectBySlot( Slot );
+        if( p ) pPlayers[nFound++] = p;
+    }
+    if( nFound == 0 )
+        return;
+    const xbool bCinema = RealisticAnyCinema();
+
+    for( s32 t = 0; t < object::TYPE_END_OF_LIST; t++ )
+    {
+        if( t == object::TYPE_PLAYER )
+            continue;
+        for( slot_id Slot = g_ObjMgr.GetFirst( (object::type)t ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pObj || !pObj->IsKindOf( character::GetRTTI() ) )
+                break;              // one type per list: not a character type
+            realistic_seen* pSeen = RealisticFind( pObj->GetGuid() );
+            if( !pSeen )
+            {
+                pSeen = RealisticRemember( pObj, pObj->GetPosition(), pObj->GetL2W().GetRotation(), pObj->GetZone1(), pObj->GetZone2(),
+                                           -1, !RealisticIsPlainEnemy( pObj ) );
+                if( !pSeen )
+                    continue;
+            }
+            if( pSeen->bDone || bCinema )
+                continue;
+            character& C = character::GetSafeType( *pObj );
+            if( !RealisticIsPlainEnemy( pObj ) )
+                continue;
+            const character_state::states State = C.GetActiveState();
+            if( ( State == character_state::STATE_HOLD ) || ( State == character_state::STATE_TRIGGER ) )
+                continue;           // asleep, or doing what a script asked
+            xbool bNear = FALSE;
+            for( s32 i = 0; i < nFound; i++ )
+                bNear |= ( pObj->GetPosition() - pPlayers[i]->GetPosition() ).LengthSquared() < x_sqr( 3500.0f );
+            if( !bNear )
+                continue;
+
+            pSeen->bDone = TRUE;
+            s_nRealisticWoken++;
+            s_RealisticFraction += LocalCoop_ReviveRules().RealisticExtraPct / 100.0f * (f32)( nPlayers - 1 );
+            const s32 nExtra = (s32)s_RealisticFraction;
+            s_RealisticFraction -= (f32)nExtra;
+            for( s32 k = 0; ( k < nExtra ) && ( s_nRealisticQueue < REALISTIC_QUEUE_MAX ); k++ )
+            {
+                realistic_extra& E = s_RealisticQueue[s_nRealisticQueue++];
+                E.Source      = pObj->GetGuid();
+                E.TemplateIdx = pSeen->TemplateIdx;
+                E.Spot        = pSeen->Spot;
+                E.Rot         = pSeen->Rot;
+                E.Zone1       = pSeen->Zone1;
+                E.Zone2       = pSeen->Zone2;
+                E.Wait        = 1.5f * (f32)( k + 1 );
+                E.Age         = 0.0f;
+            }
+        }
+    }
+}
+
 static void RealisticAdvance( f32 DeltaTime )
 {
-    if( s_nRealisticQueue == 0 )
-        return;
-    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() )
+    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() || ( GameMgr.GetGameType() != GAME_CAMPAIGN ) )
     {
         s_nRealisticQueue = 0;
         return;
     }
-    if( g_StateMgr.IsPaused() || RealisticAnyCinema() )
-        return;                         // waits; scenes are left alone
+    if( g_StateMgr.IsPaused() )
+        return;
+
+    s_RealisticScan -= DeltaTime;
+    if( s_RealisticScan <= 0.0f )
+    {
+        s_RealisticScan = 0.5f;
+        RealisticScan();
+    }
+    if( ( s_nRealisticQueue == 0 ) || RealisticAnyCinema() )
+        return;                         // copies wait while a scene runs
 
     s32 n = 0;
     xbool bMadeOne = FALSE;             // at most one per frame
@@ -334,28 +494,39 @@ static void RealisticAdvance( f32 DeltaTime )
         E.Wait -= DeltaTime;
         E.Age  += DeltaTime;
         xbool bDone = FALSE;
+        vector3 Place;
         if( E.Age > 45.0f )
-            bDone = TRUE;               // the spot stayed taken: dropped
+            bDone = TRUE;               // no room for 45 s: dropped
         else if( !bMadeOne && ( E.Wait <= 0.0f ) )
         {
+            object* pSource = g_ObjMgr.GetObjectByGuid( E.Source );
             if( RealisticCountAlive() >= RealisticAliveCap() )
-                bDone = TRUE;           // enough extras alive: dropped, not saved up
-            else if( RealisticSpotTaken( E.Pos ) )
+                bDone = TRUE;           // enough copies alive: dropped, not saved up
+            else if( ( E.TemplateIdx < 0 ) && !pSource )
+                bDone = TRUE;           // nothing left to copy from
+            else if( !RealisticFreePlace( E.Spot, Place ) )
                 E.Wait = 0.5f;
             else
             {
-                const guid New = g_TemplateMgr.CreateSingleTemplate( g_TemplateStringMgr.GetString( E.TemplateIdx ),
-                                                                      E.Pos, E.Rot, E.Zone1, E.Zone2 );
-                if( New != NULL_GUID )
+                guid New = NULL_GUID;
+                if( E.TemplateIdx >= 0 )
+                    New = g_TemplateMgr.CreateSingleTemplate( g_TemplateStringMgr.GetString( E.TemplateIdx ), Place, E.Rot, E.Zone1, E.Zone2 );
+                else
+                    New = RealisticCopyOf( pSource, Place, E.Rot, E.Zone1, E.Zone2 );
+                object* pNew = g_ObjMgr.GetObjectByGuid( New );
+                if( pNew )
                 {
+                    RealisticRemember( pNew, Place, E.Rot, E.Zone1, E.Zone2, -1, TRUE );   // a copy: never copied
                     if( s_nRealisticAlive < REALISTIC_ALIVE_MAX )
                         s_RealisticAlive[s_nRealisticAlive++] = New;
+                    if( pNew->IsKindOf( character::GetRTTI() ) )
+                        character::GetSafeType( *pNew ).SetNotifyOnDeathGuid( NULL_GUID );
                     s_nRealisticMade++;
 #ifdef A51_LOCAL_COOP_QA
-                    object* pNew = g_ObjMgr.GetObjectByGuid( New );
-                    qa_bot_Log( "realistic: extra %d (%s) at (%.0f %.0f %.0f), %d extras alive, %d level spawns",
-                                (int)s_nRealisticMade, pNew ? pNew->GetTypeDesc().GetTypeName() : "?",
-                                E.Pos.GetX(), E.Pos.GetY(), E.Pos.GetZ(), (int)s_nRealisticAlive, (int)s_nRealisticSpawns );
+                    qa_bot_Log( "realistic: extra %d (%s, %s) at (%.0f %.0f %.0f)%s, %d extras alive, %d enemies woke",
+                                (int)s_nRealisticMade, pNew->GetTypeDesc().GetTypeName(), (E.TemplateIdx >= 0) ? "blueprint" : "copy",
+                                Place.GetX(), Place.GetY(), Place.GetZ(), ( (Place - E.Spot).LengthSquared() > 1.0f ) ? " beside its spot" : "",
+                                (int)s_nRealisticAlive, (int)s_nRealisticWoken );
 #endif
                 }
                 bMadeOne = TRUE;
