@@ -1,0 +1,30 @@
+mode=realistic4 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/realistic4/script.txt for 4 players
+running under gdb
+game started, pid 3411
+game ended: exit code 0 after 1198s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6136 lines, a51_qa_bot.log: 14958 lines
+screenshots taken: 224
+coopqa shots: 224 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 518 (0 could not start), stop calls: 2520
+  stream AMB_STRM_BATTLE_FAR                      x3
+  voice  Mutant1_PainGrunt                        x1
+  voice  Mutant1_Vox_Evade                        x6
+  voice  Mutant1_Vox_Idle                         x56
+  voice  Mutant1_Vox_MeleeAttack01                x21
+  voice  Mutant1_Vox_ReactRage                    x1
+  voice  Mutant1_Vox_ReactSound                   x10
+  voice  Mutant1_Vox_Run                          x339
+  voice  Mutant1_Vox_Walk                         x81
+voices in use: max 48 (top MUTANT1_FOOTFALL_HEEL_CONCRETE x10), last 8
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (14958 lines)
+ PASS        startup           level 1050, 4 players, samples per player [324, 324, 324, 324]
+ INFO        n_players         players recreated by a checkpoint reload: player 1: guids ['00000003', '0000062B', '00000B54']  (info)
+ PASS        pads              P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        asserts           the game hit no assertion
+ PASS        enemy_health      15 hits scaled to 100% (4 players)
+ PASS        realistic_extras  66 extra enemies at the level's spawns, last: extra 24 (NPC - Grunt, copy) at (-5300 820 1500), 8 extras alive, 10 enemies woke  (info)
+RESULT: PASS
+RESULT: PASS
