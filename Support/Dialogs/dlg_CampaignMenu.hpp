@@ -116,7 +116,7 @@ protected:
 #ifdef A51_LOCAL_COOP
     // Splitscreen Co-op layout: New / Resume / Edit Profile / Co-op Settings / Extras, and the
     // Extras page Level Select / Databank / Secrets / Bonus Content / Back.
-    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_SWAP };
+    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_SWAP, PAGE_DIFFICULTY };
     enum { COOP_BUTTONS = 7 };
     xbool               m_bCoopMenu;            // the co-op layout is in use
     coop_page           m_CoopPage;
@@ -125,11 +125,12 @@ protected:
     xbool               m_bSecretsLocked;
     xbool               m_bResumeLocked;
     ui_button*          m_pCoopFocus;           // the button focused when the page shows
-    ui_button*          m_pCoopDifficulty;      // "Campaign Difficulty: Medium" (owner 2026-12-02)
+    ui_button*          m_pCoopDifficulty;      // "Difficulty...": opens the Difficulty page (owner 2026-12-04)
     void                CoopDifficultyLabel ( void );
     s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's, 3 Realistic Co-op
     void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
+    coop_difficulty_page m_Difficulty;          // every difficulty option, same row buttons as m_Settings
     coop_setup_page     m_Setup;
     void                CoopShowPage        ( coop_page Page, ui_button* pFocus );
     xbool               CoopAccept          ( ui_win* pWin );
