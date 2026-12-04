@@ -1,0 +1,44 @@
+mode=sweep expect=probe window=640x360 cycles=3 max=1500s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/sweep/script.txt: 11 phases, 46 s of game time
+running under gdb
+game started, pid 3761
+game ended: exit code 0 after 327s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 12636 lines, a51_qa_bot.log: 4453 lines
+screenshots taken: 41
+coopqa shots: 41 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: ok   SEQ_BLUSL0_ELEVATOR: played 65717 ms of 57494 ms
+ok   SEQ_BLUSL1_GATTACK: played 15175 ms of 14432 ms
+dialog lines started: 188 (0 could not start), stop calls: 62
+  stream CRISPYA_KILL                             x1
+  stream CRISPY_BLUSL1_12                         x1
+  stream CRISPY_BLUSL1_92                         x1
+  stream McCanA_ALERT                             x2
+  stream McCanA_HITMELEE                          x2
+  stream McCanA_KILL                              x2
+  stream RAMIREZA_RELOAD                          x1
+  stream RAMIREZ_BLUSL1_12                        x1
+  stream RAMIREZ_BLUSL1_13                        x1
+  stream RAMIREZ_BLUSL1_14                        x1
+  stream SEQ_BLUSL0_ELEVATOR                      x1
+  stream SEQ_BLUSL1_GATTACK                       x1
+  stream SPEC41A_ALERT                            x2
+  stream SPEC41A_CLEAR                            x1
+  stream SPEC41A_KILL                             x2
+  stream SPEC41A_RELOAD                           x3
+  stream SPEC42_BLUSL1_03B                        x1
+  stream SPEC44_BLUSL1_03                         x1
+  stream SPEC44_BLUSL1_04                         x1
+  voice  Mutant1_PainGrunt                        x9
+  voice  Mutant1_Vox_Death01                      x1
+  voice  Mutant1_Vox_Death03                      x2
+  voice  Mutant1_Vox_LeapSpawn                    x3
+  voice  Mutant1_Vox_Leapspawn                    x3
+  voice  Mutant1_Vox_MeleeAttack01                x6
+  voice  Mutant1_Vox_ReactRage                    x2
+  voice  Mutant1_Vox_Run                          x119
+  voice  Mutant1_Vox_Walk                         x17
+voices in use: max 48 (top BULLETFLYBY x7), last 8
+level 1010: PROBLEM - most screenshots are black | level change: 1010 -> 1020; player 1 hp 100; player 2 hp 100; player 3 hp 100; player 4 hp 100; enemies: 20 enemies (NPC - Grunt,NPC - Hazmat); targeted: player 1,player 2; no cinematic during the script
+RESULT: PASS (probe run, report only)
