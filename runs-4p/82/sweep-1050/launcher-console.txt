@@ -1,0 +1,23 @@
+mode=sweep expect=probe window=640x360 cycles=3 max=1500s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/sweep/script.txt: 11 phases, 46 s of game time
+running under gdb
+game started, pid 3939
+game ended: exit code 1 after 774s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6169 lines, a51_qa_bot.log: 10016 lines
+screenshots taken: 137
+coopqa shots: 137 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 1031 (0 could not start), stop calls: 1724
+  stream AMB_STRM_BATTLE_FAR                      x4
+  voice  Mutant1_PainGrunt                        x3
+  voice  Mutant1_Vox_Evade                        x8
+  voice  Mutant1_Vox_Idle                         x135
+  voice  Mutant1_Vox_MeleeAttack01                x53
+  voice  Mutant1_Vox_ReactRage                    x2
+  voice  Mutant1_Vox_ReactSound                   x19
+  voice  Mutant1_Vox_Run                          x695
+  voice  Mutant1_Vox_Walk                         x112
+voices in use: max 48 (top BULLETIMPACTMETAL x8), last 10
+level 1050: PROBLEM - most screenshots are black | 3 checkpoint restart(s): 9 downed, 0 bled out (the bot does not fight or revive); player 1 hp 100; player 2 hp 100; player 3 hp 100; player 4 hp 100; enemies: 46 enemies (NPC - Grunt); targeted: player 1,player 2; no cinematic during the script
+RESULT: PASS (probe run, report only)
