@@ -262,6 +262,17 @@ static s32 RealisticAliveCap( void )
 
 void LocalCoop_RealisticOnSpawn( guid Created, s32 TemplateIdx, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 )
 {
+#ifdef A51_LOCAL_COOP_QA
+    {
+        static s32 s_nSeen = 0;
+        object* pSeen = g_ObjMgr.GetObjectByGuid( Created );
+        if( s_nSeen++ < 200 )
+            qa_bot_Log( "realistic: spawn %08X %s template=%d active=%d realistic=%d campaign=%d enemy=%d cinema=%d",
+                        (unsigned)Created.GetLow(), pSeen ? pSeen->GetTypeDesc().GetTypeName() : "none", (int)TemplateIdx,
+                        (int)LocalCoop_IsActive(), (int)LocalCoop_IsRealistic(), (int)( GameMgr.GetGameType() == GAME_CAMPAIGN ),
+                        (int)RealisticIsPlainEnemy( pSeen ), (int)RealisticAnyCinema() );
+    }
+#endif
     if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() || (TemplateIdx < 0) || (Created == NULL_GUID) )
         return;
     if( GameMgr.GetGameType() != GAME_CAMPAIGN )
@@ -1742,6 +1753,8 @@ void logic_campaign::QaCommand( const char* pName )
                     bNear  |= ( pObj->GetPosition() - p->GetPosition() ).LengthSquared() < 6000.0f * 6000.0f;
                 }
                 if( !bNear || !bEnemy ) continue;
+                if( nKilled < 3 )
+                    qa_bot_Log( "killnear: kills %08X %s", (unsigned)pObj->GetGuid().GetLow(), pObj->GetTypeDesc().GetTypeName() );
                 C.KillMe();
                 nKilled++;
             }

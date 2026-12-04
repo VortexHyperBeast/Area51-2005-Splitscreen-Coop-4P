@@ -314,6 +314,11 @@ def score_enemy(log, n, realistic=False):
     if eh.status == INFO:
         res[-1] = R("enemy_health", NOEV, eh.detail if hasattr(eh, "detail") else "no hit on an enemy")
     if realistic:
+        # 2.5 minutes standing in a fight: the bots get downed and the checkpoint reload makes new
+        # player objects, which is not a player-count fault (run 80)
+        if res[1].status == FAIL and any("SM_RELOAD_CHECKPOINT" in l for l in log.raw):
+            res[1] = R("n_players", INFO, "players recreated by a checkpoint reload: " + str(getattr(res[1], "detail", "")))
+            req.remove("n_players")
         res.append(check_realistic(log, n))     # reported, not required: depends on the level's spawns
     return res, req
 

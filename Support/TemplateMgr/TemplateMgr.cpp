@@ -9,6 +9,19 @@
 #include "Dictionary/Global_Dictionary.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Replication/NetObj.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+//  Realistic Co-op investigation: which blueprints make characters at run time.
+static void QaLogTemplateActor( const char* pWhere, const char* pName, guid Guid )
+{
+    static s32 s_nLogged = 0;
+    object* pObject = g_ObjMgr.GetObjectByGuid( Guid );
+    if( !pObject || !pObject->IsKindOf( actor::GetRTTI() ) || ( s_nLogged >= 300 ) )
+        return;
+    s_nLogged++;
+    qa_bot_Log( "template actor: %s %s -> %s %08X", pWhere, pName ? pName : "?", pObject->GetTypeDesc().GetTypeName(), (unsigned)Guid.GetLow() );
+}
+#endif
 
 //=========================================================================
 
@@ -328,6 +341,9 @@ xbool template_mgr::CreateTemplate( const char* pName, const vector3& Pos, const
                     else
                     {
                         Objects.Append(ObjGuid);
+#ifdef A51_LOCAL_COOP_QA
+                        QaLogTemplateActor( "multi", pName, ObjGuid );
+#endif
 
                         //set all the objects properties
                         for (s32 k = m_pObject[j].iProperty; k < (m_pObject[j].iProperty + m_pObject[j].nProperty); k++)
@@ -553,6 +569,9 @@ guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, 
                     }
                 }
             }
+#ifdef A51_LOCAL_COOP_QA
+            QaLogTemplateActor( "single", pName, CreatedObjectGuid );
+#endif
             return CreatedObjectGuid;
         }
     }
