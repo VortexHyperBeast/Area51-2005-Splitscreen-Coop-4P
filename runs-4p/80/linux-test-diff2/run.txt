@@ -1,0 +1,33 @@
+mode=diff2 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/diff2/script.txt for 2 players
+running under gdb
+game started, pid 3443
+game ended: exit code 0 after 115s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6471 lines, a51_qa_bot.log: 1478 lines
+screenshots taken: 11
+coopqa shots: 11 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 261 (0 could not start), stop calls: 56
+  stream BATTLE_AMBIENCE                          x1
+  stream CRISPYA_UNDERFIRE                        x1
+  stream RAMIREZA_UNDERFIRE                       x1
+  stream RAMIREZ_BLUSL1_76                        x1
+  stream RAMIREZ_BLUSL1_79                        x1
+  stream SPEC41A_ALERT                            x1
+  stream SPEC41A_HIT                              x1
+  stream SPEC41A_KILL                             x3
+  stream SPEC41A_UNDERFIRE                        x1
+  stream SPEC42_BLUSL1_04A                        x1
+  voice  Mutant1_PainGrunt                        x4
+  voice  Mutant1_Vox_Death01                      x1
+  voice  Mutant1_Vox_Death03                      x1
+  voice  Mutant1_Vox_Evade                        x10
+  voice  Mutant1_Vox_Idle                         x1
+  voice  Mutant1_Vox_ReactRage                    x2
+  voice  Mutant1_Vox_ReactSight                   x1
+  voice  Mutant1_Vox_ReactSound                   x1
+  voice  Mutant1_Vox_Run                          x199
+  voice  Mutant1_Vox_Walk                         x29
+voices in use: max 43 (top GLASS_IMPACT x7), last 15
+RESULT: PASS

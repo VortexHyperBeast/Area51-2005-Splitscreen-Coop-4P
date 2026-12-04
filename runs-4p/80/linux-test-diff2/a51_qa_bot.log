@@ -1,0 +1,1478 @@
+wall=450 qt=-1 QA bot starting (wall limit 3300 s, menu pulses 1)
+wall=450 qt=-1 script '/mnt/pack/work/diff2/script.txt' loaded: 1 events, quit at 26500 ms
+wall=450 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=450 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1510 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1530 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=1643 qt=-1 state SM_MAIN_MENU -> SM_PROFILE_SELECT
+wall=1650 qt=-1 state SM_PROFILE_SELECT -> SM_CAMPAIGN_MENU
+wall=1659 qt=-1 state SM_CAMPAIGN_MENU -> SM_LEVEL_SELECT
+wall=1659 qt=-1 level list 0: id=1000
+wall=1659 qt=-1 level list 1: id=1010
+wall=1659 qt=-1 level list 2: id=1020
+wall=1659 qt=-1 level list 3: id=1030
+wall=1659 qt=-1 level list 4: id=1040
+wall=1659 qt=-1 level list 5: id=1050
+wall=1659 qt=-1 level list 6: id=1060
+wall=1659 qt=-1 level list 7: id=1070
+wall=1659 qt=-1 level list 8: id=1075
+wall=1659 qt=-1 level list 9: id=1080
+wall=1659 qt=-1 level list 10: id=1090
+wall=1659 qt=-1 level list 11: id=1095
+wall=1659 qt=-1 level list 12: id=1100
+wall=1659 qt=-1 level list 13: id=1105
+wall=1659 qt=-1 level list 14: id=1110
+wall=1659 qt=-1 level list 15: id=1115
+wall=1659 qt=-1 level list 16: id=1120
+wall=1659 qt=-1 level list 17: id=1125
+wall=1659 qt=-1 level list 18: id=1130
+wall=5009 qt=-1 level picked by the test: 1040
+wall=5018 qt=-1 state SM_LEVEL_SELECT -> SM_START_GAME
+wall=5307 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10018 qt=-1 perf frames=291 in 5014 ms
+wall=15032 qt=-1 perf frames=214 in 5014 ms
+wall=20035 qt=-1 perf frames=366 in 5003 ms
+wall=25043 qt=-1 perf frames=617 in 5008 ms
+wall=26352 qt=-1 campaign BeginGame done: players=2 level=1040
+wall=27452 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_SERVER_SYNC
+wall=27454 qt=-1 state SM_SERVER_SYNC -> SM_PLAYING_GAME
+wall=27471 qt=-1 dialog stop - id=00000000
+wall=27475 qt=-1 level 1040 start: anim groups 38, anim pool 19 of 256 blocks, 2338 KB
+wall=27475 qt=-1 audio voices=0 top=- x0
+wall=27475 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=-1500 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=27475 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=27475 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9703,-390,-5040 yaw=-1500 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=27475 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2508 collidable=1 rideable=1
+wall=27476 qt=-1 dialog stop - id=00000000
+wall=27482 qt=-1 dialog stop - id=00000000
+wall=27484 qt=-1 dialog stop - id=00000000
+wall=27487 qt=-1 dialog stop - id=00000000
+wall=27490 qt=-1 dialog stop - id=00000000
+wall=27492 qt=-1 dialog stop - id=00000000
+wall=27495 qt=-1 dialog stop - id=00000000
+wall=27497 qt=-1 dialog stop - id=00000000
+wall=27500 qt=-1 dialog stop - id=00000000
+wall=27502 qt=-1 dialog stop - id=00000000
+wall=27505 qt=-1 dialog stop - id=00000000
+wall=27508 qt=-1 dialog stop - id=00000000
+wall=27510 qt=-1 dialog stop - id=00000000
+wall=27512 qt=-1 dialog stop - id=00000000
+wall=27515 qt=-1 dialog stop - id=00000000
+wall=27517 qt=-1 dialog stop - id=00000000
+wall=27519 qt=-1 dialog stop - id=00000000
+wall=27522 qt=-1 dialog stop - id=00000000
+wall=27524 qt=-1 dialog stop - id=00000000
+wall=27527 qt=-1 dialog stop - id=00000000
+wall=27529 qt=-1 dialog stop - id=00000000
+wall=27531 qt=-1 dialog stop - id=00000000
+wall=27534 qt=-1 dialog stop - id=00000000
+wall=27536 qt=-1 dialog stop - id=00000000
+wall=27538 qt=-1 dialog stop - id=00000000
+wall=27541 qt=-1 dialog stop - id=00000000
+wall=27543 qt=-1 dialog stop - id=00000000
+wall=27546 qt=-1 dialog stop - id=00000000
+wall=27548 qt=-1 dialog stop - id=00000000
+wall=27550 qt=-1 dialog stop - id=00000000
+wall=27553 qt=-1 dialog stop - id=00000000
+wall=27555 qt=-1 dialog stop - id=00000000
+wall=27557 qt=-1 dialog stop - id=00000000
+wall=27560 qt=-1 dialog stop - id=00000000
+wall=27562 qt=-1 dialog stop - id=00000000
+wall=27564 qt=-1 dialog stop - id=00000000
+wall=27567 qt=-1 dialog stop - id=00000000
+wall=27569 qt=-1 dialog stop - id=00000000
+wall=27571 qt=-1 dialog stop - id=00000000
+wall=27574 qt=-1 dialog stop - id=00000000
+wall=27806 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=1 views=1
+wall=27809 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=31755 qt=-1 perf frames=881 in 6712 ms
+wall=31768 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=2 views=1
+wall=31769 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=34069 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-539,-5100 yaw=-1468 pitch=-67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=34069 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2440 collidable=1 rideable=1
+wall=34069 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=-1471 pitch=12 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=34069 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=34069 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=3 views=1
+wall=34069 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=34784 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-527,-5100 yaw=-1528 pitch=-66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=34784 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2437 collidable=1 rideable=1
+wall=34784 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=-1526 pitch=13 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=34784 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=34848 qt=-1 dialog stream BATTLE_AMBIENCE id=0001802c
+wall=35129 qt=-1 view 0 viewport=0,0,640,360 eye=-9612,-339,-5079 frames=15 views=1
+wall=35129 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=35433 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-502,-5100 yaw=-1657 pitch=-55 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=35433 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2432 collidable=1 rideable=1
+wall=35433 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=-1641 pitch=17 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=35433 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=36142 qt=-1 view 0 viewport=0,0,640,360 eye=-9618,-306,-5078 frames=22 views=1
+wall=36143 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=36487 qt=-1 audio voices=9 top=SPEC41_FOOTFALL_HEEL_CONCRETE x2
+wall=36487 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-465,-5100 yaw=1751 pitch=-24 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=36487 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2424 collidable=1 rideable=1
+wall=36487 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1785 pitch=25 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=36487 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=36865 qt=-1 perf frames=25 in 5110 ms
+wall=36867 qt=-1 dialog stream RAMIREZ_BLUSL1_76 id=0001804d
+wall=37151 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-431,-5100 yaw=1560 pitch=19 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=37151 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2418 collidable=1 rideable=1
+wall=37151 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1607 pitch=41 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=37151 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=37151 qt=-1 view 0 viewport=0,0,640,360 eye=-9627,-259,-5081 frames=31 views=1
+wall=37152 qt=-1 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=37696 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-405,-5100 yaw=1384 pitch=54 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=37696 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2414 collidable=1 rideable=1
+wall=37696 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1432 pitch=57 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=37696 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=38217 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1288 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=38217 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=38217 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1332 pitch=65 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=38217 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=38217 qt=-1 view 0 viewport=0,0,640,360 eye=-9633,-227,-5088 frames=46 views=1
+wall=38217 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=38730 qt=-1 audio voices=8 top=SPEC41_FOOTFALL_HEEL_CONCRETE x2
+wall=38730 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=38730 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=38730 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=38730 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=39260 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=39260 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=39260 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=39260 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=39260 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=61 views=1
+wall=39261 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=39806 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=39806 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=39806 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=39806 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=40320 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=40320 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=40320 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=40320 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=40320 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=76 views=1
+wall=40320 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=40864 qt=-1 dialog stream SPEC42_BLUSL1_04A id=00018065
+wall=40868 qt=-1 audio voices=8 top=SPEC41_FOOTFALL_HEEL_CONCRETE x2
+wall=40869 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=40869 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=40869 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=40869 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=41378 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=90 views=1
+wall=41379 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=41444 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=41444 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=41444 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=41444 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=41904 qt=-1 perf frames=71 in 5039 ms
+wall=41978 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=41978 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=41978 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=41978 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=42431 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=105 views=1
+wall=42432 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=42500 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=42500 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=42500 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=42500 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=43001 qt=-1 audio voices=8 top=SPEC41_FOOTFALL_HEEL_CONCRETE x2
+wall=43001 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=43001 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=43001 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=43001 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=43432 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=120 views=1
+wall=43432 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=43567 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=43567 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=43567 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=43567 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=44105 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=44105 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=44105 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=44105 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=44491 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=135 views=1
+wall=44491 qt=-1 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=44624 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=44624 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=44624 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=44624 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=45154 qt=-1 audio voices=9 top=SPEC41_FOOTFALL_HEEL_CONCRETE x3
+wall=45154 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=45154 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=45154 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=45154 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=46402 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=148 views=1
+wall=46404 qt=-1 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=46934 qt=-1 perf frames=53 in 5030 ms
+wall=46943 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=46943 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=46943 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=46943 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=47426 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=156 views=1
+wall=47427 qt=-1 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=47508 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=47508 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=47508 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=47508 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=47866 qt=-1 dialog stream RAMIREZ_BLUSL1_79 id=00018090
+wall=48041 qt=-1 npc set self=0000009f type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=48041 qt=-1 npc set self=000000a1 type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=48042 qt=-1 npc set self=000000a2 type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=48042 qt=-1 npc set self=000000a3 type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=48046 qt=-1 dialog voice Mutant1_Vox_Walk id=00018094
+wall=48046 qt=-1 dialog voice Mutant1_Vox_Walk id=00018095
+wall=48047 qt=-1 npc set self=000000a0 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=48047 qt=-1 dialog voice Mutant1_Vox_Walk id=00018096
+wall=48049 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=48049 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=48049 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=48049 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=48127 qt=-1 npc set self=000000aa type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=48131 qt=-1 dialog voice Mutant1_Vox_Walk id=00018099
+wall=48388 qt=-1 dialog voice Mutant1_Vox_Run id=0001809f
+wall=48389 qt=-1 dialog voice Mutant1_Vox_Run id=000180a2
+wall=48390 qt=-1 dialog voice Mutant1_Vox_Run id=000180a5
+wall=48524 qt=-1 dialog voice Mutant1_Vox_Walk id=000180a9
+wall=48525 qt=-1 dialog voice Mutant1_Vox_Walk id=000180aa
+wall=48528 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=168 views=1
+wall=48530 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=48612 qt=-1 dialog voice Mutant1_Vox_Run id=000180ad
+wall=48617 qt=-1 audio voices=12 top=SPEC41_FOOTFALL_HEEL_CONCRETE x4
+wall=48617 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=48617 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=48617 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=48617 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=48869 qt=-1 dialog voice Mutant1_Vox_Run id=000180b6
+wall=49118 qt=-1 dialog voice Mutant1_Vox_Run id=000180bd
+wall=49122 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=49122 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=49122 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=49122 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=49204 qt=-1 dialog voice Mutant1_Vox_Run id=000180c0
+wall=49294 qt=-1 dialog voice Mutant1_Vox_Run id=000180c5
+wall=49294 qt=-1 dialog voice Mutant1_Vox_Run id=000180c8
+wall=49520 qt=-1 dialog voice Mutant1_Vox_Run id=000180d0
+wall=49613 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=180 views=1
+wall=49614 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=49702 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=49702 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=49702 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=49702 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=49943 qt=-1 dialog voice Mutant1_Vox_Run id=000180e4
+wall=49945 qt=-1 dialog voice Mutant1_Vox_Run id=000180e8
+wall=50120 qt=-1 dialog voice Mutant1_Vox_Run id=000180ee
+wall=50121 qt=-1 dialog voice Mutant1_Vox_Run id=000180f1
+wall=50121 qt=-1 dialog voice Mutant1_Vox_Run id=000180f4
+wall=50213 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=50213 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=50213 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=50213 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=50294 qt=-1 dialog voice Mutant1_Vox_Run id=000180f9
+wall=50647 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=191 views=1
+wall=50648 qt=-1 bodies view=0 drawn=0 frames=11 others=0 with_body=0
+wall=50817 qt=-1 dialog voice Mutant1_Vox_Run id=0001810b
+wall=50819 qt=-1 dialog voice Mutant1_Vox_Run id=0001810e
+wall=50825 qt=-1 audio voices=14 top=DOOR_BLUESL1_SMALL_OPEN x2
+wall=50825 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=50825 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=50825 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=50825 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=50986 qt=-1 dialog voice Mutant1_Vox_Run id=00018115
+wall=51076 qt=-1 dialog voice Mutant1_Vox_Run id=00018118
+wall=51077 qt=-1 dialog voice Mutant1_Vox_Run id=0001811b
+wall=51163 qt=-1 dialog voice Mutant1_Vox_Run id=0001811e
+wall=51259 qt=-1 npc set self=000000a0 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=51351 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=51351 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=51351 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9575,-399,-5022 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=51351 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2450 collidable=1 rideable=1
+wall=51650 qt=-1 dialog voice Mutant1_Vox_Run id=00018131
+wall=51655 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=203 views=1
+wall=51656 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=51718 qt=-1 dialog voice Mutant1_Vox_Run id=00018136
+wall=51727 qt=-1 view 1 viewport=0,180,640,360 eye=-9578,-231,-5006 frames=1 views=2
+wall=51728 qt=-1 bodies view=1 drawn=1 frames=1 others=1 with_body=1
+wall=52568 qt=-1 perf frames=54 in 5634 ms
+wall=52572 qt=-1 dialog voice Mutant1_Vox_Run id=0001813b
+wall=52773 qt=-1 dialog voice Mutant1_Vox_Run id=0001813e
+wall=52774 qt=-1 dialog voice Mutant1_Vox_Run id=00018141
+wall=52781 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=52781 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=52781 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9569,-399,-5013 yaw=1310 pitch=66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=52781 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2454 collidable=1 rideable=1
+wall=52781 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=206 views=2
+wall=52782 qt=-1 bodies view=0 drawn=2 frames=3 others=1 with_body=1
+wall=52784 qt=-1 view 1 viewport=0,180,640,360 eye=-9579,-229,-5004 frames=3 views=2
+wall=52784 qt=-1 bodies view=1 drawn=2 frames=2 others=1 with_body=1
+wall=52920 qt=-1 dialog voice Mutant1_Vox_Run id=00018146
+wall=53064 qt=-1 dialog voice Mutant1_Vox_Walk id=0001814b
+wall=53968 qt=-1 dialog voice Mutant1_Vox_Walk id=0001815d
+wall=53969 qt=-1 dialog voice Mutant1_Vox_Run id=0001815e
+wall=53971 qt=-1 dialog voice Mutant1_Vox_Run id=00018163
+wall=53976 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-274,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=53976 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2395 collidable=1 rideable=1
+wall=53976 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=53976 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=53976 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-105,-5092 frames=212 views=2
+wall=53978 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=53982 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=9 views=2
+wall=53983 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=54717 qt=-1 dialog voice Mutant1_Vox_Run id=00018170
+wall=54723 qt=-1 npc set self=000000a0 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=55101 qt=-1 dialog voice Mutant1_Vox_Run id=0001817d
+wall=55107 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=217 views=2
+wall=55108 qt=-1 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=55111 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=14 views=2
+wall=55113 qt=-1 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=55292 qt=-1 audio voices=22 top=SPEC41_FOOTFALL_HEEL_CONCRETE x3
+wall=55292 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-354,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=55292 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2406 collidable=1 rideable=1
+wall=55292 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=55292 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=55644 qt=-1 dialog voice Mutant1_Vox_Run id=0001818b
+wall=55646 qt=-1 dialog voice Mutant1_Vox_Run id=0001818f
+wall=55876 qt=-1 dialog stream SPEC41A_ALERT id=00018192
+wall=56243 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-109,-5092 frames=223 views=2
+wall=56245 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=56248 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=20 views=2
+wall=56250 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=56417 qt=-1 dialog voice Mutant1_Vox_Run id=000181a6
+wall=56419 qt=-1 npc set self=94733401 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=56420 qt=-1 npc set self=94732c01 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=56421 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=56423 qt=-1 npc set self=f96cf801 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=56424 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-294,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=56424 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2397 collidable=1 rideable=1
+wall=56424 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=56424 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=56635 qt=-1 dialog voice Mutant1_Vox_Walk id=000181b1
+wall=56821 qt=-1 dialog voice Mutant1_Vox_Run id=000181b5
+wall=56824 qt=-1 npc set self=94732c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=56824 qt=-1 npc set self=94732c01 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=56826 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=56827 qt=-1 npc set self=f96cf801 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=56827 qt=-1 npc set self=f96cf801 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=57263 qt=-1 npc set self=94732c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=57264 qt=-1 npc set self=c97bc001 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=57265 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=57268 qt=-1 view 0 viewport=0,0,640,180 eye=-9631,-189,-5091 frames=228 views=2
+wall=57270 qt=-1 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=57274 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=25 views=2
+wall=57275 qt=-1 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=57445 qt=-1 dialog voice Mutant1_Vox_Run id=000181d3
+wall=57447 qt=-1 dialog voice Mutant1_Vox_Run id=000181d7
+wall=57628 qt=-1 perf frames=25 in 5060 ms
+wall=57638 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=57642 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-294,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=57642 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2397 collidable=1 rideable=1
+wall=57642 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=57642 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=58416 qt=-1 dialog voice Mutant1_Vox_Run id=000181fd
+wall=58425 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-124,-5092 frames=234 views=2
+wall=58427 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=58430 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=31 views=2
+wall=58432 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=58603 qt=-1 dialog voice Mutant1_Vox_Evade id=00028004
+wall=58604 qt=-1 dialog voice Mutant1_Vox_Run id=00028005
+wall=58791 qt=-1 dialog voice Mutant1_Vox_Run id=0002800e
+wall=58803 qt=-1 dialog stream SPEC41A_UNDERFIRE id=00028012
+wall=58804 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-354,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=58804 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2406 collidable=1 rideable=1
+wall=58804 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=58804 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=58948 qt=-1 dialog voice Mutant1_Vox_Run id=00028017
+wall=58950 qt=-1 dialog voice Mutant1_Vox_Run id=0002801a
+wall=59178 qt=-1 npc set self=f96cf801 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=59553 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=59555 qt=-1 npc set self=f96cf801 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=59557 qt=-1 view 0 viewport=0,0,640,180 eye=-9631,-153,-5091 frames=240 views=2
+wall=59559 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=59562 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=37 views=2
+wall=59564 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=59732 qt=-1 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=59732 qt=-1 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=59732 qt=-1 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=59737 qt=-1 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=59912 qt=-1 dialog voice Mutant1_Vox_Run id=00028042
+wall=59915 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=59919 qt=-1 audio voices=28 top=BULLETIMPACTHOLLOWMETAL x4
+wall=59919 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-279,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=59919 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2396 collidable=1 rideable=1
+wall=59919 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=59919 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=60138 qt=-1 dialog voice Mutant1_Vox_Run id=00028046
+wall=60141 qt=-1 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=60141 qt=-1 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=60319 qt=-1 dialog voice Mutant1_Vox_Run id=00028053
+wall=60322 qt=-1 npc set self=94732001 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=60326 qt=-1 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=60504 qt=-1 dialog voice Mutant1_Vox_Run id=0002805c
+wall=60672 qt=-1 dialog voice Mutant1_Vox_Run id=0002805f
+wall=60680 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-149,-5092 frames=246 views=2
+wall=60681 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=60685 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=43 views=2
+wall=60686 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=61032 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=61032 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=61032 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=61032 qt=-1 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=61257 qt=-1 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=61429 qt=-1 dialog voice Mutant1_Vox_Walk id=00028081
+wall=61613 qt=-1 dialog voice Mutant1_Vox_Run id=0002808d
+wall=61794 qt=-1 dialog voice Mutant1_Vox_Run id=00028095
+wall=61799 qt=-1 npc set self=c97bc001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=61803 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-126,-5092 frames=252 views=2
+wall=61805 qt=-1 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=61808 qt=-1 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=49 views=2
+wall=61810 qt=-1 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=61980 qt=-1 dialog voice Mutant1_Vox_Run id=0002809e
+wall=61989 qt=-1 dialog stream SPEC41A_HIT id=000280a1
+wall=61989 qt=-1 npc hit self=000000a2 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=61989 qt=-1 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=62204 qt=-1 dialog voice Mutant1_Vox_Run id=000280a7
+wall=62207 qt=-1 dialog voice Mutant1_Vox_Run id=000280ab
+wall=62215 qt=0 armed: level running, no cinematic on any local player (script 0 ms)
+wall=62215 qt=0 loadout player 0: scanner=1 smp=1 pistol=1
+wall=62215 qt=0 loadout player 1: scanner=1 smp=1 pistol=1
+wall=62215 qt=0 equip player 0: pistol, 8 rounds per clip
+wall=62215 qt=0 equip player 1: pistol, 8 rounds per clip
+wall=62215 qt=0 profile player 0: index=0 name=Empty avatar=0
+wall=62215 qt=0 profile player 1: index=1 name=Splitscreen P2 avatar=1
+wall=62215 qt=0 share item=grenade p0 5->5 p1 5->5
+wall=62215 qt=100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-274,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=62215 qt=100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2395 collidable=1 rideable=1
+wall=62215 qt=100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=62215 qt=100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=62812 qt=300 perf frames=27 in 5184 ms
+wall=62827 qt=300 npc hit self=000000aa type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=62828 qt=400 view 0 viewport=0,0,640,180 eye=-9630,-149,-5092 frames=257 views=2
+wall=62829 qt=400 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=62832 qt=400 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=54 views=2
+wall=62834 qt=400 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=63028 qt=400 npc hit self=000000a2 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=63248 qt=500 dialog voice Mutant1_Vox_Run id=000280cf
+wall=63258 qt=500 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=63474 qt=600 dialog voice Mutant1_Vox_Evade id=000280d7
+wall=63485 qt=700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=63485 qt=700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=63485 qt=700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=63485 qt=700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=63654 qt=700 dialog voice Mutant1_Vox_Run id=000280d8
+wall=63833 qt=800 dialog voice Mutant1_Vox_Run id=000280dc
+wall=63835 qt=800 dialog voice Mutant1_Vox_Run id=000280de
+wall=63835 qt=800 dialog voice Mutant1_Vox_Run id=000280e1
+wall=63843 qt=900 view 0 viewport=0,0,640,180 eye=-9631,-232,-5091 frames=262 views=2
+wall=63845 qt=900 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=63848 qt=900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=59 views=2
+wall=63850 qt=900 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=64020 qt=900 npc hit self=000000a2 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=64197 qt=1000 dialog voice Mutant1_Vox_ReactRage id=000280f1
+wall=64205 qt=1000 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=64626 qt=1200 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=64626 qt=1200 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=64627 qt=1300 audio voices=29 top=SMP_FIRE_OS_NPC x7
+wall=64627 qt=1300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=64627 qt=1300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=64627 qt=1300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=64627 qt=1300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=64800 qt=1300 dialog voice Mutant1_Vox_Run id=0002810a
+wall=64808 qt=1300 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=64992 qt=1400 npc hit self=000000a2 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=64993 qt=1500 view 0 viewport=0,0,640,180 eye=-9630,-229,-5092 frames=268 views=2
+wall=64994 qt=1500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=64998 qt=1500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=65 views=2
+wall=64999 qt=1500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=65166 qt=1500 dialog voice Mutant1_Vox_Run id=0002811b
+wall=65391 qt=1600 dialog voice Mutant1_Vox_Run id=00028122
+wall=65571 qt=1700 dialog voice Mutant1_Vox_Run id=00028128
+wall=65573 qt=1700 dialog voice Mutant1_Vox_Walk id=0002812c
+wall=65573 qt=1700 dialog voice Mutant1_Vox_Run id=0002812d
+wall=65764 qt=1900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=65764 qt=1900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=65764 qt=1900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=65764 qt=1900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=65934 qt=1900 dialog voice Mutant1_Vox_Run id=00028137
+wall=66128 qt=2100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=274 views=2
+wall=66130 qt=2100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=66133 qt=2100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=71 views=2
+wall=66135 qt=2100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=66305 qt=2100 dialog voice Mutant1_Vox_Run id=00028148
+wall=66308 qt=2100 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=66314 qt=2100 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=66540 qt=2200 npc set self=c97bc001 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=66540 qt=2200 npc set self=94732001 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=66542 qt=2200 npc set self=f96cf801 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=66542 qt=2200 npc set self=f96cf801 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=66879 qt=2400 npc set self=c97bc001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=66879 qt=2400 npc set self=94732001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=66882 qt=2400 npc hit self=000000aa type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=66883 qt=2500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=66883 qt=2500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=66883 qt=2500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=66883 qt=2500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=67051 qt=2500 dialog voice Mutant1_Vox_Run id=00028160
+wall=67052 qt=2500 dialog voice Mutant1_Vox_Run id=00028163
+wall=67059 qt=2500 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=67231 qt=2600 dialog voice Mutant1_Vox_Evade id=0002816a
+wall=67231 qt=2600 dialog voice Mutant1_Vox_Run id=0002816b
+wall=67234 qt=2600 npc set self=94733401 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=67236 qt=2600 npc set self=c97bc001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=67236 qt=2600 npc set self=94732001 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=67240 qt=2700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=280 views=2
+wall=67242 qt=2700 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=67245 qt=2700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=77 views=2
+wall=67246 qt=2700 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=67456 qt=2700 dialog voice Mutant1_Vox_Run id=00028171
+wall=67640 qt=2800 npc set self=94732c01 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=67641 qt=2800 npc set self=c97bc001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=67641 qt=2800 npc set self=c97bc001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=67641 qt=2800 npc set self=c97bc001 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=67814 qt=2900 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=67980 qt=3000 perf frames=27 in 5168 ms
+wall=67985 qt=3000 dialog voice Mutant1_Vox_Run id=0002817f
+wall=67990 qt=3000 npc set self=c97bc001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=67990 qt=3000 npc set self=c97bc001 type=NPC - Hazmat tgt=000000a2 tslot=-1
+wall=67994 qt=3100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=67994 qt=3100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=67994 qt=3100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=67994 qt=3100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=68164 qt=3100 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=68354 qt=3200 npc set self=c97bc001 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=68355 qt=3200 npc set self=c97bc001 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=68359 qt=3300 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=286 views=2
+wall=68360 qt=3300 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=68363 qt=3300 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=83 views=2
+wall=68364 qt=3300 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=68553 qt=3300 dialog voice Mutant1_Vox_Run id=00028190
+wall=68555 qt=3300 dialog voice Mutant1_Vox_Run id=00028192
+wall=68735 qt=3400 dialog voice Mutant1_Vox_Walk id=00028195
+wall=68745 qt=3400 npc set self=f96cf801 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=68918 qt=3500 dialog voice Mutant1_Vox_Run id=0002819f
+wall=68925 qt=3500 npc hit self=000000aa type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=68925 qt=3500 npc hit self=000000a2 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=68925 qt=3500 npc hit self=000000a3 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=69105 qt=3600 npc set self=f96cf801 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=69107 qt=3600 npc hit self=000000aa type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=69107 qt=3600 dialog stream SPEC41A_KILL id=000281ad
+wall=69107 qt=3600 npc hit self=000000a2 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=69107 qt=3700 audio voices=28 top=SMP_FIRE_OS_NPC x6
+wall=69107 qt=3700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=69107 qt=3700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=69107 qt=3700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=69107 qt=3700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=69278 qt=3700 dialog stop - id=0002817f
+wall=69285 qt=3700 npc hit self=000000a3 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=69466 qt=3800 npc set self=94732c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=69466 qt=3800 npc set self=94732c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=69468 qt=3800 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=69468 qt=3800 npc set self=94732001 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=69468 qt=3800 npc set self=94732001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=69471 qt=3800 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=69473 qt=3900 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=292 views=2
+wall=69474 qt=3900 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=69478 qt=3900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=89 views=2
+wall=69479 qt=3900 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=69692 qt=3900 npc set self=0000041b type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=69695 qt=3900 dialog voice Mutant1_Vox_Walk id=000281bf
+wall=69702 qt=3900 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=69702 qt=3900 npc hit self=000000a3 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=69870 qt=4000 command coopdiff0 (hook set)
+wall=69870 qt=4000 coopdiff: Easy enemy_health_percent=100 for 2 players -> 100
+wall=69878 qt=4000 npc set self=94733401 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=69881 qt=4000 npc set self=94732001 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=69881 qt=4000 npc set self=94732001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=69883 qt=4000 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=69883 qt=4000 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=69885 qt=4000 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=70052 qt=4100 dialog voice Mutant1_Vox_Walk id=000281ca
+wall=70054 qt=4100 dialog voice Mutant1_Vox_Run id=000281d1
+wall=70234 qt=4200 dialog stop - id=00028195
+wall=70234 qt=4200 dialog voice Mutant1_Vox_Evade id=000281d8
+wall=70241 qt=4200 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=70243 qt=4200 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=70244 qt=4300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=70244 qt=4300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=70244 qt=4300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=70244 qt=4300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=70624 qt=4400 dialog voice Mutant1_Vox_Run id=000281f1
+wall=70628 qt=4400 npc set self=f96cf801 type=NPC - Hazmat tgt=000000aa tslot=-1
+wall=70631 qt=4500 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=298 views=2
+wall=70633 qt=4500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=70636 qt=4500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=95 views=2
+wall=70638 qt=4500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=70800 qt=4500 command dmgtest (hook set)
+wall=70800 qt=4500 dmgtest: pain ignored (its current state ignores pain)
+wall=70800 qt=4500 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=70800 qt=4500 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=68.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=70801 qt=4500 dmgtest: NPC - Grunt health 68.0 -> 58.0 (max 100.0)
+wall=70801 qt=4500 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=58.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=70801 qt=4500 dmgtest: NPC - Grunt health 58.0 -> 48.0 (max 100.0)
+wall=70801 qt=4500 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=48.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=70801 qt=4500 dmgtest: NPC - Grunt health 48.0 -> 38.0 (max 100.0)
+wall=70987 qt=4600 dialog voice Mutant1_Vox_Run id=00038004
+wall=71176 qt=4700 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=71357 qt=4800 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=71359 qt=4800 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=71359 qt=4900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=71359 qt=4900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=71359 qt=4900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=71359 qt=4900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=71529 qt=4900 dialog voice Mutant1_Vox_Run id=00038031
+wall=71532 qt=4900 dialog voice Mutant1_Vox_Run id=00038039
+wall=71768 qt=5000 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=71769 qt=5100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=304 views=2
+wall=71770 qt=5100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=71774 qt=5100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=101 views=2
+wall=71775 qt=5100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=71938 qt=5100 dialog voice Mutant1_Vox_Death03 id=00038055
+wall=71948 qt=5100 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=72158 qt=5200 command dmgtest (hook set)
+wall=72158 qt=5200 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=68.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=72158 qt=5200 dmgtest: NPC - Grunt health 68.0 -> 58.0 (max 100.0)
+wall=72158 qt=5200 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=58.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=72158 qt=5200 dmgtest: NPC - Grunt health 58.0 -> 48.0 (max 100.0)
+wall=72158 qt=5200 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=48.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=72159 qt=5200 dmgtest: NPC - Grunt health 48.0 -> 38.0 (max 100.0)
+wall=72169 qt=5200 npc set self=94732001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=72173 qt=5200 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=72350 qt=5300 npc hit self=000000aa type=NPC - Grunt tgt=c97bc001 tslot=-1
+wall=72537 qt=5400 dialog voice Mutant1_Vox_Run id=00038072
+wall=72542 qt=5400 npc set self=c97bc001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=72542 qt=5400 npc set self=c97bc001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=72544 qt=5400 npc set self=f96cf801 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=72544 qt=5400 npc set self=f96cf801 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=72547 qt=5400 npc hit self=000000a3 type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=72547 qt=5500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=72547 qt=5500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=72547 qt=5500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=72547 qt=5500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=72762 qt=5500 npc set self=000004b4 type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=72766 qt=5500 dialog voice Mutant1_Vox_Walk id=00038083
+wall=72775 qt=5600 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=309 views=2
+wall=72777 qt=5600 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=72780 qt=5600 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=106 views=2
+wall=72782 qt=5600 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=72952 qt=5600 npc set self=94732001 type=NPC - Hazmat tgt=000000a3 tslot=-1
+wall=73123 qt=5700 perf frames=27 in 5143 ms
+wall=73310 qt=5800 dialog voice Mutant1_Vox_Run id=000380a6
+wall=73312 qt=5800 dialog voice Mutant1_Vox_Run id=000380b1
+wall=73312 qt=5800 npc set self=94732c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=73312 qt=5800 npc set self=94732c01 type=NPC - Hazmat tgt=000000a0 tslot=-1
+wall=73314 qt=5800 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=73314 qt=5800 npc set self=94732001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=73317 qt=5800 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=73317 qt=5800 npc set self=c97d8c01 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=73487 qt=5900 command dmgtest (hook set)
+wall=73487 qt=5900 dmgtest: pain ignored (its current state ignores pain)
+wall=73487 qt=5900 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=73487 qt=5900 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=100.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=73487 qt=5900 dmgtest: NPC - Grunt health 100.0 -> 90.0 (max 100.0)
+wall=73487 qt=5900 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=90.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=73487 qt=5900 dmgtest: NPC - Grunt health 90.0 -> 80.0 (max 100.0)
+wall=73487 qt=5900 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=80.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=73487 qt=5900 dmgtest: NPC - Grunt health 80.0 -> 70.0 (max 100.0)
+wall=73675 qt=6000 npc set self=000004df type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=73691 qt=6100 audio voices=24 top=GLASS_IMPACT x3
+wall=73691 qt=6100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=73691 qt=6100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=73691 qt=6100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=73691 qt=6100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=73915 qt=6100 dialog voice Mutant1_Vox_ReactSound id=000380ce
+wall=73926 qt=6200 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=315 views=2
+wall=73928 qt=6200 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=73931 qt=6200 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=112 views=2
+wall=73933 qt=6200 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=74105 qt=6200 dialog voice Mutant1_Vox_Run id=000380dc
+wall=74108 qt=6200 dialog voice Mutant1_Vox_Run id=000380df
+wall=74269 qt=6300 npc hit self=0000009f type=NPC - Grunt tgt=94732001 tslot=-1
+wall=74269 qt=6300 npc hit self=0000009f type=NPC - Grunt tgt=c97bc001 tslot=-1
+wall=74451 qt=6400 dialog stop - id=000380b1
+wall=74451 qt=6400 dialog voice Mutant1_PainGrunt id=000380fc
+wall=74648 qt=6500 npc set self=94733401 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=74648 qt=6500 npc set self=94733401 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=74649 qt=6500 npc set self=94732c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=74649 qt=6500 npc set self=94732c01 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=74915 qt=6600 command dmgtest (hook set)
+wall=74915 qt=6600 dmgtest: pain ignored (its current state ignores pain)
+wall=74915 qt=6600 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=74915 qt=6600 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=58.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=74915 qt=6600 dmgtest: NPC - Grunt health 58.0 -> 48.0 (max 100.0)
+wall=74915 qt=6600 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=48.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=74915 qt=6600 dmgtest: NPC - Grunt health 48.0 -> 38.0 (max 100.0)
+wall=74915 qt=6600 enemy damage: NPC - Grunt from player raw=10.00 taken=10.00 health=38.0 max=100.0 pct=100 players=2 realistic=0 boss=0
+wall=74915 qt=6600 dmgtest: NPC - Grunt health 38.0 -> 28.0 (max 100.0)
+wall=74923 qt=6600 npc set self=00000515 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=74923 qt=6600 dialog voice Mutant1_Vox_ReactSight id=0003810d
+wall=74931 qt=6700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=74931 qt=6700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=74931 qt=6700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=74931 qt=6700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=74932 qt=6700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=320 views=2
+wall=74934 qt=6700 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=74937 qt=6700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=117 views=2
+wall=74939 qt=6700 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=75471 qt=6900 dialog voice Mutant1_Vox_Run id=0003813d
+wall=75472 qt=6900 dialog voice Mutant1_Vox_Run id=00038140
+wall=75472 qt=6900 dialog voice Mutant1_Vox_Run id=00038143
+wall=75658 qt=7000 dialog voice Mutant1_Vox_Run id=00038151
+wall=75658 qt=7000 dialog voice Mutant1_Vox_Evade id=00038154
+wall=76084 qt=7300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=76084 qt=7300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=76084 qt=7300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=76084 qt=7300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=76084 qt=7300 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=326 views=2
+wall=76085 qt=7300 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=76089 qt=7300 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=123 views=2
+wall=76090 qt=7300 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=76306 qt=7300 npc set self=94733401 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=76307 qt=7300 npc set self=94732c01 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=76489 qt=7400 npc set self=94732001 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=76491 qt=7400 npc set self=f96cf801 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=76660 qt=7500 command coopdiff1 (hook set)
+wall=76660 qt=7500 coopdiff: Normal enemy_health_percent=150 for 2 players -> 150
+wall=76671 qt=7500 npc set self=94733401 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=76671 qt=7500 npc set self=94733401 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=76672 qt=7500 npc set self=94732c01 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=76672 qt=7500 npc set self=94732c01 type=NPC - Hazmat tgt=000000a1 tslot=-1
+wall=77074 qt=7700 dialog voice Mutant1_Vox_Run id=000381a5
+wall=77074 qt=7700 dialog voice Mutant1_Vox_Run id=000381a8
+wall=77075 qt=7700 dialog voice Mutant1_Vox_Run id=000381ab
+wall=77075 qt=7700 dialog voice Mutant1_Vox_Walk id=000381ae
+wall=77076 qt=7700 dialog voice Mutant1_Vox_Run id=000381b5
+wall=77078 qt=7700 npc set self=94733401 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=77078 qt=7700 npc set self=94732c01 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=77081 qt=7700 npc hit self=000000a1 type=NPC - Grunt tgt=94732001 tslot=-1
+wall=77259 qt=7900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=77259 qt=7900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=77259 qt=7900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=77259 qt=7900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=77259 qt=7900 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=332 views=2
+wall=77260 qt=7900 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=77264 qt=7900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=129 views=2
+wall=77265 qt=7900 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=77596 qt=8000 command dmgtest (hook set)
+wall=77596 qt=8000 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=92.0 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=77596 qt=8000 dmgtest: NPC - Grunt health 92.0 -> 85.3 (max 100.0)
+wall=77596 qt=8000 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=85.3 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=77596 qt=8000 dmgtest: NPC - Grunt health 85.3 -> 78.7 (max 100.0)
+wall=77596 qt=8000 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=78.7 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=77596 qt=8000 dmgtest: NPC - Grunt health 78.7 -> 72.0 (max 100.0)
+wall=77612 qt=8000 npc hit self=000000a1 type=NPC - Grunt tgt=94732001 tslot=-1
+wall=78164 qt=8300 perf frames=26 in 5041 ms
+wall=78356 qt=8400 dialog voice Mutant1_Vox_Run id=000381fe
+wall=78364 qt=8400 npc hit self=000000a1 type=NPC - Grunt tgt=94732001 tslot=-1
+wall=78364 qt=8500 audio voices=25 top=GLASS_IMPACT x5
+wall=78364 qt=8500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=78364 qt=8500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=78364 qt=8500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=78364 qt=8500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=78364 qt=8500 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=338 views=2
+wall=78366 qt=8500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=78370 qt=8500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=135 views=2
+wall=78371 qt=8500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=78534 qt=8500 dialog voice Mutant1_Vox_Run id=0004800c
+wall=78535 qt=8500 dialog voice Mutant1_Vox_Run id=0004800f
+wall=78537 qt=8500 dialog voice Mutant1_Vox_Walk id=00048012
+wall=78538 qt=8500 dialog stop - id=000381b5
+wall=78538 qt=8500 dialog voice Mutant1_Vox_Run id=0004801a
+wall=78722 qt=8600 npc hit self=000000a1 type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=78887 qt=8700 command dmgtest (hook set)
+wall=78887 qt=8700 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=68.0 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=78887 qt=8700 dmgtest: NPC - Grunt health 68.0 -> 61.3 (max 100.0)
+wall=78887 qt=8700 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=61.3 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=78887 qt=8700 dmgtest: NPC - Grunt health 61.3 -> 54.7 (max 100.0)
+wall=78887 qt=8700 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=54.7 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=78887 qt=8700 dmgtest: NPC - Grunt health 54.7 -> 48.0 (max 100.0)
+wall=78894 qt=8700 dialog stop - id=00048012
+wall=78894 qt=8700 dialog voice Mutant1_PainGrunt id=00048025
+wall=78901 qt=8700 npc hit self=000000a1 type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=79123 qt=8800 npc set self=f96cf801 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=79127 qt=8800 npc hit self=000000a1 type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=79127 qt=8800 npc hit self=000000a1 type=NPC - Grunt tgt=94732001 tslot=-1
+wall=79303 qt=8900 npc set self=94733401 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=79307 qt=8900 npc hit self=000000a1 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=79487 qt=9100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=79487 qt=9100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=79487 qt=9100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=79487 qt=9100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=79487 qt=9100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=344 views=2
+wall=79489 qt=9100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=79492 qt=9100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=141 views=2
+wall=79494 qt=9100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=79670 qt=9100 npc set self=94733401 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=79670 qt=9100 npc set self=94732c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=79670 qt=9100 npc set self=94732c01 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=79673 qt=9100 npc hit self=000000a1 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=79848 qt=9200 dialog voice Mutant1_Vox_Run id=00048040
+wall=79855 qt=9200 npc hit self=000000a1 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=79999 qt=9300 dialog voice Mutant1_Vox_Run id=00048046
+wall=80000 qt=9300 dialog voice Mutant1_Vox_Run id=00048048
+wall=80002 qt=9300 dialog voice Mutant1_Vox_Run id=0004804b
+wall=80009 qt=9300 npc hit self=0000009f type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=80216 qt=9400 command dmgtest (hook set)
+wall=80216 qt=9400 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=20.0 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=80216 qt=9400 dmgtest: NPC - Grunt health 20.0 -> 13.3 (max 100.0)
+wall=80216 qt=9400 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=13.3 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=80216 qt=9400 dmgtest: NPC - Grunt health 13.3 -> 6.7 (max 100.0)
+wall=80216 qt=9400 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=6.7 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=80216 qt=9400 dmgtest: NPC - Grunt health 6.7 -> 0.0 (max 100.0)
+wall=80222 qt=9400 dialog voice Mutant1_Vox_Walk id=00048051
+wall=80223 qt=9400 dialog stop - id=00048025
+wall=80224 qt=9400 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=80224 qt=9400 npc set self=94732001 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=80227 qt=9400 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=80227 qt=9400 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=80230 qt=9400 npc hit self=0000009f type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=80400 qt=9500 dialog stop - id=0004804b
+wall=80400 qt=9500 dialog voice Mutant1_Vox_ReactRage id=0004805f
+wall=80403 qt=9500 npc set self=94732c01 type=NPC - Hazmat tgt=0000009f tslot=-1
+wall=80405 qt=9500 npc hit self=0000009f type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=80576 qt=9600 npc set self=0000061a type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=80580 qt=9600 dialog voice Mutant1_Vox_Walk id=00048065
+wall=80588 qt=9600 npc hit self=0000009f type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=80589 qt=9700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=80589 qt=9700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=80589 qt=9700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=80589 qt=9700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=80589 qt=9700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=350 views=2
+wall=80591 qt=9700 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=80594 qt=9700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=147 views=2
+wall=80596 qt=9700 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=80765 qt=9700 npc set self=94732c01 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=80769 qt=9700 npc hit self=0000009f type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=80943 qt=9800 dialog voice Mutant1_Vox_Run id=0004807a
+wall=81539 qt=10100 command dmgtest (hook set)
+wall=81540 qt=10100 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=18.0 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=81540 qt=10100 dmgtest: NPC - Grunt health 18.0 -> 11.3 (max 100.0)
+wall=81540 qt=10100 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=11.3 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=81540 qt=10100 dmgtest: NPC - Grunt health 11.3 -> 4.7 (max 100.0)
+wall=81540 qt=10100 enemy damage: NPC - Grunt from player raw=10.00 taken=6.67 health=4.7 max=100.0 pct=150 players=2 realistic=0 boss=0
+wall=81540 qt=10100 dmgtest: NPC - Grunt health 4.7 -> 0.0 (max 100.0)
+wall=81546 qt=10100 dialog voice Mutant1_Vox_Run id=00048098
+wall=81548 qt=10100 dialog stop - id=0004805f
+wall=81551 qt=10100 npc set self=c97bc001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=81551 qt=10100 npc set self=c97bc001 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=81552 qt=10100 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=81552 qt=10100 npc set self=94732001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=81552 qt=10100 npc set self=94732001 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=81553 qt=10100 npc set self=f96cf801 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=81554 qt=10100 npc set self=f96cf801 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=81556 qt=10100 npc hit self=0000041b type=NPC - Grunt tgt=94733401 tslot=-1
+wall=81736 qt=10200 dialog voice Mutant1_Vox_Run id=000480aa
+wall=81739 qt=10200 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=81739 qt=10200 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=81739 qt=10200 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=81746 qt=10300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=81746 qt=10300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=81746 qt=10300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=81746 qt=10300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=81746 qt=10300 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=356 views=2
+wall=81748 qt=10300 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=81751 qt=10300 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=153 views=2
+wall=81752 qt=10300 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=81887 qt=10300 npc set self=0000067f type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=81890 qt=10300 dialog voice Mutant1_Vox_Walk id=000480b6
+wall=81893 qt=10300 dialog voice Mutant1_Vox_Run id=000480b8
+wall=81896 qt=10300 npc set self=94732001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=81896 qt=10300 npc set self=94732001 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=81898 qt=10300 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=81901 qt=10300 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=82319 qt=10500 dialog voice Mutant1_Vox_Run id=000480cc
+wall=82323 qt=10500 npc set self=c97bc001 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=82324 qt=10500 npc set self=94732001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=82326 qt=10500 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=82512 qt=10600 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=82684 qt=10700 dialog voice Mutant1_Vox_Run id=000480de
+wall=82687 qt=10700 npc set self=c97bc001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=82870 qt=10900 audio voices=43 top=GLASS_IMPACT x7
+wall=82870 qt=10900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=82870 qt=10900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=82870 qt=10900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=82870 qt=10900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=82870 qt=10900 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=362 views=2
+wall=82872 qt=10900 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=82876 qt=10900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=159 views=2
+wall=82878 qt=10900 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=83042 qt=10900 dialog voice Mutant1_Vox_Run id=000480f6
+wall=83044 qt=10900 npc set self=c97bc001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=83044 qt=10900 npc set self=94732001 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=83046 qt=10900 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=83265 qt=11000 perf frames=27 in 5101 ms
+wall=83265 qt=11000 command coopdiff2 (hook set)
+wall=83265 qt=11000 coopdiff: Hard enemy_health_percent=200 for 2 players -> 200
+wall=83274 qt=11000 dialog voice Mutant1_Vox_Run id=00048103
+wall=83460 qt=11100 dialog voice Mutant1_Vox_Run id=00048118
+wall=83462 qt=11100 npc set self=94732001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=83800 qt=11300 dialog voice Mutant1_Vox_Run id=00048127
+wall=83996 qt=11500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=83996 qt=11500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=83996 qt=11500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=83996 qt=11500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=83996 qt=11500 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=368 views=2
+wall=83998 qt=11500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=84002 qt=11500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=165 views=2
+wall=84004 qt=11500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=84162 qt=11500 command dmgtest (hook set)
+wall=84162 qt=11500 dmgtest: pain ignored (its current state ignores pain)
+wall=84162 qt=11500 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=84162 qt=11500 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=100.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=84162 qt=11500 dmgtest: NPC - Grunt health 100.0 -> 95.0 (max 100.0)
+wall=84162 qt=11500 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=95.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=84162 qt=11500 dmgtest: NPC - Grunt health 95.0 -> 90.0 (max 100.0)
+wall=84162 qt=11500 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=90.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=84162 qt=11500 dmgtest: NPC - Grunt health 90.0 -> 85.0 (max 100.0)
+wall=84168 qt=11500 dialog voice Mutant1_Vox_Run id=00048138
+wall=84578 qt=11700 dialog voice Mutant1_Vox_Run id=00048149
+wall=84768 qt=11800 dialog voice Mutant1_Vox_Run id=00048152
+wall=84946 qt=11900 dialog voice Mutant1_Vox_Run id=00048159
+wall=84953 qt=11900 npc hit self=0000041b type=NPC - Grunt tgt=94733401 tslot=-1
+wall=85126 qt=12000 dialog voice Mutant1_Vox_Run id=00048161
+wall=85135 qt=12100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=85135 qt=12100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=85135 qt=12100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=85135 qt=12100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=85135 qt=12100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=374 views=2
+wall=85138 qt=12100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=85141 qt=12100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=171 views=2
+wall=85143 qt=12100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=85313 qt=12100 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=85524 qt=12200 command dmgtest (hook set)
+wall=85525 qt=12200 dmgtest: pain ignored (its current state ignores pain)
+wall=85525 qt=12200 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=85525 qt=12200 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=100.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=85525 qt=12200 dmgtest: NPC - Grunt health 100.0 -> 95.0 (max 100.0)
+wall=85525 qt=12200 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=95.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=85525 qt=12200 dmgtest: NPC - Grunt health 95.0 -> 90.0 (max 100.0)
+wall=85525 qt=12200 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=90.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=85525 qt=12200 dmgtest: NPC - Grunt health 90.0 -> 85.0 (max 100.0)
+wall=85529 qt=12200 dialog voice Mutant1_Vox_Run id=0004816c
+wall=85534 qt=12200 npc set self=00000515 type=NPC - Grunt tgt=c97bc001 tslot=-1
+wall=85690 qt=12300 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=85877 qt=12400 npc hit self=0000041b type=NPC - Grunt tgt=94733401 tslot=-1
+wall=86051 qt=12500 dialog voice Mutant1_Vox_Run id=0004817d
+wall=86054 qt=12500 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=86234 qt=12600 dialog voice Mutant1_Vox_Run id=00048186
+wall=86241 qt=12700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=86241 qt=12700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=86241 qt=12700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=86241 qt=12700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=86241 qt=12700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=380 views=2
+wall=86243 qt=12700 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=86246 qt=12700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=177 views=2
+wall=86248 qt=12700 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=86457 qt=12700 dialog voice Mutant1_Vox_Run id=0004818c
+wall=86459 qt=12700 dialog voice Mutant1_Vox_Run id=0004818e
+wall=86463 qt=12700 npc set self=f96cf801 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=86464 qt=12700 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=86808 qt=12900 command dmgtest (hook set)
+wall=86808 qt=12900 dmgtest: pain ignored (its current state ignores pain)
+wall=86808 qt=12900 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=86808 qt=12900 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=100.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=86808 qt=12900 dmgtest: NPC - Grunt health 100.0 -> 95.0 (max 100.0)
+wall=86808 qt=12900 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=95.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=86809 qt=12900 dmgtest: NPC - Grunt health 95.0 -> 90.0 (max 100.0)
+wall=86809 qt=12900 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=90.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=86809 qt=12900 dmgtest: NPC - Grunt health 90.0 -> 85.0 (max 100.0)
+wall=86813 qt=12900 dialog voice Mutant1_Vox_Run id=0004819c
+wall=86818 qt=12900 npc set self=94732001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=86818 qt=12900 npc set self=94732001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=86819 qt=12900 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=86822 qt=12900 npc hit self=0000041b type=NPC - Grunt tgt=94733401 tslot=-1
+wall=86997 qt=13000 dialog voice Mutant1_Vox_Idle id=000481a6
+wall=87177 qt=13100 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=87357 qt=13200 dialog voice Mutant1_Vox_Walk id=000481b6
+wall=87364 qt=13200 dialog stream RAMIREZA_UNDERFIRE id=000481b7
+wall=87365 qt=13300 audio voices=23 top=SMP_FIRE_OS_NPC x6
+wall=87365 qt=13300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=87365 qt=13300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=87365 qt=13300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=87365 qt=13300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=87365 qt=13300 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=386 views=2
+wall=87367 qt=13300 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=87370 qt=13300 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=183 views=2
+wall=87371 qt=13300 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=87556 qt=13300 dialog voice Mutant1_Vox_Run id=000481be
+wall=87559 qt=13300 npc set self=94732001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=87741 qt=13400 dialog voice Mutant1_Vox_Run id=000481c6
+wall=87916 qt=13500 dialog voice Mutant1_Vox_Run id=000481ca
+wall=88092 qt=13600 command dmgtest (hook set)
+wall=88092 qt=13600 dmgtest: pain ignored (its current state ignores pain)
+wall=88092 qt=13600 dmgtest: NPC - Grunt health 100.0 -> 100.0 (max 100.0)
+wall=88092 qt=13600 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=100.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=88093 qt=13600 dmgtest: NPC - Grunt health 100.0 -> 95.0 (max 100.0)
+wall=88093 qt=13600 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=95.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=88093 qt=13600 dmgtest: NPC - Grunt health 95.0 -> 90.0 (max 100.0)
+wall=88093 qt=13600 enemy damage: NPC - Grunt from player raw=10.00 taken=5.00 health=90.0 max=100.0 pct=200 players=2 realistic=0 boss=0
+wall=88093 qt=13600 dmgtest: NPC - Grunt health 90.0 -> 85.0 (max 100.0)
+wall=88107 qt=13600 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=88271 qt=13700 perf frames=27 in 5006 ms
+wall=88276 qt=13700 dialog voice Mutant1_Vox_Run id=000481d9
+wall=88283 qt=13700 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=88457 qt=13800 dialog voice Mutant1_Vox_Run id=000481e2
+wall=88461 qt=13800 npc set self=00000515 type=NPC - Grunt tgt=94733401 tslot=-1
+wall=88467 qt=13900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=88467 qt=13900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=88467 qt=13900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=88467 qt=13900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=88467 qt=13900 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=392 views=2
+wall=88469 qt=13900 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=88472 qt=13900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=189 views=2
+wall=88474 qt=13900 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=88866 qt=14000 dialog voice Mutant1_Vox_Walk id=000481f5
+wall=88879 qt=14000 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=89049 qt=14100 dialog voice Mutant1_Vox_Run id=000481fe
+wall=89049 qt=14100 dialog voice Mutant1_Vox_Evade id=00058001
+wall=89057 qt=14100 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=89242 qt=14200 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=89618 qt=14400 dialog voice Mutant1_Vox_Run id=0005801a
+wall=89626 qt=14500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=89626 qt=14500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=89626 qt=14500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=89626 qt=14500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=89626 qt=14500 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=398 views=2
+wall=89629 qt=14500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=89632 qt=14500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=195 views=2
+wall=89634 qt=14500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=89806 qt=14500 command gamediff0 (hook set)
+wall=89807 qt=14500 gamediff: set 0 now g_Difficulty=0 (Easy) profile=0 | GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0
+wall=89815 qt=14500 npc set self=94732001 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=89817 qt=14500 npc set self=f96cf801 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=89818 qt=14500 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=89993 qt=14600 dialog voice Mutant1_Vox_Run id=0005802b
+wall=90178 qt=14700 npc set self=94732001 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=90179 qt=14700 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=90179 qt=14700 npc set self=f96cf801 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=90528 qt=14900 command hurttest (hook set)
+wall=90529 qt=14900 player damage: PLAYER difficulty=Easy scalar=-20.0% raw=1.00 taken=0.80
+wall=90529 qt=14900 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.20 (lost 0.80), restored
+wall=90533 qt=14900 dialog voice Mutant1_Vox_Evade id=0005803f
+wall=90534 qt=14900 dialog voice Mutant1_Vox_Run id=00058040
+wall=90535 qt=14900 npc set self=94733401 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=90538 qt=14900 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=90538 qt=14900 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=90840 qt=15100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=90840 qt=15100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=90840 qt=15100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=90840 qt=15100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=90840 qt=15100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=404 views=2
+wall=90842 qt=15100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=90846 qt=15100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=201 views=2
+wall=90848 qt=15100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=91021 qt=15100 dialog voice Mutant1_Vox_Run id=0005804c
+wall=91024 qt=15100 npc set self=94732001 type=NPC - Hazmat tgt=0000041b tslot=-1
+wall=91026 qt=15100 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=91026 qt=15100 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=91212 qt=15200 dialog voice Mutant1_Vox_Run id=00058055
+wall=91373 qt=15300 command hurttest (hook set)
+wall=91373 qt=15300 player damage: PLAYER difficulty=Easy scalar=-20.0% raw=1.00 taken=0.80
+wall=91373 qt=15300 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.20 (lost 0.80), restored
+wall=91383 qt=15300 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=91571 qt=15400 dialog voice Mutant1_Vox_Run id=00058061
+wall=91578 qt=15400 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=91579 qt=15400 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=91810 qt=15500 dialog voice Mutant1_Vox_Run id=0005806b
+wall=91817 qt=15500 npc hit self=0000041b type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=92011 qt=15700 audio voices=18 top=BULLETIMPACTFLESH x3
+wall=92011 qt=15700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=92011 qt=15700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=92011 qt=15700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=92011 qt=15700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=92011 qt=15700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=410 views=2
+wall=92013 qt=15700 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=92017 qt=15700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=207 views=2
+wall=92019 qt=15700 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=92179 qt=15700 command hurttest (hook set)
+wall=92179 qt=15700 player damage: PLAYER difficulty=Easy scalar=-20.0% raw=1.00 taken=0.80
+wall=92180 qt=15700 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.20 (lost 0.80), restored
+wall=92185 qt=15700 dialog voice Mutant1_Vox_Run id=00058077
+wall=92188 qt=15700 npc set self=c97bc001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=92190 qt=15700 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=92563 qt=15900 dialog voice Mutant1_Vox_Run id=0005807f
+wall=92565 qt=15900 dialog voice Mutant1_Vox_Run id=00058085
+wall=92566 qt=15900 npc set self=94732c01 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=92569 qt=15900 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=92569 qt=15900 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=92569 qt=15900 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=92572 qt=15900 npc hit self=0000041b type=NPC - Grunt tgt=94732001 tslot=-1
+wall=92981 qt=16100 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=92981 qt=16100 npc set self=f96cf801 type=NPC - Hazmat tgt=000004df tslot=-1
+wall=93162 qt=16200 dialog voice Mutant1_Vox_Run id=00058093
+wall=93173 qt=16200 dialog stream SPEC41A_KILL id=00058096
+wall=93173 qt=16200 npc hit self=0000041b type=NPC - Grunt tgt=94732001 tslot=-1
+wall=93173 qt=16300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=93173 qt=16300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=93173 qt=16300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=93173 qt=16300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=93173 qt=16300 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=416 views=2
+wall=93175 qt=16300 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=93178 qt=16300 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=213 views=2
+wall=93179 qt=16300 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=93309 qt=16300 perf frames=26 in 5038 ms
+wall=93315 qt=16300 dialog voice Mutant1_Vox_Run id=0005809b
+wall=93315 qt=16300 dialog stop - id=00058085
+wall=93317 qt=16300 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=93318 qt=16300 npc set self=94732001 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=93319 qt=16300 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=93319 qt=16300 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=93319 qt=16300 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=93525 qt=16400 dialog voice Mutant1_Vox_Run id=0005809f
+wall=93702 qt=16500 command gamediff1 (hook set)
+wall=93702 qt=16500 gamediff: set 1 now g_Difficulty=1 (Medium) profile=1 | GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0
+wall=93704 qt=16500 npc set self=000008bb type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=93708 qt=16500 dialog voice Mutant1_Vox_Walk id=000580a4
+wall=93711 qt=16500 dialog voice Mutant1_Vox_Run id=000580a5
+wall=93713 qt=16500 npc set self=c97bc001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=93714 qt=16500 npc set self=94732001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=93715 qt=16500 npc set self=f96cf801 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=93931 qt=16600 dialog voice Mutant1_Vox_Run id=000580af
+wall=94121 qt=16700 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=94302 qt=16900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=94302 qt=16900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=94302 qt=16900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=94302 qt=16900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=94302 qt=16900 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=422 views=2
+wall=94304 qt=16900 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=94307 qt=16900 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=219 views=2
+wall=94309 qt=16900 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=94467 qt=16900 command hurttest (hook set)
+wall=94467 qt=16900 player damage: PLAYER difficulty=Medium scalar=+0.0% raw=1.00 taken=1.00
+wall=94467 qt=16900 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.00 (lost 1.00), restored
+wall=94473 qt=16900 dialog voice Mutant1_Vox_Run id=000580bf
+wall=94482 qt=16900 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=94907 qt=17100 dialog voice Mutant1_Vox_Run id=000580d0
+wall=94907 qt=17100 dialog voice Mutant1_Vox_Run id=000580d3
+wall=94915 qt=17100 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=95114 qt=17200 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=95256 qt=17300 command hurttest (hook set)
+wall=95256 qt=17300 player damage: PLAYER difficulty=Medium scalar=+0.0% raw=1.00 taken=1.00
+wall=95256 qt=17300 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.00 (lost 1.00), restored
+wall=95262 qt=17300 dialog voice Mutant1_Vox_Run id=000580e6
+wall=95269 qt=17300 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=95269 qt=17300 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=95464 qt=17500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=95464 qt=17500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=95464 qt=17500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=95464 qt=17500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=95464 qt=17500 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=428 views=2
+wall=95466 qt=17500 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=95469 qt=17500 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=225 views=2
+wall=95471 qt=17500 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=95649 qt=17500 dialog voice Mutant1_Vox_Evade id=000580fa
+wall=95837 qt=17600 dialog voice Mutant1_Vox_Run id=000580ff
+wall=95846 qt=17600 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=96060 qt=17700 command hurttest (hook set)
+wall=96060 qt=17700 player damage: PLAYER difficulty=Medium scalar=+0.0% raw=1.00 taken=1.00
+wall=96060 qt=17700 hurttest: NPC - Grunt hit player 1: health 100.00 -> 99.00 (lost 1.00), restored
+wall=96445 qt=17900 dialog voice Mutant1_Vox_Run id=00058113
+wall=96445 qt=17900 dialog voice Mutant1_Vox_Run id=00058116
+wall=96452 qt=17900 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=96647 qt=18000 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=96647 qt=18100 audio voices=19 top=SMP_FIRE_OS_NPC x5
+wall=96647 qt=18100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=96647 qt=18100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=96647 qt=18100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=96647 qt=18100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=96648 qt=18100 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=434 views=2
+wall=96650 qt=18100 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=96653 qt=18100 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=231 views=2
+wall=96655 qt=18100 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=96823 qt=18100 dialog voice Mutant1_Vox_Run id=00058120
+wall=96825 qt=18100 dialog voice Mutant1_Vox_Run id=00058123
+wall=96831 qt=18100 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=97066 qt=18200 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=97212 qt=18300 dialog voice Mutant1_Vox_Run id=00058132
+wall=97220 qt=18300 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=97221 qt=18300 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=97403 qt=18400 npc hit self=000004df type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=97403 qt=18400 npc hit self=000004df type=NPC - Grunt tgt=94733401 tslot=-1
+wall=97573 qt=18500 command gamediff2 (hook set)
+wall=97573 qt=18500 gamediff: set 2 now g_Difficulty=2 (Hard) profile=2 | GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0
+wall=97578 qt=18500 dialog stop - id=00058123
+wall=97579 qt=18500 npc set self=94732c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=97579 qt=18500 npc set self=94732c01 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=97761 qt=18600 dialog voice Mutant1_Vox_Run id=00058148
+wall=97764 qt=18600 npc set self=94733401 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=97764 qt=18600 npc set self=94733401 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=97767 qt=18700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=97767 qt=18700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=97767 qt=18700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=97767 qt=18700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=97767 qt=18700 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=440 views=2
+wall=97769 qt=18700 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=97773 qt=18700 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=237 views=2
+wall=97774 qt=18700 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=97938 qt=18700 npc set self=0000098f type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=97944 qt=18700 dialog voice Mutant1_Vox_Run id=0005814f
+wall=97945 qt=18700 dialog voice Mutant1_Vox_Walk id=00058151
+wall=98192 qt=18800 dialog voice Mutant1_Vox_Run id=00058153
+wall=98371 qt=18900 perf frames=26 in 5062 ms
+wall=98371 qt=18900 command hurttest (hook set)
+wall=98371 qt=18900 player damage: PLAYER difficulty=Hard scalar=+20.0% raw=1.00 taken=1.20
+wall=98371 qt=18900 hurttest: NPC - Grunt hit player 1: health 100.00 -> 98.80 (lost 1.20), restored
+wall=98384 qt=18900 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=98565 qt=19000 dialog voice Mutant1_Vox_Run id=0005815c
+wall=98767 qt=19200 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=445 views=2
+wall=98769 qt=19200 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=98773 qt=19200 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=242 views=2
+wall=98775 qt=19200 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=98969 qt=19200 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=98970 qt=19300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=98970 qt=19300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=98970 qt=19300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=98970 qt=19300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=99165 qt=19300 command hurttest (hook set)
+wall=99165 qt=19300 player damage: PLAYER difficulty=Hard scalar=+20.0% raw=1.00 taken=1.20
+wall=99165 qt=19300 hurttest: NPC - Grunt hit player 1: health 100.00 -> 98.80 (lost 1.20), restored
+wall=99173 qt=19300 dialog voice Mutant1_Vox_Walk id=00058179
+wall=99379 qt=19400 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=99567 qt=19500 dialog voice Mutant1_Vox_Run id=00058185
+wall=99570 qt=19500 npc set self=94732001 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=99575 qt=19500 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=99754 qt=19600 dialog voice Mutant1_Vox_Run id=0005818f
+wall=99756 qt=19600 dialog voice Mutant1_Vox_Run id=00058194
+wall=99940 qt=19700 command hurttest (hook set)
+wall=99940 qt=19700 player damage: PLAYER difficulty=Hard scalar=+20.0% raw=1.00 taken=1.20
+wall=99941 qt=19700 hurttest: NPC - Grunt hit player 1: health 100.00 -> 98.80 (lost 1.20), restored
+wall=99947 qt=19700 dialog voice Mutant1_Vox_Run id=0005819a
+wall=99954 qt=19700 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=99954 qt=19700 npc set self=c97d8c01 type=NPC - Hazmat tgt=000004b4 tslot=-1
+wall=99957 qt=19700 npc hit self=000004b4 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=99958 qt=19800 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=451 views=2
+wall=99960 qt=19800 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=99963 qt=19800 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=248 views=2
+wall=99965 qt=19800 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=100191 qt=19800 dialog voice Mutant1_Vox_Walk id=0005819e
+wall=100200 qt=19900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=100200 qt=19900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=100200 qt=19900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=100200 qt=19900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=100383 qt=19900 dialog voice Mutant1_Vox_Run id=000581a1
+wall=100750 qt=20100 npc hit self=000004b4 type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=100753 qt=20100 dialog voice Mutant1_Vox_Death01 id=000581ad
+wall=101093 qt=20300 dialog voice Mutant1_Vox_Run id=000581b5
+wall=101103 qt=20400 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=457 views=2
+wall=101105 qt=20400 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=101109 qt=20400 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=254 views=2
+wall=101110 qt=20400 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=101334 qt=20400 dialog voice Mutant1_Vox_Run id=000581b9
+wall=101336 qt=20400 dialog voice Mutant1_Vox_Run id=000581bd
+wall=101342 qt=20500 audio voices=20 top=SMP_FIRE_OS_NPC x3
+wall=101342 qt=20500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=101342 qt=20500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=101342 qt=20500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=101342 qt=20500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=101511 qt=20500 command gamediff1 (hook set)
+wall=101511 qt=20500 gamediff: set 1 now g_Difficulty=1 (Medium) profile=1 | GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0
+wall=101516 qt=20500 dialog voice Mutant1_Vox_Run id=000581c2
+wall=101699 qt=20600 npc set self=c97bc001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=101699 qt=20600 npc set self=c97bc001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=101867 qt=20700 command coopdiff1 (hook set)
+wall=101867 qt=20700 coopdiff: Normal enemy_health_percent=150 for 2 players -> 150
+wall=101877 qt=20700 npc set self=94732001 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=101877 qt=20700 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=101877 qt=20700 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=101879 qt=20700 npc set self=f96cf801 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=101879 qt=20700 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=101879 qt=20700 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=101880 qt=20700 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=101880 qt=20700 npc set self=c97d8c01 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=102050 qt=20800 npc set self=00000a2c type=NPC - Grunt tgt=6e89e001 tslot=0
+wall=102055 qt=20800 dialog voice Mutant1_Vox_Walk id=000581d3
+wall=102282 qt=20900 npc set self=94732001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=102282 qt=20900 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=102282 qt=20900 npc set self=94732001 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=102284 qt=20900 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=102284 qt=20900 npc set self=f96cf801 type=NPC - Hazmat tgt=00000515 tslot=-1
+wall=102287 qt=21000 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=463 views=2
+wall=102289 qt=21000 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=102293 qt=21000 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=260 views=2
+wall=102295 qt=21000 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=102463 qt=21000 dialog voice Mutant1_Vox_Run id=000581df
+wall=102470 qt=21100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=102470 qt=21100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=102470 qt=21100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=102470 qt=21100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=102646 qt=21100 npc set self=94732001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=102648 qt=21100 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=102648 qt=21100 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=102828 qt=21200 dialog voice Mutant1_Vox_Run id=000581e7
+wall=102829 qt=21200 dialog voice Mutant1_Vox_Run id=000581ea
+wall=102980 qt=21300 dialog stream SPEC41A_KILL id=000581ed
+wall=102987 qt=21300 dialog voice Mutant1_Vox_Evade id=000581f3
+wall=103172 qt=21400 npc set self=94733401 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=103172 qt=21400 npc set self=94733401 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=103173 qt=21400 npc set self=94732c01 type=NPC - Hazmat tgt=00000000 tslot=-1
+wall=103173 qt=21400 npc set self=94732c01 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=103174 qt=21400 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=103393 qt=21500 perf frames=26 in 5022 ms
+wall=103402 qt=21500 npc set self=00000a61 type=NPC - Grunt tgt=c97d8c01 tslot=-1
+wall=103404 qt=21500 npc set self=f96cf801 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=103404 qt=21500 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=103409 qt=21600 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=469 views=2
+wall=103411 qt=21600 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=103414 qt=21600 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=266 views=2
+wall=103416 qt=21600 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=103591 qt=21600 npc set self=94732001 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=103591 qt=21600 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=103593 qt=21700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=103593 qt=21700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=103593 qt=21700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=103593 qt=21700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=103772 qt=21700 dialog voice Mutant1_Vox_Run id=0006800e
+wall=103774 qt=21700 npc set self=f96cf801 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=103958 qt=21800 dialog voice Mutant1_Vox_Run id=00068011
+wall=103964 qt=21800 npc set self=94732001 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=103964 qt=21800 npc set self=94732001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=104326 qt=22000 dialog voice Mutant1_Vox_Run id=00068019
+wall=104327 qt=22000 dialog voice Mutant1_Vox_Run id=0006801c
+wall=104331 qt=22000 npc set self=94732c01 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=104334 qt=22000 npc hit self=0000067f type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=104543 qt=22100 dialog voice Mutant1_Vox_Run id=00068024
+wall=104551 qt=22200 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=475 views=2
+wall=104553 qt=22200 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=104557 qt=22200 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=272 views=2
+wall=104559 qt=22200 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=104740 qt=22300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=104740 qt=22300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=104740 qt=22300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=104740 qt=22300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=105274 qt=22500 dialog voice Mutant1_Vox_Run id=00068044
+wall=105276 qt=22500 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=105493 qt=22600 dialog voice Mutant1_Vox_Run id=00068047
+wall=105669 qt=22700 dialog voice Mutant1_Vox_Run id=0006804e
+wall=105671 qt=22700 dialog voice Mutant1_Vox_Run id=0006804f
+wall=105677 qt=22800 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=481 views=2
+wall=105679 qt=22800 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=105682 qt=22800 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=278 views=2
+wall=105684 qt=22800 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=105850 qt=22800 dialog voice Mutant1_Vox_Run id=00068052
+wall=105850 qt=22800 dialog voice Mutant1_Vox_Run id=00068055
+wall=105857 qt=22900 audio voices=14 top=SMP_FIRE_OS_NPC x3
+wall=105857 qt=22900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=105857 qt=22900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=105857 qt=22900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=105857 qt=22900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=106223 qt=23000 npc set self=c97bc001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106223 qt=23000 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106404 qt=23100 npc set self=f96cf801 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=106404 qt=23100 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106405 qt=23100 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106631 qt=23200 dialog voice Mutant1_Vox_Run id=0006806f
+wall=106634 qt=23200 npc set self=94732c01 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106634 qt=23200 npc set self=c97bc001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=106634 qt=23200 npc set self=c97bc001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106635 qt=23200 npc set self=94732001 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=106635 qt=23200 npc set self=94732001 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106787 qt=23300 npc set self=f96cf801 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=106787 qt=23300 npc set self=f96cf801 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=106794 qt=23400 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=487 views=2
+wall=106796 qt=23400 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=106799 qt=23400 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=284 views=2
+wall=106801 qt=23400 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=106970 qt=23400 dialog voice Mutant1_Vox_Run id=00068073
+wall=106975 qt=23400 npc set self=c97bc001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=106976 qt=23400 npc set self=94732001 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=106978 qt=23500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=106978 qt=23500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=106978 qt=23500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=106978 qt=23500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=107151 qt=23500 dialog voice Mutant1_Vox_Run id=00068076
+wall=107152 qt=23500 dialog voice Mutant1_Vox_Run id=00068079
+wall=107153 qt=23500 dialog voice Mutant1_Vox_Run id=0006807c
+wall=107154 qt=23500 npc set self=f96cf801 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=107336 qt=23600 dialog voice Mutant1_Vox_Run id=00068080
+wall=107341 qt=23600 npc set self=94732001 type=NPC - Hazmat tgt=00000a2c tslot=-1
+wall=107343 qt=23600 npc hit self=0000067f type=NPC - Grunt tgt=94733401 tslot=-1
+wall=107752 qt=23800 npc set self=94732001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=107941 qt=23900 dialog voice Mutant1_Vox_Run id=0006808d
+wall=107945 qt=23900 npc set self=c97d8c01 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=107949 qt=24000 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=493 views=2
+wall=107951 qt=24000 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=107954 qt=24000 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=290 views=2
+wall=107956 qt=24000 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=108142 qt=24000 npc set self=c97bc001 type=NPC - Hazmat tgt=0000098f tslot=-1
+wall=108144 qt=24000 npc hit self=0000067f type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=108145 qt=24100 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=108145 qt=24100 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=108145 qt=24100 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=108145 qt=24100 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=108325 qt=24100 npc set self=c97d8c01 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=108502 qt=24200 perf frames=27 in 5109 ms
+wall=108509 qt=24200 dialog voice Mutant1_Vox_Run id=00068097
+wall=108510 qt=24200 dialog voice Mutant1_Vox_Run id=0006809a
+wall=108514 qt=24200 npc set self=c97bc001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=108515 qt=24200 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=108714 qt=24300 dialog voice Mutant1_Vox_Run id=0006809e
+wall=108718 qt=24300 npc set self=f96cf801 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=108724 qt=24300 npc hit self=0000067f type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=108906 qt=24400 dialog voice Mutant1_Vox_Run id=000680a5
+wall=108912 qt=24400 npc set self=94732001 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=109098 qt=24600 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=499 views=2
+wall=109100 qt=24600 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=109104 qt=24600 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=296 views=2
+wall=109105 qt=24600 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=109278 qt=24700 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=109278 qt=24700 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=109278 qt=24700 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=109278 qt=24700 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=109453 qt=24700 dialog voice Mutant1_Vox_Walk id=000680b2
+wall=109455 qt=24700 dialog voice Mutant1_Vox_Run id=000680b3
+wall=109858 qt=24900 dialog voice Mutant1_Vox_Run id=000680bc
+wall=109860 qt=24900 dialog voice Mutant1_Vox_Run id=000680c0
+wall=109860 qt=24900 dialog voice Mutant1_Vox_Evade id=000680c3
+wall=110244 qt=25200 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=505 views=2
+wall=110246 qt=25200 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=110250 qt=25200 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=302 views=2
+wall=110251 qt=25200 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=110429 qt=25200 dialog voice Mutant1_Vox_Run id=000680d2
+wall=110433 qt=25200 npc set self=94732c01 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=110437 qt=25300 audio voices=15 top=BULLETIMPACTMETAL x3
+wall=110437 qt=25300 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=110437 qt=25300 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=110437 qt=25300 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=110437 qt=25300 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=110593 qt=25300 dialog stream CRISPYA_UNDERFIRE id=000680db
+wall=110815 qt=25400 dialog voice Mutant1_Vox_Run id=000680e0
+wall=110816 qt=25400 npc set self=94733401 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=110818 qt=25400 npc set self=94732001 type=NPC - Hazmat tgt=0000061a tslot=-1
+wall=111177 qt=25600 dialog voice Mutant1_Vox_Run id=000680ed
+wall=111178 qt=25600 dialog voice Mutant1_Vox_Run id=000680f3
+wall=111181 qt=25600 npc set self=94732c01 type=NPC - Hazmat tgt=0000067f tslot=-1
+wall=111181 qt=25600 npc set self=94732c01 type=NPC - Hazmat tgt=000008bb tslot=-1
+wall=111184 qt=25600 npc hit self=000008bb type=NPC - Grunt tgt=94732c01 tslot=-1
+wall=111368 qt=25800 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=511 views=2
+wall=111370 qt=25800 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=111374 qt=25800 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=308 views=2
+wall=111375 qt=25800 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=111542 qt=25800 dialog stop - id=000680f3
+wall=111542 qt=25800 dialog voice Mutant1_PainGrunt id=00068108
+wall=111548 qt=25900 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=111548 qt=25900 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=111548 qt=25900 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=111548 qt=25900 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=111936 qt=26000 dialog voice Mutant1_Vox_Run id=00068118
+wall=112122 qt=26100 dialog stop - id=000680e0
+wall=112122 qt=26100 dialog voice Mutant1_Vox_Run id=00068120
+wall=112130 qt=26100 npc hit self=0000061a type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=112309 qt=26200 dialog voice Mutant1_Vox_Run id=00068125
+wall=112311 qt=26200 dialog voice Mutant1_Vox_Walk id=0006812b
+wall=112318 qt=26200 npc hit self=0000061a type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=112318 qt=26200 npc hit self=0000061a type=NPC - Grunt tgt=94732001 tslot=-1
+wall=112468 qt=26300 dialog stop - id=0006812b
+wall=112468 qt=26300 dialog voice Mutant1_PainGrunt id=00068135
+wall=112474 qt=26300 npc hit self=000008bb type=NPC - Grunt tgt=94733401 tslot=-1
+wall=112475 qt=26400 view 0 viewport=0,0,640,180 eye=-9630,-230,-5092 frames=517 views=2
+wall=112477 qt=26400 bodies view=0 drawn=0 frames=6 others=1 with_body=1
+wall=112480 qt=26400 view 1 viewport=0,180,640,360 eye=-9710,-230,-5032 frames=314 views=2
+wall=112482 qt=26400 bodies view=1 drawn=6 frames=6 others=1 with_body=1
+wall=112662 qt=26400 npc hit self=0000061a type=NPC - Grunt tgt=f96cf801 tslot=-1
+wall=112662 qt=26400 npc hit self=000008bb type=NPC - Grunt tgt=94733401 tslot=-1
+wall=112662 qt=26400 npc hit self=000008bb type=NPC - Grunt tgt=94733401 tslot=-1
+wall=112662 qt=26500 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=112662 qt=26500 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=112662 qt=26500 player 1 guid=00000003 slot=1 pad=1 pos=-9700,-399,-5040 yaw=1267 pitch=67 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=112662 qt=26500 platform 1: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2507 collidable=1 rideable=1
+wall=112873 qt=26500 script finished, asking the game to exit
+wall=112877 qt=26500 dialog stop - id=00000000
+wall=112877 qt=26500 dialog stop - id=0001802c
+wall=113804 qt=26500 QA bot shutting down (armed=1 finished=1)
+wall=114001 qt=26500 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_threads_posix.cpp:425 expr=[Joined] msg=[POSIX thread did not terminate before native join timeout.]
