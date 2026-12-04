@@ -1,0 +1,9 @@
+coopqa_n score: players=2 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (1478 lines)
+ PASS        asserts        the game hit no assertion
+ PASS        game_setting   0 -> 0 (Easy); 1 -> 1 (Medium); 2 -> 2 (Hard)
+ INFO        values_easy    GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0  (info)
+ INFO        values_medium  GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0  (info)
+ INFO        values_hard    GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0  (info)
+ PASS        game_damage    Easy lost 0.80 (scalar -20.0%), Medium lost 1.00 (scalar +0.0%), Hard lost 1.20 (scalar +20.0%)
+ PASS        coop_scaling   Easy 100% (12 hits), Normal 150% (12 hits), Hard 200% (12 hits)
+RESULT: PASS
