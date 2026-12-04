@@ -1,0 +1,22 @@
+mode=realistic4 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/realistic4/script.txt for 4 players
+running under gdb
+game started, pid 3447
+game ended: exit code 1 after 974s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6172 lines, a51_qa_bot.log: 13258 lines
+screenshots taken: 182
+coopqa shots: 182 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 497 (0 could not start), stop calls: 2649
+  stream AMB_STRM_BATTLE_FAR                      x3
+  voice  Mutant1_PainGrunt                        x3
+  voice  Mutant1_Vox_Evade                        x7
+  voice  Mutant1_Vox_Idle                         x46
+  voice  Mutant1_Vox_MeleeAttack01                x24
+  voice  Mutant1_Vox_ReactRage                    x3
+  voice  Mutant1_Vox_ReactSound                   x9
+  voice  Mutant1_Vox_Run                          x324
+  voice  Mutant1_Vox_Walk                         x78
+voices in use: max 48 (top BULLETFLYBY x15), last 10
+RESULT: PASS
