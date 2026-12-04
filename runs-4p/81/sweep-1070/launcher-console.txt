@@ -1,0 +1,17 @@
+mode=sweep expect=probe window=640x360 cycles=3 max=1500s startup-gate=1200s
+host: Linux 7.0.0-1020-azure x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/sweep/script.txt: 11 phases, 46 s of game time
+running under gdb
+game started, pid 3389
+game ended: exit code 1 after 489s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6841 lines, a51_qa_bot.log: 4655 lines
+screenshots taken: 87
+coopqa shots: 87 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 10 (0 could not start), stop calls: 5
+  voice  Leaper_Vox_Death01                       x2
+  voice  Leaper_Vox_Idle                          x2
+  voice  Leaper_Vox_Walk                          x6
+voices in use: max 39 (top BULLETFLYBY x16), last 14
+level 1070: PROBLEM - most screenshots are black | 1 checkpoint restart(s): 3 downed, 1 bled out (the bot does not fight or revive); player 1 went 15 m down (lift?) and lived; player 1 hp 100; player 2 went 15 m down (lift?) and lived; player 2 hp 100; player 3 went 15 m down (lift?) and lived; player 3 hp 100; player 4 went 15 m down (lift?) and lived; player 4 hp 100; enemies: 8 enemies (NPC - BlackOpps,NPC - Grunt); targeted: player 1,player 2; no cinematic during the script
+RESULT: PASS (probe run, report only)
