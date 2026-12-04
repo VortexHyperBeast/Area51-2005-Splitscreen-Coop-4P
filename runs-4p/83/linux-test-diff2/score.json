@@ -1,0 +1,45 @@
+{
+ "players": 2,
+ "ok": false,
+ "failed": [
+  "asserts"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "asserts",
+   "status": "FAIL",
+   "detail": "1 assertion(s) (a retail build may crash there). First: #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Navigation/nav_map.cpp:2183 expr=[iConnection<m_nConnectionData] ms"
+  },
+  {
+   "name": "game_setting",
+   "status": "PASS",
+   "detail": "0 -> 0 (Easy); 1 -> 1 (Medium); 2 -> 2 (Hard)"
+  },
+  {
+   "name": "values_easy",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=-20.0 AmmoAmount=0.0 Weapon_Drop=-25.0 Ammo_Drop=0.0 Grenade_Drop=-25.0 Inventory_Drop=0.0 PLAYER_Damage=-20.0"
+  },
+  {
+   "name": "values_medium",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=0.0 AmmoAmount=-25.0 Weapon_Drop=-50.0 Ammo_Drop=-20.0 Grenade_Drop=-50.0 Inventory_Drop=-20.0 PLAYER_Damage=0.0"
+  },
+  {
+   "name": "values_hard",
+   "status": "INFO",
+   "detail": "GENERIC_Damage=20.0 AmmoAmount=-50.0 Weapon_Drop=-75.0 Ammo_Drop=-50.0 Grenade_Drop=-75.0 Inventory_Drop=-50.0 PLAYER_Damage=20.0"
+  },
+  {
+   "name": "game_damage",
+   "status": "PASS",
+   "detail": "Easy lost 0.80 (scalar -20.0%), Medium lost 1.00 (scalar +0.0%), Hard lost 1.20 (scalar +20.0%)"
+  },
+  {
+   "name": "coop_scaling",
+   "status": "PASS",
+   "detail": "Easy 100% (12 hits), Normal 150% (12 hits), Hard 200% (12 hits)"
+  }
+ ]
+}
