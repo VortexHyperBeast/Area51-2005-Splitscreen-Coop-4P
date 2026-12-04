@@ -1,0 +1,28 @@
+mode=realistic4 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/realistic4/script.txt for 4 players
+running under gdb
+game started, pid 3439
+game ended: exit code 1 after 969s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6161 lines, a51_qa_bot.log: 11364 lines
+screenshots taken: 180
+coopqa shots: 180 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 88 (0 could not start), stop calls: 2398
+  stream AMB_STRM_BATTLE_FAR                      x2
+  voice  Mutant1_PainGrunt                        x2
+  voice  Mutant1_Vox_Evade                        x1
+  voice  Mutant1_Vox_Idle                         x5
+  voice  Mutant1_Vox_MeleeAttack01                x12
+  voice  Mutant1_Vox_Run                          x52
+  voice  Mutant1_Vox_Walk                         x14
+voices in use: max 29 (top BULLETFLYBY x16), last 5
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (11364 lines)
+ PASS        startup           level 1050, 4 players, samples per player [324, 324, 324, 324]
+ INFO        n_players         players recreated by a checkpoint reload: player 1: guids ['00000003', '0000034B']  (info)
+ PASS        pads              P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        asserts           the game hit no assertion
+ PASS        enemy_health      15 hits scaled to 100% (4 players)
+ INFO        realistic_extras  no extra enemy in this run (no level spawn made an enemy)  (info)
+RESULT: PASS
+RESULT: PASS
