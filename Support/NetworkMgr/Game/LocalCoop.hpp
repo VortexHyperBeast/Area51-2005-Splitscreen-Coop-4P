@@ -282,6 +282,14 @@ struct local_coop_revive_rules
     f32     ReviveRange;        // cm
     f32     MutantDamagePct;    // damage a mutated player takes, percent (owner: 50)
     f32     EnemyHealthPct;     // enemies' and bosses' effective health against players, percent (owner: 150)
+
+    // Realistic Co-op (owner 2026-12-04): the Campaign Difficulty after Hard.  Stored as
+    // realistic_coop=1 next to the profile's Medium; see LocalCoop_IsRealistic.
+    xbool   bRealistic;
+    f32     RealisticExtraPct;      // extra enemies per spawn for each player beyond the first, percent (100)
+    f32     RealisticMaxExtras;     // extra enemies alive at once for each player beyond the first (8)
+    f32     BossHealthPerPlayerPct; // boss health: 100 + this for each player, percent (50)
+    f32     BossDamagePct;          // damage a boss does to the players, percent (150)
 };
 
 //  Set when a setting changed in the menu: the rules are read again from the file.
@@ -310,6 +318,15 @@ inline const local_coop_revive_rules& LocalCoop_ReviveRules( void )
         s_Rules.ReviveRange     = LocalCoop_ConfigF32( "revive_range_cm",      "A51_COOP_REVIVE_RANGE",    200.0f );
         s_Rules.MutantDamagePct = LocalCoop_ConfigF32( "mutant_damage_percent","A51_COOP_MUTANT_DAMAGE",   50.0f );
         s_Rules.EnemyHealthPct  = LocalCoop_ConfigF32( "enemy_health_percent", "A51_COOP_ENEMY_HEALTH",    150.0f );
+        s_Rules.bRealistic             = LocalCoop_ConfigF32( "realistic_coop",              "A51_COOP_REALISTIC",           0.0f   ) != 0.0f;
+        s_Rules.RealisticExtraPct      = LocalCoop_ConfigF32( "realistic_extra_percent",     "A51_COOP_REALISTIC_EXTRA",     100.0f );
+        s_Rules.RealisticMaxExtras     = LocalCoop_ConfigF32( "realistic_max_extra_alive",   "A51_COOP_REALISTIC_MAX",       8.0f   );
+        s_Rules.BossHealthPerPlayerPct = LocalCoop_ConfigF32( "realistic_boss_health_percent","A51_COOP_REALISTIC_BOSS_HP",  50.0f  );
+        s_Rules.BossDamagePct          = LocalCoop_ConfigF32( "realistic_boss_damage_percent","A51_COOP_REALISTIC_BOSS_DMG", 150.0f );
+        s_Rules.RealisticExtraPct      = x_max( 0.0f, x_min( 300.0f, s_Rules.RealisticExtraPct ) );
+        s_Rules.RealisticMaxExtras     = x_max( 0.0f, x_min( 20.0f,  s_Rules.RealisticMaxExtras ) );
+        s_Rules.BossHealthPerPlayerPct = x_max( 0.0f, x_min( 500.0f, s_Rules.BossHealthPerPlayerPct ) );
+        s_Rules.BossDamagePct          = x_max( 25.0f, x_min( 500.0f, s_Rules.BossDamagePct ) );
         if( s_Rules.EnemyHealthPct < 25.0f )   s_Rules.EnemyHealthPct = 25.0f;
         if( s_Rules.EnemyHealthPct > 1000.0f ) s_Rules.EnemyHealthPct = 1000.0f;
         if( s_Rules.MutantDamagePct < 0.0f )   s_Rules.MutantDamagePct = 0.0f;
@@ -330,6 +347,41 @@ inline f32 LocalCoop_EnemyHealthPctForPlayers( s32 nPlayers )
     const s32 Extra = (nPlayers > 2) ? (nPlayers - 2) : 0;
     return LocalCoop_ReviveRules().EnemyHealthPct + 25.0f * (f32)Extra;
 }
+
+//------------------------------------------------------------------------------
+//  Realistic Co-op (owner 2026-12-04): the Campaign Difficulty after Hard.  It replaces both
+//  difficulties: the game's own runs as Medium (players take and deal 100% damage, Medium
+//  ammo and drops), enemies have 100% health whatever the player count, bosses get +50%
+//  health for each player and deal 50% more damage, and enemies that come from the levels'
+//  spawns come with extra copies for each player beyond the first (LocalCoop_RealisticOnSpawn).
+//  Stored as realistic_coop=1 in a51_coop.cfg; it counts only while the campaign profile is on
+//  Medium, so a save on Easy or Hard keeps its own difficulty.
+//------------------------------------------------------------------------------
+inline xbool LocalCoop_IsRealistic( void )
+{
+    extern s32 g_Difficulty;
+    return LocalCoop_ReviveRules().bRealistic && ( g_Difficulty == 1 );
+}
+
+//  Health against the players, percent, for an enemy (bBoss: a boss) with nPlayers players.
+inline f32 LocalCoop_HealthPctFor( xbool bBoss, s32 nPlayers )
+{
+    if( !LocalCoop_IsRealistic() )
+        return LocalCoop_EnemyHealthPctForPlayers( nPlayers );
+    if( !bBoss )
+        return 100.0f;
+    return 100.0f + LocalCoop_ReviveRules().BossHealthPerPlayerPct * (f32)nPlayers;
+}
+
+//  Bosses (the Theta / mutant tank fights).  Character.cpp.
+xbool LocalCoop_IsBossGuid( guid Guid );
+
+//  A level's spawn (Object Spawner, or a trigger's Create Template with no script variable)
+//  just made Created from template TemplateIdx (g_TemplateStringMgr) at Pos: in Realistic
+//  Co-op, queue extra copies of it at the same spot, one after another.  The copies are not put
+//  in the spawn's group, variable or count, so the level's scripts see only the original ones.
+//  logic_Campaign.cpp.
+void LocalCoop_RealisticOnSpawn( guid Created, s32 TemplateIdx, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 );
 
 //  How many players Splitscreen Co-op starts with (a51_coop.cfg "players", 2 to 4; set by the
 //  players and inputs screen).

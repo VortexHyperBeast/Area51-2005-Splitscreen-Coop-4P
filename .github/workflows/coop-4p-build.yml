@@ -24,6 +24,10 @@ on:
         description: 'Players for the level sweep (2, 3 or 4)'
         type: string
         default: '2'
+      sweep_realistic:
+        description: 'Level sweep in Realistic Co-op (extra enemies at the spawns)'
+        type: boolean
+        default: false
       full_tests:
         description: 'Run every test (all bot modes, Windows start-up checks, asset check). Pushes run only the core tests, to save the private repository''s build minutes.'
         type: boolean
@@ -331,7 +335,7 @@ jobs:
       fail-fast: false
       matrix:
         # Pushes: the core tests only (private repository: limited build minutes). full_tests: all.
-        mode: ${{ fromJSON(inputs.modes != '' && inputs.modes || inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4","coop3-kbm","coop4-kbm","coop4-enemy"]' || '["coop","coop3","coop4","coop4-kbm","coop4-enemy","swap","single","drop2","diff2","menu-coop"]') }}
+        mode: ${{ fromJSON(inputs.modes != '' && inputs.modes || inputs.full_tests && '["coop","swap","single","coop-l2","single-l2","coop-exit","single-exit","coop-descent","chain","menu-coop","coop3","coop4","coop3-kbm","coop4-kbm","coop4-enemy","realistic4"]' || '["coop","coop3","coop4","coop4-kbm","coop4-enemy","realistic4","swap","single","drop2","diff2","menu-coop"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -482,6 +486,7 @@ jobs:
           export QA_LEVEL_ID=${{ matrix.level }}
           export QA_MAX_SECONDS=1500
           export SWEEP_PLAYERS='${{ inputs.sweep_players }}'
+          if [ '${{ inputs.sweep_realistic }}' = 'true' ]; then export A51_COOP_REALISTIC=1; fi
           bash tools/coop-qa/run_linux.sh sweep pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
           exit 0
 

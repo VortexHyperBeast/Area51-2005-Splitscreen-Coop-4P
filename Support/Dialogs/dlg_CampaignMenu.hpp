@@ -127,6 +127,7 @@ protected:
     ui_button*          m_pCoopFocus;           // the button focused when the page shows
     ui_button*          m_pCoopDifficulty;      // "Campaign Difficulty: Medium" (owner 2026-12-02)
     void                CoopDifficultyLabel ( void );
+    s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's, 3 Realistic Co-op
     void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
     coop_setup_page     m_Setup;

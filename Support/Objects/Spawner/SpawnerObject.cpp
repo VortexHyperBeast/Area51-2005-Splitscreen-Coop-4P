@@ -7,6 +7,7 @@
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "Characters/Character.hpp"
 #include "Objects/Group.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 
 /*
  *
@@ -289,6 +290,11 @@ void spawner_object::SpawnObject( void )
             }
         }
     }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Realistic Co-op: extra copies at this same spawner (not counted by it, not in its group).
+    LocalCoop_RealisticOnSpawn( CreatedGuid, m_TemplateID, GetPosition(), GetL2W().GetRotation(), GetZone1(), GetZone2() );
+#endif
 }
 
 

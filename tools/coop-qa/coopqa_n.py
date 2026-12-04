@@ -85,17 +85,33 @@ def build_phases(n, kbm=False, settle_ms=SETTLE_MS, cycles=CYCLES):
 ENEMY_HITS_MS = [1000, 4000, 8000, 13000, 20000]   # after arming: before the enemies wreck the run
 
 
-def make_enemy_script(n):
+REALISTIC_KILL_MS = list(range(500, 150000, 3000))   # killnear every 3 s: the level's spawns keep making enemies
+
+
+def make_enemy_script(n, realistic=False):
     """--enemy: a level with enemies; only hits on enemies are judged (the bot players stand still
-    and enemies attack them, so walking and revive are judged on the quiet first level)."""
-    lines = ["# coopqa_n script players=%d enemy=1 settle=%d" % (n, SETTLE_MS)]
+    and enemies attack them, so walking and revive are judged on the quiet first level).
+    --realistic: Realistic Co-op; enemies near the players die every 3 s for 2.5 minutes so the
+    level's spawns make more (and the extra copies show in the log)."""
+    lines = ["# coopqa_n script players=%d enemy=1 realistic=%d settle=%d" % (n, int(realistic), SETTLE_MS)]
     # The bot only switches on (menu presses included) when the script has a controller event:
     # one at rest, so nobody moves.
     lines.append("%d %d 0 rx 0" % (SETTLE_MS - 2000, SETTLE_MS - 1000))
-    for ms in ENEMY_HITS_MS:
-        lines.append("cmd %d dmgtest" % (SETTLE_MS + ms))
-    lines.append("quit %d" % (SETTLE_MS + ENEMY_HITS_MS[-1] + 4000))
+    cmds = [(SETTLE_MS + ms, "dmgtest") for ms in ENEMY_HITS_MS]
+    if realistic:
+        cmds += [(SETTLE_MS + ENEMY_HITS_MS[-1] + 2000 + ms, "killnear") for ms in REALISTIC_KILL_MS]
+    for ms, c in sorted(cmds):
+        lines.append("cmd %d %s" % (ms, c))
+    lines.append("quit %d" % (max(ms for ms, _ in cmds) + 4000))
     return "\n".join(lines) + "\n"
+
+
+def check_realistic(log, n):
+    """Realistic Co-op: the extra enemies made at the level's own spawns (QA lines 'realistic: extra')."""
+    extras = [l for l in log.raw if "realistic: extra " in l]
+    if not extras:
+        return R("realistic_extras", INFO, "no extra enemy in this run (no level spawn made an enemy)")
+    return R("realistic_extras", PASS, "%d extra enemies at the level's spawns, last: %s" % (len(extras), extras[-1].split("realistic: ", 1)[1][:160]))
 
 
 TRACE_KILL_MS = list(range(500, 180000, 2000))    # killnear every 2 s from the start, 3 minutes (run 20: the first room downed player 1 before 17 s)
@@ -290,13 +306,15 @@ def score_reload(log, n):
     return res, req
 
 
-def score_enemy(log, n):
+def score_enemy(log, n, realistic=False):
     res = [check_startup(log, n), check_players(log, n), check_pads(log, n),
-           Q.check_asserts(log, required=True), check_enemy_health(log, n)]
+           Q.check_asserts(log, required=True), check_enemy_health(log, n, realistic)]
     req = ["startup", "n_players", "pads", "asserts", "enemy_health"]
     eh = res[-1]
     if eh.status == INFO:
         res[-1] = R("enemy_health", NOEV, eh.detail if hasattr(eh, "detail") else "no hit on an enemy")
+    if realistic:
+        res.append(check_realistic(log, n))     # reported, not required: depends on the level's spawns
     return res, req
 
 
@@ -547,9 +565,10 @@ def check_bot(log, n, phases):
              "; ".join(problems) if problems else "%d of %d control changes seen, %d pads" % (hit, total, n))
 
 
-def check_enemy_health(log, n):
-    """Damage players deal to enemies: the difficulty's percent plus 25 per player beyond 2."""
-    want = 150.0 + 25.0 * (n - 2)
+def check_enemy_health(log, n, realistic=False):
+    """Damage players deal to enemies: the difficulty's percent plus 25 per player beyond 2.
+    Realistic Co-op: 100% for enemies, 100 + 50 per player for bosses."""
+    want = 100.0 if realistic else 150.0 + 25.0 * (n - 2)
     hits = []
     for line in log.raw:
         if "enemy damage:" in line and " raw=" in line:
@@ -557,12 +576,16 @@ def check_enemy_health(log, n):
                 raw = float(line.split(" raw=")[1].split()[0])
                 taken = float(line.split(" taken=")[1].split()[0])
                 players = int(line.split(" players=")[1].split()[0]) if " players=" in line else 2
+                boss = int(line.split(" boss=")[1].split()[0]) if " boss=" in line else 0
             except (IndexError, ValueError):
                 continue
-            hits.append((raw, taken, players))
+            hits.append((raw, taken, players, boss))
     if not hits:
         return R("enemy_health", INFO, "no hit on an enemy in this run")
-    bad = [h for h in hits if h[2] != n or abs(h[1] - h[0] * 100.0 / want) > 0.02]
+
+    def want_for(h):
+        return (100.0 + 50.0 * n) if (realistic and h[3]) else want
+    bad = [h for h in hits if h[2] != n or abs(h[1] - h[0] * 100.0 / want_for(h)) > 0.02]
     if bad:
         return R("enemy_health", FAIL, "%d of %d hits not scaled to %d%% for %d players, e.g. %s" % (len(bad), len(hits), want, n, bad[0]))
     return R("enemy_health", PASS, "%d hits scaled to %d%% (%d players)" % (len(hits), want, n))
@@ -817,6 +840,7 @@ def main(argv=None):
     g.add_argument("--reload", action="store_true")
     g.add_argument("--drop", action="store_true")
     g.add_argument("--diff", action="store_true")
+    g.add_argument("--realistic", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("log")
     s.add_argument("--players", type=int, required=True, choices=[2, 3, 4])
@@ -827,6 +851,7 @@ def main(argv=None):
     s.add_argument("--reload", action="store_true")
     s.add_argument("--drop", action="store_true")
     s.add_argument("--diff", action="store_true")
+    s.add_argument("--realistic", action="store_true")
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
@@ -835,7 +860,7 @@ def main(argv=None):
                     make_drop_script(a.players) if a.drop else
                     make_reload_script(a.players) if a.reload else
                     make_trace_script(a.players) if a.trace else
-                    make_enemy_script(a.players) if a.enemy else make_script(a.players, a.kbm))
+                    make_enemy_script(a.players, a.realistic) if a.enemy else make_script(a.players, a.kbm))
         print("wrote %s for %d players" % (a.out, a.players))
         return 0
     if a.cmd == "selftest":
@@ -851,7 +876,7 @@ def main(argv=None):
                     score_drop(log, a.players) if a.drop else
                     score_reload(log, a.players) if a.reload else
                     score_trace(log, a.players) if a.trace else
-                    score_enemy(log, a.players) if a.enemy else score(log, a.players, a.kbm))
+                    score_enemy(log, a.players, a.realistic) if a.enemy else score(log, a.players, a.kbm))
         ok, failed, noev = Q.verdict(res, req)
         print("coopqa_n score: players=%d log=%s (%d lines)" % (a.players, a.log, log.lines))
         print(Q.render(res, req, ok, failed, noev))

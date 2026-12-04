@@ -842,26 +842,46 @@ void dlg_campaign_menu::CoopOpenAt( s32 iControl )
 }
 
 //  "Campaign Difficulty: Medium": the game's difficulty of player 1's profile (the campaign save).
+//  Realistic Co-op (owner 2026-12-04) comes after Hard: the profile on Medium plus
+//  realistic_coop=1 in a51_coop.cfg (see LocalCoop_IsRealistic).
+s32 dlg_campaign_menu::CoopDifficultyIndex( void )
+{
+    const s32 Level = MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
+    return ( (Level == 1) && LocalCoop_ReviveRules().bRealistic ) ? 3 : Level;
+}
+
 void dlg_campaign_menu::CoopDifficultyLabel( void )
 {
     if( !m_pCoopDifficulty )
         return;
     static const char* const s_Names[3] = { "Easy", "Medium", "Hard" };
-    const s32 Level = MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
-    m_pCoopDifficulty->SetLabel( xwstring( (const char*)xfs( "Campaign Difficulty: %s", s_Names[Level] ) ) );
+    const s32 Index = CoopDifficultyIndex();
+    if( Index == 3 )
+        m_pCoopDifficulty->SetLabel( xwstring( "Difficulty: Realistic Co-op" ) );   // the longer label would not fit the button
+    else
+        m_pCoopDifficulty->SetLabel( xwstring( (const char*)xfs( "Campaign Difficulty: %s", s_Names[Index] ) ) );
 }
 
-//  Easy -> Medium -> Hard (A or right; left goes back), as Edit Profile did: the profile is
-//  changed the same way (a started campaign is marked as changed, as in the original game) and
-//  saved at once.
+//  Easy -> Medium -> Hard -> Realistic Co-op (A or right; left goes back), as Edit Profile did:
+//  the profile is changed the same way (a started campaign is marked as changed, as in the
+//  original game) and saved at once.
 void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
 {
     // the campaign menu shows the pending profile (player 1's, chosen before this menu)
     player_profile& Profile = g_StateMgr.GetPendingProfile();
-    const s32 Level = ( (s32)Profile.GetDifficultyLevel() + Direction + 3 ) % 3;
-    if( Profile.GetCheckpoint( 0 ).MapID != -1 )
-        Profile.SetDifficultyChanged( TRUE );
-    Profile.SetDifficultyLevel( (u8)Level );
+    const s32 Index = ( CoopDifficultyIndex() + Direction + 4 ) % 4;
+    const s32 Level = (Index == 3) ? 1 : Index;             // Realistic Co-op plays on Medium
+    if( ( Index == 3 ) != ( LocalCoop_ReviveRules().bRealistic != FALSE ) )
+    {
+        LocalCoop_SetConfigValue( "realistic_coop", (Index == 3) ? 1 : 0 );
+        LocalCoop_ReloadRules();
+    }
+    if( (s32)Profile.GetDifficultyLevel() != Level )
+    {
+        if( Profile.GetCheckpoint( 0 ).MapID != -1 )
+            Profile.SetDifficultyChanged( TRUE );
+        Profile.SetDifficultyLevel( (u8)Level );
+    }
     const s32 Idx = g_StateMgr.GetPendingProfileIndex();
     if( (Idx < 0) || (Idx >= SM_PROFILE_COUNT) )
     {
@@ -1108,19 +1128,42 @@ void dlg_campaign_menu::CoopSelfTest( void )
         const s32   Before   = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
         const xbool bChanged = g_StateMgr.GetPendingProfile().GetDifficultyChanged();
         extern s32 g_Difficulty;
-        s32 Seen[3];
-        for( s32 k = 0; k < 3; k++ )
+        const s32   IdxBefore = CoopDifficultyIndex();
+        const xbool bRealBefore = LocalCoop_ReviveRules().bRealistic;
+        s32 Seen[4];
+        s32 SeenLevel[4];
+        for( s32 k = 0; k < 4; k++ )
         {
             CoopAccept( m_pCoopDifficulty );
-            Seen[k] = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
+            Seen[k]      = CoopDifficultyIndex();
+            SeenLevel[k] = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
         }
-        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)Before,
-                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Idx, (int)g_Difficulty, (const char*)xstring( m_pCoopDifficulty->GetLabel() ) );
-        CM_CHECK( (Seen[0] == (Before + 1) % 3) && (Seen[1] == (Before + 2) % 3) && (Seen[2] == Before) && (!bSlot || (g_Difficulty == Before)),
-                  "Campaign Difficulty cycles Easy, Medium and Hard and back (and the game follows)" );
+        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)IdxBefore,
+                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Seen[3], (int)Idx, (int)g_Difficulty, (const char*)xstring( m_pCoopDifficulty->GetLabel() ) );
+        xbool bCycle = (Seen[3] == IdxBefore) && (!bSlot || (g_Difficulty == Before));
+        for( s32 k = 0; k < 4; k++ )
+            bCycle &= (Seen[k] == (IdxBefore + k + 1) % 4) && (SeenLevel[k] == ((Seen[k] == 3) ? 1 : Seen[k]));
+        CM_CHECK( bCycle, "Campaign Difficulty cycles Easy, Medium, Hard, Realistic Co-op and back (and the game follows)" );
+        for( s32 k = 0; k < 4; k++ )
+        {
+            if( Seen[k] != 3 )
+                continue;
+            // one step on: Realistic Co-op as the selected difficulty
+            while( CoopDifficultyIndex() != 3 )
+                CoopChangeDifficulty( 1 );
+            CM_CHECK( LocalCoop_ReviveRules().bRealistic && (g_StateMgr.GetPendingProfile().GetDifficultyLevel() == 1) &&
+                      (x_strcmp( xstring( m_pCoopDifficulty->GetLabel() ), "Difficulty: Realistic Co-op" ) == 0) &&
+                      ( !bSlot || ( LocalCoop_IsRealistic() && (LocalCoop_HealthPctFor( FALSE, 4 ) == 100.0f) &&
+                                    (LocalCoop_HealthPctFor( TRUE, 4 ) == 100.0f + 4.0f * LocalCoop_ReviveRules().BossHealthPerPlayerPct) ) ),
+                      "Realistic Co-op: profile on Medium, enemies 100%, bosses +50% per player" );
+            while( CoopDifficultyIndex() != IdxBefore )
+                CoopChangeDifficulty( 1 );
+        }
         CoopChangeDifficulty( -1 );
-        CM_CHECK( g_StateMgr.GetPendingProfile().GetDifficultyLevel() == (Before + 2) % 3, "Campaign Difficulty: left goes back one" );
+        CM_CHECK( CoopDifficultyIndex() == (IdxBefore + 3) % 4, "Campaign Difficulty: left goes back one" );
         CoopChangeDifficulty( 1 );
+        CM_CHECK( (CoopDifficultyIndex() == IdxBefore) && ((LocalCoop_ReviveRules().bRealistic != FALSE) == (bRealBefore != FALSE)),
+                  "Campaign Difficulty: back where it was" );
         g_StateMgr.GetPendingProfile().SetDifficultyChanged( bChanged );     // as it was
         if( bSlot )
             g_StateMgr.GetActiveProfile( Idx ).SetDifficultyChanged( bChanged );

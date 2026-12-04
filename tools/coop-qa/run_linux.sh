@@ -53,6 +53,7 @@ case "$MODE" in
   drop2) EXPECT=coopn; NPLAYERS=2; DROP=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1050}" ;;   # drop-in / drop-out from 2 players (The Last Stand)
   diff2)  EXPECT=coopn; NPLAYERS=2; DIFF=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # difficulties: the game's Easy/Medium/Hard and ours (owner 2026-12-02)
   coop4-enemy) EXPECT=coopn; NPLAYERS=4; ENEMY=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # 4 players on a level with enemies (enemy health scaled for 4)
+  realistic4) EXPECT=coopn; NPLAYERS=4; ENEMY=1; REAL=1; QA_LEVEL_ID="${QA_LEVEL_ID:-1050}" ;;   # Realistic Co-op, 4 players, The Last Stand: enemies 100%, extra enemies at the spawns
   swap)   EXPECT=coop-swapped ;;   # co-op with the CO-OP-SETTINGS options: controllers swapped, other skins
   single) EXPECT=single ;;
   coop-l2|single-l2) EXPECT=probe ;;   # the second campaign level: cutscene sound report only, never fails
@@ -61,7 +62,7 @@ case "$MODE" in
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, realistic4, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -103,7 +104,7 @@ printf 'AutoCampaign=1\n' > "$INSTALL/Config.ini"
 say "install ready ($(find "$INSTALL/SHADERS" -name '*.ecs' | wc -l) shader packages)"
 
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} | tee -a "$OUT/run.txt"
+  python3 -I "$HERE/coopqa_n.py" gen "$WORK/script.txt" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} ${REAL:+--realistic} | tee -a "$OUT/run.txt"
 elif [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --chain | tee -a "$OUT/run.txt"
 elif [ "$MODE" = sweep ]; then
@@ -128,9 +129,11 @@ if [ "$MODE" = coop ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
+# Realistic Co-op: the realistic4 mode, or a sweep started with the workflow's "realistic" input
+if [ -n "${REAL:-}" ]; then export A51_COOP_REALISTIC=1; fi
 # 4-player runs also check the players and inputs page's code at the main menu
 if [ -n "${TRACE:-}" ]; then export A51_QA_TRACE=1; else unset A51_QA_TRACE; fi
-if [ "${NPLAYERS:-}" = 4 ] && [ "$MODE" != coop4-enemy ] && [ -z "${TRACE:-}" ] && [ -z "${RELOAD:-}" ]; then export A51_QA_SETUP_SELFTEST=1; else unset A51_QA_SETUP_SELFTEST; fi
+if [ "${NPLAYERS:-}" = 4 ] && [ "$MODE" != coop4-enemy ] && [ "$MODE" != realistic4 ] && [ -z "${TRACE:-}" ] && [ -z "${RELOAD:-}" ]; then export A51_QA_SETUP_SELFTEST=1; else unset A51_QA_SETUP_SELFTEST; fi
 if [ "$MODE" = menu-coop ]; then export A51_QA_MENU_COOP=1; else unset A51_QA_MENU_COOP; fi
 # the co-op campaign menu's pages (owner 2026-12-02: Co-op Settings and the Extras page) checked by the game itself
 case "$MODE" in coop|coop4|menu-coop) export A51_QA_CAMPAIGN_MENU_SELFTEST=1; CM_SELFTEST=1 ;; *) unset A51_QA_CAMPAIGN_MENU_SELFTEST; CM_SELFTEST= ;; esac
@@ -268,7 +271,7 @@ if [ "$EXPECT" = probe ]; then
   exit 0
 fi
 if [ "$EXPECT" = coopn ]; then
-  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
+  python3 -I "$HERE/coopqa_n.py" score "$OUT/a51_qa_bot.log" --players "$NPLAYERS" ${KBM:+--kbm} ${ENEMY:+--enemy} ${TRACE:+--trace} ${RELOAD:+--reload} ${DROP:+--drop} ${DIFF:+--diff} ${REAL:+--realistic} --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 else
   python3 -I "$HERE/coopqa.py" score "$OUT/a51_qa_bot.log" --script "$WORK/script.txt" --expect "$EXPECT" --shots "$OUT/shots.txt" --json "$OUT/score.json" > "$OUT/score.txt" 2>&1
 fi

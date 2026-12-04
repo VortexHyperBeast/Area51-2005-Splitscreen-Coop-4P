@@ -163,6 +163,201 @@ static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaT
 #ifdef A51_LOCAL_COOP
 #endif
 
+#ifdef A51_LOCAL_COOP
+#include "TemplateMgr/TemplateMgr.hpp"
+#include "Dictionary/Global_Dictionary.hpp"
+#include "Characters/MutantTank/Mutant_Tank.hpp"
+#include "Objects/Player/Player.hpp"
+#include "NetworkMgr/Game/GameMgr.hpp"
+
+//==============================================================================
+//  Realistic Co-op: extra enemies at the levels' own spawns (owner 2026-12-04).
+//
+//  When a level's spawn (Object Spawner, or a trigger's Create Template without a script
+//  variable) makes an enemy, LocalCoop_RealisticOnSpawn queues copies of the same blueprint at
+//  the same spot: realistic_extra_percent (100) per player beyond the first, so 2 players get 1
+//  extra, 4 players 3.  The copies come out one by one, 1.5 s apart and only once the spot is
+//  clear, so they never stand inside each other.  They are never added to the spawn's group,
+//  variable or alive/total count and never notify it on death: kill counts, doors that open on
+//  a group's deaths and the other scripted moments only see the level's own enemies, exactly as
+//  in single player.  Bosses, friendly characters, scripted characters and anything made during
+//  a cutscene get no copies.  At most realistic_max_extra_alive (8) copies per extra player are
+//  alive at once.  The queue is emptied on every level start and checkpoint reload.
+//==============================================================================
+
+struct realistic_extra
+{
+    s32     TemplateIdx;
+    vector3 Pos;
+    radian3 Rot;
+    u16     Zone1;
+    u16     Zone2;
+    f32     Wait;       // seconds until it may come out
+    f32     Age;        // seconds since it was queued
+};
+
+static const s32        REALISTIC_QUEUE_MAX = 64;
+static const s32        REALISTIC_ALIVE_MAX = 64;
+static realistic_extra  s_RealisticQueue[REALISTIC_QUEUE_MAX];
+static s32              s_nRealisticQueue   = 0;
+static guid             s_RealisticAlive[REALISTIC_ALIVE_MAX];
+static s32              s_nRealisticAlive   = 0;
+static f32              s_RealisticFraction = 0.0f;    // part of an extra carried to the next spawn
+static s32              s_nRealisticMade    = 0;       // copies made this level (tests)
+static s32              s_nRealisticSpawns  = 0;       // level spawns seen this level (tests)
+
+static void RealisticReset( void )
+{
+    s_nRealisticQueue   = 0;
+    s_nRealisticAlive   = 0;
+    s_RealisticFraction = 0.0f;
+    s_nRealisticMade    = 0;
+    s_nRealisticSpawns  = 0;
+}
+
+static xbool RealisticAnyCinema( void )
+{
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        object* pObject = g_ObjMgr.GetObjectBySlot( Slot );
+        if( pObject && pObject->IsKindOf( player::GetRTTI() ) && ((player*)pObject)->IsCinemaRunning() )
+            return TRUE;
+    }
+    return FALSE;
+}
+
+//  A living enemy of the players that is not a boss.
+static xbool RealisticIsPlainEnemy( object* pObject )
+{
+    if( !pObject || !pObject->IsKindOf( character::GetRTTI() ) || pObject->IsKindOf( mutant_tank::GetRTTI() ) )
+        return FALSE;
+    character& Char = character::GetSafeType( *pObject );
+    if( !Char.IsAlive() )
+        return FALSE;
+    slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
+    object* pPlayer = (Slot != SLOT_NULL) ? g_ObjMgr.GetObjectBySlot( Slot ) : NULL;
+    if( !pPlayer )
+        return FALSE;
+    return Char.IsEnemyFaction( Char.GetFactionForGuid( pPlayer->GetGuid() ) );
+}
+
+static s32 RealisticCountAlive( void )
+{
+    s32 n = 0;
+    for( s32 i = 0; i < s_nRealisticAlive; i++ )
+    {
+        object* pObject = g_ObjMgr.GetObjectByGuid( s_RealisticAlive[i] );
+        if( pObject && pObject->IsKindOf( actor::GetRTTI() ) && ((actor*)pObject)->IsAlive() )
+            s_RealisticAlive[n++] = s_RealisticAlive[i];
+    }
+    s_nRealisticAlive = n;
+    return n;
+}
+
+static s32 RealisticAliveCap( void )
+{
+    const s32 Extra = LocalCoop_PlayerCount() - 1;
+    return MIN( REALISTIC_ALIVE_MAX, (s32)( LocalCoop_ReviveRules().RealisticMaxExtras * (f32)Extra + 0.5f ) );
+}
+
+void LocalCoop_RealisticOnSpawn( guid Created, s32 TemplateIdx, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 )
+{
+    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() || (TemplateIdx < 0) || (Created == NULL_GUID) )
+        return;
+    if( GameMgr.GetGameType() != GAME_CAMPAIGN )
+        return;
+    if( !RealisticIsPlainEnemy( g_ObjMgr.GetObjectByGuid( Created ) ) )
+        return;
+    if( RealisticAnyCinema() )
+        return;
+
+    s_nRealisticSpawns++;
+    s_RealisticFraction += LocalCoop_ReviveRules().RealisticExtraPct / 100.0f * (f32)( LocalCoop_PlayerCount() - 1 );
+    s32 nExtra = (s32)s_RealisticFraction;
+    s_RealisticFraction -= (f32)nExtra;
+    for( s32 k = 0; ( k < nExtra ) && ( s_nRealisticQueue < REALISTIC_QUEUE_MAX ); k++ )
+    {
+        realistic_extra& E = s_RealisticQueue[s_nRealisticQueue++];
+        E.TemplateIdx = TemplateIdx;
+        E.Pos         = Pos;
+        E.Rot         = Rot;
+        E.Zone1       = Zone1;
+        E.Zone2       = Zone2;
+        E.Wait        = 1.5f * (f32)( k + 1 );
+        E.Age         = 0.0f;
+    }
+}
+
+//  Is a living character standing on the spot?
+static xbool RealisticSpotTaken( const vector3& Pos )
+{
+    xbool bTaken = FALSE;
+    g_ObjMgr.SelectBBox( object::ATTR_LIVING, bbox( Pos + vector3( 0.0f, 90.0f, 0.0f ), 70.0f ), object::TYPE_ALL_TYPES );
+    for( slot_id Slot = g_ObjMgr.StartLoop(); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNextResult( Slot ) )
+    {
+        object* pObject = g_ObjMgr.GetObjectBySlot( Slot );
+        if( pObject && pObject->IsKindOf( actor::GetRTTI() ) && ((actor*)pObject)->IsAlive() )
+            bTaken = TRUE;
+    }
+    g_ObjMgr.EndLoop();
+    return bTaken;
+}
+
+static void RealisticAdvance( f32 DeltaTime )
+{
+    if( s_nRealisticQueue == 0 )
+        return;
+    if( !LocalCoop_IsActive() || !LocalCoop_IsRealistic() )
+    {
+        s_nRealisticQueue = 0;
+        return;
+    }
+    if( g_StateMgr.IsPaused() || RealisticAnyCinema() )
+        return;                         // waits; scenes are left alone
+
+    s32 n = 0;
+    xbool bMadeOne = FALSE;             // at most one per frame
+    for( s32 i = 0; i < s_nRealisticQueue; i++ )
+    {
+        realistic_extra E = s_RealisticQueue[i];
+        E.Wait -= DeltaTime;
+        E.Age  += DeltaTime;
+        xbool bDone = FALSE;
+        if( E.Age > 45.0f )
+            bDone = TRUE;               // the spot stayed taken: dropped
+        else if( !bMadeOne && ( E.Wait <= 0.0f ) )
+        {
+            if( RealisticCountAlive() >= RealisticAliveCap() )
+                bDone = TRUE;           // enough extras alive: dropped, not saved up
+            else if( RealisticSpotTaken( E.Pos ) )
+                E.Wait = 0.5f;
+            else
+            {
+                const guid New = g_TemplateMgr.CreateSingleTemplate( g_TemplateStringMgr.GetString( E.TemplateIdx ),
+                                                                      E.Pos, E.Rot, E.Zone1, E.Zone2 );
+                if( New != NULL_GUID )
+                {
+                    if( s_nRealisticAlive < REALISTIC_ALIVE_MAX )
+                        s_RealisticAlive[s_nRealisticAlive++] = New;
+                    s_nRealisticMade++;
+#ifdef A51_LOCAL_COOP_QA
+                    object* pNew = g_ObjMgr.GetObjectByGuid( New );
+                    qa_bot_Log( "realistic: extra %d (%s) at (%.0f %.0f %.0f), %d extras alive, %d level spawns",
+                                (int)s_nRealisticMade, pNew ? pNew->GetTypeDesc().GetTypeName() : "?",
+                                E.Pos.GetX(), E.Pos.GetY(), E.Pos.GetZ(), (int)s_nRealisticAlive, (int)s_nRealisticSpawns );
+#endif
+                }
+                bMadeOne = TRUE;
+                bDone    = TRUE;
+            }
+        }
+        if( !bDone )
+            s_RealisticQueue[n++] = E;
+    }
+    s_nRealisticQueue = n;
+}
+#endif // A51_LOCAL_COOP
+
 void logic_campaign::AdvanceTime( f32 DeltaTime )
 {
     // Level Select: every 2 s for the first minute, any player without a
@@ -188,6 +383,7 @@ void logic_campaign::AdvanceTime( f32 DeltaTime )
     WriteProbe( DeltaTime );
     SyncCoopCinema( DeltaTime );
     CoopScanDropIn( DeltaTime );
+    RealisticAdvance( DeltaTime );
 #endif
 #ifdef A51_LOCAL_COOP_QA
     ArmQaBot( DeltaTime );
@@ -338,6 +534,9 @@ static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaT
 
 void logic_campaign::BeginGame( void )
 {
+#ifdef A51_LOCAL_COOP
+    RealisticReset();
+#endif
     g_HoldAnimSurfaceGuid = 0;
     for( s32 k = 0; k < 4; k++ ) g_HoldStartMovers[k] = 0;
     s_StartHoldTime       = 8.0f;

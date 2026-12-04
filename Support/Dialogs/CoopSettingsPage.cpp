@@ -85,7 +85,8 @@ void coop_settings_page::UpdateLabels( void )
         switch( Row )
         {
             case ROW_DIFFICULTY:
-                if( Level >= 0 ) x_sprintf( Text, "Difficulty: %s", LocalCoop_DifficultyName( Level ) );
+                if( LocalCoop_IsRealistic() ) x_strcpy( Text, "Difficulty: Realistic Co-op" );    // set by Campaign Difficulty
+                else if( Level >= 0 ) x_sprintf( Text, "Difficulty: %s", LocalCoop_DifficultyName( Level ) );
                 else             x_sprintf( Text, "Difficulty: Custom %d%%", (int)(Rules.EnemyHealthPct + 0.5f) );
                 break;
             case ROW_DOWNED:        x_sprintf( Text, "Downed and revive: %s", Rules.bEnabled ? "On" : "Off" );       break;
@@ -106,6 +107,9 @@ coop_settings_page::result coop_settings_page::Change( s32 Row, s32 Direction )
     {
         case ROW_DIFFICULTY:
         {
+            // Realistic Co-op replaces this difficulty; it is chosen and left in Campaign Difficulty
+            if( LocalCoop_IsRealistic() )
+                break;
             s32 Level = LocalCoop_DifficultyOf( Rules.EnemyHealthPct );
             Level = (Level < 0) ? 1 : (Level + Direction + LOCAL_COOP_DIFFICULTY_COUNT) % LOCAL_COOP_DIFFICULTY_COUNT;
             LocalCoop_SetConfigValue( "enemy_health_percent", LocalCoop_DifficultyPercent( Level ) );
@@ -156,6 +160,11 @@ void coop_settings_page::RenderHelp( const irect& Dialog, const char* pBackHelp 
     const char* pLines[2] = { s_Help[Row][0], s_Help[Row][1] };
     if( Row == ROW_BACK )
         pLines[0] = pBackHelp ? pBackHelp : "";
+    if( ( Row == ROW_DIFFICULTY ) && LocalCoop_IsRealistic() )
+    {
+        pLines[0] = "Realistic Co-op: set in Campaign Difficulty.";
+        pLines[1] = "Enemies 100%, more of them; bosses tougher.";
+    }
     const s32   iFont = g_UiMgr->FindFont( "small" );
     ui_font*    pFont = g_UiMgr->GetFont( iFont );
     const s32   Line  = pFont ? MAX( 12, pFont->GetLineHeight() + 2 ) : 18;
