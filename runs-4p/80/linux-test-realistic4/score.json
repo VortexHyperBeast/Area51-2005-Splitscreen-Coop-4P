@@ -1,0 +1,40 @@
+{
+ "players": 4,
+ "ok": false,
+ "failed": [
+  "n_players"
+ ],
+ "no_evidence": [],
+ "results": [
+  {
+   "name": "startup",
+   "status": "PASS",
+   "detail": "level 1050, 4 players, samples per player [324, 324, 324, 324]"
+  },
+  {
+   "name": "n_players",
+   "status": "FAIL",
+   "detail": "player 1: guids ['00000003', '0000033F']"
+  },
+  {
+   "name": "pads",
+   "status": "PASS",
+   "detail": "P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]"
+  },
+  {
+   "name": "asserts",
+   "status": "PASS",
+   "detail": "the game hit no assertion"
+  },
+  {
+   "name": "enemy_health",
+   "status": "PASS",
+   "detail": "15 hits scaled to 100% (4 players)"
+  },
+  {
+   "name": "realistic_extras",
+   "status": "INFO",
+   "detail": "no extra enemy in this run (no level spawn made an enemy)"
+  }
+ ]
+}
