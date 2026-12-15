@@ -53,6 +53,9 @@ struct sdleng_window_state
     xbool                         OwnVideoSubsystem;
     xbool                         WrappedNativeWindow;
     xbool                         OwnsWindow;
+#ifdef A51_LOCAL_COOP
+    xbool                         Span;           // borderless across several monitors
+#endif
     sdleng_window_resize_fn*      pResizeCallback;
     void*                         pResizeContext;
     sdleng_window_event_fn*       pEventCallback;
@@ -763,6 +766,13 @@ void sdleng_WindowSetDisplayMode( sdleng_display_mode Mode )
 
 sdleng_display_mode sdleng_WindowGetDisplayMode( void )
 {
+#ifdef A51_LOCAL_COOP
+    // Spanned: the display settings' own mode (they come back when the span ends).
+    if( s_Window.Span )
+    {
+        return s_Window.DisplayMode;
+    }
+#endif
     if( s_Window.pWindow )
     {
         SDL_WindowFlags const Flags = SDL_GetWindowFlags( s_Window.pWindow );
@@ -895,6 +905,20 @@ xbool sdleng_WindowApplyDisplayMode( s32                 Width,
     {
         return FALSE;
     }
+
+#ifdef A51_LOCAL_COOP
+    if( s_Window.Span )
+    {
+        // Multi-monitor: the window keeps spanning; the settings apply when the span ends.
+        s_Window.DisplayMode      = Mode;
+        s_Window.ResolutionWidth  = Width;
+        s_Window.ResolutionHeight = Height;
+        sdleng_WindowRefreshClientSize();
+        ClientWidth  = s_Window.ClientWidth;
+        ClientHeight = s_Window.ClientHeight;
+        return TRUE;
+    }
+#endif
 
     if( s_Window.WrappedNativeWindow && ( Mode != SDLENG_DISPLAY_WINDOWED ) )
     {
@@ -1041,6 +1065,330 @@ xbool sdleng_WindowIsCloseRequested( void )
 {
     return s_Window.CloseRequested;
 }
+
+#ifdef A51_LOCAL_COOP
+//==============================================================================
+//  LOCAL CO-OP MULTI-MONITOR
+//==============================================================================
+
+s32 sdleng_WindowGetMonitors( sdleng_monitor* pOut, s32 Max )
+{
+    if( !pOut || ( Max <= 0 ) || !sdleng_WindowInitVideo() )
+    {
+        return 0;
+    }
+
+    int            Count     = 0;
+    SDL_DisplayID* pDisplays = SDL_GetDisplays( &Count );
+    if( !pDisplays )
+    {
+        return 0;
+    }
+
+    SDL_DisplayID const Primary = SDL_GetPrimaryDisplay();
+    s32                 n       = 0;
+    for( int i = 0; ( i < Count ) && ( n < Max ); i++ )
+    {
+        SDL_Rect Bounds;
+        if( !SDL_GetDisplayBounds( pDisplays[i], &Bounds ) || ( Bounds.w <= 0 ) || ( Bounds.h <= 0 ) )
+        {
+            continue;
+        }
+
+        sdleng_monitor& M = pOut[n++];
+        x_memset( &M, 0, sizeof( M ) );
+        M.X        = Bounds.x;
+        M.Y        = Bounds.y;
+        M.W        = Bounds.w;
+        M.H        = Bounds.h;
+        M.bPrimary = ( pDisplays[i] == Primary );
+
+        SDL_DisplayMode const* pMode = SDL_GetCurrentDisplayMode( pDisplays[i] );
+        M.RefreshHz = pMode ? (s32)( pMode->refresh_rate + 0.5f ) : 0;
+
+        const char* pName = SDL_GetDisplayName( pDisplays[i] );
+        x_strncpy( M.Name, pName ? pName : "Monitor", sizeof( M.Name ) - 1 );
+        M.Name[sizeof( M.Name ) - 1] = 0;
+    }
+
+    SDL_free( pDisplays );
+    return n;
+}
+
+//==============================================================================
+
+xbool sdleng_WindowIsSpanned( void )
+{
+    return s_Window.Span;
+}
+
+//==============================================================================
+
+xbool sdleng_WindowApplySpan( xbool bOn, s32 X, s32 Y, s32 W, s32 H,
+                              s32& ClientWidth, s32& ClientHeight )
+{
+    if( !s_Window.pWindow || s_Window.WrappedNativeWindow )
+    {
+        return FALSE;
+    }
+
+    if( !bOn )
+    {
+        if( !s_Window.Span )
+        {
+            return TRUE;
+        }
+
+        s_Window.Span = FALSE;
+        return sdleng_WindowApplyDisplayMode( s_Window.ResolutionWidth,
+                                              s_Window.ResolutionHeight,
+                                              s_Window.DisplayMode,
+                                              ClientWidth,
+                                              ClientHeight );
+    }
+
+    if( ( W <= 0 ) || ( H <= 0 ) )
+    {
+        return FALSE;
+    }
+
+    // A borderless window, not SDL fullscreen: fullscreen belongs to one monitor.
+    if( SDL_GetWindowFlags( s_Window.pWindow ) & SDL_WINDOW_FULLSCREEN )
+    {
+        SDL_SetWindowFullscreen( s_Window.pWindow, false );
+        SDL_SyncWindow( s_Window.pWindow );
+    }
+
+    const xbool bCanSetPosition = sdleng_WindowCanSetPosition();
+    if( !SDL_SetWindowBordered( s_Window.pWindow, false ) ||
+        ( bCanSetPosition && !SDL_SetWindowPosition( s_Window.pWindow, X, Y ) ) ||
+        !SDL_SetWindowSize( s_Window.pWindow, W, H ) )
+    {
+        sdleng_LogError( "SDLWindow", "SDL multi-monitor span" );
+        return FALSE;
+    }
+
+    SDL_SyncWindow( s_Window.pWindow );
+
+    // Moving onto a monitor with another scale can resize the window once: set it again.
+    s32 GotX = 0, GotY = 0, GotW = 0, GotH = 0;
+    SDL_GetWindowPosition( s_Window.pWindow, &GotX, &GotY );
+    SDL_GetWindowSize( s_Window.pWindow, &GotW, &GotH );
+    if( ( GotW != W ) || ( GotH != H ) || ( bCanSetPosition && ( ( GotX != X ) || ( GotY != Y ) ) ) )
+    {
+        if( bCanSetPosition )
+        {
+            SDL_SetWindowPosition( s_Window.pWindow, X, Y );
+        }
+        SDL_SetWindowSize( s_Window.pWindow, W, H );
+        SDL_SyncWindow( s_Window.pWindow );
+    }
+
+    s_Window.Span = TRUE;
+    sdleng_WindowRefreshClientSize();
+    ClientWidth  = s_Window.ClientWidth;
+    ClientHeight = s_Window.ClientHeight;
+
+    return ( ClientWidth > 0 ) && ( ClientHeight > 0 );
+}
+
+//==============================================================================
+
+#if defined(TARGET_WINDOWS)
+namespace
+{
+    struct refresh_change
+    {
+        WCHAR Device[CCHDEVICENAME];
+    };
+
+    refresh_change s_RefreshChanged[16];
+    s32            s_nRefreshChanged = 0;
+
+    xbool MonitorDevice( s32 X, s32 Y, s32 W, s32 H, WCHAR* pDevice )
+    {
+        POINT Center;
+        Center.x = X + W / 2;
+        Center.y = Y + H / 2;
+
+        HMONITOR hMonitor = MonitorFromPoint( Center, MONITOR_DEFAULTTONULL );
+        if( !hMonitor )
+        {
+            return FALSE;
+        }
+
+        MONITORINFOEXW Info;
+        x_memset( &Info, 0, sizeof( Info ) );
+        Info.cbSize = sizeof( Info );
+        if( !GetMonitorInfoW( hMonitor, (LPMONITORINFO)&Info ) )
+        {
+            return FALSE;
+        }
+
+        x_memcpy( pDevice, Info.szDevice, sizeof( Info.szDevice ) );
+        return TRUE;
+    }
+
+    //  The refresh rates a monitor has at its current resolution (either orientation).
+    s32 MonitorRates( const WCHAR* pDevice, s32* pRates, s32 Max )
+    {
+        DEVMODEW Current;
+        x_memset( &Current, 0, sizeof( Current ) );
+        Current.dmSize = sizeof( Current );
+        if( !EnumDisplaySettingsW( pDevice, ENUM_CURRENT_SETTINGS, &Current ) )
+        {
+            return 0;
+        }
+
+        s32 n = 0;
+        for( DWORD iMode = 0; n < Max; iMode++ )
+        {
+            DEVMODEW Mode;
+            x_memset( &Mode, 0, sizeof( Mode ) );
+            Mode.dmSize = sizeof( Mode );
+            if( !EnumDisplaySettingsW( pDevice, iMode, &Mode ) )
+            {
+                break;
+            }
+
+            const xbool bSame    = ( Mode.dmPelsWidth == Current.dmPelsWidth ) && ( Mode.dmPelsHeight == Current.dmPelsHeight );
+            const xbool bTurned  = ( Mode.dmPelsWidth == Current.dmPelsHeight ) && ( Mode.dmPelsHeight == Current.dmPelsWidth );
+            const s32   Rate     = (s32)Mode.dmDisplayFrequency;
+            if( !( bSame || bTurned ) || ( Rate <= 1 ) || ( Mode.dmBitsPerPel != Current.dmBitsPerPel ) )
+            {
+                continue;
+            }
+
+            xbool bHave = FALSE;
+            for( s32 k = 0; k < n; k++ )
+            {
+                bHave |= ( pRates[k] == Rate );
+            }
+            if( !bHave )
+            {
+                pRates[n++] = Rate;
+            }
+        }
+
+        return n;
+    }
+}
+#endif
+
+xbool sdleng_WindowMatchRefresh( const s32* pRects, s32 Count, s32& Hz )
+{
+    Hz = 0;
+
+#if defined(TARGET_WINDOWS)
+    sdleng_WindowRestoreRefresh();
+
+    if( !pRects || ( Count < 2 ) || ( Count > 16 ) )
+    {
+        return FALSE;
+    }
+
+    WCHAR Devices[16][CCHDEVICENAME];
+    s32   Rates[16][64];
+    s32   nRates[16];
+    for( s32 i = 0; i < Count; i++ )
+    {
+        const s32* r = pRects + i * 4;
+        if( !MonitorDevice( r[0], r[1], r[2], r[3], Devices[i] ) )
+        {
+            return FALSE;
+        }
+        nRates[i] = MonitorRates( Devices[i], Rates[i], 64 );
+        if( nRates[i] == 0 )
+        {
+            return FALSE;
+        }
+    }
+
+    // the highest rate every monitor has
+    for( s32 k = 0; k < nRates[0]; k++ )
+    {
+        const s32 Rate = Rates[0][k];
+        if( Rate <= Hz )
+        {
+            continue;
+        }
+        xbool bAll = TRUE;
+        for( s32 i = 1; ( i < Count ) && bAll; i++ )
+        {
+            xbool bHas = FALSE;
+            for( s32 j = 0; j < nRates[i]; j++ )
+            {
+                bHas |= ( Rates[i][j] == Rate );
+            }
+            bAll = bHas;
+        }
+        if( bAll )
+        {
+            Hz = Rate;
+        }
+    }
+
+    if( Hz == 0 )
+    {
+        return FALSE;
+    }
+
+    xbool bOk = TRUE;
+    for( s32 i = 0; i < Count; i++ )
+    {
+        DEVMODEW Current;
+        x_memset( &Current, 0, sizeof( Current ) );
+        Current.dmSize = sizeof( Current );
+        if( !EnumDisplaySettingsW( Devices[i], ENUM_CURRENT_SETTINGS, &Current ) )
+        {
+            bOk = FALSE;
+            continue;
+        }
+        if( (s32)Current.dmDisplayFrequency == Hz )
+        {
+            continue;
+        }
+
+        DEVMODEW Mode = Current;
+        Mode.dmDisplayFrequency = (DWORD)Hz;
+        Mode.dmFields           = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY;
+
+        // CDS_FULLSCREEN: temporary, Windows restores the saved rate when the game exits.
+        if( ChangeDisplaySettingsExW( Devices[i], &Mode, NULL, CDS_FULLSCREEN, NULL ) == DISP_CHANGE_SUCCESSFUL )
+        {
+            if( s_nRefreshChanged < 16 )
+            {
+                x_memcpy( s_RefreshChanged[s_nRefreshChanged++].Device, Devices[i], sizeof( Devices[i] ) );
+            }
+        }
+        else
+        {
+            bOk = FALSE;
+        }
+    }
+
+    return bOk;
+#else
+    (void)pRects;
+    (void)Count;
+    return FALSE;
+#endif
+}
+
+//==============================================================================
+
+void sdleng_WindowRestoreRefresh( void )
+{
+#if defined(TARGET_WINDOWS)
+    for( s32 i = 0; i < s_nRefreshChanged; i++ )
+    {
+        ChangeDisplaySettingsExW( s_RefreshChanged[i].Device, NULL, NULL, 0, NULL );
+    }
+    s_nRefreshChanged = 0;
+#endif
+}
+
+#endif // A51_LOCAL_COOP
 
 //==============================================================================
 #endif // defined(TARGET_DESKTOP) || defined(TARGET_MOBILE)

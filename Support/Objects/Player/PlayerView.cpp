@@ -764,6 +764,39 @@ void player::SetViewViewport( s32 X0, s32 Y0, s32 X1, s32 Y1 )
     view& View = GetSimulationView();
     View.SetViewport( X0, Y0, X1, Y1 );
 
+#ifdef A51_LOCAL_COOP
+    // Multi-monitor (owner 2026-12-15): a view taller than wide (a portrait monitor, or half
+    // of a monitor side by side) gets the game's field of view as its height, like a turned
+    // screen, instead of a very tall stretched one.  The game's own FOV is remembered per
+    // player so the narrower one is never narrowed again.
+    {
+        static f32 s_GameXFOV[MAX_LOCAL_PLAYERS] = { 0 };
+        static f32 s_UsedXFOV[MAX_LOCAL_PLAYERS] = { 0 };
+        const s32 Slot = GetLocalSlot();
+        const s32 W    = X1 - X0;
+        const s32 H    = Y1 - Y0;
+        if( (Slot >= 0) && (Slot < MAX_LOCAL_PLAYERS) && (W > 0) && (H > 0) )
+        {
+            const f32 XFOV = View.GetXFOV();
+            if( x_abs( XFOV - s_UsedXFOV[Slot] ) > 0.0001f )
+                s_GameXFOV[Slot] = XFOV;            // set by the game since: its own
+            if( LocalCoop_MultiMonitorRef() && (W < H) && (s_GameXFOV[Slot] > 0.0f) )
+            {
+                const f32 Aspect = (f32)W / (f32)H;
+                const f32 Narrow = x_atan( x_tan( s_GameXFOV[Slot] * 0.5f ) * Aspect ) * 2.0f;
+                View.SetXFOV( Narrow );
+                s_UsedXFOV[Slot] = Narrow;
+            }
+            else
+            {
+                if( x_abs( XFOV - s_UsedXFOV[Slot] ) <= 0.0001f )
+                    View.SetXFOV( s_GameXFOV[Slot] );   // back to landscape: the game's own
+                s_UsedXFOV[Slot] = 0.0f;
+            }
+        }
+    }
+#endif
+
     if( m_SimulationViewInitialized && (m_SimulationViewSample.FirstPersonClearance > 0.0f) )
     {
         // Rendering can resize/split the viewport after simulation. Preserve the

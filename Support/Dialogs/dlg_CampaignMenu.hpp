@@ -19,6 +19,7 @@
 #include "dlg_PopUp.hpp"
 #include "CoopSetupPage.hpp"
 #include "CoopSettingsPage.hpp"
+#include "CoopMonitorPage.hpp"
 
 //==============================================================================
 //  DEFINES
@@ -53,6 +54,8 @@ enum campaign_menu_controls
     IDC_CAMPAIGN_MENU_SETUP_DONE,
     IDC_CAMPAIGN_MENU_SETUP_BACK,
     IDC_CAMPAIGN_MENU_COOP_DIFFICULTY,      // the game's Campaign Difficulty (player 1's profile)
+    IDC_CAMPAIGN_MENU_MON_ROW0,             // the Monitors page's rows (owner 2026-12-15)
+    IDC_CAMPAIGN_MENU_MON_LAST = IDC_CAMPAIGN_MENU_MON_ROW0 + 5,
 #endif
 };
 
@@ -116,7 +119,7 @@ protected:
 #ifdef A51_LOCAL_COOP
     // Splitscreen Co-op layout: New / Resume / Edit Profile / Co-op Settings / Extras, and the
     // Extras page Level Select / Databank / Secrets / Bonus Content / Back.
-    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_SWAP, PAGE_DIFFICULTY };
+    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_SWAP, PAGE_DIFFICULTY, PAGE_MONITORS };
     enum { COOP_BUTTONS = 7 };
     xbool               m_bCoopMenu;            // the co-op layout is in use
     coop_page           m_CoopPage;
@@ -127,11 +130,12 @@ protected:
     ui_button*          m_pCoopFocus;           // the button focused when the page shows
     ui_button*          m_pCoopDifficulty;      // "Difficulty...": opens the Difficulty page (owner 2026-12-04)
     void                CoopDifficultyLabel ( void );
-    s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's, 3 Realistic Co-op
+    s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's
     void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
     coop_difficulty_page m_Difficulty;          // every difficulty option, same row buttons as m_Settings
     coop_setup_page     m_Setup;
+    coop_monitor_page   m_Monitors;             // Co-op Settings > Monitors...
     void                CoopShowPage        ( coop_page Page, ui_button* pFocus );
     xbool               CoopAccept          ( ui_win* pWin );
     xbool               CoopBack            ( void );

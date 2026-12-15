@@ -207,6 +207,25 @@ void            eng_SetResolution           ( s32 Width, s32 Height );
 eng_native_instance_handle
                 eng_GetNativeInstance       ( void );
 
+#ifdef A51_LOCAL_COOP
+//  Local co-op multi-monitor: the desktop's monitors, one borderless window across several of
+//  them, and a temporary matching refresh rate (Windows).  Inside a frame the span is applied
+//  when the frame ends.
+struct eng_monitor
+{
+    s32     X, Y, W, H;         // desktop pixels
+    s32     RefreshHz;
+    xbool   bPrimary;
+    char    Name[48];
+};
+
+s32             eng_GetMonitors             ( eng_monitor* pOut, s32 Max );
+void            eng_SetWindowSpan           ( xbool bOn, s32 X, s32 Y, s32 W, s32 H );
+xbool           eng_IsWindowSpanned         ( void );
+xbool           eng_MatchMonitorRefresh     ( const eng_monitor* pMonitors, s32 Count, s32& Hz );
+void            eng_RestoreMonitorRefresh   ( void );
+#endif
+
 #if defined(TARGET_WINDOWS)
 #define AppMain AppMain( s32 argc, char* argv[] );                           \
                                                                               \
