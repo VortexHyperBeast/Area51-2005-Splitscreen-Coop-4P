@@ -127,7 +127,7 @@ protected:
     ui_button*          m_pCoopFocus;           // the button focused when the page shows
     ui_button*          m_pCoopDifficulty;      // "Difficulty...": opens the Difficulty page (owner 2026-12-04)
     void                CoopDifficultyLabel ( void );
-    s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's, 3 Realistic Co-op
+    s32                 CoopDifficultyIndex ( void );   // 0-2 the profile's
     void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
     coop_difficulty_page m_Difficulty;          // every difficulty option, same row buttons as m_Settings
