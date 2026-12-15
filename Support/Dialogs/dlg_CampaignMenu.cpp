@@ -64,6 +64,13 @@ ui_manager::control_tem CampaignMenuControls[] =
     { IDC_CAMPAIGN_MENU_SETUP_PLAYERS,      "IDS_NULL",                         "button",   30, 222, 220, 30, 0, 23, 1, 1, ui_win::WF_VISIBLE },
     { IDC_CAMPAIGN_MENU_SETUP_DONE,         "IDS_NULL",                         "button",   30, 252, 220, 30, 0, 24, 1, 1, ui_win::WF_VISIBLE },
     { IDC_CAMPAIGN_MENU_SETUP_BACK,         "IDS_NULL",                         "button",   30, 282, 220, 30, 0, 25, 1, 1, ui_win::WF_VISIBLE },
+    // Monitors: the monitors preview (drawn in code), its rows under it.
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 0,       "IDS_NULL",                         "button",   20, 172, 240, 28, 0, 26, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 1,       "IDS_NULL",                         "button",   20, 200, 240, 28, 0, 27, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 2,       "IDS_NULL",                         "button",   20, 228, 240, 28, 0, 28, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 3,       "IDS_NULL",                         "button",   20, 256, 240, 28, 0, 29, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 4,       "IDS_NULL",                         "button",   20, 284, 240, 28, 0, 30, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_CAMPAIGN_MENU_MON_ROW0 + 5,       "IDS_NULL",                         "button",   20, 312, 240, 28, 0, 31, 1, 1, ui_win::WF_VISIBLE },
 #endif
 }; 
 
@@ -71,7 +78,7 @@ ui_manager::dialog_tem CampaignMenuDialog =
 {
     "IDS_CAMPAIGN_MENU",
 #ifdef A51_LOCAL_COOP
-    1, 26,
+    1, 32,
 #else
     1, 9,
 #endif
@@ -194,6 +201,10 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
         }
         m_Setup.Init( (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_KBM ),  (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_PLAYERS ),
                       (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_DONE ), (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_BACK ) );
+        ui_button* pMonRows[coop_monitor_page::ROWS];
+        for( s32 i = 0; i < coop_monitor_page::ROWS; i++ )
+            pMonRows[i] = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_MON_ROW0 + i );
+        m_Monitors.Init( pMonRows );
     }
 #endif
 
@@ -455,6 +466,8 @@ void dlg_campaign_menu::Render( s32 ox, s32 oy )
         m_Difficulty.RenderHelp( m_CurrPos, "Back to the campaign menu." );
         m_Setup.SetDialogRect( m_CurrPos );
         m_Setup.Render();
+        m_Monitors.SetDialogRect( m_CurrPos );
+        m_Monitors.Render();
     }
 #endif
 
@@ -576,6 +589,11 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     {
         m_Setup.SetDialogRect( m_CurrPos );
         m_Setup.Update( DeltaTime );
+    }
+    if( m_bCoopMenu && m_Monitors.IsShown() && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        m_Monitors.SetDialogRect( m_CurrPos );
+        m_Monitors.Update( DeltaTime );
     }
 #endif
 
@@ -748,6 +766,11 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
             highLight = 21 + m_Setup.FocusedRow();
         }
+        if( m_Monitors.FocusedRow() >= 0 )
+        {
+            g_UiMgr->SetScreenHighlight( m_Monitors.RowButton( m_Monitors.FocusedRow() )->GetPosition() );
+            highLight = 27 + m_Monitors.FocusedRow();
+        }
     }
 #endif
 
@@ -806,14 +829,20 @@ void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
         m_Difficulty.SetCampaign( CoopDifficultyIndex() );
         m_Difficulty.Show( TRUE );
     }
+    if( Page != PAGE_SETTINGS )
     {
-        // neither page uses the 7th row button
+        // the Difficulty page does not use the 7th row button (Co-op Settings: Monitors...)
         ui_button* pLast = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_LAST );
         if( pLast )
         {
             pLast->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             pLast->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
+    }
+    if( m_Monitors.IsShown() != (Page == PAGE_MONITORS) )
+    {
+        m_Monitors.SetDialogRect( m_CurrPos );
+        m_Monitors.Show( Page == PAGE_MONITORS );
     }
     if( m_Setup.IsShown() != (Page == PAGE_SWAP) )
     {
@@ -832,6 +861,10 @@ void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
             case PAGE_EXTRAS:   pFocus = m_bCoopLevelSelect ? CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ) : CoopButton( IDC_CAMPAIGN_MENU_X_BONUS ); break;
             case PAGE_SETTINGS: pFocus = m_Settings.RowButton( 0 ); break;
             case PAGE_DIFFICULTY: pFocus = m_Difficulty.RowButton( 0 ); break;
+            case PAGE_MONITORS: pFocus = m_Monitors.RowButton( coop_monitor_page::ROW_COUNT );
+                                if( pFocus && ( pFocus->GetFlags() & ui_win::WF_DISABLED ) )
+                                    pFocus = m_Monitors.RowButton( coop_monitor_page::ROW_DONE );
+                                break;
             default:            pFocus = m_Setup.RowButton( coop_setup_page::ROW_DONE ); break;
         }
     }
@@ -923,6 +956,8 @@ xbool dlg_campaign_menu::CoopBack( void )
     g_AudioMgr.Play("Backup");
     if( m_CoopPage == PAGE_SWAP )
         CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
+    else if( m_CoopPage == PAGE_MONITORS )
+        CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_MONITORS ) );   // no changes kept
     else if( m_CoopPage == PAGE_DIFFICULTY )
         CoopShowPage( PAGE_MAIN, m_pCoopDifficulty );
     else
@@ -995,9 +1030,18 @@ xbool dlg_campaign_menu::CoopAccept( ui_win* pWin )
         switch( m_Settings.Change( SetRow, 1 ) )
         {
             case coop_settings_page::RESULT_SWAP: CoopShowPage( PAGE_SWAP, NULL ); break;
+            case coop_settings_page::RESULT_MONITORS: CoopShowPage( PAGE_MONITORS, NULL ); break;
             case coop_settings_page::RESULT_BACK: CoopShowPage( PAGE_MAIN, CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ) ); break;
             default: break;
         }
+        return TRUE;
+    }
+    const s32 MonRow = m_Monitors.FocusedRow();
+    if( (MonRow >= 0) && (pWin == (ui_win*)m_Monitors.RowButton( MonRow )) )
+    {
+        g_AudioMgr.Play("Select_Norm");
+        if( m_Monitors.Change( MonRow, 1 ) == coop_monitor_page::RESULT_DONE )
+            CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_MONITORS ) );
         return TRUE;
     }
     const s32 SetupRow = m_Setup.FocusedRow();
@@ -1026,6 +1070,14 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
         // Controllers Swap: left/right on a controller moves that controller's icon (Update)
         if( m_CoopPage == PAGE_SWAP )
             return;
+        // Monitors page: left/right on a setting changes it (A goes forward)
+        const s32 MonRow = m_Monitors.FocusedRow();
+        if( (MonRow >= 0) && (MonRow <= coop_monitor_page::ROW_REFRESH) )
+        {
+            g_AudioMgr.Play("Cusor_Norm");
+            m_Monitors.Change( MonRow, (Code == ui_navigation::Right) ? 1 : -1 );
+            return;
+        }
         // Difficulty page: left/right on a setting changes it (A goes forward)
         const s32 DifRow = m_Difficulty.FocusedRow();
         if( (DifRow >= 0) && (DifRow < coop_difficulty_page::ROW_BACK) )
@@ -1052,6 +1104,8 @@ void dlg_campaign_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
 {
     if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && m_Setup.PointerDown( x, y ) )
         return;
+    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && m_Monitors.PointerDown( x, y ) )
+        return;
     ui_dialog::OnPointerDown( pWin, x, y );
 }
 
@@ -1059,12 +1113,16 @@ void dlg_campaign_menu::OnPointerMove( ui_win* pWin, s32 x, s32 y )
 {
     if( m_bCoopMenu && m_Setup.PointerMove( x, y ) )
         return;
+    if( m_bCoopMenu && m_Monitors.PointerMove( x, y ) )
+        return;
     ui_dialog::OnPointerMove( pWin, x, y );
 }
 
 void dlg_campaign_menu::OnPointerUp( ui_win* pWin, s32 x, s32 y )
 {
     if( m_bCoopMenu && m_Setup.PointerUp( x, y ) )
+        return;
+    if( m_bCoopMenu && m_Monitors.PointerUp( x, y ) )
         return;
     ui_dialog::OnPointerUp( pWin, x, y );
 }

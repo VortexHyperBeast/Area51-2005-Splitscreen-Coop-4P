@@ -53,6 +53,13 @@ inline s32 LocalCoop_PlayerCount( void )
     return LocalCoop_PlayerCountRef();
 }
 
+//  TRUE while the split screen is spread over several monitors (Dialogs/CoopMonitors.cpp).
+inline xbool& LocalCoop_MultiMonitorRef( void )
+{
+    static xbool s_bOn = FALSE;
+    return s_bOn;
+}
+
 //  The main menu chooses: "Single Player" sets 1, "Splitscreen Co-op" 2 to 4
 //  (the environment variable is only the start value, used by the tests).
 inline void LocalCoop_ApplyInputSettings( void );     // below: keyboard/mouse and input map

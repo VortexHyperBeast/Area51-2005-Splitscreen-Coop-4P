@@ -88,6 +88,7 @@ void coop_settings_page::UpdateLabels( void )
             case ROW_REVIVE_TIME:   x_sprintf( Text, "Revive time: %d s", (int)(Rules.ReviveSec + 0.5f) );          break;
             case ROW_REVIVE_HEALTH: x_sprintf( Text, "Revive health: %d%%", (int)(Rules.ReviveHealthPct + 0.5f) );  break;
             case ROW_SWAP:          x_strcpy( Text, "Controllers Swap..." );                                        break;
+            case ROW_MONITORS:      x_strcpy( Text, "Monitors..." );                                                break;
             default:                x_strcpy( Text, "Back" );                                                       break;
         }
         m_pRow[Row]->SetLabel( xwstring( (const char*)Text ) );
@@ -116,6 +117,8 @@ coop_settings_page::result coop_settings_page::Change( s32 Row, s32 Direction )
             break;
         case ROW_SWAP:
             return RESULT_SWAP;
+        case ROW_MONITORS:
+            return RESULT_MONITORS;
         case ROW_BACK:
             return RESULT_BACK;
         default:
@@ -138,6 +141,7 @@ void coop_settings_page::RenderHelp( const irect& Dialog, const char* pBackHelp 
         { "How long the partner holds USE to revive.",    "" },
         { "Health a revived player gets back.",           "" },
         { "Which controller plays which part of",        "the screen, and keyboard and mouse." },
+        { "Play on several monitors: which ones,",       "their layouts and where each player is." },
         { "",                                             "" },
     };
     const char* pLines[2] = { s_Help[Row][0], s_Help[Row][1] };

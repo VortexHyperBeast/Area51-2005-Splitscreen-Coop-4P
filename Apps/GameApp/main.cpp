@@ -39,6 +39,10 @@
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
+#ifdef A51_LOCAL_COOP
+#include "Dialogs/CoopMonitors.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#endif
 
 //==============================================================================
 //  OBJECT INCLUDES
@@ -597,6 +601,9 @@ static xbool BeginTimedFrame( FramePacer& Pacer,
 
         if( bFrameAccepted )
         {
+        #ifdef A51_LOCAL_COOP
+            CoopMonitors_Update();      // multi-monitor: span the window or not (applied at frame end)
+        #endif
             return TRUE;
         }
     }
@@ -623,6 +630,9 @@ static xbool BeginLoadingFrame( FrameTiming& FrameClock,
 
         if( bFrameAccepted )
         {
+        #ifdef A51_LOCAL_COOP
+            CoopMonitors_Update();
+        #endif
             return TRUE;
         }
     }
@@ -825,8 +835,15 @@ unsigned g_QaUnpauseAtWall = 0;
 //  the dividing lines are drawn inside the views).
 //    2 players: top / bottom.  3: player 1 on the top half, players 2 and 3 on the bottom-left
 //    and bottom-right quarters (owner, 2026-11-26).  4: quarters (1 2 / 3 4).
-static irect LocalCoop_ViewRect( s32 i, s32 n, s32 XRes, s32 YRes )
+//  Multi-monitor (CoopMonitors.hpp): each player's part of a chosen monitor instead, and pArea
+//  is that monitor (else the whole screen): the dividing lines are drawn only inside it.
+static irect LocalCoop_ViewRect( s32 i, s32 n, s32 XRes, s32 YRes, irect* pArea = NULL )
 {
+    irect Placed;
+    if( CoopMonitors_ViewRect( i, n, XRes, YRes, Placed, pArea ) )
+        return Placed;
+    if( pArea )
+        *pArea = irect( 0, 0, XRes, YRes );
     const s32 MX = XRes / 2;
     const s32 MY = YRes / 2;
     switch( n )
@@ -838,6 +855,27 @@ static irect LocalCoop_ViewRect( s32 i, s32 n, s32 XRes, s32 YRes )
         default: return irect( 0, 0, XRes, YRes );
     }
 }
+
+static xbool LocalCoop_MultiMonitorOn( void )
+{
+    return LocalCoop_MultiMonitorRef();
+}
+
+//  Multi-monitor: black over every part of the chosen monitors that no view of nViews uses
+//  (call between eng_Begin and eng_End).
+static void LocalCoop_BlackUnusedMonitorParts( s32 nViews, s32 XRes, s32 YRes )
+{
+    irect Unused[16];
+    const s32 n = CoopMonitors_UnusedRects( nViews, XRes, YRes, Unused, 16 );
+    if( n <= 0 )
+        return;
+    g_UIRenderer.PushScreenSpace( irect( 0, 0, XRes, YRes ) );
+    for( s32 k = 0; k < n; k++ )
+        g_UIRenderer.DrawRect( Unused[k], XCOLOR_BLACK );
+    g_UIRenderer.PopScreenSpace();
+}
+#else
+static xbool LocalCoop_MultiMonitorOn( void ) { return FALSE; }
 #endif
 
 void RenderGame( void )
@@ -957,6 +995,11 @@ void RenderGame( void )
         {
             // one view, set it to the entire screen
             pPlayers[0]->SetViewViewport( 0, 0, XRes, YRes );
+        #ifdef A51_LOCAL_COOP
+            // multi-monitor: a scene's single view on player 1's monitor
+            const irect R = LocalCoop_ViewRect( 0, 1, XRes, YRes );
+            pPlayers[0]->SetViewViewport( R.l, R.t, R.r, R.b );
+        #endif
         }
         break;
 
@@ -977,7 +1020,7 @@ void RenderGame( void )
             }
         #endif
 
-            if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
+            if( !g_StateMgr.IsPaused() && !LocalCoop_MultiMonitorOn() && eng_Begin( "Kill last rect" ) )
             {
                 g_UIRenderer.DrawRect( irect( 0,YRes/2-2,XRes,YRes/2+2 ), XCOLOR_BLACK );
                 eng_End( );
@@ -1002,7 +1045,7 @@ void RenderGame( void )
         #endif
 
 
-            if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
+            if( !g_StateMgr.IsPaused() && !LocalCoop_MultiMonitorOn() && eng_Begin( "Kill last rect" ) )
             {
                 g_UIRenderer.DrawRect( irect( 0,        YRes/2-2, XRes,     YRes/2+2 ), XCOLOR_BLACK ); // horizontal line
             #ifdef A51_LOCAL_COOP
@@ -1032,7 +1075,7 @@ void RenderGame( void )
         #endif
 
 
-            if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
+            if( !g_StateMgr.IsPaused() && !LocalCoop_MultiMonitorOn() && eng_Begin( "Kill last rect" ) )
             {
                 g_UIRenderer.DrawRect( irect( 0,        YRes/2-2, XRes,     YRes/2+2 ), XCOLOR_BLACK ); // horizontal line
                 g_UIRenderer.DrawRect( irect( XRes/2-2, 0,        XRes/2+2, YRes     ), XCOLOR_BLACK ); // vertical line
@@ -1123,17 +1166,20 @@ void RenderGame( void )
     #ifdef A51_LOCAL_COOP
         // Local co-op split screen: the dividing lines, drawn in this view's scope
         // (each view draws, along each of its edges inside the screen, the 2 rows or
-        // columns of the 4-pixel line that lie inside the view).
-        if( (nPlayers >= 2) && (nPlayers <= 4) && eng_Begin( "Co-op split line" ) )
+        // columns of the 4-pixel line that lie inside the view).  Multi-monitor: only
+        // inside the view's monitor, and the parts of the monitors no view uses are black.
+        if( (((nPlayers >= 2) && (nPlayers <= 4)) || LocalCoop_MultiMonitorOn()) && eng_Begin( "Co-op split line" ) )
         {
             // Screen-space pixels, as the cinema letterbox does (hud_object::RenderLetterBox).
-            const irect ViewRect = LocalCoop_ViewRect( i, nPlayers, XRes, YRes );
+            irect Area;
+            const irect ViewRect = LocalCoop_ViewRect( i, nPlayers, XRes, YRes, &Area );
             g_UIRenderer.PushScreenSpace( ViewRect );
-            if( ViewRect.t > 0 )    g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.r,   ViewRect.t+2 ), XCOLOR_BLACK );
-            if( ViewRect.b < YRes ) g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.b-2, ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
-            if( ViewRect.l > 0 )    g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.l+2, ViewRect.b   ), XCOLOR_BLACK );
-            if( ViewRect.r < XRes ) g_UIRenderer.DrawRect( irect( ViewRect.r-2, ViewRect.t,   ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
+            if( ViewRect.t > Area.t ) g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.r,   ViewRect.t+2 ), XCOLOR_BLACK );
+            if( ViewRect.b < Area.b ) g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.b-2, ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
+            if( ViewRect.l > Area.l ) g_UIRenderer.DrawRect( irect( ViewRect.l,   ViewRect.t,   ViewRect.l+2, ViewRect.b   ), XCOLOR_BLACK );
+            if( ViewRect.r < Area.r ) g_UIRenderer.DrawRect( irect( ViewRect.r-2, ViewRect.t,   ViewRect.r,   ViewRect.b   ), XCOLOR_BLACK );
             g_UIRenderer.PopScreenSpace();
+            LocalCoop_BlackUnusedMonitorParts( nPlayers, XRes, YRes );
             eng_End();
         }
     #endif

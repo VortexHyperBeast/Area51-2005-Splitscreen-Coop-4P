@@ -94,6 +94,16 @@ struct sdleng_core_locals
 
 static sdleng_core_locals s;
 
+#ifdef A51_LOCAL_COOP
+//  A multi-monitor span asked for inside a frame (applied when the frame ends).
+static struct
+{
+    xbool bPending;
+    xbool bOn;
+    s32   X, Y, W, H;
+} s_SpanPending;
+#endif
+
 //==============================================================================
 //  LOCAL HELPERS
 //==============================================================================
@@ -393,9 +403,52 @@ void sdleng_core_CapturePendingDisplaySettings( void )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+static
+xbool sdleng_core_ApplySpan( xbool bOn, s32 X, s32 Y, s32 W, s32 H )
+{
+    if( !sdleng_WindowGetSDLWindow() )
+    {
+        return FALSE;
+    }
+
+    sdleng_WindowSetModeChange( TRUE );
+
+    s32 PreviousWidth  = 0;
+    s32 PreviousHeight = 0;
+    sdleng_WindowGetClientSize( PreviousWidth, PreviousHeight );
+
+    s32   ClientWidth  = 0;
+    s32   ClientHeight = 0;
+    xbool Success      = sdleng_WindowApplySpan( bOn, X, Y, W, H, ClientWidth, ClientHeight );
+
+    if( Success && s.bRenderTargetsInitialized &&
+        ( ( PreviousWidth != ClientWidth ) || ( PreviousHeight != ClientHeight ) ) )
+    {
+        Success          = rtarget_NotifyResolutionChanged();
+        s.bResizePending = !Success;
+    }
+
+    sdleng_WindowSetModeChange( FALSE );
+    return Success;
+}
+#endif
+
 static
 void sdleng_core_ApplyPendingSettings( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( s_SpanPending.bPending )
+    {
+        s_SpanPending.bPending = FALSE;
+        if( !sdleng_core_ApplySpan( s_SpanPending.bOn, s_SpanPending.X, s_SpanPending.Y,
+                                    s_SpanPending.W, s_SpanPending.H ) )
+        {
+            x_DebugMsg( "SDLEngine: failed to apply the multi-monitor window\n" );
+        }
+    }
+#endif
+
     if( s.bDisplaySettingsPending )
     {
         const s32                 Width       = s.PendingDisplayWidth;
@@ -646,6 +699,81 @@ LRESULT CALLBACK eng_D3DWndProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 }
 #endif
 
+#ifdef A51_LOCAL_COOP
+//==============================================================================
+//  LOCAL CO-OP MULTI-MONITOR
+//==============================================================================
+
+s32 eng_GetMonitors( eng_monitor* pOut, s32 Max )
+{
+    sdleng_monitor Monitors[16];
+    const s32      n = sdleng_WindowGetMonitors( Monitors, MIN( Max, 16 ) );
+    for( s32 i = 0; i < n; i++ )
+    {
+        pOut[i].X         = Monitors[i].X;
+        pOut[i].Y         = Monitors[i].Y;
+        pOut[i].W         = Monitors[i].W;
+        pOut[i].H         = Monitors[i].H;
+        pOut[i].RefreshHz = Monitors[i].RefreshHz;
+        pOut[i].bPrimary  = Monitors[i].bPrimary;
+        x_memcpy( pOut[i].Name, Monitors[i].Name, sizeof( pOut[i].Name ) );
+    }
+    return n;
+}
+
+//==============================================================================
+
+void eng_SetWindowSpan( xbool bOn, s32 X, s32 Y, s32 W, s32 H )
+{
+    if( s.bFrameActive || s.bRenderTaskActive || sdleng_InFrame() )
+    {
+        s_SpanPending.bPending = TRUE;
+        s_SpanPending.bOn      = bOn;
+        s_SpanPending.X        = X;
+        s_SpanPending.Y        = Y;
+        s_SpanPending.W        = W;
+        s_SpanPending.H        = H;
+        return;
+    }
+
+    s_SpanPending.bPending = FALSE;
+    if( !sdleng_core_ApplySpan( bOn, X, Y, W, H ) )
+    {
+        x_DebugMsg( "SDLEngine: failed to apply the multi-monitor window\n" );
+    }
+}
+
+//==============================================================================
+
+xbool eng_IsWindowSpanned( void )
+{
+    return s_SpanPending.bPending ? s_SpanPending.bOn : sdleng_WindowIsSpanned();
+}
+
+//==============================================================================
+
+xbool eng_MatchMonitorRefresh( const eng_monitor* pMonitors, s32 Count, s32& Hz )
+{
+    s32 Rects[16 * 4];
+    Count = MIN( Count, 16 );
+    for( s32 i = 0; i < Count; i++ )
+    {
+        Rects[i * 4 + 0] = pMonitors[i].X;
+        Rects[i * 4 + 1] = pMonitors[i].Y;
+        Rects[i * 4 + 2] = pMonitors[i].W;
+        Rects[i * 4 + 3] = pMonitors[i].H;
+    }
+    return sdleng_WindowMatchRefresh( Rects, Count, Hz );
+}
+
+//==============================================================================
+
+void eng_RestoreMonitorRefresh( void )
+{
+    sdleng_WindowRestoreRefresh();
+}
+#endif
+
 //==============================================================================
 //  DISPLAY RESOLUTION
 //==============================================================================
@@ -769,6 +897,10 @@ void eng_Init( void )
 void eng_Kill( void )
 {
     x_DebugMsg( "=== SDL ENGINE SHUTDOWN START ===\n" );
+
+#ifdef A51_LOCAL_COOP
+    sdleng_WindowRestoreRefresh();      // multi-monitor: the monitors' own refresh rates
+#endif
 
     sdleng_WindowSetReady( FALSE );
 

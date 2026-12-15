@@ -29,10 +29,11 @@ public:
         ROW_REVIVE_TIME,
         ROW_REVIVE_HEALTH,
         ROW_SWAP,
+        ROW_MONITORS,       // the Monitors page (owner 2026-12-15)
         ROW_BACK,
         ROWS
     };
-    enum result { RESULT_CHANGED, RESULT_SWAP, RESULT_BACK, RESULT_NONE };
+    enum result { RESULT_CHANGED, RESULT_SWAP, RESULT_BACK, RESULT_NONE, RESULT_MONITORS };
 
                 coop_settings_page  ( void );
 
