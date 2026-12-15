@@ -1869,6 +1869,8 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 W.F ( Rules.ReviveRange );
                 W.F ( Rules.MutantDamagePct );
                 W.F ( Rules.EnemyHealthPct );
+                W.F ( Rules.BossHealthPct );
+                W.F ( Rules.BossDamagePct );
                 W.U8( (u8)g_Difficulty );
                 s_Link.Push( EV_RULES, W );
             }
@@ -2720,13 +2722,15 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             Rules.ReviveRange     = R.F();
             Rules.MutantDamagePct = R.F();
             Rules.EnemyHealthPct  = R.F();
+            Rules.BossHealthPct   = R.F();
+            Rules.BossDamagePct   = R.F();
             const s32 Difficulty  = R.U8();
             if( !R.Bad )
             {
                 const_cast<local_coop_revive_rules&>( LocalCoop_ReviveRules() ) = Rules;
                 g_Difficulty = MINMAX( 0, Difficulty, 2 );
-                COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d", (int)Rules.bEnabled,
-                          Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty );
+                COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d boss=%.0f/%.0f", (int)Rules.bEnabled,
+                          Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty, Rules.BossHealthPct, Rules.BossDamagePct );
             }
         }
         break;

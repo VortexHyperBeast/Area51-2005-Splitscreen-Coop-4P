@@ -271,7 +271,23 @@ xbool dlg_profile_options::Create( s32                        UserID,
     // set the type
     m_Type = PROFILE_OPTIONS_NORMAL;
 #ifdef A51_LOCAL_COOP
-    m_bCoopNoDifficulty = FALSE;
+    // Every co-op difficulty option is on the campaign menu's Difficulty page; single player keeps
+    // its own here.  (Not in Configure alone: Edit Profiles / Campaign never calls that.)
+    m_bCoopNoDifficulty = LocalCoop_IsActive() || OnlineCoop_IsActive();
+    if( m_bCoopNoDifficulty )
+    {
+        // Autosave moves up into the gap
+        static const s32 s_Up[3] = { IDC_PROFILE_OPTIONS_AUTOSAVE, IDC_PROFILE_AUTOSAVE_BBOX, IDC_PROFILE_AUTOSAVE_SELECT };
+        for( s32 i = 0; i < 3; i++ )
+        {
+            ui_win* pWin = FindChildByID( s_Up[i] );
+            if( !pWin )
+                continue;
+            irect r = pWin->GetPosition();
+            r.Translate( 0, -40 );
+            pWin->SetPosition( r );
+        }
+    }
 #endif
 
     // clear create flag
@@ -811,7 +827,11 @@ void dlg_profile_options::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             // turn on the buttons
             m_pButtonControls       ->SetFlag(ui_win::WF_VISIBLE, TRUE);
             m_pButtonAvatar         ->SetFlag(ui_win::WF_VISIBLE, TRUE);
+#ifdef A51_LOCAL_COOP
+            m_pButtonDifficulty     ->SetFlag(ui_win::WF_VISIBLE, !m_bCoopNoDifficulty);
+#else
             m_pButtonDifficulty     ->SetFlag(ui_win::WF_VISIBLE, TRUE);
+#endif
             m_pButtonAutosave       ->SetFlag(ui_win::WF_VISIBLE, TRUE);
             m_pButtonCreate         ->SetFlag(ui_win::WF_VISIBLE, TRUE);
 

@@ -6123,17 +6123,6 @@ xbool character::GetIsKungFuTime()
 // Misc virtual functions
 //=============================================================================
 
-#ifdef A51_LOCAL_COOP
-//  Realistic Co-op: the bosses are the Theta fights (the mutant tank).
-xbool LocalCoop_IsBossGuid( guid Guid )
-{
-    if( Guid == NULL_GUID )
-        return FALSE;
-    object* pObject = g_ObjMgr.GetObjectByGuid( Guid );
-    return pObject && pObject->IsKindOf( mutant_tank::GetRTTI() );
-}
-#endif
-
 xbool character::TakeDamage( const pain& Pain )
 {
     // Call base class
@@ -6159,7 +6148,7 @@ xbool character::TakeDamage( const pain& Pain )
         SMP_UTIL_IsPlayerGuid( Pain.GetOriginGuid() ) )
     {
         // Difficulty (Easy 100 / Normal 150 / Hard 200 for 2 players) plus 25 per extra player;
-        // Realistic Co-op: 100, bosses 100 + 50 per player.
+        // bosses times "Boss health".
         const f32 Pct = LocalCoop_HealthPctFor( LocalCoop_IsBossGuid( GetGuid() ), OnlineCoop_IsActive() ? MAX( 2, coop_world::PlayerCount() ) : LocalCoop_PlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
         const f32 Raw = Damage;
@@ -6170,9 +6159,8 @@ xbool character::TakeDamage( const pain& Pain )
         if( s_nLogged < 200 )
         {
             s_nLogged++;
-            qa_bot_Log( "enemy damage: %s from player raw=%.2f taken=%.2f health=%.1f max=%.1f pct=%.0f players=%d realistic=%d boss=%d",
-                        GetTypeDesc().GetTypeName(), Raw, Damage, GetHealth(), GetMaxHealth(), Pct, (int)LocalCoop_PlayerCount(),
-                        (int)LocalCoop_IsRealistic(), (int)LocalCoop_IsBossGuid( GetGuid() ) );
+            qa_bot_Log( "enemy damage: %s from player raw=%.2f taken=%.2f health=%.1f max=%.1f pct=%.0f players=%d",
+                        GetTypeDesc().GetTypeName(), Raw, Damage, GetHealth(), GetMaxHealth(), Pct, (int)LocalCoop_PlayerCount() );
         }
 #endif
     }
