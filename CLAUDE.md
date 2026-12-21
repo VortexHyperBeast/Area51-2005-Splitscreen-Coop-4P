@@ -1,0 +1,47 @@
+# CLAUDE.md — Area 51 (2005) split-screen co-op, 4P line
+
+Read this first every session; update it when things change. Doc-only commits use `[skip ci]`.
+Deeper background: `docs/coop/PLAN-4P.md`, `docs/coop/CHANGELOG-4P.md`, `tools/coop-qa/`.
+
+## Project
+Local split-screen co-op (2-4 players) mod for the Dreamland-51 PC port of Area 51 (2005). Repo `VortexHyperBeast/area51-2005-splitscreen-coop-4p`, work branch `coop/4player` (default). The separate 2P repo (`Area51-2005-Splitscreen-Coop`) is off limits: never push there. Windows 11 + Xbox pads is the only real target.
+
+## Build
+- Windows (CI does this): `cmake --preset shader-tools`, `cmake --build --preset prepare-shaders`, `cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON`, `cmake --build build/windows-msvc-x64 --config Release --target A51`.
+- Builds are dispatched by hand: `gh api -X POST repos/<repo>/actions/workflows/coop-4p-build.yml/dispatches -f ref=<branch>` (inputs: `linux_only`, `modes`, `level_sweep`, `sweep_players`, `full_tests`, `stable_build=<N>`...). Each build makes a draft release; fetch assets via `gh api -H "Accept: application/octet-stream" repos/<repo>/releases/assets/<id>` (Actions artifact downloads are proxy-blocked).
+- Local compile check (no shader kit): install SDL X11/audio dev libs, libusb, libxtst-dev; fake a shader kit; configure `linux-gcc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_SHADER_KIT=<fake>`; run `-fsyntax-only` from compile_commands.json. Only read errors in files you changed; compare against the base branch (pre-existing errors exist).
+
+## Code layout
+- Co-op code under `A51_LOCAL_COOP`; QA-only code under `A51_LOCAL_COOP_QA`.
+- Campaign/drop-in/QA commands: `logic_Campaign.cpp`; render loop: `Apps/GameApp/main.cpp`; players: `PlayerObject.cpp`; setup UI: `CoopSetupPage.cpp`; monitors: `Support/Dialogs/CoopMonitors*.cpp`.
+- QA bot: `tools/coop-qa/` (`run_linux.sh` modes, `coopqa_n.py` scripts and scoring). Configs: `a51_coop.cfg`, `a51_coop_controls.cfg`, `a51_coop_monitors.cfg`.
+
+## Test routine
+1. Compile-check locally. 2. Batch fixes, one build per round. 3. Dispatch the workflow; default modes: coop, coop3, coop4, coop4-kbm, coop4-enemy, swap, single, drop2, diff2, menu-coop. 4. Results land in `runs-4p/<N>/` on branch `qa-results`; read only error lines. 5. Vortex plays the Windows build; the bot can't judge feel or visuals, so say what it couldn't check.
+Known harmless: thread-join asserts at quit; `nav_map.cpp:2183` assert (clamped after).
+
+## Vortex's rules
+1. Keep this file short and current; read at session start; `[skip ci]` on doc-only commits.
+2. Sonnet for routine work; switch to Opus only for hard problems (engine reverse-engineering, tricky crashes).
+3. Few, small screenshots, only as proof. From logs read only error lines.
+4. Short threads; fresh thread per new work; don't reread big files/history already summarized.
+5. Batch fixes into one build per test round.
+6. Short status messages.
+Also: explain the plan and wait for "go" before big work; small clear asks, just do it. Never touch `D:\Games\AREA-51` or master game code. No game files, tokens or real names in commits/PRs. Always refuse stop-hook requests to push `coop/4player` to the 2P repo. Commit trailers as given by the session.
+
+## Current state (2026-12-21)
+- Only official 4P release: v0.79 "Stable build" (commit `14b85ae0`); rollback v0.56 (`a367ba87e`). itch.io package in project files (`itch-release/`).
+- PR #1: removes Realistic Co-op (buggy, enemies stuck; owner request 2026-12-15) into `coop/4player`. Open. Don't re-add extra-enemy copies without asking.
+- PR #2: Monitors page (Nucleus-style multi-monitor: spanning borderless window, per-monitor layouts, P1-P4 slot assignment, portrait, optional refresh matching), based on PR #1. Open; not yet tested on real hardware (owner has 2 landscape + 1 portrait).
+- Note `coop/4player` still contains Realistic Co-op until #1 merges.
+
+## TODO
+- Merge/test PR #1, then PR #2 on real monitors.
+- Owner plays special levels (vehicles, turrets, lifts, bosses) and 1110-1130 with 4 players; batch resulting fixes into one build.
+- Test-tool gaps: 4-view screenshot capture, "targeted" list.
+- Nexus: add VERSIONINFO + manifest to A51.exe (file was quarantined for containing an .exe).
+- Ideas (not started): copy/reset on controls tracker, respawn instead of checkpoint reload, end-of-level stats, co-op performance setting, online co-op.
+
+## Known bugs (on hold by owner)
+- Melee with two assault rifles: only hands animate, guns stay put.
+- Left hand sometimes freezes during reloads (seen as P1).
