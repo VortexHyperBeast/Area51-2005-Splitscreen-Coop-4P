@@ -14,7 +14,6 @@
 #include "Obj_mgr/obj_mgr.hpp"
 #include "Dictionary/Global_Dictionary.hpp"
 #include "Objects/Group.hpp"
-#include "NetworkMgr/Game/LocalCoop.hpp"
 
 //=========================================================================
 // CLASS FUNCTIONS
@@ -50,12 +49,6 @@ xbool action_create_template::Execute ( f32 DeltaTime )
                     pMarker->GetZone1(), 
                     pMarker->GetZone2() );
 
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-                // Realistic Co-op: remember this marker as the enemy's spot (copies are never
-                // stored in the script variable, so the script still commands only this one)
-                LocalCoop_RealisticOnSpawn( GuidID, m_TemplateIndex, pMarker->GetPosition(),
-                                            pMarker->GetL2W().GetRotation(), pMarker->GetZone1(), pMarker->GetZone2() );
-#endif
                 xhandle rHandle;
                 if ( g_VarMgr.GetGuidHandle( g_StringMgr.GetString(m_StorageIndex), &rHandle ) )
                 {
@@ -80,12 +73,6 @@ xbool action_create_template::Execute ( f32 DeltaTime )
                                                                         pMarker->GetZone1(), 
                                                                         pMarker->GetZone2() );
 
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-                    // Realistic Co-op: remember this marker as the enemy's spot (copies are never
-                    // put in the group, so the script sees only this one)
-                    LocalCoop_RealisticOnSpawn( GuidID, m_TemplateIndex, pMarker->GetPosition(),
-                                                pMarker->GetL2W().GetRotation(), pMarker->GetZone1(), pMarker->GetZone2() );
-#endif
                     if (AddGuidToGroup( GuidID ))
                     {
                         return TRUE;
