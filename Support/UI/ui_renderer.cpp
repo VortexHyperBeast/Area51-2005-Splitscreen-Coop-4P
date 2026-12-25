@@ -105,6 +105,9 @@ ui_viewport::ui_viewport( void ) :
                      (f32)(CONTENT_WIDTH  + CANVAS_WIDTH ) * 0.5f,
                      (f32)(CONTENT_HEIGHT + CANVAS_HEIGHT) * 0.5f )
 {
+#ifdef A51_LOCAL_COOP
+    m_FocusRect.Set( 0, 0, 0, 0 );
+#endif
 }
 
 //==============================================================================
@@ -117,6 +120,19 @@ void ui_viewport::SetOutputSize( s32 Width, s32 Height )
 }
 
 //==============================================================================
+
+#ifdef A51_LOCAL_COOP
+void ui_viewport::SetFocusRect( const irect& Rect )
+{
+    if( (Rect.l == m_FocusRect.l) && (Rect.t == m_FocusRect.t) &&
+        (Rect.r == m_FocusRect.r) && (Rect.b == m_FocusRect.b) )
+        return;
+    m_FocusRect = Rect;
+    Recalculate();
+}
+
+//==============================================================================
+#endif
 
 void ui_viewport::SetUserScale( f32 Scale )
 {
@@ -154,14 +170,29 @@ void ui_viewport::Recalculate( void )
         return;
     }
 
-    f32 const ScaleX = (f32)m_OutputWidth  / (f32)CANVAS_WIDTH;
-    f32 const ScaleY = (f32)m_OutputHeight / (f32)CANVAS_HEIGHT;
+    // The part of the output the menus fit into and centre on: all of it, or (multi-monitor)
+    // one monitor's part.  The logical space still covers the whole output.
+    f32 FocusL = 0.0f, FocusT = 0.0f;
+    f32 FocusW = (f32)m_OutputWidth, FocusH = (f32)m_OutputHeight;
+#ifdef A51_LOCAL_COOP
+    if( (m_FocusRect.GetWidth() > 0) && (m_FocusRect.GetHeight() > 0) &&
+        (m_FocusRect.r <= m_OutputWidth) && (m_FocusRect.b <= m_OutputHeight) )
+    {
+        FocusL = (f32)m_FocusRect.l;
+        FocusT = (f32)m_FocusRect.t;
+        FocusW = (f32)m_FocusRect.GetWidth();
+        FocusH = (f32)m_FocusRect.GetHeight();
+    }
+#endif
+
+    f32 const ScaleX = FocusW / (f32)CANVAS_WIDTH;
+    f32 const ScaleY = FocusH / (f32)CANVAS_HEIGHT;
     m_Scale = MIN( ScaleX, ScaleY ) * m_UserScale;
 
     f32 const LogicalWidth  = (f32)m_OutputWidth  / m_Scale;
     f32 const LogicalHeight = (f32)m_OutputHeight / m_Scale;
-    f32 const LogicalLeft   = ContentCenterX - LogicalWidth  * 0.5f;
-    f32 const LogicalTop    = ContentCenterY - LogicalHeight * 0.5f;
+    f32 const LogicalLeft   = ContentCenterX - (FocusL + FocusW * 0.5f) / m_Scale;
+    f32 const LogicalTop    = ContentCenterY - (FocusT + FocusH * 0.5f) / m_Scale;
     m_LogicalBounds.Set( LogicalLeft,
                          LogicalTop,
                          LogicalLeft + LogicalWidth,

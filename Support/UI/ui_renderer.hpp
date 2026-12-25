@@ -51,6 +51,11 @@ public:
     void            SetOutputSize           ( s32 Width, s32 Height );
     void            SetUserScale            ( f32 Scale );
     void            SetHudUserScale         ( f32 Scale );
+#ifdef A51_LOCAL_COOP
+    // Multi-monitor: the menus fit and centre on this part of the output (empty: all of it).
+    void            SetFocusRect            ( const irect& Rect );
+    irect const&    GetFocusRect            ( void ) const { return m_FocusRect; }
+#endif
 
     s32             GetOutputWidth          ( void ) const;
     s32             GetOutputHeight         ( void ) const;
@@ -80,6 +85,9 @@ protected:
     f32             m_UserScale;
     f32             m_HudUserScale;
     rect            m_LogicalBounds;
+#ifdef A51_LOCAL_COOP
+    irect           m_FocusRect;
+#endif
 };
 
 //==============================================================================
@@ -290,6 +298,9 @@ public:
     xbool           IsInitialized      ( void ) const;
 
     void            RefreshViewport    ( void );
+#ifdef A51_LOCAL_COOP
+    void            SetFocusRect       ( const irect& Rect ) { m_Viewport.SetFocusRect( Rect ); }
+#endif
     void            SetUserScale       ( f32 Scale );
     void            SetHudUserScale    ( f32 Scale );
     ui_viewport const&

@@ -7,7 +7,6 @@
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "Characters/Character.hpp"
 #include "Objects/Group.hpp"
-#include "NetworkMgr/Game/LocalCoop.hpp"
 
 /*
  *
@@ -290,12 +289,6 @@ void spawner_object::SpawnObject( void )
             }
         }
     }
-
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    // Realistic Co-op: remember this spawner as the enemy's spot (copies are not counted by it
-    // and not in its group).
-    LocalCoop_RealisticOnSpawn( CreatedGuid, m_TemplateID, GetPosition(), GetL2W().GetRotation(), GetZone1(), GetZone2() );
-#endif
 }
 
 

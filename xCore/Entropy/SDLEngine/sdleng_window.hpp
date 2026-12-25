@@ -132,6 +132,30 @@ void                sdleng_WindowSetEventCallback   ( sdleng_window_event_fn* pC
                                                       void*                   pContext );
 xbool               sdleng_WindowIsCloseRequested   ( void );
 
+#ifdef A51_LOCAL_COOP
+//  Local co-op multi-monitor (owner 2026-12-15): the desktop monitors, one borderless window
+//  spanning several of them, and a temporary refresh-rate change (Windows only, CDS_FULLSCREEN:
+//  Windows puts the old rate back when the game exits, even after a crash).
+struct sdleng_monitor
+{
+    s32     X, Y, W, H;         // desktop pixels
+    s32     RefreshHz;
+    xbool   bPrimary;
+    char    Name[48];
+};
+
+s32                 sdleng_WindowGetMonitors        ( sdleng_monitor* pOut, s32 Max );
+//  bOn: borderless at X,Y (desktop pixels) and W x H.  Off: back to the display settings.
+//  While spanned, display-setting changes are only remembered.
+xbool               sdleng_WindowApplySpan          ( xbool bOn, s32 X, s32 Y, s32 W, s32 H,
+                                                      s32& ClientWidth, s32& ClientHeight );
+xbool               sdleng_WindowIsSpanned          ( void );
+//  The monitors whose desktop rectangles are given (X,Y,W,H each) to the highest refresh rate
+//  all of them have at their current resolution.  Hz: that rate (0 = none in common).
+xbool               sdleng_WindowMatchRefresh       ( const s32* pRects, s32 Count, s32& Hz );
+void                sdleng_WindowRestoreRefresh     ( void );
+#endif
+
 //==============================================================================
 //  INLINE FUNCTIONS
 //==============================================================================

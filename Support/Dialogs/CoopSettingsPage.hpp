@@ -29,10 +29,11 @@ public:
         ROW_REVIVE_TIME,
         ROW_REVIVE_HEALTH,
         ROW_SWAP,
+        ROW_MONITORS,       // the Monitors page (owner 2026-12-15)
         ROW_BACK,
         ROWS
     };
-    enum result { RESULT_CHANGED, RESULT_SWAP, RESULT_BACK, RESULT_NONE };
+    enum result { RESULT_CHANGED, RESULT_SWAP, RESULT_BACK, RESULT_NONE, RESULT_MONITORS };
 
                 coop_settings_page  ( void );
 
@@ -60,12 +61,8 @@ class coop_difficulty_page
 public:
     enum
     {
-        ROW_CAMPAIGN = 0,       // the game's Easy / Medium / Hard, or Realistic Co-op
+        ROW_CAMPAIGN = 0,       // the game's Easy / Medium / Hard
         ROW_ENEMY_HEALTH,       // co-op enemy and boss health: Easy / Normal / Hard
-        ROW_EXTRA,              // Realistic Co-op: extra enemies per player beyond the first
-        ROW_EXTRA_MAX,          // Realistic Co-op: extra enemies alive at once per extra player
-        ROW_BOSS_HEALTH,        // Realistic Co-op: boss health per player
-        ROW_BOSS_DAMAGE,        // Realistic Co-op: boss damage
         ROW_BACK,
         ROWS
     };
@@ -78,7 +75,7 @@ public:
     xbool       IsShown             ( void ) const { return m_bShow; }
     s32         FocusedRow          ( void ) const;
     ui_button*  RowButton           ( s32 Row ) const { return m_pRow[Row]; }
-    // The campaign difficulty the host shows: 0-2 the profile's, 3 Realistic Co-op.
+    // The campaign difficulty the host shows: 0-2 the profile's.
     void        SetCampaign         ( s32 Index ) { m_Campaign = Index; }
     void        UpdateLabels        ( void );
     // A (+1) or left/right (-1/+1) on a row.  RESULT_CAMPAIGN: the host changes the campaign
