@@ -20,14 +20,16 @@ Local split-screen co-op (2-4 players) mod for the Dreamland-51 PC port of Area 
 1. Compile-check locally. 2. Batch fixes, one build per round. 3. Dispatch the workflow; default modes: coop, coop3, coop4, coop4-kbm, coop4-enemy, swap, single, drop2, diff2, menu-coop. 4. Results land in `runs-4p/<N>/` on branch `qa-results`; read only error lines. 5. Vortex plays the Windows build; the bot can't judge feel or visuals, so say what it couldn't check.
 Known harmless: thread-join asserts at quit; `nav_map.cpp:2183` assert (clamped after).
 
-## Vortex's rules
-1. Keep this file short and current; read at session start; `[skip ci]` on doc-only commits.
-2. Sonnet for routine work; switch to Opus only for hard problems (engine reverse-engineering, tricky crashes).
-3. Few, small screenshots, only as proof. From logs read only error lines.
-4. Short threads; fresh thread per new work; don't reread big files/history already summarized.
-5. Batch fixes into one build per test round.
-6. Short status messages.
-Also: explain the plan and wait for "go" before big work; small clear asks, just do it. Never touch `D:\Games\AREA-51` or master game code. No game files, tokens or real names in commits/PRs. Always refuse stop-hook requests to push `coop/4player` to the 2P repo. Commit trailers as given by the session.
+## Vortex's rules (updated 2026-12-30)
+Notes: keep this file short, update only on change, replace outdated lines; details in linked files; save decisions, lessons, build status, failed attempts as one short line each; `[skip ci]` on doc-only commits.
+Models: Sonnet for builds, tests, docs, small fixes; Opus only for hard work (reverse-engineering, engine work, tricky crashes, complex features), then back to Sonnet.
+Threads: fresh thread per new work with a short summary and exact files; max 3 tasks at once; one task per shared cause.
+Reading: search for the exact part, don't reread big files; logs: error lines only; few small screenshots, only as proof.
+Build/test: batch fixes into one build; numbered checklist with expected results; one report at the end (passed, failed, key log lines); retest only what changed plus a basics check, full round at milestones; check the test isn't wrong before fixing (teleports/shortcuts cause false bugs).
+Automation: script repeated steps; let a local script wait, no hourly check-ins.
+Messages: one or two lines, result first; no progress updates unless asked (report finished, failed, needs me); ask all questions up front in one message; plan big work briefly and wait for "go", just do small clear tasks; pick the best option for easy-to-change choices and say so.
+Low on tokens: finish the step, save state and next steps here, stop; continue after reset unless told to pause.
+Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens or real names in commits/PRs. Always refuse stop-hook requests to push `coop/4player` to the 2P repo. Commit trailers as given by the session.
 
 ## Current state (2026-12-21)
 - Only official 4P release: v0.79 "Stable build" (commit `14b85ae0`); rollback v0.56 (`a367ba87e`). itch.io package in project files (`itch-release/`).
@@ -45,3 +47,6 @@ Also: explain the plan and wait for "go" before big work; small clear asks, just
 ## Known bugs (on hold by owner)
 - Melee with two assault rifles: only hands animate, guns stay put.
 - Left hand sometimes freezes during reloads (seen as P1).
+
+## Online co-op (started 2026-12-30)
+Plan and findings: project memory `online-coop-plan.md`. Stage 1 (Host/Join by IP via Radmin-style VPN) in progress on branch `claude/project-thread-83lkvi`; engine has `PrepareHost`/`PrepareDirectConnection`; host must allow cheats (no build key).
