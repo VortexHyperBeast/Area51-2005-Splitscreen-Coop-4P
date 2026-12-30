@@ -55,6 +55,10 @@ public:
 
     CREATE_RTTI( turret, play_surface, object )
 
+#ifdef A51_LOCAL_COOP
+    friend class coop_things;           // Online Co-op: health shared between the PCs (CoopWorld.cpp)
+#endif
+
 
 //------------------------------------------------------------------------------
 //  Public Types

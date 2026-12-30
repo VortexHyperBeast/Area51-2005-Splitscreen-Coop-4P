@@ -33,6 +33,10 @@ class super_destructible_obj : public play_surface
 {
 
 public:
+
+#ifdef A51_LOCAL_COOP
+    friend class coop_things;           // Online Co-op: health shared between the PCs (CoopWorld.cpp)
+#endif
     CREATE_RTTI( super_destructible_obj, play_surface, object )
 
                             super_destructible_obj      ( void );

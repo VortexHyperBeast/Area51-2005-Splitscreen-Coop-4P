@@ -52,8 +52,9 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-thread-qyeh35`.
 - Stage 1 (works): page `Support/Dialogs/dlg_OnlineCoop.cpp`, host logic `Online*` in `logic_Campaign.cpp`, UDP 3658.
 - Stage 2 (in test): `Support/NetworkMgr/Game/CoopWorld.cpp`: own packet type `CONN_PACKET_COOP`; the host runs enemies and scripts, the joining PC shows enemies as puppets and repeats the host's script actions; its hits, use button and focus go to the host. Pickups use the engine's own sync and are shared.
-- Not synced yet: checkpoints, level change, turrets, vehicles, orbs/shields (non-character enemies).
-- Test: modes `online2` and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
+- Not synced yet: checkpoints (a dead player returns beside his partner), vehicles, manned turrets, flying orbs.
+- Turrets, alien shields and breakable objects run on both PCs; `coop_things` (CoopWorld.cpp) shares their health both ways, the worse value wins (untested).
+- Test: modes `online2`, `online2-next` (host ends the level, both go on) and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
 - Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Run 87: everything passed; the one FAIL (scripted events) was the scorer counting events after the client had quit, fixed. Run 88 = the same code, to publish the Windows release.
-- Next steps: 1. give Vortex run 88's Windows draft release with short steps (published only if all test modes pass, or `release_anyway`); 2. stage 3 in one batch: level change, checkpoints, cutscenes for both; then turrets and non-character enemies.
+- Next steps: 1. give Vortex run 88's Windows draft release with short steps (published only if all test modes pass, or `release_anyway`); 2. read the first run with `online2-next` (level change) and the shared turrets/breakables, fix in one batch; 3. cutscenes for both, vehicles, manned turrets.
 - Ask Vortex before each use of the ROG Allies.

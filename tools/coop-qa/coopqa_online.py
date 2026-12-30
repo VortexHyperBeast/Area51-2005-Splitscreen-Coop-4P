@@ -20,9 +20,14 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 30000 wake", "60000 61000 0 rt 100", "quit 95000"],
+             "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 95000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "quit 85000"],
+             "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
+    # the host finishes the level; both go on in the next one (the clock stands still while loading)
+    "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
+                  "cmd 65000 breakthing", "quit 120000"],
+    "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
+                  "quit 75000"],
 }
 
 
@@ -139,7 +144,55 @@ def score_world(host_text, client_text, add):
         (len(live), len(lost), client_text.count("(past)"), here))
 
 
+def score_things(host_text, client_text, add):
+    """Turrets, shields, breakable objects: what one side broke is broken on the other."""
+    tried, notes, ok = 0, [], True
+    for name, mine, other in (("host", host_text, client_text), ("client", client_text, host_text)):
+        for guid, broken in re.findall(r"qa breakthing: (\S+:\S+) type=\d+ distance=\S+ broken=(\d)", mine):
+            tried += 1
+            there = re.search("online thing %s from the partner: stage=255" % guid, other)
+            ok = ok and broken == "1" and there
+            notes.append("%s broke %s (%s), partner %s" % (name, guid, broken, "too" if there else "did not get it"))
+    asked = len(re.findall("qa breakthing", host_text + client_text))
+    add("broken objects agree", ok and asked, "; ".join(notes) or "nothing breakable near (%d tries)" % asked)
+
+
+def score_next(host_text, client_text):
+    """The host ended the level: both must be in the next one, together."""
+    res = []
+
+    def add(name, ok, note):
+        res.append((name, bool(ok), note))
+
+    k = host_text.find("online qa endlevel: level=")
+    first = re.search(r"online qa endlevel: level=(\d+)", host_text)
+    nh = re.search(r"campaign BeginGame done: players=\d+ level=(\d+)", host_text[max(k, 0):]) if k >= 0 else None
+    levels = [(m.start(), m.group(1)) for m in re.finditer(r"online: client level begins, level=(\d+)", client_text)]
+    add("host reaches the next level", nh and nh.group(1) != first.group(1),
+        "%s -> %s" % (first.group(1) if first else "never ended", nh.group(1) if nh else "nothing"))
+    add("client follows", nh and len(levels) == 2 and levels[1][1] == nh.group(1), "levels: %s" % ", ".join(x[1] for x in levels))
+    if not nh or len(levels) < 2:
+        return res
+    ht, ct = host_text[k + nh.start():], client_text[levels[1][0]:]
+    h, c = parse(ht), parse(ct)
+    for name, owner, viewer in (("host sees the client move there", c, h), ("client sees the host move there", h, c)):
+        r = seen(owner, viewer)
+        add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
+            "moved %.0f, seen moving %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else
+            "not enough samples (%d own, %d seen)" % (len(owner), len(viewer)))
+    add("client is armed there", any(s["weapon"] >= 0 for s in c), "%d samples" % len(c))
+    score_world(ht, ct, add)
+    score_things(ht, ct, add)
+    add("both scripts finished", "script finished" in ht and "script finished" in ct,
+        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
+    add("no second login needed", joins == 1, "%d logins" % joins)
+    return res
+
+
 def score(host_text, client_text):
+    if "online qa endlevel" in host_text:
+        return score_next(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
 
@@ -174,6 +227,7 @@ def score(host_text, client_text):
             ("yes" if hs else "no", "%.1f" % ((back[0]["t"] - died[0]) / 1000.0) if back else "-",
              any(s["weapon"] >= 0 for s in back)))
     score_world(host_text, client_text, add)
+    score_things(host_text, client_text, add)
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
@@ -220,6 +274,9 @@ def simulate(fault=None):
                 logs[role].append("online world action 00000001:%08X if 0: Door" % i)
     logs["join"].append("online world qa killenemy: id=1 health=100")
     logs["host"].append("online world: partner hit 00000001:00000002 damage=400.0 health=100.0 -> 0.0")
+    logs["join"].append("online qa breakthing: 0000000A:0000000B type=5 distance=1300 broken=1 of 9 things")
+    if fault != "nobreak":
+        logs["host"].append("online thing 0000000A:0000000B from the partner: stage=255 health=0")
     for k in logs:
         if fault != "nofire":
             logs[k].append("online partner weapon event")
@@ -236,7 +293,7 @@ def main(a):
         return report(score(*[open(p, errors="replace").read() for p in a[1:3]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
-        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents") if all(r[1] for r in score(*simulate(f)))]
+        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak") if all(r[1] for r in score(*simulate(f)))]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

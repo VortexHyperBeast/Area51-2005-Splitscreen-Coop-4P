@@ -86,6 +86,7 @@ private:
     static void     ApplySnapshots  ( void );
     static void     RunActions      ( f32 DeltaTime );
     static void     HostScan        ( void );
+    static void     ScanThings      ( f32 DeltaTime );
     static void     HostTriggers    ( void );
     static void     HostDamage      ( character& Char, f32 Damage, f32 Force, const vector3& Dir, s32 HitType, guid Origin );
     static void     WriteState      ( character& Char, u16 ID, void* pOut );

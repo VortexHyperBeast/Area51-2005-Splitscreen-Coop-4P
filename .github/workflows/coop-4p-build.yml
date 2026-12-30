@@ -418,7 +418,7 @@ jobs:
           export QA_GDB=1
           MODE="${{ matrix.mode }}"
           if [ "${MODE%%-*}" = online2 ]; then     # Online Co-op: two copies of the game, host and join (online2-<level id>)
-            case "$MODE" in *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
+            case "$MODE" in online2-next) export QA_ONLINE_NEXT=1 ;; *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
             bash tools/coop-qa/run_online.sh pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
             exit "${PIPESTATUS[0]}"
           fi

@@ -26,6 +26,10 @@ class alien_shield: public object
 public:
     CREATE_RTTI( alien_shield, object, object )
 
+#ifdef A51_LOCAL_COOP
+    friend class coop_things;           // Online Co-op: health shared between the PCs (CoopWorld.cpp)
+#endif
+
 
         //=============================================================================
 

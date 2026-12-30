@@ -2,7 +2,7 @@
 # Online Co-op test: two copies of the game on one machine, one hosts and one joins, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_NEXT=1 (the host ends the level, both go on in the next one), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,7 +20,7 @@ for ROLE in host join; do
   cp -f "$PKG/A51" "$I/A51"; chmod +x "$I/A51"
   mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
   printf 'AutoCampaign=1\n' > "$I/Config.ini"
-  python3 -I "$HERE/coopqa_online.py" gen "$ROLE" "$WORK/$ROLE/script.txt"
+  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${QA_ONLINE_NEXT:+-next}" "$WORK/$ROLE/script.txt"
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
   Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
   XPIDS[$ROLE]=$!

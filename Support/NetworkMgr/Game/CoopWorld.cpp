@@ -39,6 +39,10 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/Player/Player.hpp"
 #include "Objects/FocusObject.hpp"
 #include "Objects/NewWeapon.hpp"
+#include "Objects/Turret.hpp"
+#include "Objects/AlienShield.hpp"
+#include "Objects/DestructibleObj.hpp"
+#include "Objects/SuperDestructible.hpp"
 #include "Characters/Character.hpp"
 #include "Characters/ActorEffects.hpp"
 #include "ConversationMgr/ConversationMgr.hpp"
@@ -131,6 +135,7 @@ enum
     EV_REMOVE,
     EV_SYNC_DONE,           // everything that happened before the client joined has been sent
     EV_SPEAK,
+    EV_THING,               // both ways: a turret, shield or breakable object lost health
     // client to host
     EV_DAMAGE = 100,
 };
@@ -419,6 +424,192 @@ static void AllCharacters( std::vector<character*>& List )
     }
 }
 
+//------------------------------------------------------------------------------
+//  Turrets, alien shields and breakable objects.  They stand in the level on both PCs and each PC
+//  runs its own copy; what has to agree is how broken they are.  Each side reports a loss and
+//  takes over the other's when that is worse, so the same shot never counts twice.
+//------------------------------------------------------------------------------
+
+struct coop_thing
+{
+    guid    Guid;
+    u8      Type;
+    u8      Stage;                  // THING_DEAD: destroyed
+    f32     Health;
+    xbool   bChanged;               // since the level began: for a partner who joins later
+    xbool   bSeen;
+};
+
+enum { THING_DEAD = 255 };
+
+static std::vector<coop_thing>  s_Things;
+static f32                      s_ThingTimer = 0.0f;
+
+class coop_things
+{
+public:
+    static xbool Read( object& Obj, u8& Stage, f32& Health )
+    {
+        switch( Obj.GetType() )
+        {
+        case object::TYPE_TURRET:
+        case object::TYPE_ALIEN_ORB_SPAWNER:
+            {
+                turret& T = (turret&)Obj;
+                Health = MAX( T.m_Health, 0.0f );
+                Stage  = (u8)( (Health <= 0.0f) ? THING_DEAD : 0 );
+            }
+            return TRUE;
+        case object::TYPE_ALIEN_SHIELD:
+            {
+                alien_shield& T = (alien_shield&)Obj;
+                Health = MAX( T.m_StageHealth, 0.0f );
+                Stage  = (u8)( (T.m_iCurStage < 0) ? THING_DEAD : T.m_iCurStage );
+            }
+            break;
+        case object::TYPE_DESTRUCTIBLE_OBJ:
+            {
+                destructible_obj& T = (destructible_obj&)Obj;
+                Health = MAX( T.m_Health, 0.0f );
+                Stage  = (u8)( (T.m_Destroyed || (Health <= 0.0f)) ? THING_DEAD : 0 );
+            }
+            break;
+        case object::TYPE_SUPER_DESTRUCTIBLE_OBJ:
+            {
+                super_destructible_obj& T = (super_destructible_obj&)Obj;
+                const xbool bStage = IN_RANGE( 0, T.m_CurrentStage, T.m_Stages.GetCount() - 1 );
+                Health = bStage ? MAX( T.m_Stages[ T.m_CurrentStage ].m_Health, 0.0f ) : 0.0f;
+                Stage  = (u8)( (T.m_Destroyed || !bStage) ? THING_DEAD : T.m_CurrentStage );
+            }
+            break;
+        default:
+            return FALSE;
+        }
+        if( Stage == THING_DEAD )
+            Health = 0.0f;
+        return TRUE;
+    }
+
+    static xbool Worse( u8 Stage, f32 Health, u8 ThanStage, f32 ThanHealth )
+    {
+        return (Stage > ThanStage) || ((Stage == ThanStage) && (Health < ThanHealth - 0.01f));
+    }
+
+    static void Hurt( object& Obj, guid Origin, f32 Damage )
+    {
+        pain Pain;
+        Pain.SetupResolved( Origin, Obj.GetGuid(), Obj.GetBBox().GetCenter(), vector3( 0.0f, 0.0f, 1.0f ), Damage, 100.0f, 0 );
+        if( Obj.GetType() == object::TYPE_TURRET )
+            ((turret&)Obj).TakeDamage( Pain );      // no friend or foe check: it happened on the other PC
+        else
+            Obj.OnPain( Pain );
+    }
+
+    //  The normal damage, until this copy is as broken as the other one.
+    static void Apply( guid Guid, u8 Stage, f32 Health, guid Origin )
+    {
+        u8  MyStage;
+        f32 MyHealth;
+        for( s32 i = 0; i < 16; i++ )
+        {
+            object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
+            if( !pObj || !Read( *pObj, MyStage, MyHealth ) || !Worse( Stage, Health, MyStage, MyHealth ) )
+                break;
+            Hurt( *pObj, Origin, (MyStage == Stage) ? (MyHealth - Health) : (MyHealth + 0.01f) );
+
+            u8  NewStage;
+            f32 NewHealth;
+            pObj = g_ObjMgr.GetObjectByGuid( Guid );
+            if( pObj && Read( *pObj, NewStage, NewHealth ) && !Worse( NewStage, NewHealth, MyStage, MyHealth ) )
+                break;                              // it takes no damage here
+        }
+        COOP_LOG( "online thing %08X:%08X from the partner: stage=%d health=%.0f", Guid.GetHigh(), Guid.GetLow(), (int)Stage, Health );
+
+        for( size_t i = 0; i < s_Things.size(); i++ )
+        {
+            coop_thing& T = s_Things[i];
+            if( T.Guid != Guid )
+                continue;
+            //  what he told is no news for him
+            if( Worse( Stage, Health, T.Stage, T.Health ) )
+            {
+                T.Stage  = Stage;
+                T.Health = Health;
+            }
+            T.bChanged = TRUE;
+        }
+    }
+
+    static void Push( const coop_thing& T )
+    {
+        coop_writer W;
+        W.G ( T.Guid );
+        W.U8( T.Stage );
+        W.F ( T.Health );
+        s_Link.Push( EV_THING, W );
+    }
+
+    static void Scan( void )
+    {
+        static const object::type Types[] = { object::TYPE_TURRET, object::TYPE_ALIEN_ORB_SPAWNER, object::TYPE_ALIEN_SHIELD,
+                                              object::TYPE_DESTRUCTIBLE_OBJ, object::TYPE_SUPER_DESTRUCTIBLE_OBJ };
+        for( size_t i = 0; i < s_Things.size(); i++ )
+            s_Things[i].bSeen = FALSE;
+
+        size_t Hint = 0;                            // the lists keep their order: usually the next one
+        for( s32 t = 0; t < (s32)( sizeof(Types) / sizeof(Types[0]) ); t++ )
+        {
+            for( slot_id Slot = g_ObjMgr.GetFirst( Types[t] ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+            {
+                object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+                u8  Stage;
+                f32 Health;
+                if( !pObj || !Read( *pObj, Stage, Health ) )
+                    continue;
+                const guid Guid = pObj->GetGuid();
+                size_t     k    = 0;
+                for( ; k < s_Things.size(); k++, Hint++ )
+                {
+                    if( Hint >= s_Things.size() )
+                        Hint = 0;
+                    if( s_Things[Hint].Guid == Guid )
+                        break;
+                }
+                if( k == s_Things.size() )
+                {
+                    coop_thing T;
+                    T.Guid     = Guid;
+                    T.Type     = (u8)Types[t];
+                    T.Stage    = Stage;
+                    T.Health   = Health;
+                    T.bChanged = FALSE;
+                    T.bSeen    = TRUE;
+                    s_Things.push_back( T );
+                    continue;
+                }
+                coop_thing& T = s_Things[Hint++];
+                T.bSeen = TRUE;
+                if( Worse( Stage, Health, T.Stage, T.Health ) )
+                {
+                    T.Stage    = Stage;
+                    T.Health   = Health;
+                    T.bChanged = TRUE;
+                    if( s_Link.Nonce )
+                        Push( T );
+                }
+            }
+        }
+    }
+
+    //  The partner is new in the level: everything that is not as the level began.
+    static void PushAll( void )
+    {
+        for( size_t i = 0; i < s_Things.size(); i++ )
+            if( s_Things[i].bChanged )
+                Push( s_Things[i] );
+    }
+};
+
 static coop_enemy* EnemyByGuid( guid Guid )
 {
     for( size_t i = 0; i < s_Enemies.size(); i++ )
@@ -451,6 +642,8 @@ static void ResetAll( void )
 {
     s_History.clear();
     s_Enemies.clear();
+    s_Things.clear();
+    s_ThingTimer    = 0.0f;
     s_Templates.clear();
     s_NextID        = 1;
     s_ScanTimer     = 0.0f;
@@ -490,6 +683,7 @@ void coop_world::ClientReset( void )
     ResetAll();
     s_bInLevel = TRUE;
     s_bReplay  = TRUE;
+    COOP_LOG( "online: client level begins, level=%d", (int)g_ActiveConfig.GetLevelID() );
     s_NonceCounter++;
     s_Link.Reset( ((u32)x_GetTime() * 2654435761u + s_NonceCounter) | 1u );
 }
@@ -740,6 +934,7 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 s_Link.Push( EV_ADD, W );
                 nAlive++;
             }
+            coop_things::PushAll();
             s_Link.Push( EV_SYNC_DONE, coop_writer() );
             COOP_LOG( "online world: partner in the level, %d past actions, %d characters", (int)s_History.size(), (int)nAlive );
             (void)nAlive;
@@ -933,8 +1128,13 @@ void coop_world::HostAdvance( f32 DeltaTime )
     {
         const coop_event E = s_Link.In.front();
         s_Link.In.pop_front();
-        if( E.Data.empty() || (E.Type != EV_DAMAGE) )
+        if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING)) )
             continue;
+        if( E.Type == EV_THING )
+        {
+            ApplyEvent( E.Type, &E.Data[0], (s32)E.Data.size() );
+            continue;
+        }
         coop_reader R( &E.Data[0], (s32)E.Data.size() );
         const u16     ID      = R.U16();
         const f32     Damage  = R.F();
@@ -962,6 +1162,16 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostScan();
         HostTriggers();
     }
+    ScanThings( DeltaTime );
+}
+
+void coop_world::ScanThings( f32 DeltaTime )
+{
+    s_ThingTimer -= DeltaTime;
+    if( s_ThingTimer > 0.0f )
+        return;
+    s_ThingTimer = 0.2f;
+    coop_things::Scan();
 }
 
 void coop_world::OnHostSpawn( guid Guid, const char* pTemplate )
@@ -1272,6 +1482,17 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
                 if( FindCharacter( Guid ) )
                     g_ObjMgr.DestroyObject( Guid );
             }
+        }
+        break;
+
+    case EV_THING:
+        {
+            const guid Guid   = R.G();
+            const u8   Stage  = R.U8();
+            const f32  Health = R.F();
+            actor*     pGhost = RemoteActor();
+            if( !R.Bad )
+                coop_things::Apply( Guid, Stage, Health, pGhost ? pGhost->GetGuid() : guid( 0 ) );
         }
         break;
 
@@ -1625,6 +1846,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     if( !s_Pending.empty() )
         RunActions( DeltaTime );
     ApplySnapshots();
+    ScanThings( DeltaTime );
 
     // the dead: the normal death makes the corpse; one that cannot is taken away
     for( size_t i = 0; i < s_Puppets.size(); )
@@ -1703,6 +1925,57 @@ void coop_world::QaLog( void )
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 xbool coop_world::QaCommand( const char* pName )
 {
+    if( x_strcmp( pName, "endlevel" ) == 0 )
+    {
+        qa_bot_Log( "online qa endlevel: level=%d", (int)g_ActiveConfig.GetLevelID() );
+        if( IsHost() && GameMgr.GameInProgress() )
+            GameMgr.EndGame();
+        return TRUE;
+    }
+    if( x_strcmp( pName, "breakthing" ) == 0 )
+    {
+        player* pMe   = LocalPlayer();
+        object* pBest = NULL;
+        f32     Best  = 0.0f;
+        for( size_t i = 0; pMe && (i < s_Things.size()); i++ )
+        {
+            object* p = g_ObjMgr.GetObjectByGuid( s_Things[i].Guid );
+            if( !p || (s_Things[i].Stage == THING_DEAD) || (s_Things[i].Health <= 0.0f) )
+                continue;
+            // far enough that an explosion does not kill the tester
+            const f32 D = (p->GetPosition() - pMe->GetPosition()).Length();
+            if( (D > 1200.0f) && (!pBest || (D < Best)) )
+            {
+                pBest = p;
+                Best  = D;
+            }
+        }
+        if( !pBest )
+        {
+            qa_bot_Log( "online qa breakthing: nothing here (%d things)", (int)s_Things.size() );
+            return TRUE;
+        }
+        guid       Guid = pBest->GetGuid();
+        const s32  Type = pBest->GetType();
+        for( s32 i = 0; i < 12; i++ )
+        {
+            u8  Stage;
+            f32 Health;
+            object* p = g_ObjMgr.GetObjectByGuid( Guid );
+            if( !p || !coop_things::Read( *p, Stage, Health ) || (Stage == THING_DEAD) )
+                break;
+            coop_things::Hurt( *p, pMe->GetGuid(), Health + 0.01f );
+        }
+        u8      Stage  = THING_DEAD;
+        f32     Health = 0.0f;
+        object* p      = g_ObjMgr.GetObjectByGuid( Guid );
+        if( p )
+            coop_things::Read( *p, Stage, Health );
+        qa_bot_Log( "online qa breakthing: %08X:%08X type=%d distance=%.0f broken=%d of %d things", Guid.GetHigh(), Guid.GetLow(),
+                    (int)Type, Best, (int)(Stage == THING_DEAD), (int)s_Things.size() );
+        return TRUE;
+    }
+
     const xbool bWake = (x_strcmp( pName, "wake" ) == 0);
     if( !bWake && (x_strcmp( pName, "killenemy" ) != 0) )
         return FALSE;
