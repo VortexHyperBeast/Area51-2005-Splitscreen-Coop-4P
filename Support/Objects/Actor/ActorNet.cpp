@@ -739,14 +739,14 @@ void update::Write( bitstream& BS )
     {
         DirtyBits &= ~FIRE_BIT;
         BS.WriteRangedS32( CurrentFireMode, 0, 1 );
-        BS.WriteRangedS32( CurrentFireWeapon, INVEN_WEAPON_FIRST, INVEN_WEAPON_LAST );
+        BS.WriteRangedS32( MAX( (s32)CurrentFireWeapon, (s32)INVEN_WEAPON_FIRST ), INVEN_WEAPON_FIRST, INVEN_WEAPON_LAST );
         LOG('F');
     }
 
     if( BS.WriteFlag( DirtyBits & FIRE_BEGIN_BIT ) )
     {
         DirtyBits &= ~FIRE_BEGIN_BIT;
-        BS.WriteRangedS32( CurrentFireWeapon, INVEN_WEAPON_FIRST, INVEN_WEAPON_LAST );
+        BS.WriteRangedS32( MAX( (s32)CurrentFireWeapon, (s32)INVEN_WEAPON_FIRST ), INVEN_WEAPON_FIRST, INVEN_WEAPON_LAST );
         BS.WriteRangedS32( CurrentFireSeq, 0, 7 );
         
         LOG('/');

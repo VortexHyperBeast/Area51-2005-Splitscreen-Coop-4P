@@ -14,8 +14,9 @@ PROBE = re.compile(r"online probe t=(\d+) role=(\w+) me=(-?\d+) dead=(-?\d+) hp=
                    r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)")
 
 SCRIPTS = {
-    "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "22000 23000 0 rt 100",
-             "24000 25000 0 rt 100", "50000 52000 0 ly 100", "quit 80000"],
+    "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
+             "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
+             "60000 61000 0 rt 100", "quit 80000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "quit 70000"],
 }
@@ -99,6 +100,8 @@ def score(host_text, client_text):
              any(s["weapon"] >= 0 for s in back)))
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
+    joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
+    add("joined at the first try", joins == 1, "%d logins" % joins)
     return res
 
 
@@ -111,7 +114,7 @@ def report(res):
 
 
 def simulate(fault=None):
-    logs = {"host": ["wall=1 qt=1 script finished"], "join": ["wall=1 qt=1 online: host found by itself, joining"]}
+    logs = {"host": ["wall=1 qt=1 script finished"], "join": ["wall=1 qt=1 online: host found by itself, joining", "state SM_ONLINE_LOGIN -> SM_START_GAME"]}
     line = "wall=1 qt=1 online probe t=%d role=%s me=%d dead=%d hp=100 weapon=%d pos=%d,0,0 other=%d dead=%d weapon=5 pos=%d,0,0"
     for i in range(300):
         t = i * 250

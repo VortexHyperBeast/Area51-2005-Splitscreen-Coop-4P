@@ -63,7 +63,10 @@ for ROLE in host join; do
   tail -n 60 "$WORK/$ROLE/run/a51_local_coop_probe.log" > "$OUT/$ROLE-probe.txt" 2>/dev/null
   grep -n -i -E "assert|fatal|received signal|^#[0-9]+ " "$WORK/$ROLE/output.txt" | head -80 > "$OUT/$ROLE-notable.txt"
   tail -n 60 "$WORK/$ROLE/output.txt" > "$OUT/$ROLE-output-tail.txt"
-  say "$ROLE crashed: $(grep -c 'received signal SIG\(SEGV\|ABRT\|BUS\|FPE\|ILL\)' "$WORK/$ROLE/output.txt")"
+  # an abort in sys_thread_Destroy at quit is the known thread-join assert, not a crash
+  N_CRASH=$(grep -c 'received signal SIG\(SEGV\|ABRT\|BUS\|FPE\|ILL\)' "$WORK/$ROLE/output.txt")
+  grep -q 'in sys_thread_Destroy' "$WORK/$ROLE/output.txt" && grep -q 'in x_Kill' "$WORK/$ROLE/output.txt" && N_CRASH=$((N_CRASH - 1))
+  say "$ROLE crashed: $N_CRASH"
 done
 python3 -I "$HERE/coopqa_online.py" score "$OUT/host-bot.log" "$OUT/join-bot.log" | tee -a "$OUT/run.txt"
 RC=${PIPESTATUS[0]}

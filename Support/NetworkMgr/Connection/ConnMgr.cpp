@@ -22,6 +22,9 @@
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
 
 #include "NetworkMgr/ServerVersion.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+
+static inline f32 AliveTimeout( void ) { return OnlineCoop_IsActive() ? COOP_ALIVE_TIMEOUT : CONFIRM_ALIVE_TIMEOUT; }
 
 //==============================================================================
 
@@ -1040,7 +1043,7 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
 
 void conn_mgr::ResetTimeouts( void )
 {
-    m_ConfirmAliveTimeout = CONFIRM_ALIVE_TIMEOUT;
+    m_ConfirmAliveTimeout = AliveTimeout();
 }
 
 //==============================================================================
@@ -1053,7 +1056,7 @@ void conn_mgr::SendHeartbeat( void )
     // the calculated ping time. This will throttle the connection to the client should no
     // data be getting received. The ping time will be set to the actual average ping when
     // the next heartbeat does get received.
-    if (m_ConfirmAliveTimeout < (CONFIRM_ALIVE_TIMEOUT - 1.0f))
+    if (m_ConfirmAliveTimeout < (AliveTimeout() - 1.0f))
     {
         LOG_WARNING( "conn_mgr::SendHeartbeat",
                      "Client:%d -- No packets received, bumping up ping time to %2.02fms",
