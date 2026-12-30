@@ -54,7 +54,7 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - Stage 2 (in test): `Support/NetworkMgr/Game/CoopWorld.cpp`: own packet type `CONN_PACKET_COOP`; the host runs enemies and scripts, the joining PC shows enemies as puppets and repeats the host's script actions; its hits, use button and focus go to the host. Pickups use the engine's own sync and are shared.
 - Not synced yet: checkpoints, level change, turrets, vehicles, orbs/shields (non-character enemies).
 - Test: modes `online2` and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
-- PAUSED 2026-12-30 by Vortex (token limit); start again only when Vortex says so. Build run 87 (Actions run 52731765589, commit 09c27417, modes online2, online2-1050, coop, single) was still running; results unread.
+- Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Build run 87 (Actions run 52731765589, commit 09c27417, modes online2, online2-1050, coop, single) was still running; results unread.
 - Next steps: 1. read `runs-4p/87/` on `qa-results` (error lines only) and the Windows job; 2. fix everything found in one batch (already pushed after 87: `m_pCoopSent` initialised in TriggerEx_Object.cpp); 3. rebuild, retest what failed; 4. when online tests pass, give Vortex the Windows draft release with short steps. The release is only published if all test modes pass (or `release_anyway`).
 - Watch in 87: "online: X is outside" lines (cause of the bitstream asserts), enemy position errors, missed scripted events.
 - Ask Vortex before each use of the ROG Allies.
