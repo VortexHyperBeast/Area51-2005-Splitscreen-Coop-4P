@@ -49,6 +49,9 @@
 #include "Dialogs/dlg_ProfileKeyboardBindings.hpp"
 #include "Dialogs/dlg_ProfileGamepadControls.hpp"
 #include "Dialogs/dlg_OnlineConnect.hpp"
+#ifdef A51_LOCAL_COOP
+#include "Dialogs/dlg_OnlineCoop.hpp"
+#endif
 #include "Dialogs/dlg_OnlineHost.hpp"
 #include "Dialogs/dlg_OnlineHostOptions.hpp"
 #include "Dialogs/dlg_OnlineJoin.hpp"
@@ -240,6 +243,9 @@ void state_mgr::Init( void )
     dlg_level_select_register       ( g_UiMgr );
 #endif
     dlg_online_connect_register     ( g_UiMgr );
+#ifdef A51_LOCAL_COOP
+    dlg_online_coop_register        ( g_UiMgr );
+#endif
     dlg_online_main_register        ( g_UiMgr );
     dlg_online_host_register        ( g_UiMgr );
     dlg_online_host_options_register( g_UiMgr );
@@ -423,6 +429,13 @@ void state_mgr::ReInit( void )
 
 void state_mgr::SetState( sm_states State, xbool ForceStateChange )
 {
+#ifdef A51_LOCAL_COOP
+    // Online Co-op has one menu of its own (Host / Join): the online flows end there.
+    if( OnlineCoop_IsActive() &&
+        ((State == SM_ONLINE_MAIN_MENU) || (State == SM_ONLINE_JOIN_MENU) || (State == SM_CAMPAIGN_MENU)) )
+        State = SM_ONLINE_COOP_MENU;
+#endif
+
     // ForceStateChange can be set TRUE to make sure the change happens, even to the same state.
     if( ForceStateChange || (State != m_State) )
     {
@@ -526,6 +539,9 @@ const char* state_mgr::GetStateName( sm_states State )
         LABEL_STRING( SM_PROFILE_GAMEPAD_CONTROLS );
 
         LABEL_STRING( SM_ONLINE_CONNECT );
+#ifdef A51_LOCAL_COOP
+        LABEL_STRING( SM_ONLINE_COOP_MENU );
+#endif
         LABEL_STRING( SM_NETWORK_DISCONNECT );
         LABEL_STRING( SM_ONLINE_IDENTITY );
         LABEL_STRING( SM_ONLINE_PROFILE_SELECT );
@@ -1242,6 +1258,9 @@ void state_mgr::EnterState( sm_states State )
         case SM_MP_SAVE_SETTINGS:                  EnterMPSaveSettings();              break;
         case SM_PROFILE_CONTROLS_MP:               EnterProfileControlsMP();           break;
         case SM_ONLINE_CONNECT:                    EnterOnlineConnect();               break;
+#ifdef A51_LOCAL_COOP
+        case SM_ONLINE_COOP_MENU:                  EnterOnlineCoopMenu();              break;
+#endif
         case SM_NETWORK_DISCONNECT:                EnterNetworkDisconnect();           break;
         case SM_ONLINE_IDENTITY:               EnterOnlineIdentity();          break;
         case SM_ONLINE_PROFILE_SELECT:             EnterOnlineProfileSelect();         break;
@@ -1451,6 +1470,9 @@ void state_mgr::UpdateState( sm_states State, f32 DeltaTime )
         case SM_PROFILE_SAVE_SELECT_MP:             UpdateProfileSaveSelectMP();        break;
         case SM_SAVE_DATA_RESELECT_MP:              UpdateSaveDataReselectMP();         break;
         case SM_ONLINE_CONNECT:                     UpdateOnlineConnect();              break;
+#ifdef A51_LOCAL_COOP
+        case SM_ONLINE_COOP_MENU:                   UpdateOnlineCoopMenu();             break;
+#endif
         case SM_NETWORK_DISCONNECT:                 UpdateNetworkDisconnect();          break;
         case SM_ONLINE_IDENTITY:                UpdateOnlineIdentity();         break;
         case SM_ONLINE_PROFILE_SELECT:              UpdateOnlineProfileSelect();        break;
@@ -3058,6 +3080,15 @@ void state_mgr::ExitDemoExit( void )
 
 void state_mgr::EnterMainMenu( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+    {
+        OnlineCoop_ActiveRef() = FALSE;
+        g_PendingConfig.SetCheatsAllowed( FALSE );
+        g_PendingConfig.SetLanOnly( FALSE );
+    }
+#endif
+
     // Make sure all pads are inactive for the game. They will be re-activated when
     // the game is actually started.
     g_GameInput.ClearPlayerDevices();
@@ -3126,6 +3157,22 @@ void state_mgr::UpdateMainMenu( void )
     else if ( CONFIG_IS_AUTOCAMPAIGN )
     {
 #ifdef A51_LOCAL_COOP_QA
+        // TEST ONLY: A51_QA_ONLINE=host or join - the main menu's "Online Co-op" route (the same
+        // calls as IDC_MAIN_MENU_ONLINE below); the Host/Join page then presses the button.
+        if( x_getenv( "A51_QA_ONLINE" ) )
+        {
+            static s32 s_nOnlineStarts = 0;
+            if( s_nOnlineStarts++ > 0 )
+                return;         // back at the main menu: the test is over
+            qa_bot_Log( "main menu: Online Co-op chosen (test start)" );
+            SetControllerRequested( 0, TRUE );
+            LocalCoop_SetPlayerCount( 1 );
+            OnlineCoop_ActiveRef() = TRUE;
+            g_PendingConfig.SetPlayerCount( 1 );
+            CoopPrepareSplitscreenProfile();
+            SetState( SM_ONLINE_CONNECT );
+            return;
+        }
         // TEST ONLY: A51_QA_MENU_COOP=1 - the test's automatic start takes the main menu's
         // "Splitscreen Co-op" route (the same calls as IDC_MAIN_MENU_MULTI below), as a player
         // who started A51.exe alone, with no co-op profile yet, does.
@@ -3242,6 +3289,16 @@ void state_mgr::UpdateMainMenu( void )
 
                         case IDC_MAIN_MENU_ONLINE:
                         {
+#ifdef A51_LOCAL_COOP
+                            // "Online Co-op": one player on this PC, the co-op save's profile.
+                            LocalCoop_SetPlayerCount( 1 );
+                            OnlineCoop_ActiveRef() = TRUE;
+                            g_PendingConfig.SetPlayerCount( 1 );
+                            CoopPrepareSplitscreenProfile();
+#ifdef A51_LOCAL_COOP_QA
+                            qa_bot_Log( "main menu: Online Co-op chosen" );
+#endif
+#endif
                             SetState( SM_ONLINE_CONNECT );
                         }
                         break;
@@ -5722,6 +5779,87 @@ void state_mgr::ExitOnlineConnect( void )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP
+//=========================================================================
+//  Online Co-op: Host (choose a level, wait for the partner in the game) or Join (a host found
+//  on this network, or his IP address).
+//=========================================================================
+
+void state_mgr::EnterOnlineCoopMenu( void )
+{
+    g_UiMgr->EndDialog( g_UiUserID, TRUE );
+    irect mainarea( 96, DIALOG_TOP, 416, DIALOG_BOTTOM );
+    m_CurrentDialog = g_UiMgr->OpenDialog( g_UiUserID, "online coop", mainarea, NULL, ui_win::WF_VISIBLE|ui_win::WF_BORDER );
+#ifndef USE_MOVIES
+    g_UiMgr->SetUserBackground( g_UiUserID, "background1" );
+#endif
+}
+
+void state_mgr::UpdateOnlineCoopMenu( void )
+{
+    if( CheckForDisconnect() || (m_CurrentDialog == NULL) )
+        return;
+
+    switch( m_CurrentDialog->GetState() )
+    {
+        case DIALOG_STATE_SELECT:
+        {
+            if( ((dlg_online_coop*)m_CurrentDialog)->IsHosting() )
+            {
+                // A campaign for two.  The engine refuses unsigned builds unless the host allows
+                // cheats; "LAN only" keeps the game off the public server list.
+                const char* pName = x_getenv( "COMPUTERNAME" );
+                char        Name[NET_SERVER_NAME_LENGTH];
+                x_strncpy( Name, (pName && pName[0]) ? pName : "Online Co-op", NET_SERVER_NAME_LENGTH - 1 );
+                Name[NET_SERVER_NAME_LENGTH - 1] = 0;
+                g_PendingConfig.SetServerName( xwstring( Name ) );
+                g_PendingConfig.SetPasswordEnabled( FALSE );
+                g_PendingConfig.SetGameTypeID( GAME_CAMPAIGN );
+                g_PendingConfig.SetGameType( xwstring( "Online Co-op" ) );
+                g_PendingConfig.SetShortGameType( xwstring( "COOP" ) );
+                g_PendingConfig.SetPlayerCount( 1 );
+                g_PendingConfig.SetMaxPlayerCount( 2 );
+                g_PendingConfig.SetVoiceEnabled( FALSE );
+                g_PendingConfig.SetPrivateServer( FALSE );
+                g_PendingConfig.SetLanOnly( TRUE );
+                g_PendingConfig.SetCheatsAllowed( TRUE );
+                SetState( SM_LEVEL_SELECT );
+            }
+            else
+            {
+                StartLogin( &g_PendingConfig.GetConfig(), LOGIN_FROM_JOIN_MENU );
+            }
+        }
+        break;
+
+        case DIALOG_STATE_BACK:
+        {
+            BeginNetworkDisconnect( SM_MAIN_MENU );
+        }
+        break;
+
+        default:
+        break;
+    }
+}
+
+//  The client learns the level from the host: the loading page and the level list use its index.
+void state_mgr::OnlineCoopFindLevelIndex( void )
+{
+    for( s32 i = 0; i < g_MapList.GetCount(); i++ )
+    {
+        const map_entry* pEntry = g_MapList.GetByIndex( i );
+        if( pEntry && (pEntry->GetMapID() == g_ActiveConfig.GetLevelID()) && (pEntry->GetGameType() == GAME_CAMPAIGN) )
+        {
+            SetLevelIndex( i );
+            return;
+        }
+    }
+}
+
+//=========================================================================
+#endif
+
 void state_mgr::EnterOnlineProfileSelect( void )
 {
     // Create profile menu
@@ -5957,6 +6095,17 @@ void state_mgr::UpdateOnlineIdentity( void )
         Profile.MarkDirty();
         pId = Profile.GetUniqueId( IdLength );
     }
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: a fresh identity each time, so a save folder copied to the second PC does not
+    // look like the same player.
+    if( OnlineCoop_IsActive() )
+    {
+        static guid s_Id;
+        s_Id     = guid_New();
+        pId      = (const byte*)&s_Id;
+        IdLength = sizeof( s_Id );
+    }
+#endif
     g_MatchMgr.SetLocalIdentity( Profile.GetProfileName(), pId, IdLength );
     SetState( SM_ONLINE_MAIN_MENU );
 }
@@ -6649,7 +6798,7 @@ void state_mgr::UpdateLevelSelect( void )
                     }
                 }
 #endif
-                g_PendingConfig.SetMaxPlayerCount( LocalCoop_PlayerCount() );
+                g_PendingConfig.SetMaxPlayerCount( OnlineCoop_IsActive() ? 2 : LocalCoop_PlayerCount() );
 
                 g_NetworkMgr.BecomeServer();
                 EnableDefaultLoadOut();
@@ -6763,7 +6912,7 @@ void state_mgr::UpdateStartGame( void )
 
                 // Advance to either a load screen, or a level description
                 // screen (which also does loading in the background).
-                if( GameMgr.GetGameType() == GAME_CAMPAIGN )
+                if( (GameMgr.GetGameType() == GAME_CAMPAIGN) || OnlineCoop_IsActive() )
                 {
                     SetState( SM_SINGLE_PLAYER_LOAD_MISSION );
                 }
@@ -6824,7 +6973,7 @@ void state_mgr::EnterSinglePlayerLoadMission( void )
         // iCheckpoint == 0 when using Resume Campaign and selecting the level itself instead of a checkpoint
         // In BOTH cases, we want to play the intro cine.
         // If the player has died since the level was initially loaded, don't play the cine.
-        if ( ((iCheckpoint == -1) || (iCheckpoint == 0)) && (!player::s_bPlayerDied) )
+        if ( ((iCheckpoint == -1) || (iCheckpoint == 0)) && (!player::s_bPlayerDied) && !OnlineCoop_IsActive() )
         {
             switch( pEntry->GetMapID() )
             {
@@ -6885,6 +7034,26 @@ void state_mgr::EnterSinglePlayerLoadMission( void )
 
 void state_mgr::UpdateSinglePlayerLoadMission( void )
 {
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: nobody waits for the briefing's end; the client has its own states.
+    if( OnlineCoop_IsActive() )
+    {
+        if( g_NetworkMgr.IsClient() )
+        {
+            const client_state ClientState = g_NetworkMgr.GetClientObject().GetState();
+            if( (ClientState != STATE_CLIENT_LOAD_MISSION) &&
+                (ClientState != STATE_CLIENT_VERIFY_MISSION) &&
+                (ClientState != STATE_CLIENT_REQUEST_MISSION) )
+                SetState( SM_CLIENT_SYNC );
+        }
+        else if( g_NetworkMgr.GetServerObject().GetState() != STATE_SERVER_LOAD_MISSION )
+        {
+            SetState( SM_SERVER_SYNC );
+        }
+        return;
+    }
+#endif
+
     dlg_load_game*  pLoadGame   = (dlg_load_game*)g_UiMgr->GetTopmostDialog(g_UiUserID);
     server_state    ServerState = g_NetworkMgr.GetServerObject().GetState();
     dialog_states   State       = pLoadGame->GetState();
@@ -6955,7 +7124,7 @@ void state_mgr::ExitPlayingGame( void )
 
 void state_mgr::UpdateScoreboardOverlay( void )
 {
-    if( !g_NetworkMgr.IsOnline() )
+    if( !g_NetworkMgr.IsOnlineVersus() )
     {
         CloseScoreboardOverlay();
         return;
@@ -7075,7 +7244,7 @@ void state_mgr::UpdateClientSync( void )
     }
     else if( ClientState != STATE_CLIENT_SYNC )
     {
-        SetState( SM_MULTI_PLAYER_LOAD_MISSION );
+        SetState( OnlineCoop_IsActive() ? SM_SINGLE_PLAYER_LOAD_MISSION : SM_MULTI_PLAYER_LOAD_MISSION );
     }
 }
 
@@ -10011,7 +10180,7 @@ void state_mgr::UpdatePostGame( void )
 
             EnableBackgroundMovie();
 
-            if( g_NetworkMgr.IsOnline() )
+            if( g_NetworkMgr.IsOnlineVersus() )
             {
                 SetState( SM_FINAL_SCORE );
             }
@@ -10380,7 +10549,7 @@ void state_mgr::UpdateAdvanceLevel( void )
     //
     // We're playing campaign. This means we always go through the level list in sequence
     //
-    if( g_PendingConfig.GetGameTypeID() == GAME_CAMPAIGN )
+    if( (g_PendingConfig.GetGameTypeID() == GAME_CAMPAIGN) && !(OnlineCoop_IsActive() && g_NetworkMgr.IsClient()) )
     {
         // Reset the death flag
         player::s_bPlayerDied = FALSE;
@@ -10457,6 +10626,14 @@ void state_mgr::UpdateAdvanceLevel( void )
             {
                 game_config::Commit();
                 g_ActiveConfig.SetExitReason( GAME_EXIT_CONTINUE );
+#ifdef A51_LOCAL_COOP
+                if( OnlineCoop_IsActive() )
+                {
+                    OnlineCoopFindLevelIndex();
+                    SetState( SM_SINGLE_PLAYER_LOAD_MISSION );
+                    return;
+                }
+#endif
                 SetState( SM_MULTI_PLAYER_LOAD_MISSION ); // was SM_LOAD_GAME
             }
         }
@@ -11114,6 +11291,10 @@ s32 CoopAllPlayers( player** ppOut, s32 Max )
 
 void state_mgr::BackupPlayerInventory( void )
 {
+    // Online Co-op client: the host gives him his weapons.
+    if( g_NetworkMgr.IsClient() )
+        return;
+
     ASSERT( GameMgr.GetGameType() == GAME_CAMPAIGN );
 
     // get the player object
@@ -11519,6 +11700,10 @@ void state_mgr::ExitReportError( void )
 
 void state_mgr::EnterGameExitPromptForSave( void )
 {
+    // Online Co-op (stage 1) keeps no progress: nothing to ask.
+    if( OnlineCoop_IsActive() )
+        return;
+
     // We only try to prompt for save if we have a profile. The only time we
     // may not have a profile if the network is disconnected prior to going
     // online properly.
@@ -11561,6 +11746,12 @@ void state_mgr::EnterGameExitPromptForSave( void )
 
 void state_mgr::UpdateGameExitPromptForSave( void )
 {
+    if( OnlineCoop_IsActive() )
+    {
+        SetState( SM_GAME_EXIT_REDIRECT );
+        return;
+    }
+
     if( m_PopUp == NULL )
     {
         global_settings& ActiveSettings = GetActiveSettings();
@@ -12036,6 +12227,13 @@ void state_mgr::UpdateOnlineLogin( void )
                 ASSERT( LevelID );
                 g_PendingConfig.SetLevelID( LevelID );
                 game_config::Commit();
+#ifdef A51_LOCAL_COOP
+                if( OnlineCoop_IsActive() )
+                {
+                    OnlineCoopFindLevelIndex();
+                    EnableDefaultLoadOut();
+                }
+#endif
                 SetState( SM_START_GAME );
             }
             break;
@@ -12229,6 +12427,10 @@ void state_mgr::SilentSaveProfileReturn( void )
 // save the player profile.
 void state_mgr::SilentSaveProfile( void )
 {
+    // Online Co-op (stage 1) keeps no progress; the Splitscreen Co-op save stays as it is.
+    if( OnlineCoop_IsActive() )
+        return;
+
     // if we've detected a pulled controller, defer the save until it's back in.
     // state_mgr::Update() will detect when we exit the controller error, and will
     // call this again, and cause this to reset.

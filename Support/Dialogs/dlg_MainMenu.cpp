@@ -44,9 +44,8 @@ ui_manager::control_tem MainMenuControls[] =
 #ifndef A51_LOCAL_COOP
     { IDC_MAIN_MENU_ONLINE,             "IDS_MAIN_MENU_ONLINE",     "button",   60, 120, 120, 40, 0, 2, 1, 1,  ui_win::WF_VISIBLE },
 #else
-    // Co-op build: no "Online" (Co-op Settings moved to the Splitscreen Co-op campaign menu,
-    // owner 2026-12-02); the button stays hidden and disabled, the rest move up.
-    { IDC_MAIN_MENU_ONLINE,             "IDS_MAIN_MENU_ONLINE",     "button",   10, 120, 220, 40, 0, 2, 1, 1,  0 },
+    // Co-op build: "Online Co-op" (owner 2026-12-30), under Splitscreen Co-op.
+    { IDC_MAIN_MENU_ONLINE,             "IDS_MAIN_MENU_ONLINE",     "button",   10, 120, 220, 40, 0, 2, 1, 1,  ui_win::WF_VISIBLE },
 #endif
 #ifndef A51_LOCAL_COOP
     { IDC_MAIN_MENU_SETTINGS,           "IDS_MAIN_MENU_SETTINGS",   "button",   60, 160, 120, 40, 0, 3, 1, 1,  ui_win::WF_VISIBLE },
@@ -56,11 +55,11 @@ ui_manager::control_tem MainMenuControls[] =
     { IDC_MAIN_MENU_EXIT,               "IDS_MAIN_MENU_QUIT",       "button",   60, 280, 120, 40, 0, 6, 1, 1,  ui_win::WF_VISIBLE },
 #endif                                                                                                           
 #else
-    { IDC_MAIN_MENU_SETTINGS,           "IDS_MAIN_MENU_SETTINGS",   "button",   60, 120, 120, 40, 0, 3, 1, 1,  ui_win::WF_VISIBLE },
-    { IDC_MAIN_MENU_PROFILES,           "IDS_MAIN_MENU_PROFILES",   "button",   60, 160, 120, 40, 0, 4, 1, 1,  ui_win::WF_VISIBLE },
-    { IDC_MAIN_MENU_CREDITS,            "IDS_EXTRAS_ITEM_CREDITS",  "button",   60, 200, 120, 40, 0, 5, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_SETTINGS,           "IDS_MAIN_MENU_SETTINGS",   "button",   60, 160, 120, 40, 0, 3, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_PROFILES,           "IDS_MAIN_MENU_PROFILES",   "button",   60, 200, 120, 40, 0, 4, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_CREDITS,            "IDS_EXTRAS_ITEM_CREDITS",  "button",   60, 240, 120, 40, 0, 5, 1, 1,  ui_win::WF_VISIBLE },
 #if defined(TARGET_DESKTOP)
-    { IDC_MAIN_MENU_EXIT,               "IDS_MAIN_MENU_QUIT",       "button",   60, 240, 120, 40, 0, 6, 1, 1,  ui_win::WF_VISIBLE },
+    { IDC_MAIN_MENU_EXIT,               "IDS_MAIN_MENU_QUIT",       "button",   60, 280, 120, 40, 0, 6, 1, 1,  ui_win::WF_VISIBLE },
 #endif
 #endif
 #ifdef A51_LOCAL_COOP
@@ -196,7 +195,7 @@ xbool dlg_main_menu::Create( s32                        UserID,
     // original menu stays unavailable in this port).
     m_pButtonCampaign   ->SetLabel( xwstring( "Single Player" ) );
     m_pButtonMultiPlayer->SetLabel( xwstring( "Splitscreen Co-op" ) );
-    m_pButtonOnline     ->SetFlag( ui_win::WF_DISABLED, TRUE );    // Co-op Settings: in the co-op campaign menu now
+    m_pButtonOnline     ->SetLabel( xwstring( "Online Co-op" ) );
     m_Setup.Init( (ui_button*)FindChildByID( IDC_MAIN_MENU_SETUP_KBM ),   (ui_button*)FindChildByID( IDC_MAIN_MENU_SETUP_PLAYERS ),
                   (ui_button*)FindChildByID( IDC_MAIN_MENU_SETUP_START ), (ui_button*)FindChildByID( IDC_MAIN_MENU_SETUP_BACK ) );
 #ifdef A51_LOCAL_COOP_QA
@@ -408,14 +407,12 @@ void dlg_main_menu::OnAccept( ui_win* pWin )
             m_State = DIALOG_STATE_SELECT;
 #endif
         }
-#ifndef A51_LOCAL_COOP
         else if( pWin == (ui_win*)m_pButtonOnline )
         {
             g_AudioMgr.Play("Select_Norm");
             m_CurrentControl = IDC_MAIN_MENU_ONLINE;
             m_State = DIALOG_STATE_SELECT;
         }
-#endif
 #ifdef A51_LOCAL_COOP
         else if( m_Setup.FocusedRow() >= 0 )
         {
@@ -505,9 +502,7 @@ void dlg_main_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             // turn on the buttons
             m_pButtonCampaign     ->SetFlag(ui_win::WF_VISIBLE, TRUE);
             m_pButtonMultiPlayer  ->SetFlag(ui_win::WF_VISIBLE, TRUE);
-#ifndef A51_LOCAL_COOP
             m_pButtonOnline       ->SetFlag(ui_win::WF_VISIBLE, TRUE); 
-#endif
             m_pButtonSettings     ->SetFlag(ui_win::WF_VISIBLE, TRUE);    
             m_pButtonProfiles     ->SetFlag(ui_win::WF_VISIBLE, TRUE);    
             m_pButtonCredits      ->SetFlag(ui_win::WF_VISIBLE, TRUE);
@@ -680,7 +675,7 @@ void dlg_main_menu::SetupShowPage( xbool bShow, xbool bFromSettings )
     m_Setup.SetDialogRect( m_CurrPos );
     m_Setup.Show( bShow, bFromSettings, FALSE );
 
-    ui_button* const pMain[] = { m_pButtonCampaign, m_pButtonMultiPlayer, m_pButtonSettings,
+    ui_button* const pMain[] = { m_pButtonCampaign, m_pButtonMultiPlayer, m_pButtonOnline, m_pButtonSettings,
                                  m_pButtonProfiles, m_pButtonCredits,
 #if defined(TARGET_DESKTOP)
                                  m_pButtonExit,

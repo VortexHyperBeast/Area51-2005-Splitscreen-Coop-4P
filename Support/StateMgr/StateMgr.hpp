@@ -118,6 +118,9 @@ enum sm_states
     SM_ONLINE_PROFILE_SAVE_SELECT,
     SM_ONLINE_SAVE_DATA_RESELECT,
     SM_ONLINE_LOGIN,    
+#ifdef A51_LOCAL_COOP
+    SM_ONLINE_COOP_MENU,        // Online Co-op: Host and Join
+#endif
 
     SM_ONLINE_HOST_MENU,
     SM_HOST_SAVE_SETTINGS,
@@ -697,6 +700,11 @@ private:
     void                    EnterOnlineConnect              ( void );
     void                    UpdateOnlineConnect             ( void );
     void                    ExitOnlineConnect               ( void );
+#ifdef A51_LOCAL_COOP
+    void                    EnterOnlineCoopMenu             ( void );
+    void                    UpdateOnlineCoopMenu            ( void );
+    void                    OnlineCoopFindLevelIndex        ( void );
+#endif
 
     void                    EnterNetworkDisconnect          ( void );
     void                    UpdateNetworkDisconnect         ( void );

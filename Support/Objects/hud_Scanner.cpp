@@ -135,7 +135,7 @@ void hud_scanner::OnRender( player* pPlayer )
     if( g_RenderGeiger )
     {
 #ifndef X_EDITOR
-        if( !g_NetworkMgr.IsOnline() )
+        if( !g_NetworkMgr.IsOnlineVersus() )
 #endif // X_EDITOR
             RenderGeiger(pPlayer);
     }    

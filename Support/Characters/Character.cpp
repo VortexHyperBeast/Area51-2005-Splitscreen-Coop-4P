@@ -1634,7 +1634,7 @@ void character::OnAdvanceSimulation( f32 DeltaTime )
     {
         #ifndef X_EDITOR
         // If this is a network game, do not destroy the character
-        if( g_NetworkMgr.IsOnline() )
+        if( g_NetworkMgr.IsOnlineVersus() )
         {
             // Let base class deal with re-spawning
             actor::OnAdvanceSimulation( DeltaTime );
@@ -4200,7 +4200,7 @@ xbool character::SetupState( character_state::states State, void *pContext )
 
 #ifndef X_EDITOR
     // Bot?
-    if( g_NetworkMgr.IsOnline() == TRUE )
+    if( g_NetworkMgr.IsOnlineVersus() == TRUE )
     {
         // Allow state
         m_DesiredState = State;
@@ -9059,7 +9059,7 @@ void character::OnSpawn( void )
 #ifndef X_EDITOR
     // Only call if online since the characters death state takes care of everything
     // in campaign mode
-    if( g_NetworkMgr.IsOnline() == TRUE )
+    if( g_NetworkMgr.IsOnlineVersus() == TRUE )
     {
         // Call base class
         actor::OnSpawn();

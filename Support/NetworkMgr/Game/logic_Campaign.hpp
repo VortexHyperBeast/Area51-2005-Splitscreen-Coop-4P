@@ -46,6 +46,10 @@ virtual void    SetPlayerSpawnInfo  ( const vector3& Position,
                                             s32      Zone, 
                                       const guid&    Guid );
 
+#ifdef A51_LOCAL_COOP
+virtual void    Connect             ( s32 PlayerIndex );
+#endif
+
 //------------------------------------------------------------------------------
 //  Private Functions
 //------------------------------------------------------------------------------
@@ -59,6 +63,10 @@ virtual void    BeginGame       ( void );
         void    WriteProbe      ( f32 DeltaTime );
         void    SyncCoopCinema  ( f32 DeltaTime );
         void    CoopScanDropIn  ( f32 DeltaTime );
+        // Online Co-op: nobody reloads a checkpoint; a dead player comes back next to the other one.
+        void    OnlineAdvance   ( f32 DeltaTime );
+        void    OnlineSpawn     ( s32 PlayerIndex );
+        f32     m_OnlineRespawn[ 32 ];      // seconds until the player may come back
 #endif
 #ifdef A51_LOCAL_COOP_QA
         void    ArmQaBot        ( f32 DeltaTime );

@@ -150,6 +150,9 @@ void logic_base::SetPlayerSpawnInfo( const vector3& Position,
     (void)Yaw; 
     (void)Zone; 
     (void)Guid; 
+#ifdef A51_LOCAL_COOP
+    OnlineCoop_LevelPlayerGuid() = Guid;    // Online Co-op client (GameMgr CreatePlayer)
+#endif
 }
 
 //==============================================================================

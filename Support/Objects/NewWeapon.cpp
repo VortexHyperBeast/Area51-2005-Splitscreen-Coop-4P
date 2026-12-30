@@ -960,7 +960,7 @@ xbool new_weapon::FireGhostPrimary( s32 iFirePoint, xbool bUseFireAt, vector3& F
     s32 BitIndex = factions_manager::GetFactionBitIndex( Faction );
 
 #if !defined(X_EDITOR)
-    if( g_NetworkMgr.IsOnline() )
+    if( g_NetworkMgr.IsOnlineVersus() )
     {
         BitIndex = 0;
     }

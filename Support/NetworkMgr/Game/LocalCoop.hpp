@@ -477,6 +477,22 @@ inline void LocalCoop_SetSwapPads( xbool ) {}
 
 inline xbool LocalCoop_IsActive( void ) { return LocalCoop_PlayerCount() > 1; }
 
+//------------------------------------------------------------------------------
+//  Online Co-op (stage 1): the campaign over the engine's own network play.  Each PC has one
+//  local player; the host runs the campaign logic, the other PC is a normal network client that
+//  loads the same campaign level.  Active from the main menu's "Online Co-op" button until the
+//  main menu is shown again.  Enemies, triggers and doors still run separately on each PC.
+//------------------------------------------------------------------------------
+#ifdef A51_LOCAL_COOP
+inline xbool& OnlineCoop_ActiveRef( void ) { static xbool s_bActive = FALSE; return s_bActive; }
+inline xbool  OnlineCoop_IsActive ( void ) { return OnlineCoop_ActiveRef(); }
+//  The level's own player guid: its scripts address the player by it (client side; the host's
+//  campaign logic keeps its own copy).
+inline guid&  OnlineCoop_LevelPlayerGuid( void ) { static guid s_Guid = 0; return s_Guid; }
+#else
+inline xbool  OnlineCoop_IsActive ( void ) { return FALSE; }
+#endif
+
 //==============================================================================
 #endif // LOCAL_COOP_HPP
 //==============================================================================

@@ -275,7 +275,7 @@ void game_client::ProcessMissionResponse( netstream& BitStream )
     BitStream.ReadS32 ( GameType );
 
     if( !FinishConnectionPacket(BitStream) ||
-        (GameType < GAME_DM) || (GameType > GAME_CNH) ||
+        ((GameType < GAME_DM) && !(OnlineCoop_IsActive() && (GameType == GAME_CAMPAIGN))) || (GameType > GAME_CNH) ||
         !g_MapList.Find(MapIndex) )
         return;
 

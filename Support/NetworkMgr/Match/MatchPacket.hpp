@@ -129,6 +129,10 @@ public:
         ReadString( Info.GameType, NET_GAME_TYPE_LENGTH );
         ReadString( Info.ShortGameType, NET_SHORT_GAME_TYPE_LENGTH );
 
+        // The campaign (Online Co-op) is a negative type sent in one byte.
+        if( Info.GameTypeID == ( GAME_CAMPAIGN & 0xFF ) )
+            Info.GameTypeID = GAME_CAMPAIGN;
+
         if( !m_Valid || !Info.Name[0] || ( Info.MaxPlayers < 1 ) ||
             ( Info.MaxPlayers > NET_MAX_PLAYERS ) || ( Info.Players > Info.MaxPlayers ) ||
             ( Info.GameTypeID > GAME_CNH ) || ( Info.MutationMode > MUTATE_MUTANT_HUNT ) ||

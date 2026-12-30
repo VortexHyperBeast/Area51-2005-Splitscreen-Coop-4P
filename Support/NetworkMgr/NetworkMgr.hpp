@@ -19,6 +19,7 @@
 #include "x_files.hpp"
 #include "e_Network.hpp"
 #include "Connection/ConnectionProtocol.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 
 //==============================================================================
 //  ANNOUNCEMENTS
@@ -61,6 +62,8 @@ public:
     // Online state
     void                SetOnline               ( xbool IsOnline );
     xbool               IsOnline                ( void ) const              { return m_IsOnline; }
+    // Online, but not Online Co-op: the versus rules (bots, sounds, pain) do not apply to a campaign.
+    xbool               IsOnlineVersus          ( void ) const              { return m_IsOnline && !OnlineCoop_IsActive(); }
     xbool               BeginOnlineStateChange  ( xbool IsOnline );
     xbool               IsOnlineStateChangeDone ( void ) const;
     xbool               IsOnlineStateChanging   ( void ) const              { return m_OnlineStateChangeJob.IsNonNull(); }

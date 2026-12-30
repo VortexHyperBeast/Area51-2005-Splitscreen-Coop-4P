@@ -165,7 +165,7 @@ jobs:
         run: |
           f=build/packages/windows-x64/A51.exe
           ls -l "$f"
-          if grep -a -q -E 'A51_QA_SCRIPT|a51_qa_bot|A51_QA_WINDOW|A51_QA_MENU_PULSE|bodies view=|share item=|scanner player|profile player|swaptest|carryover player|audio voices=|cinema audio|level list|kill player' "$f"; then
+          if grep -a -q -E 'A51_QA_SCRIPT|a51_qa_bot|A51_QA_WINDOW|A51_QA_MENU_PULSE|bodies view=|share item=|scanner player|profile player|swaptest|carryover player|audio voices=|cinema audio|level list|kill player|A51_QA_ONLINE|online probe' "$f"; then
             echo "FOUND test-only strings in the play build"
             exit 1
           fi
@@ -416,6 +416,10 @@ jobs:
           chmod +x pkg/A51
           export QA_WORK=/mnt/pack/work
           export QA_GDB=1
+          if [ "${{ matrix.mode }}" = online2 ]; then     # Online Co-op: two copies of the game, host and join
+            bash tools/coop-qa/run_online.sh pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
+            exit "${PIPESTATUS[0]}"
+          fi
           bash tools/coop-qa/run_linux.sh "${{ matrix.mode }}" pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
           exit "${PIPESTATUS[0]}"
 

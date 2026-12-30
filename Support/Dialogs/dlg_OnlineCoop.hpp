@@ -1,0 +1,62 @@
+//==============================================================================
+//  dlg_OnlineCoop.hpp - Online Co-op: Host, or Join a host on this network (a home network or a
+//  virtual one such as Radmin VPN), found by itself or by typing his IP address.
+//==============================================================================
+
+#ifndef DLG_ONLINE_COOP_HPP
+#define DLG_ONLINE_COOP_HPP
+
+#include "UI/ui_dialog.hpp"
+#include "NetworkMgr/Match/MatchMgr.hpp"
+
+class ui_button;
+class ui_edit;
+class ui_text;
+
+extern void    dlg_online_coop_register( ui_manager* pManager );
+extern ui_win* dlg_online_coop_factory ( s32 UserID, ui_manager* pManager, ui_manager::dialog_tem* pDialogTem, const irect& Position, ui_win* pParent, s32 Flags, void* pUserData );
+
+class dlg_online_coop : public ui_dialog
+{
+public:
+                        dlg_online_coop       ( void );
+    virtual            ~dlg_online_coop       ( void );
+    virtual xbool       Create                ( s32                       UserID,
+                                                ui_manager*               pManager,
+                                                ui_manager::dialog_tem*   pDialogTem,
+                                                const irect&              Position,
+                                                ui_win*                   pParent,
+                                                s32                       Flags,
+                                                void*                     pUserData );
+    virtual void        Render                ( s32 ox=0, s32 oy=0 );
+    virtual void        OnAccept              ( ui_win* pWin );
+    virtual void        OnCancel              ( ui_win* pWin );
+    virtual void        OnUpdate              ( ui_win* pWin, f32 DeltaTime );
+
+    xbool               IsHosting             ( void ) const { return m_bHosting; }
+
+private:
+    enum { MAX_FOUND = 4 };
+
+    void                ShowPage              ( xbool bJoin );
+    void                ShowControl           ( s32 ID, xbool bShow );
+    void                UpdateFound           ( void );
+    void                JoinFound             ( s32 Index );
+    void                Connect               ( void );
+    void                ConnectResult         ( match_result Result );
+    void                Done                  ( void );
+    void                SaveAddress           ( void );
+
+    ui_edit*            m_pAddress;
+    ui_text*            m_pInfo;
+    ui_text*            m_pStatus;
+    server_info         m_Found[MAX_FOUND];
+    s32                 m_nFound;
+    xbool               m_bJoinPage;
+    xbool               m_bHosting;
+    xbool               m_bResolving;
+    f32                 m_SearchTime;
+    f32                 m_QaTime;
+};
+
+#endif // DLG_ONLINE_COOP_HPP

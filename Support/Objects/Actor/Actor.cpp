@@ -887,7 +887,7 @@ void actor::OnDeathLogic( f32 DeltaTime )
     if ( IsKindOf( character::GetRTTI() ) )
     {
         // Characters (bots) only respawn for on-line games
-        if( g_NetworkMgr.IsOnline() == FALSE )
+        if( g_NetworkMgr.IsOnlineVersus() == FALSE )
             return;
     }
 #endif
@@ -914,7 +914,7 @@ void actor::OnRender( void )
 {
     #ifndef X_EDITOR
         // If this is a network game, skip if dead body has been created
-        if( ( m_CorpseGuid ) && ( g_NetworkMgr.IsOnline() ) )
+        if( ( m_CorpseGuid ) && ( g_NetworkMgr.IsOnlineVersus() || ( g_NetworkMgr.IsOnline() && !IsCharacter() ) ) )
             return;
     #endif
 
@@ -3568,6 +3568,8 @@ xbool actor::TakeDamage( const pain& Pain )
         object* pObject = g_ObjMgr.GetObjectByGuid( Pain.GetOriginGuid() );
         if( (pObject) && 
             (pObject->GetType() == object::TYPE_NET_GHOST) &&
+            // Online Co-op: each PC runs its own enemies, so the partner's shots hurt them here too.
+            !(OnlineCoop_IsActive() && IsCharacter()) &&
             (Pain.GetHitType() !=  98) &&  //  98 = Contagion DOT to self.
             (Pain.GetHitType() != 100) )   // 100 = Contagion DOT to other.
         {
@@ -3689,7 +3691,11 @@ xbool actor::TakeDamage( const pain& Pain )
         // We shouldn't be here if this pain did not originate locally.
         // When on the client, locally generated pain must be sent to the server
         // via the PainQueue as net pain.
-        if( g_NetworkMgr.IsClient() )
+        if( g_NetworkMgr.IsClient() && OnlineCoop_IsActive() && (m_NetSlot < 0) )
+        {
+            // Online Co-op: this PC's own enemy, the host knows nothing of it.
+        }
+        else if( g_NetworkMgr.IsClient() )
         {
             net_ReportNetPain( m_NetSlot, 
                                Origin, 
@@ -4090,7 +4096,7 @@ void actor::WakeUpDoors( void )
     }
 
 #ifndef X_EDITOR
-    if( g_NetworkMgr.IsOnline() && 
+    if( g_NetworkMgr.IsOnlineVersus() && 
         IsKindOf( player::GetRTTI() ) )
     {
         if( bLockedDoors && !m_bLockedDoors )
@@ -4496,7 +4502,8 @@ void actor::SetSkinVMesh( xbool Mutant )
     if( GameMgr.IsGameMultiplayer() == FALSE )
     {
 #ifdef A51_LOCAL_COOP
-        if( !( LocalCoop_IsActive() && IsKindOf( player::GetRTTI() ) && UsingLoco() &&
+        if( !( OnlineCoop_IsActive() && (GetType() == object::TYPE_NET_GHOST) ) &&
+            !( LocalCoop_IsActive() && IsKindOf( player::GetRTTI() ) && UsingLoco() &&
                (((player*)this)->GetLocalSlot() != -1) ) )
             return;
 #else

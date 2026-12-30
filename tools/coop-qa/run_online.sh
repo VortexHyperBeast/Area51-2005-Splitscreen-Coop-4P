@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Online Co-op test: two copies of the game on one machine, one hosts and one joins, each on its
+# own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
+#   run_online.sh <package-dir> <data-dir> <out-dir>
+# env: QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+set -uo pipefail
+PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+WORK="${QA_WORK:-$(mktemp -d)}/online2"
+MAX="${QA_MAX_SECONDS:-2400}"
+rm -rf "$WORK"; mkdir -p "$WORK"; : > "$OUT/run.txt"
+say() { echo "$@" | tee -a "$OUT/run.txt"; }
+python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
+
+declare -A PIDS XPIDS
+N=120
+for ROLE in host join; do
+  I="$WORK/$ROLE/install"; R="$WORK/$ROLE/run"; mkdir -p "$R" "$WORK/$ROLE/home"
+  cp -al "$DATA" "$I" 2>/dev/null || { rm -rf "$I"; cp -a "$DATA" "$I"; }
+  cp -f "$PKG/A51" "$I/A51"; chmod +x "$I/A51"
+  mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
+  printf 'AutoCampaign=1\n' > "$I/Config.ini"
+  python3 -I "$HERE/coopqa_online.py" gen "$ROLE" "$WORK/$ROLE/script.txt"
+  while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
+  Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
+  XPIDS[$ROLE]=$!
+  for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
+  CMD=("$I/A51")
+  [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
+  ( cd "$R" && exec env HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
+      A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=640x360 SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
+      A51_QA_ONLINE="$ROLE" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
+      timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 ) &
+  PIDS[$ROLE]=$!
+  say "$ROLE started on display :$N"
+  if [ "$ROLE" = host ]; then
+    # the partner joins once the host is in the level
+    for _ in $(seq 1 240); do
+      grep -q "online probe" "$R/a51_qa_bot.log" 2>/dev/null && break
+      kill -0 "${PIDS[host]}" 2>/dev/null || break
+      sleep 5
+    done
+    say "host in the level: $(grep -c 'online probe' "$R/a51_qa_bot.log" 2>/dev/null) probe lines"
+  fi
+done
+
+START=$(date +%s)
+while kill -0 "${PIDS[host]}" 2>/dev/null || kill -0 "${PIDS[join]}" 2>/dev/null; do
+  sleep 5
+  FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
+  [ "$FREE" -lt 300 ] && { say "machine guard: ${FREE} MB left"; break; }
+  # one copy gone: the other gets 5 minutes to finish
+  if ! kill -0 "${PIDS[host]}" 2>/dev/null || ! kill -0 "${PIDS[join]}" 2>/dev/null; then
+    : "${GONE:=$(date +%s)}"
+    [ $(( $(date +%s) - GONE )) -gt 300 ] && { say "one copy ended, the other did not finish in 5 minutes"; break; }
+  fi
+done
+for ROLE in host join; do
+  if kill -0 "${PIDS[$ROLE]}" 2>/dev/null; then kill -TERM "${PIDS[$ROLE]}"; pkill -KILL -f "$WORK/$ROLE/install/A51"; fi
+  wait "${PIDS[$ROLE]}"; say "$ROLE ended: exit code $? after $(( $(date +%s) - START ))s"
+  kill "${XPIDS[$ROLE]}" 2>/dev/null
+  head -c 2000000 "$WORK/$ROLE/run/a51_qa_bot.log" > "$OUT/$ROLE-bot.log" 2>/dev/null || : > "$OUT/$ROLE-bot.log"
+  tail -n 60 "$WORK/$ROLE/run/a51_local_coop_probe.log" > "$OUT/$ROLE-probe.txt" 2>/dev/null
+  grep -n -i -E "assert|fatal|received signal|^#[0-9]+ " "$WORK/$ROLE/output.txt" | head -80 > "$OUT/$ROLE-notable.txt"
+  tail -n 60 "$WORK/$ROLE/output.txt" > "$OUT/$ROLE-output-tail.txt"
+  say "$ROLE crashed: $(grep -c 'received signal SIG\(SEGV\|ABRT\|BUS\|FPE\|ILL\)' "$WORK/$ROLE/output.txt")"
+done
+python3 -I "$HERE/coopqa_online.py" score "$OUT/host-bot.log" "$OUT/join-bot.log" | tee -a "$OUT/run.txt"
+RC=${PIPESTATUS[0]}
+grep -q "crashed: [1-9]" "$OUT/run.txt" && RC=1
+if [ "$RC" = 0 ]; then say "RESULT: PASS"; else say "RESULT: FAIL"; fi
+exit "$RC"

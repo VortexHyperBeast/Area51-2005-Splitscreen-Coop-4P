@@ -383,6 +383,14 @@ void game_mgr::DebugRender( void )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+void OnlineCoop_ClientBegin  ( void );             // logic_Campaign.cpp
+void OnlineCoop_ClientAdvance( f32 DeltaTime );
+#ifdef A51_LOCAL_COOP_QA
+void OnlineCoop_QaAdvance( f32 DeltaTime );
+#endif
+#endif
+
 void game_mgr::Logic( f32 DeltaTime )
 {
     ASSERT( m_Initialized );
@@ -424,9 +432,20 @@ void game_mgr::Logic( f32 DeltaTime )
     }        
     #endif
 
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() )
+        OnlineCoop_QaAdvance( DeltaTime );
+#endif
+
     // End of the line for clients.
     if( g_NetworkMgr.IsClient() )
+    {
+#ifdef A51_LOCAL_COOP
+        if( OnlineCoop_IsActive() )
+            OnlineCoop_ClientAdvance( DeltaTime );
+#endif
         return;
+    }
 
     // Time out messages.
     if( (m_ClockMode == -1) && (m_GameType != GAME_CAMPAIGN) )
@@ -813,7 +832,13 @@ void game_mgr::BeginGame( void )
 
     // End of the road for the client.
     if( g_NetworkMgr.IsClient() )
+    {
+#ifdef A51_LOCAL_COOP
+        if( OnlineCoop_IsActive() )
+            OnlineCoop_ClientBegin();
+#endif
         return;
+    }
 
     // Reset the clock.
     if( m_ClockMode == -1 )
@@ -1576,8 +1601,12 @@ void game_mgr::CreatePlayer( s32 PlayerIndex )
     //
     // Is this for the campaign player?
     //
+    // Online Co-op: only the host's own player is made by the campaign logic.  His ghost on the
+    // client, the client's ghost here and the client's own player are made as in online play.
+    const xbool bCampaignPlayer = (m_GameType == GAME_CAMPAIGN) &&
+                                  (!OnlineCoop_IsActive() || (g_NetworkMgr.IsServer() && g_NetworkMgr.IsLocal( PlayerIndex )));
 
-    if( m_GameType == GAME_CAMPAIGN )
+    if( bCampaignPlayer )
     {
 #ifdef A51_LOCAL_COOP
         ASSERT( IN_RANGE( 0, PlayerIndex, LOCAL_COOP_MAX_PLAYERS-1 ) );
@@ -1641,13 +1670,24 @@ void game_mgr::CreatePlayer( s32 PlayerIndex )
     //
     // Is this for a LOCAL MP player?
     //
-    if( (m_GameType != GAME_CAMPAIGN) && 
+    if( (!bCampaignPlayer) && 
         (g_NetworkMgr.IsLocal( PlayerIndex )) &&
         (!m_Score.Player[PlayerIndex].IsBot) )
     {
         LOG_MESSAGE( "game_mgr::CreatePlayer", 
                      "PLAYER - Created local MP player. Skin: %i", m_Options[PlayerIndex].Skin );
-        guid GUID = g_ObjMgr.CreateObject( "Player" );
+        guid GUID;
+#ifdef A51_LOCAL_COOP
+        // Online Co-op client: the level's scripts look for the player under this guid.
+        if( OnlineCoop_IsActive() && OnlineCoop_LevelPlayerGuid() &&
+            !g_ObjMgr.GetObjectByGuid( OnlineCoop_LevelPlayerGuid() ) )
+        {
+            GUID = OnlineCoop_LevelPlayerGuid();
+            g_ObjMgr.CreateObject( "Player", GUID );
+        }
+        else
+#endif
+        GUID = g_ObjMgr.CreateObject( "Player" );
         pActor = (actor*)g_ObjMgr.GetObjectByGuid( GUID );
 
         // Set the player's skin.
@@ -1657,7 +1697,7 @@ void game_mgr::CreatePlayer( s32 PlayerIndex )
     //
     // Is this for a REMOTE MP player?  (That is, a GHOST.)
     //
-    if( (m_GameType != GAME_CAMPAIGN) && 
+    if( (!bCampaignPlayer) && 
         (!g_NetworkMgr.IsLocal( PlayerIndex )) &&
         (!m_Score.Player[PlayerIndex].IsBot) )
     {
@@ -1665,6 +1705,15 @@ void game_mgr::CreatePlayer( s32 PlayerIndex )
                      "GHOST - Created ghost.  Skin:%i", m_Options[PlayerIndex].Skin );
         guid GUID = g_ObjMgr.CreateObject( "NetGhost" );
         pActor = (actor*)g_ObjMgr.GetObjectByGuid( GUID );
+
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: the partner is on the player's side for this PC's soldiers and enemies.
+        if( OnlineCoop_IsActive() )
+        {
+            pActor->SetFaction( FACTION_PLAYER_NORMAL );
+            pActor->SetFriendFlags( FACTION_PLAYER_NORMAL | FACTION_NEUTRAL | FACTION_MILITARY | FACTION_WORKERS );
+        }
+#endif
 
         // Set the ghost's skin.
         // Could be ghost of a player or a bot.
@@ -1685,6 +1734,10 @@ void game_mgr::CreatePlayer( s32 PlayerIndex )
                                 vector3(0,0,0), radian3(R_0,R_0,R_0), 0, 0 );
         pActor = (actor*)g_ObjMgr.GetObjectByGuid( GUID );
     }
+
+    // Online Co-op: the host's own player sends his skin to the client (ACTIVATE_BIT).
+    if( bCampaignPlayer && OnlineCoop_IsActive() )
+        pActor->net_SetSkin( m_Options[PlayerIndex].Skin );
 
 //  pActor->net_SetSkin( m_Options[PlayerIndex].Skin );
     pActor->InitInventory();

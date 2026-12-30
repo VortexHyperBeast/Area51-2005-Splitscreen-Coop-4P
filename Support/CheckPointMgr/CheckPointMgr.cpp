@@ -291,6 +291,10 @@ xbool check_point_mgr::SetCheckPoint( guid RespawnGUID,
 {
     xbool Result = FALSE;
 
+    // Online Co-op (stage 1): no checkpoints and no saving; dead players come back by themselves.
+    if( OnlineCoop_IsActive() )
+        return Result;
+
     // Find the damn player.
     LOG_MESSAGE( "check_point_mgr::SetCheckPoint","Checkpoint set RespawnGUID:%08x, DebugAdvanceGUID:%08x", RespawnGUID, DebugAdvanceGUID );
 #ifdef A51_LOCAL_COOP

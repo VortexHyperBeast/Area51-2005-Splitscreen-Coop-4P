@@ -23,6 +23,7 @@
 #include "Objects/NewWeapon.hpp"
 #include "Characters/Character.hpp"
 #include "Input/backend/sdl/qa_bot.hpp"
+#include <time.h>
 #endif
 
 //==============================================================================
@@ -42,6 +43,8 @@ logic_campaign::logic_campaign( void ) :
 #ifdef A51_LOCAL_COOP
     m_bCoopSession = FALSE;
     m_CoopJoinWait = 3.0f;
+    for( s32 i = 0; i < 32; i++ )
+        m_OnlineRespawn[i] = 0.0f;
 #endif
 }
 
@@ -74,6 +77,15 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
     (void)Killer;
     (void)PainType;
 
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+    {
+        if( IN_RANGE( 0, Victim, 31 ) && (m_OnlineRespawn[Victim] <= 0.0f) )
+            m_OnlineRespawn[Victim] = 4.0f;
+        return;
+    }
+#endif
+
     // Kill the player and reset the respawn timer.
 #ifdef A51_LOCAL_COOP
     // Co-op prototype (shared fate): the death of any local player ends the attempt.
@@ -101,6 +113,18 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
 void logic_campaign::RequestSpawn( s32 PlayerIndex, xbool /*Immediate*/ )
 {
     (void)PlayerIndex;
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+    {
+        if( IN_RANGE( 0, PlayerIndex, 31 ) && (m_OnlineRespawn[PlayerIndex] <= 0.0f) )
+        {
+            actor* pActor = (actor*)NetObjMgr.GetObjFromSlot( PlayerIndex );
+            if( pActor && pActor->IsDead() )
+                OnlineSpawn( PlayerIndex );
+        }
+        return;
+    }
+#endif
     if( !m_Alive && (m_RespawnDelay == 0.0f) )
     {
         g_ActiveConfig.SetExitReason( GAME_EXIT_RELOAD_CHECKPOINT );
@@ -573,6 +597,14 @@ void logic_campaign::AdvanceTime( f32 DeltaTime )
     WriteQaProbe( DeltaTime );
 #endif
 
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+    {
+        OnlineAdvance( DeltaTime );
+        return;
+    }
+#endif
+
     if( m_RespawnDelay > 0.0f )
     {
         m_RespawnDelay -= DeltaTime;
@@ -717,6 +749,8 @@ static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaT
 void logic_campaign::BeginGame( void )
 {
 #ifdef A51_LOCAL_COOP
+    for( s32 i = 0; i < 32; i++ )
+        m_OnlineRespawn[i] = 0.0f;
     RealisticReset();
 #endif
     g_HoldAnimSurfaceGuid = 0;
@@ -856,6 +890,248 @@ void logic_campaign::BeginGame( void )
 }
 
 #ifdef A51_LOCAL_COOP
+
+//==============================================================================
+
+//  Online Co-op (stage 1, host side).
+//==============================================================================
+
+void logic_campaign::Connect( s32 PlayerIndex )
+{
+    if( !OnlineCoop_IsActive() || g_NetworkMgr.IsClient() || !IN_RANGE( 0, PlayerIndex, 31 ) )
+        return;
+
+    GameMgr.m_Score.Player[PlayerIndex].Team = PlayerIndex;
+    GameMgr.m_PlayerBits |= (1 << PlayerIndex);
+    m_OnlineRespawn[PlayerIndex] = 0.0f;
+
+    // Two fresh profiles have the same body: give the later player the next colour.
+    s32& Skin = GameMgr.m_Options[PlayerIndex].Skin;
+    if( !IN_RANGE( 0, Skin, 15 ) )
+        Skin = 0;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        if( (i != PlayerIndex) && GameMgr.m_Score.Player[i].IsConnected && (GameMgr.m_Options[i].Skin == Skin) )
+        {
+            Skin = (Skin & ~3) | ((Skin + 1) & 3);
+            break;
+        }
+    }
+}
+
+//  A free spot about a metre from the leader with floor under it, or his own spot.
+static vector3 OnlineFreeSpotNear( const vector3& Base, radian Yaw, guid Mover )
+{
+    const vector3 Chest( 0.0f, 90.0f, 0.0f );
+    static const f32 s_Offsets[4][2] = { { 0.0f, -90.0f }, { 90.0f, 0.0f }, { -90.0f, 0.0f }, { 0.0f, 90.0f } };
+
+    for( s32 i = 0; i < 4; i++ )
+    {
+        vector3 Offset( s_Offsets[i][0], 0.0f, s_Offsets[i][1] );
+        Offset.RotateY( Yaw );
+        const vector3 Spot = Base + Offset;
+
+        g_CollisionMgr.RaySetup( Mover, Base + Chest, Spot + Chest );
+        g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER, object::ATTR_LIVING );
+        if( g_CollisionMgr.m_nCollisions > 0 )
+            continue;
+
+        g_CollisionMgr.RaySetup( Mover, Spot + vector3( 0.0f, 50.0f, 0.0f ), Spot - vector3( 0.0f, 150.0f, 0.0f ) );
+        g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER, object::ATTR_LIVING );
+        if( g_CollisionMgr.m_nCollisions == 0 )
+            continue;
+
+        return Spot;
+    }
+
+    return Base;
+}
+
+inven_item OnlineCoop_GiveLevelWeapons( const char* pLevelName, actor& Actor );     // PlayerWeapon.cpp
+
+void logic_campaign::OnlineSpawn( s32 PlayerIndex )
+{
+    actor* pActor = (actor*)NetObjMgr.GetObjFromSlot( PlayerIndex );
+    if( !pActor )
+        return;
+
+    // Next to the first living partner (the host for a joining player), else where he is, else
+    // the level's start.
+    actor* pLeader = NULL;
+    for( s32 i = 0; (i < 32) && !pLeader; i++ )
+    {
+        if( (i == PlayerIndex) || !GameMgr.m_Score.Player[i].IsInGame )
+            continue;
+        actor* p = (actor*)NetObjMgr.GetObjFromSlot( i );
+        if( p && !p->IsDead() )
+            pLeader = p;
+    }
+
+    const xbool bLocal   = g_NetworkMgr.IsLocal( PlayerIndex );
+    vector3     Position = pLeader ? OnlineFreeSpotNear( pLeader->GetPosition(), pLeader->GetYaw(), pActor->GetGuid() )
+                                   : (bLocal ? pActor->GetPosition() : m_PlayerSpawnPosition);
+    const radian Yaw     = pLeader ? pLeader->GetYaw() : (bLocal ? pActor->GetYaw() : m_PlayerSpawnYaw);
+    const s32    Zone1   = pLeader ? (s32)pLeader->GetZone1() : (bLocal ? (s32)pActor->GetZone1() : m_PlayerSpawnZone);
+    const s32    Zone2   = pLeader ? (s32)pLeader->GetZone2() : (bLocal ? (s32)pActor->GetZone2() : 0);
+
+    if( bLocal )
+    {
+        // the host's own player: he keeps his weapons
+        player* pPlayer = (player*)pActor;
+        pPlayer->Teleport( Position, R_0, Yaw,
+                           static_cast<zone_mgr::zone_id>( Zone1 ),
+                           static_cast<zone_mgr::zone_id>( Zone2 ),
+                           PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+        const inven_item Weapon = pPlayer->GetCurrentWeapon2();
+        pPlayer->OnSpawn();
+        pPlayer->CreateAllWeaponObjects();
+        if( Weapon != INVEN_NULL )
+            pPlayer->SetNextWeapon2( Weapon, TRUE );
+    }
+    else
+    {
+        pActor->Teleport( Position, R_0, Yaw, FALSE, FALSE );
+        pActor->SetZone1( (u8)Zone1 );
+        pActor->SetZone2( (u8)Zone2 );
+        pActor->OnSpawn();
+
+        // the level's starting weapons, as when the host starts it from Level Select
+        pActor->ClearInventory2();
+        const inven_item Equip = OnlineCoop_GiveLevelWeapons( g_ActiveConfig.GetLevelPath(), *pActor );
+        pActor->ReloadAllWeapons();
+        if( (Equip != INVEN_NULL) && (pActor->GetInventory2().GetAmount( Equip ) > 0) )
+            pActor->net_EquipWeapon2( Equip );
+    }
+
+    LocalCoop_Probe( "online: player %d in at (%.0f, %.0f, %.0f) local=%d leader=%d", (int)PlayerIndex,
+                     Position.GetX(), Position.GetY(), Position.GetZ(), (int)bLocal, pLeader ? 1 : 0 );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "online: player %d in at (%.0f, %.0f, %.0f) local=%d leader=%d", (int)PlayerIndex,
+                Position.GetX(), Position.GetY(), Position.GetZ(), (int)bLocal, pLeader ? 1 : 0 );
+#endif
+}
+
+void logic_campaign::OnlineAdvance( f32 DeltaTime )
+{
+    for( s32 i = 0; i < 32; i++ )
+    {
+        if( !GameMgr.m_Score.Player[i].IsInGame )
+        {
+            m_OnlineRespawn[i] = 0.0f;
+            continue;
+        }
+
+        actor* pActor = (actor*)NetObjMgr.GetObjFromSlot( i );
+        if( m_OnlineRespawn[i] > 0.0f )
+        {
+            m_OnlineRespawn[i] -= DeltaTime;
+            if( m_OnlineRespawn[i] > 0.0f )
+                continue;
+            m_OnlineRespawn[i] = 0.0f;
+            OnlineSpawn( i );
+        }
+        else if( pActor && pActor->IsDead() )
+        {
+            OnlineSpawn( i );
+        }
+    }
+}
+
+//  The client side, every frame (GameMgr): the level's start-up scripts run on his PC too and can
+//  empty his inventory, so he gets the level's weapons back as the host does.
+static f32 s_OnlineClientTime  = 0.0f;
+static f32 s_OnlineClientCheck = 3.0f;
+
+void OnlineCoop_ClientBegin( void )
+{
+    s_OnlineClientTime  = 0.0f;
+    s_OnlineClientCheck = 3.0f;
+}
+
+void OnlineCoop_ClientAdvance( f32 DeltaTime )
+{
+    s_OnlineClientTime  += DeltaTime;
+    s_OnlineClientCheck -= DeltaTime;
+    if( (s_OnlineClientTime < 60.0f) && (s_OnlineClientCheck <= 0.0f) )
+    {
+        s_OnlineClientCheck = 2.0f;
+        object* pPlayer = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( 0 ) );
+        if( pPlayer && (pPlayer->GetType() == object::TYPE_PLAYER) )
+        {
+            const guid Guid = pPlayer->GetGuid();
+            GiveLevelSelectLoadout( &Guid, 1 );
+        }
+    }
+}
+
+#ifdef A51_LOCAL_COOP_QA
+//------------------------------------------------------------------------------
+//  TEST ONLY.  Both PCs, every frame: once a second where this PC's player is and where he sees
+//  his partner, with the machine's clock, so the two logs can be compared.  The client has no
+//  campaign logic, so its input script is started here too.
+static void OnlineCoop_QaClientCommand( const char* pName )
+{
+    if( pName && (x_strcmp( pName, "kill0" ) == 0) )
+    {
+        object* pObj = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( 0 ) );
+        const xbool bPlayer = pObj && (pObj->GetType() == object::TYPE_PLAYER);
+        qa_bot_Log( "kill player 0: %s", bPlayer ? "dying" : "no player" );
+        if( bPlayer )
+            ((player*)pObj)->DebugSuicide();
+    }
+}
+
+void OnlineCoop_QaAdvance( f32 DeltaTime )
+{
+    static f32   s_Log   = 0.0f;
+    static f32   s_Free  = 0.0f;
+    static xbool s_Armed = FALSE;
+
+    const xbool bClient = g_NetworkMgr.IsClient();
+    const s32   Me      = g_NetworkMgr.GetLocalPlayerSlot( 0 );
+    actor*      pMe     = (actor*)NetObjMgr.GetObjFromSlot( Me );
+    s32         Other   = -1;
+    actor*      pOther  = NULL;
+    for( s32 i = 0; (i < 32) && !pOther; i++ )
+    {
+        if( (i == Me) || !GameMgr.GetScore().Player[i].IsInGame )
+            continue;
+        pOther = (actor*)NetObjMgr.GetObjFromSlot( i );
+        Other  = i;
+    }
+
+    // Both scripts start 5 s after both players are in.
+    if( bClient )
+    {
+        const xbool bCinema = pMe && (pMe->GetType() == object::TYPE_PLAYER) && ((player*)pMe)->IsCinemaRunning();
+        s_Free = (pMe && pOther && !bCinema) ? (s_Free + DeltaTime) : 0.0f;
+        if( !s_Armed && (s_Free >= 5.0f) )
+        {
+            s_Armed = TRUE;
+            qa_bot_SetCommandHook( OnlineCoop_QaClientCommand );
+            qa_bot_Arm( "online client in the level" );
+        }
+        qa_bot_Tick( DeltaTime );
+    }
+
+    s_Log -= DeltaTime;
+    if( s_Log > 0.0f )
+        return;
+    s_Log = 0.25f;
+
+    timespec Now;
+    clock_gettime( CLOCK_REALTIME, &Now );
+    const s32 Ms = (s32)( (Now.tv_sec % 100000) * 1000 + Now.tv_nsec / 1000000 );
+    const vector3 A = pMe    ? pMe->GetPosition()    : vector3( 0, 0, 0 );
+    const vector3 B = pOther ? pOther->GetPosition() : vector3( 0, 0, 0 );
+    qa_bot_Log( "online probe t=%d role=%s me=%d dead=%d hp=%d weapon=%d pos=%.0f,%.0f,%.0f other=%d dead=%d weapon=%d pos=%.0f,%.0f,%.0f",
+                (int)Ms, bClient ? "client" : "host",
+                pMe ? (int)Me : -1, pMe ? (int)pMe->IsDead() : -1, pMe ? (int)pMe->GetHealth() : -1,
+                pMe ? (pMe->GetCurrentWeaponPtr() ? (int)pMe->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, A.GetX(), A.GetY(), A.GetZ(),
+                pOther ? (int)Other : -1, pOther ? (int)pOther->IsDead() : -1,
+                pOther ? (pOther->GetCurrentWeaponPtr() ? (int)pOther->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, B.GetX(), B.GetY(), B.GetZ() );
+}
+#endif
 
 //==============================================================================
 
@@ -2131,6 +2407,17 @@ void logic_campaign::ArmQaBot( f32 DeltaTime )
         {
             Free = FALSE;
         }
+    }
+
+    // Online Co-op: only with the partner in the game.
+    if( OnlineCoop_IsActive() )
+    {
+        s32 nIn = 0;
+        for( s32 i = 0; i < 32; i++ )
+            if( GameMgr.GetScore().Player[i].IsInGame && NetObjMgr.GetObjFromSlot( i ) )
+                nIn++;
+        if( nIn < 2 )
+            Free = FALSE;
     }
 
     m_QaFreeTime = Free ? (m_QaFreeTime + DeltaTime) : 0.0f;

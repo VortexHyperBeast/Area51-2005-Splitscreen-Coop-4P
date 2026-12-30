@@ -130,7 +130,7 @@ void player::RespondToPain( const pain& Pain )
     //
 #ifndef X_EDITOR
     // take no damage from friendly sources.
-    if( !g_NetworkMgr.IsOnline() )
+    if( !g_NetworkMgr.IsOnlineVersus() )
     {
 #endif
         DoBasicPainFeedback( Force );
@@ -230,6 +230,14 @@ void player::OnPain( const pain& Pain )
     }
       
 #ifndef X_EDITOR
+    // Online Co-op: no friendly fire (the partner is a net ghost here).
+    if( OnlineCoop_IsActive() )
+    {
+        object* pOrigin = g_ObjMgr.GetObjectByGuid( Pain.GetOriginGuid() );
+        if( pOrigin && (pOrigin->GetType() == object::TYPE_NET_GHOST) )
+            return;
+    }
+
     // take no damage from friendly sources.
     if( !GameMgr.IsGameMultiplayer() )
     {
@@ -483,6 +491,10 @@ void player::OnDeath( void )
     {
         // Set this so the state mgr knows what is going on.
         s_bPlayerDied = TRUE;
+
+        // Online Co-op: fade out, the host brings him back next to the partner (OnSpawn fades in).
+        if( OnlineCoop_IsActive() )
+            g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 3.5f );
     }
 
 #endif
@@ -541,6 +553,14 @@ void player::OnSpawn( void )
 
     // refill mutagen
     AddMutagen(GetMaxMutagen());
+
+#ifndef X_EDITOR
+    if( OnlineCoop_IsActive() && s_bPlayerDied )
+    {
+        s_bPlayerDied = FALSE;
+        g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,0), 1.5f );
+    }
+#endif
 }
 
 void player::OnAliveLogic( f32 DeltaTime )

@@ -27,6 +27,10 @@
 #include "Objects/JumpPad.hpp"  
 #include "Characters/ActorEffects.hpp"
 #include "Sound/EventSoundEmitter.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 //==============================================================================
 //  STORAGE
@@ -229,6 +233,10 @@ void net_ghost::OnPain( const pain& Pain )
 
     // If you are already dead, no pain!
     if( m_bDead )
+        return;
+
+    // Online Co-op: enemies are not shared yet, so the partner only takes damage on his own PC.
+    if( OnlineCoop_IsActive() )
         return;
 
     // If the same pain event as the last one, ignore it.
@@ -543,6 +551,10 @@ void net_ghost::OnRenderTransparent( void )
      {
          // Get weapon event
          const weapon_event& WeaponEvent = weapon_event::GetSafeType( Event );
+#ifdef A51_LOCAL_COOP_QA
+         if( OnlineCoop_IsActive() )
+             qa_bot_Log( "online partner weapon event" );
+#endif
 
          // Lookup the fire point
          s32 iFirePoint = new_weapon::FIRE_POINT_DEFAULT;

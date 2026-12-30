@@ -3331,6 +3331,13 @@ void player::UpdateMissionFailed( f32 DeltaTime )
     {
 #if !defined( X_EDITOR )
         pGameLogic->PlayerDied( m_NetSlot, m_NetSlot, 0 );
+        // Online Co-op: a client has no campaign logic; he dies here and the host brings him back.
+        if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() && !IsDead() )
+        {
+            OnDeath();
+            net_ReportNetPain( m_NetSlot, m_NetSlot, 0, m_Net.LifeSeq, TRUE, 1000.0f );
+            return;
+        }
 #endif
         xbool PrimaryPressed = m_Input.GetState().WasPressed( PlayerAction::PrimaryFire );
         if( PrimaryPressed )

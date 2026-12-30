@@ -60,6 +60,31 @@ mtwt s_MapToWeaponTable[] =
 };
 
 //=========================================================================
+//  Online Co-op (host): the level's starting weapons with some ammo for the other PC's player,
+//  whose object here is a net ghost.  Returns the weapon he starts with.
+inven_item OnlineCoop_GiveLevelWeapons( const char* pLevelName, actor& Actor )
+{
+    inventory2& Inv     = Actor.GetInventory2();
+    const s32   Weapons = GetStartWeaponsForLevel( pLevelName );
+
+    if( Weapons & WB_SMP )            { Inv.SetAmount( INVEN_WEAPON_SMP,          1.0f ); Actor.AddAmmoToInventory2( INVEN_AMMO_SMP,          240 ); }
+    if( Weapons & WB_SG )             { Inv.SetAmount( INVEN_WEAPON_SHOTGUN,      1.0f ); Actor.AddAmmoToInventory2( INVEN_AMMO_SHOTGUN,      24  ); }
+    if( Weapons & WB_DE )             { Inv.SetAmount( INVEN_WEAPON_DESERT_EAGLE, 1.0f ); Actor.AddAmmoToInventory2( INVEN_AMMO_DESERT_EAGLE, 40  ); }
+    if( Weapons & WB_SR )             { Inv.SetAmount( INVEN_WEAPON_SNIPER_RIFLE, 1.0f ); Actor.AddAmmoToInventory2( INVEN_AMMO_SNIPER_RIFLE, 15  ); }
+    if( Weapons & WB_MC )             { Inv.SetAmount( INVEN_WEAPON_MESON_CANNON, 1.0f ); Actor.AddAmmoToInventory2( INVEN_AMMO_MESON,        2   ); }
+    if( Weapons & WB_BBG )              Inv.SetAmount( INVEN_WEAPON_BBG,          1.0f );
+    if( Weapons & (WB_MM | WB_MP) )     Inv.SetAmount( INVEN_WEAPON_MUTATION,     1.0f );
+    if( Weapons & WB_FG )               Inv.SetAmount( INVEN_GRENADE_FRAG,        5.0f );
+    if( Weapons & WB_JBG )              Inv.SetAmount( INVEN_GRENADE_JBEAN,       5.0f );
+    if( Weapons & WB_SCN )              Inv.SetAmount( INVEN_WEAPON_SCANNER,      1.0f );
+
+    const inven_item Start = GetEquipedWeaponForLevel( pLevelName );
+    if( (Start != INVEN_NULL) && (Inv.GetAmount( Start ) > 0) )
+        return Start;
+    return (Weapons & WB_SMP) ? INVEN_WEAPON_SMP : INVEN_WEAPON_DESERT_EAGLE;
+}
+
+//=========================================================================
 //  Level Select (play build): the level's starting weapons with some ammo,
 //  given while the level already runs, so the current weapon is switched the
 //  normal way instead of being set directly.

@@ -14,6 +14,7 @@
 #include "Obj_mgr/obj_mgr.hpp"
 #include "Entropy.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/NetworkMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
 
 #ifdef X_EDITOR
@@ -40,7 +41,9 @@ xbool action_load_level::Execute ( f32 DeltaTime )
     g_EditorBreakpoint = TRUE;
 #else 
     {
-        GameMgr.EndGame();
+        // Online Co-op: only the host changes the level; the client follows him.
+        if( !g_NetworkMgr.IsClient() )
+            GameMgr.EndGame();
     }
 
 #endif // X_EDITOR

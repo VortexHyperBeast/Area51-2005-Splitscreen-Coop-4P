@@ -887,7 +887,7 @@ xbool player::UsingLoco( void )
     // SB: Use loco so skin geom is setup for bbox collision detection in MP
     // Local co-op: each player is drawn in the other player's view as a 3rd
     // person body, which needs the avatar skin and its loco (as in MP split screen).
-    return ( GameMgr.IsGameMultiplayer() || LocalCoop_IsActive() );
+    return ( GameMgr.IsGameMultiplayer() || LocalCoop_IsActive() || OnlineCoop_IsActive() );
 #endif
 }
 
