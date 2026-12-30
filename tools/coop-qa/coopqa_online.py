@@ -125,7 +125,9 @@ def score_world(host_text, client_text, add):
             (len(gone), len(kills), len(re.findall("partner hit", host_text))))
 
     k = host_text.find("online world: partner in the level")
-    live = [m.group(1) for m in ACTION.finditer(host_text[max(k, 0):])]
+    # only what happened while the client was still playing
+    stop = next((m.start() for m in WORLD.finditer(host_text) if int(m.group(1)) > c[-1]["t"] - 2000), len(host_text))
+    live = [m.group(1) for m in ACTION.finditer(host_text[max(k, 0):max(stop, k, 0)])]
     got = [m.group(1) for m in ACTION.finditer(client_text)]
     lost = list(live)
     for a in got:
