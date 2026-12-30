@@ -25,7 +25,12 @@
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
 
-static inline f32 AliveTimeout( void ) { return OnlineCoop_IsActive() ? COOP_ALIVE_TIMEOUT : CONFIRM_ALIVE_TIMEOUT; }
+static inline f32 AliveTimeout( void )
+{
+    if( !OnlineCoop_IsActive() )
+        return CONFIRM_ALIVE_TIMEOUT;
+    return GameMgr.GameInProgress() ? COOP_ALIVE_TIMEOUT : COOP_LEVEL_TIMEOUT;
+}
 
 //==============================================================================
 
@@ -1087,7 +1092,7 @@ void conn_mgr::SendHeartbeat( void )
     // the calculated ping time. This will throttle the connection to the client should no
     // data be getting received. The ping time will be set to the actual average ping when
     // the next heartbeat does get received.
-    if (m_ConfirmAliveTimeout < (AliveTimeout() - 1.0f))
+    if (m_ConfirmAliveTimeout < ((OnlineCoop_IsActive() ? COOP_ALIVE_TIMEOUT : CONFIRM_ALIVE_TIMEOUT) - 1.0f))
     {
         LOG_WARNING( "conn_mgr::SendHeartbeat",
                      "Client:%d -- No packets received, bumping up ping time to %2.02fms",

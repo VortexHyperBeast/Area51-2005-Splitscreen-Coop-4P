@@ -1140,6 +1140,13 @@ void level_loader::LoadLevelFinish( void )
 
 //=============================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#define QA_UNLOAD( What )   qa_bot_Log( "unload: %s at %d ms", What, (int)t.ReadMs() )
+#else
+#define QA_UNLOAD( What )   do {} while( 0 )
+#endif
+
 void level_loader::UnloadLevel( xbool bFullUnload )
 {
     CloseLevelLoad();
@@ -1178,6 +1185,7 @@ void level_loader::UnloadLevel( xbool bFullUnload )
     }
 
     // This should shutdown all systems that are inited in LoadLevel
+    QA_UNLOAD( "objects" );
     g_ObjMgr.Clear();
     FXMgr.EndOfFrame(); // Call FXMgr EndOfFrame to flush any deferred deletes - must be after ObjMgr.Clear
     FXMgr.EndOfFrame();
@@ -1187,13 +1195,17 @@ void level_loader::UnloadLevel( xbool bFullUnload )
     if( bFullUnload )
     {
         g_DecalMgr.UnloadStaticDecals();
+        QA_UNLOAD( "pipelines" );
         ReleaseLevelPipelines();
+        QA_UNLOAD( "decals" );
         g_DecalMgr.ResetDynamicDecals();
         g_PlaySurfaceMgr.Reset();
 #ifdef RSC_MGR_COLLECT_STATS
         g_RscMgr.DumpStats();
 #endif // RSC_MGR_COLLECT_STATS
+        QA_UNLOAD( "resources" );
         g_RscMgr.UnloadAll( TRUE );
+        QA_UNLOAD( "the rest" );
 #ifdef RSC_MGR_COLLECT_STATS
         g_RscMgr.DumpStats();
 #endif // RSC_MGR_COLLECT_STATS
@@ -1276,6 +1288,7 @@ void level_loader::UnloadLevel( xbool bFullUnload )
 
     eng_SavePipelineCache();
 
+    QA_UNLOAD( "done" );
     LOG_MESSAGE( "level_loader::UnloadLevel", "Unload complete. Memory Free:%d bytes, took %2.02fms", x_MemGetFree(), t.ReadMs() );
     x_DebugMsg( "Unload level tool %2.02fms", t.ReadMs() );
 }

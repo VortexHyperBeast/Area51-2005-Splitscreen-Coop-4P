@@ -122,6 +122,9 @@ void game_client::EnterState( client_state NewState )
 
     //--------------------------------------------------------------------------
     case STATE_CLIENT_COOLDOWN:
+        // Online Co-op: from here on the host may be busy with the old level for a while.
+        if( OnlineCoop_IsActive() && m_ConnMgr.IsConnected() )
+            m_ConnMgr.ResetTimeouts();
         break;
 
     //--------------------------------------------------------------------------
@@ -267,7 +270,7 @@ void game_client::UpdateState(f32 DeltaTime)
 
         //----------------------------------------------------------------------
     case STATE_CLIENT_SYNC:
-        if( !IsConnected() || (m_StateTime >= CONNECTION_SYNC_TIMEOUT) )
+        if( !IsConnected() || (m_StateTime >= (OnlineCoop_IsActive() ? 300.0f : CONNECTION_SYNC_TIMEOUT)) )
         {
             if( GetExitReason() == GAME_EXIT_CONTINUE )
                 SetExitReason( GAME_EXIT_CONNECTION_LOST );
