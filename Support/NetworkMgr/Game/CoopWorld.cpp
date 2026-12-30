@@ -139,6 +139,7 @@ enum
     EV_SPEAK,
     EV_THING,               // both ways: a turret, shield or breakable object lost health
     EV_SURFACE,             // a lift, train or other animated surface: where it is in its animation
+    EV_PLACE,               // the client's player stands here now
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
@@ -631,6 +632,10 @@ static size_t                       s_SurfaceCursor = 0;
 static f32                          s_SurfaceTimer  = 0.0f;
 static xbool                        s_bPartnerReady = FALSE;
 
+static f32                          s_LastRemoteUse  = -100.0f;     // host: the partner's button set off a script
+static xbool                        s_bPartnerTurret = FALSE;       // host: the partner sits in a turret
+static xbool                        s_bShareThis     = FALSE;       // host: the action that runs now is for the partner
+
 static void SendSurfaces( xbool bAll )
 {
     std::vector<guid> List;
@@ -703,7 +708,7 @@ static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLoop
     if( bLooping )
         D = MIN( D, x_abs( N - D ) );
     Anim.SetRate( Rate );
-    if( (D > 10.0f) && (Frame >= 0.0f) && (Frame < N - 1.0f) )
+    if( (D > 15.0f) && (Frame >= 0.0f) && (Frame < N - 1.0f) )
     {
         COOP_LOG( "online surface %08X:%08X anim=%d frame %.0f -> %.0f", Guid.GetHigh(), Guid.GetLow(), (int)iAnim, Anim.GetFrame(), Frame );
         Anim.SetFrame( Frame );
@@ -748,6 +753,9 @@ static void ResetAll( void )
     s_SurfaceCursor = 0;
     s_SurfaceTimer  = 0.0f;
     s_bPartnerReady = FALSE;
+    s_LastRemoteUse  = -100.0f;
+    s_bPartnerTurret = FALSE;
+    s_bShareThis     = FALSE;
     s_ThingTimer    = 0.0f;
     s_Templates.clear();
     s_NextID        = 1;
@@ -1385,7 +1393,9 @@ static xbool ActionIsMomentary( s32 Type )
 
 void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index )
 {
-    if( !IsHost() || !ActionIsShared( Action.GetType() ) || !IN_RANGE( 0, Index, 255 ) )
+    const xbool bForPartner = s_bShareThis;
+    s_bShareThis = FALSE;
+    if( !IsHost() || !(bForPartner || ActionIsShared( Action.GetType() )) || !IN_RANGE( 0, Index, 255 ) )
         return;
 
     coop_done_action A;
@@ -1395,7 +1405,7 @@ void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Acti
     s_nActions++;
     COOP_LOG( "online world action %08X:%08X %s %d: %s", A.Trigger.GetHigh(), A.Trigger.GetLow(), A.bElse ? "else" : "if", (int)Index, Action.GetTypeInfo() );
 
-    if( !ActionIsMomentary( Action.GetType() ) )
+    if( !bForPartner && !ActionIsMomentary( Action.GetType() ) )
     {
         for( size_t i = 0; i < s_History.size(); i++ )
         {
@@ -1418,9 +1428,60 @@ void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Acti
     }
 }
 
+//  A script puts "the player" into a turret or takes him out.  TRUE: it means the partner, whose
+//  PC does it (the action is sent to him), not the host.
+xbool coop_world::PartnerTurret( guid Trigger, guid Turret, xbool bEnter )
+{
+    if( !IsHost() )
+        return FALSE;
+    actor* pGhost = RemoteActor();
+    if( !pGhost || !s_Link.Nonce )
+    {
+        s_bPartnerTurret = FALSE;
+        return FALSE;
+    }
+
+    if( bEnter )
+    {
+        xbool   bPartner = !pGhost->IsDead() && (s_Clock - s_LastRemoteUse < 1.0f);
+        player* pMe      = LocalPlayer();
+        object* pAt      = g_ObjMgr.GetObjectByGuid( Trigger );
+        if( !pAt )
+            pAt = g_ObjMgr.GetObjectByGuid( Turret );
+        if( !bPartner && !pGhost->IsDead() && pAt && pMe )
+            bPartner = pMe->IsDead() || ( (pGhost->GetPosition() - pAt->GetPosition()).LengthSquared() * 1.5f <
+                                          (pMe->GetPosition()    - pAt->GetPosition()).LengthSquared() );
+        s_bPartnerTurret = bPartner;
+        s_bShareThis     = bPartner;
+        COOP_LOG( "online turret: %s gets in", bPartner ? "the partner" : "the host" );
+        return bPartner;
+    }
+
+    const xbool bPartner = s_bPartnerTurret;
+    s_bPartnerTurret = FALSE;
+    s_bShareThis     = bPartner;
+    return bPartner;
+}
+
+//  Puts the living partner somewhere else (he fell out of the level, or was not there yet).
+void coop_world::PlacePartner( const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 )
+{
+    if( !s_Link.Nonce )
+        return;
+    coop_writer W;
+    W.V ( Position );
+    W.A ( Yaw );
+    W.U8( (u8)Zone1 );
+    W.U8( (u8)Zone2 );
+    s_Link.Push( EV_PLACE, W );
+}
+
 xbool coop_world::RemoteButton( s32 LogicalID )
 {
-    return IN_RANGE( 0, LogicalID, 63 ) && IsHost() && (s_ButtonTime[LogicalID] > s_Clock);
+    const xbool b = IN_RANGE( 0, LogicalID, 63 ) && IsHost() && (s_ButtonTime[LogicalID] > s_Clock);
+    if( b )
+        s_LastRemoteUse = s_Clock;
+    return b;
 }
 
 xbool coop_world::RemoteFocus( guid FocusObject )
@@ -1631,6 +1692,21 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             const xbool bLoop = R.U8() != 0;
             if( !R.Bad )
                 ApplySurface( Guid, iAnim, Frame, Rate, bLoop );
+        }
+        break;
+
+    case EV_PLACE:
+        {
+            const vector3 Pos   = R.V();
+            const radian  Yaw   = R.A();
+            const u8      Zone1 = R.U8();
+            const u8      Zone2 = R.U8();
+            player*       pMe   = LocalPlayer();
+            if( R.Bad || !pMe || pMe->IsDead() || pMe->IsCinemaRunning() || pMe->InTurret() )
+                break;
+            COOP_LOG( "online: placed at (%.0f, %.0f, %.0f) by the host", Pos.GetX(), Pos.GetY(), Pos.GetZ() );
+            pMe->Teleport( Pos, R_0, Yaw, static_cast<zone_mgr::zone_id>( Zone1 ), static_cast<zone_mgr::zone_id>( Zone2 ),
+                           PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
         }
         break;
 

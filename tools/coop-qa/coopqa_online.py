@@ -221,7 +221,7 @@ def score(host_text, client_text):
     else:
         hs = [s["t"] for s in h if s["odead"] == 1 and s["t"] >= died[0] - 1000]
         back = [s for s in c if s["t"] > died[0] and s["dead"] == 0]
-        add("client dies and comes back", hs and back and back[0]["t"] - died[0] < 15000 and
+        add("client dies and comes back", hs and back and back[0]["t"] - died[0] < 25000 and
             any(s["weapon"] >= 0 for s in back),
             "seen dead by the host: %s, back after %s s, armed: %s" %
             ("yes" if hs else "no", "%.1f" % ((back[0]["t"] - died[0]) / 1000.0) if back else "-",

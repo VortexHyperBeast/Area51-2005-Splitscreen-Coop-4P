@@ -52,12 +52,12 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-thread-qyeh35`.
 - Stage 1 (works): page `Support/Dialogs/dlg_OnlineCoop.cpp`, host logic `Online*` in `logic_Campaign.cpp`, UDP 3658.
 - Stage 2 (in test): `Support/NetworkMgr/Game/CoopWorld.cpp`: own packet type `CONN_PACKET_COOP`; the host runs enemies and scripts, the joining PC shows enemies as puppets and repeats the host's script actions; its hits, use button and focus go to the host. Pickups use the engine's own sync and are shared.
-- Not synced yet: checkpoints (a dead player returns beside his partner), vehicles, manned turrets, flying orbs.
-- Turrets, alien shields and breakable objects run on both PCs; `coop_things` (CoopWorld.cpp) shares their health both ways, the worse value wins (untested).
+- Not synced yet: checkpoints (a dead player returns beside his partner), flying orbs; the partner does not see a manned turret turn.
+- Turrets, alien shields and breakable objects run on both PCs; `coop_things` (CoopWorld.cpp) shares their health both ways, the worse value wins.
 - Test: modes `online2`, `online2-next` (host ends the level, both go on) and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
 - Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Run 87: everything passed; the one FAIL (scripted events) was the scorer counting events after the client had quit, fixed. Run 88 was cancelled by the next dispatch (one run per branch at a time: never dispatch while one runs). Run 90 = that code plus shared turrets/breakables and the level change test, with a Windows draft in any case (`release_anyway`).
 - Vortex 2026-12-30 11:10: no Windows versions for now (`linux_only=true`), test and fix on our own.
-- Run 90: coop, single pass; online2-1050/1070 mostly pass. Found: client fell through a moving lift (1070), breakable damage was reset to 0, client hits on some enemies lost in 1050/1090/1110 (cause unknown, look for "partner's hit" lines in the next run). First two fixed after 90 (`EV_SURFACE`, `EV_READY`, fall rescue in `OnlineAdvance`, `pain::m_bResolved`), untested.
-- online2-next of run 90: the host reached the next level, but his PC froze 68 s unloading the old one and the client gave up after 40 s. Fixed after 90: 150 s between levels (`COOP_LEVEL_TIMEOUT`), sync wait 300 s; `unload:` lines in the test log show what is slow.
-- Next steps: 1. read run 91 (all fixes, `linux_only`, modes online2, -next, -1050, -1070, -1090, -1110, coop, single), fix in one batch; 2. cutscenes for both, vehicles, manned turrets.
+- Run 91: online2 (1040), online2-1050, online2-next (level change), coop and single all pass; breakables shared. Lifts kept in step with `EV_SURFACE`. The "lost hits" in 1090/1110 were only the slow test machine: above 0.5 s per frame the client stopped sending; fixed after 91 (`CoopDelta` in ConnMgr.cpp).
+- After 91, untested: a living player is moved by `EV_PLACE` (the first way did not reach the client, 1070 lift); a turret the partner uses is manned on his PC (`PartnerTurret`; no bot test, needs a person).
+- Next steps: 1. read run 92 (`linux_only`: online2-next, -1070, -1090, -1110, -1060, -1080, -1120, coop), fix in one batch; 2. how cutscenes look for both, a turret test.
 - Ask Vortex before each use of the ROG Allies.

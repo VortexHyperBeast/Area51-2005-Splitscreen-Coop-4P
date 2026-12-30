@@ -17,6 +17,7 @@
 #include "Objects/Turret.hpp"
 #ifdef A51_LOCAL_COOP
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //  Local co-op: the level's script means the player at the turret (the one who used it), not
 //  player 1.  The scripts don't say who that was, so: the nearest player who is up and not
@@ -77,6 +78,12 @@ m_TurretObject      ( NULL_GUID     )
 xbool action_man_turret::Execute( f32 DeltaTime )
 {    
     (void) DeltaTime;
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: it is the partner who used it; his PC does it.
+    if( coop_world::PartnerTurret( GetTriggerGuid(), m_TurretObject, TRUE ) )
+        return TRUE;
+#endif
 
     player* pPlayerObj = SMP_UTIL_GetActivePlayer();
 #ifdef A51_LOCAL_COOP

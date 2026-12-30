@@ -16,6 +16,7 @@
 #include "Objects/Player/Player.hpp"
 #ifdef A51_LOCAL_COOP
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #endif
 
 static const xcolor s_LogicColor          (200,200,0);
@@ -34,6 +35,12 @@ actions_ex_base     ( ParentGuid    )
 xbool action_exit_turret::Execute( f32 DeltaTime )
 {    
     (void) DeltaTime;
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: it is the partner who used it; his PC does it.
+    if( coop_world::PartnerTurret( GetTriggerGuid(), NULL_GUID, FALSE ) )
+        return TRUE;
+#endif
 
     player* pPlayerObj = SMP_UTIL_GetActivePlayer();
 #ifdef A51_LOCAL_COOP

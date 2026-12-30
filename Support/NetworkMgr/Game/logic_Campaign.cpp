@@ -958,7 +958,8 @@ static f32  s_OnlineFallTimer = 0.0f;
 
 inven_item OnlineCoop_GiveLevelWeapons( const char* pLevelName, actor& Actor );     // PlayerWeapon.cpp
 
-void logic_campaign::OnlineSpawn( s32 PlayerIndex )
+//  bAlive: he lives and keeps what he has, he only gets another place.
+void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
 {
     actor* pActor = (actor*)NetObjMgr.GetObjFromSlot( PlayerIndex );
     if( !pActor )
@@ -993,6 +994,8 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex )
                            static_cast<zone_mgr::zone_id>( Zone1 ),
                            static_cast<zone_mgr::zone_id>( Zone2 ),
                            PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+        if( bAlive )
+            return;
         const inven_item Weapon = pPlayer->GetCurrentWeapon2();
         pPlayer->OnSpawn();
         pPlayer->CreateAllWeaponObjects();
@@ -1004,6 +1007,11 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex )
         pActor->Teleport( Position, R_0, Yaw, FALSE, FALSE );
         pActor->SetZone1( (u8)Zone1 );
         pActor->SetZone2( (u8)Zone2 );
+        if( bAlive )
+        {
+            coop_world::PlacePartner( Position, Yaw, Zone1, Zone2 );
+            return;
+        }
         pActor->OnSpawn();
 
         // the level's starting weapons, as when the host starts it from Level Select
@@ -1047,7 +1055,7 @@ void logic_campaign::OnlineAdvance( f32 DeltaTime )
         }
         if( pHost && pGone && !pHost->IsDead() && !pGone->IsDead() &&
             ((pHost->GetPosition() - pGone->GetPosition()).LengthSquared() > 300.0f * 300.0f) )
-            OnlineSpawn( iGone );
+            OnlineSpawn( iGone, TRUE );
     }
 
     s_OnlineFallTimer += DeltaTime;
@@ -1072,7 +1080,7 @@ void logic_campaign::OnlineAdvance( f32 DeltaTime )
 #ifdef A51_LOCAL_COOP_QA
                 qa_bot_Log( "online: player %d fell out of the level", (int)i );
 #endif
-                OnlineSpawn( i );
+                OnlineSpawn( i, TRUE );
             }
         }
     }

@@ -1508,6 +1508,7 @@ void conn_mgr::Update(f32 DeltaTime)
     // to be safe. DeltaTimes should never be greater than 100ms.
     // But that would all depend on game frame rate.
 
+    const f32 CoopDelta = MIN( DeltaTime, 1.0f );      // Online Co-op: a slow PC still has to talk
     if (DeltaTime > 0.5f)
     {
         ResetTimeouts();
@@ -1534,7 +1535,7 @@ void conn_mgr::Update(f32 DeltaTime)
     UpdateShipInterval( DeltaTime );
 
 #ifdef A51_LOCAL_COOP
-    coop_world::Send( *this, DeltaTime );
+    coop_world::Send( *this, CoopDelta );
 #endif
 
     // Stat processing.

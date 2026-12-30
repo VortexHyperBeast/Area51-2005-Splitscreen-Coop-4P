@@ -59,6 +59,8 @@ public:
     static xbool    IsHost          ( void );
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
+    static xbool    PartnerTurret   ( guid Trigger, guid Turret, xbool bEnter );
+    static void     PlacePartner    ( const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 );
     static xbool    TakePartnerReady( void );                       // host: once, when the partner has caught up with the level
     static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined
 
