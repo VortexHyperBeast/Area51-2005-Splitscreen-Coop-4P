@@ -56,5 +56,6 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - Turrets, alien shields and breakable objects run on both PCs; `coop_things` (CoopWorld.cpp) shares their health both ways, the worse value wins (untested).
 - Test: modes `online2`, `online2-next` (host ends the level, both go on) and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
 - Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Run 87: everything passed; the one FAIL (scripted events) was the scorer counting events after the client had quit, fixed. Run 88 was cancelled by the next dispatch (one run per branch at a time: never dispatch while one runs). Run 90 = that code plus shared turrets/breakables and the level change test, with a Windows draft in any case (`release_anyway`).
-- Next steps: 1. give Vortex run 90's Windows draft release with short steps (published only if all test modes pass, or `release_anyway`); 2. read the first run with `online2-next` (level change) and the shared turrets/breakables, fix in one batch; 3. cutscenes for both, vehicles, manned turrets.
+- Vortex 2026-12-30 11:10: no Windows versions for now (`linux_only=true`), test and fix on our own.
+- Next steps: 1. read the first run with `online2-next` (level change) and the shared turrets/breakables, fix in one batch; 2. cutscenes for both, vehicles, manned turrets.
 - Ask Vortex before each use of the ROG Allies.
