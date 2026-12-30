@@ -53,6 +53,7 @@ void pain::Clear( void )
 
 void pain::SetupDefaults( void )
 {
+    m_bResolved             = FALSE;
     m_ImpactType            = IMPACT_DIRECT;
     m_OriginGuid            = 0;
     m_DirectHitGuid         = 0;
@@ -139,6 +140,7 @@ void pain::SetupResolved( guid OriginGuid, guid VictimGuid, const vector3& Posit
     m_bSetupCalled                 = TRUE;
     m_bComputeDamageAndForceCalled = TRUE;
     m_bIsFriendlyFire              = FALSE;
+    m_bResolved                    = TRUE;
     m_OriginGuid         = OriginGuid;
     m_VictimGuid         = VictimGuid;
     m_DirectHitGuid      = VictimGuid;
@@ -470,6 +472,9 @@ xbool pain::ComputeDamageAndForce( const char* HealthDesc, guid VictimGuid, cons
 
 xbool pain::ComputeDamageAndForce( health_handle HealthHandle, guid VictimGuid, const vector3& VictimPainPosition ) const
 {
+    if( m_bResolved )
+        return TRUE;
+
     // Copy parameters into pain class
     ASSERT( HealthHandle.IsValid() );
     m_HealthHandle       = HealthHandle;

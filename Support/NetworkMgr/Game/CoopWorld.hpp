@@ -59,6 +59,7 @@ public:
     static xbool    IsHost          ( void );
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
+    static xbool    TakePartnerReady( void );                       // host: once, when the partner has caught up with the level
     static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined
 
     // hooks: scripts

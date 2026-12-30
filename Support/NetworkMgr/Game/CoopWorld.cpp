@@ -40,6 +40,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/FocusObject.hpp"
 #include "Objects/NewWeapon.hpp"
 #include "Objects/Turret.hpp"
+#include "Objects/AnimSurface.hpp"
+#include "CollisionMgr/PolyCache.hpp"
 #include "Objects/AlienShield.hpp"
 #include "Objects/DestructibleObj.hpp"
 #include "Objects/SuperDestructible.hpp"
@@ -136,8 +138,10 @@ enum
     EV_SYNC_DONE,           // everything that happened before the client joined has been sent
     EV_SPEAK,
     EV_THING,               // both ways: a turret, shield or breakable object lost health
+    EV_SURFACE,             // a lift, train or other animated surface: where it is in its animation
     // client to host
     EV_DAMAGE = 100,
+    EV_READY,               // he has caught up with the level
 };
 
 static const s32 PACKET_BYTES   = 780;      // netstream holds 896 with the headers
@@ -610,6 +614,103 @@ public:
     }
 };
 
+//------------------------------------------------------------------------------
+//  Lifts, trains and other animated surfaces run on both PCs.  The host tells where they are, so
+//  both players stand on the same floor.
+//------------------------------------------------------------------------------
+
+struct coop_surface
+{
+    guid    Guid;
+    s32     Anim;
+    f32     Frame;
+};
+
+static std::vector<coop_surface>    s_Surfaces;             // as last told
+static size_t                       s_SurfaceCursor = 0;
+static f32                          s_SurfaceTimer  = 0.0f;
+static xbool                        s_bPartnerReady = FALSE;
+
+static void SendSurfaces( xbool bAll )
+{
+    std::vector<guid> List;
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_ANIM_SURFACE ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        object* p = g_ObjMgr.GetObjectBySlot( Slot );
+        if( p )
+            List.push_back( p->GetGuid() );
+    }
+
+    s32 nSent = 0;
+    for( size_t k = 0; (k < List.size()) && (bAll || (nSent < 4)); k++ )
+    {
+        const size_t  i    = bAll ? k : (s_SurfaceCursor++ % List.size());
+        anim_surface* p    = (anim_surface*)g_ObjMgr.GetObjectByGuid( List[i] );
+        if( !p || !p->GetAnimGroupHandlePtr()->IsLoaded() )
+            continue;
+        simple_anim_player& Anim = *p->GetSimpleAnimPlayer();
+        if( (Anim.GetAnimIndex() < 0) || (Anim.GetNFrames() <= 2) )
+            continue;
+
+        coop_surface* pTold = NULL;
+        for( size_t j = 0; (j < s_Surfaces.size()) && !pTold; j++ )
+            if( s_Surfaces[j].Guid == List[i] )
+                pTold = &s_Surfaces[j];
+        if( !pTold )
+        {
+            coop_surface S;
+            S.Guid  = List[i];
+            S.Anim  = -1;
+            S.Frame = -1.0f;
+            s_Surfaces.push_back( S );
+            pTold = &s_Surfaces.back();
+        }
+        if( !bAll && (pTold->Anim == Anim.GetAnimIndex()) && (pTold->Frame == Anim.GetFrame()) )
+            continue;                               // it stands still
+        pTold->Anim  = Anim.GetAnimIndex();
+        pTold->Frame = Anim.GetFrame();
+
+        coop_writer W;
+        W.G  ( List[i] );
+        W.U16( (u16)(s16)Anim.GetAnimIndex() );
+        W.F  ( Anim.GetFrame() );
+        W.F  ( Anim.GetRate() );
+        W.U8 ( (u8)(Anim.IsLooping() ? 1 : 0) );
+        s_Link.Push( EV_SURFACE, W );
+        nSent++;
+    }
+}
+
+static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLooping )
+{
+    object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
+    if( !pObj || (pObj->GetType() != object::TYPE_ANIM_SURFACE) )
+        return;
+    anim_surface* p = (anim_surface*)pObj;
+    if( !p->GetAnimGroupHandlePtr()->IsLoaded() )
+        return;
+    simple_anim_player& Anim = *p->GetSimpleAnimPlayer();
+    const s32 nAnims = p->GetAnimGroupHandlePtr()->GetPointer()->GetNAnims();
+    if( !IN_RANGE( 0, iAnim, nAnims - 1 ) )
+        return;
+
+    if( Anim.GetAnimIndex() != iAnim )
+        Anim.SetAnim( iAnim, bLooping );
+    if( Anim.GetAnimIndex() != iAnim )
+        return;                                     // one of several of the same name
+    const f32 N = (f32)Anim.GetNFrames();
+    f32       D = x_abs( Anim.GetFrame() - Frame );
+    if( bLooping )
+        D = MIN( D, x_abs( N - D ) );
+    Anim.SetRate( Rate );
+    if( (D > 10.0f) && (Frame >= 0.0f) && (Frame < N - 1.0f) )
+    {
+        COOP_LOG( "online surface %08X:%08X anim=%d frame %.0f -> %.0f", Guid.GetHigh(), Guid.GetLow(), (int)iAnim, Anim.GetFrame(), Frame );
+        Anim.SetFrame( Frame );
+        g_PolyCache.InvalidateCells( pObj->GetBBox(), Guid );
+    }
+}
+
 static coop_enemy* EnemyByGuid( guid Guid )
 {
     for( size_t i = 0; i < s_Enemies.size(); i++ )
@@ -643,6 +744,10 @@ static void ResetAll( void )
     s_History.clear();
     s_Enemies.clear();
     s_Things.clear();
+    s_Surfaces.clear();
+    s_SurfaceCursor = 0;
+    s_SurfaceTimer  = 0.0f;
+    s_bPartnerReady = FALSE;
     s_ThingTimer    = 0.0f;
     s_Templates.clear();
     s_NextID        = 1;
@@ -935,6 +1040,7 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 nAlive++;
             }
             coop_things::PushAll();
+            SendSurfaces( TRUE );
             s_Link.Push( EV_SYNC_DONE, coop_writer() );
             COOP_LOG( "online world: partner in the level, %d past actions, %d characters", (int)s_History.size(), (int)nAlive );
             (void)nAlive;
@@ -1080,7 +1186,11 @@ void coop_world::HostTriggers( void )
 void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vector3& Dir, s32 HitType, guid Origin )
 {
     if( Char.m_bDead || (Char.GetHealth() <= 0.0f) )
+    {
+        COOP_LOG( "online world: partner's hit too late for %08X:%08X dead=%d health=%.1f", Char.GetGuid().GetHigh(), Char.GetGuid().GetLow(),
+                  (int)Char.m_bDead, Char.GetHealth() );
         return;
+    }
 
     pain Pain;
     Pain.SetupResolved( Origin, Char.GetGuid(), Char.GetBBox().GetCenter(), Dir, Damage, Force, HitType );
@@ -1128,6 +1238,11 @@ void coop_world::HostAdvance( f32 DeltaTime )
     {
         const coop_event E = s_Link.In.front();
         s_Link.In.pop_front();
+        if( E.Type == EV_READY )
+        {
+            s_bPartnerReady = TRUE;
+            continue;
+        }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING)) )
             continue;
         if( E.Type == EV_THING )
@@ -1143,7 +1258,11 @@ void coop_world::HostAdvance( f32 DeltaTime )
         const s32     HitType = (s8)R.U8();
         actor*        pGhost  = RemoteActor();
         if( R.Bad || !pGhost )
+        {
+            COOP_LOG( "online world: partner's hit lost, bad=%d ghost=%d", (int)R.Bad, pGhost ? 1 : 0 );
             continue;
+        }
+        xbool bFound = FALSE;
         for( size_t i = 0; i < s_Enemies.size(); i++ )
         {
             if( s_Enemies[i].ID != ID )
@@ -1151,8 +1270,12 @@ void coop_world::HostAdvance( f32 DeltaTime )
             character* pChar = FindCharacter( s_Enemies[i].Guid );
             if( pChar )
                 HostDamage( *pChar, Damage, Force, Dir, HitType, pGhost->GetGuid() );
+            bFound = pChar != NULL;
             break;
         }
+        if( !bFound )
+            COOP_LOG( "online world: partner's hit on %d, not here", (int)ID );
+        (void)bFound;
     }
 
     s_ScanTimer -= DeltaTime;
@@ -1163,6 +1286,20 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostTriggers();
     }
     ScanThings( DeltaTime );
+
+    s_SurfaceTimer -= DeltaTime;
+    if( s_Link.Nonce && (s_SurfaceTimer <= 0.0f) && (s_Link.Out.size() < 40) )
+    {
+        s_SurfaceTimer = 0.25f;
+        SendSurfaces( FALSE );
+    }
+}
+
+xbool coop_world::TakePartnerReady( void )
+{
+    const xbool b   = s_bPartnerReady;
+    s_bPartnerReady = FALSE;
+    return b;
 }
 
 void coop_world::ScanThings( f32 DeltaTime )
@@ -1485,6 +1622,18 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         }
         break;
 
+    case EV_SURFACE:
+        {
+            const guid  Guid  = R.G();
+            const s32   iAnim = (s16)R.U16();
+            const f32   Frame = R.F();
+            const f32   Rate  = R.F();
+            const xbool bLoop = R.U8() != 0;
+            if( !R.Bad )
+                ApplySurface( Guid, iAnim, Frame, Rate, bLoop );
+        }
+        break;
+
     case EV_THING:
         {
             const guid Guid   = R.G();
@@ -1498,6 +1647,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
 
     case EV_SYNC_DONE:
         s_bSynced = TRUE;
+        s_Link.Push( EV_READY, coop_writer() );
         COOP_LOG( "online world: in step with the host, %d past actions, %d characters (%d missing)",
                   (int)s_nActions, (int)s_Puppets.size(), (int)s_nNoTemplate );
         break;
@@ -1934,45 +2084,52 @@ xbool coop_world::QaCommand( const char* pName )
     }
     if( x_strcmp( pName, "breakthing" ) == 0 )
     {
-        player* pMe   = LocalPlayer();
-        object* pBest = NULL;
-        f32     Best  = 0.0f;
-        for( size_t i = 0; pMe && (i < s_Things.size()); i++ )
+        // the nearest one that can break, far enough that an explosion does not kill the tester
+        player*           pMe = LocalPlayer();
+        std::vector<guid> Tried;
+        for( s32 Try = 0; pMe && (Try < 60); Try++ )
         {
-            object* p = g_ObjMgr.GetObjectByGuid( s_Things[i].Guid );
-            if( !p || (s_Things[i].Stage == THING_DEAD) || (s_Things[i].Health <= 0.0f) )
-                continue;
-            // far enough that an explosion does not kill the tester
-            const f32 D = (p->GetPosition() - pMe->GetPosition()).Length();
-            if( (D > 1200.0f) && (!pBest || (D < Best)) )
+            object* pBest = NULL;
+            f32     Best  = 0.0f;
+            for( size_t i = 0; i < s_Things.size(); i++ )
             {
-                pBest = p;
-                Best  = D;
+                object* p = g_ObjMgr.GetObjectByGuid( s_Things[i].Guid );
+                if( !p || (s_Things[i].Stage == THING_DEAD) || (s_Things[i].Health <= 0.0f) )
+                    continue;
+                xbool bTried = FALSE;
+                for( size_t k = 0; k < Tried.size(); k++ )
+                    bTried |= (Tried[k] == s_Things[i].Guid);
+                const f32 D = (p->GetPosition() - pMe->GetPosition()).Length();
+                if( !bTried && (D > 1200.0f) && (!pBest || (D < Best)) )
+                {
+                    pBest = p;
+                    Best  = D;
+                }
+            }
+            if( !pBest )
+                break;
+            guid      Guid = pBest->GetGuid();
+            const s32 Type = pBest->GetType();
+            Tried.push_back( Guid );
+            u8  Stage  = 0;
+            f32 Health = 0.0f;
+            for( s32 i = 0; i < 12; i++ )
+            {
+                object* p = g_ObjMgr.GetObjectByGuid( Guid );
+                if( !p || !coop_things::Read( *p, Stage, Health ) )
+                    Stage = THING_DEAD;
+                if( Stage == THING_DEAD )
+                    break;
+                coop_things::Hurt( *p, pMe->GetGuid(), Health + 0.01f );
+            }
+            if( Stage == THING_DEAD )
+            {
+                qa_bot_Log( "online qa breakthing: %08X:%08X type=%d distance=%.0f broken=1 of %d things", Guid.GetHigh(), Guid.GetLow(),
+                            (int)Type, Best, (int)s_Things.size() );
+                return TRUE;
             }
         }
-        if( !pBest )
-        {
-            qa_bot_Log( "online qa breakthing: nothing here (%d things)", (int)s_Things.size() );
-            return TRUE;
-        }
-        guid       Guid = pBest->GetGuid();
-        const s32  Type = pBest->GetType();
-        for( s32 i = 0; i < 12; i++ )
-        {
-            u8  Stage;
-            f32 Health;
-            object* p = g_ObjMgr.GetObjectByGuid( Guid );
-            if( !p || !coop_things::Read( *p, Stage, Health ) || (Stage == THING_DEAD) )
-                break;
-            coop_things::Hurt( *p, pMe->GetGuid(), Health + 0.01f );
-        }
-        u8      Stage  = THING_DEAD;
-        f32     Health = 0.0f;
-        object* p      = g_ObjMgr.GetObjectByGuid( Guid );
-        if( p )
-            coop_things::Read( *p, Stage, Health );
-        qa_bot_Log( "online qa breakthing: %08X:%08X type=%d distance=%.0f broken=%d of %d things", Guid.GetHigh(), Guid.GetLow(),
-                    (int)Type, Best, (int)(Stage == THING_DEAD), (int)s_Things.size() );
+        qa_bot_Log( "online qa breakthing: nothing breaks here (%d things, %d tried)", (int)s_Things.size(), (int)Tried.size() );
         return TRUE;
     }
 

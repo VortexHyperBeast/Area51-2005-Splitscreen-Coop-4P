@@ -950,6 +950,12 @@ static vector3 OnlineFreeSpotNear( const vector3& Base, radian Yaw, guid Mover )
     return Base;
 }
 
+//  Who fell out of the world (a lift that was somewhere else on his PC): half seconds in a row
+//  with more than 5 m of drop.
+static s32  s_OnlineFall    [32];
+static f32  s_OnlineFallY   [32];
+static f32  s_OnlineFallTimer = 0.0f;
+
 inven_item OnlineCoop_GiveLevelWeapons( const char* pLevelName, actor& Actor );     // PlayerWeapon.cpp
 
 void logic_campaign::OnlineSpawn( s32 PlayerIndex )
@@ -966,16 +972,18 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex )
         if( (i == PlayerIndex) || !GameMgr.m_Score.Player[i].IsInGame )
             continue;
         actor* p = (actor*)NetObjMgr.GetObjFromSlot( i );
-        if( p && !p->IsDead() )
+        if( p && !p->IsDead() && (s_OnlineFall[i] < 2) )
             pLeader = p;
     }
 
     const xbool bLocal   = g_NetworkMgr.IsLocal( PlayerIndex );
+    const xbool bHere    = bLocal && (s_OnlineFall[PlayerIndex] < 2);     // the host with nobody to go to
+    s_OnlineFall[PlayerIndex] = 0;
     vector3     Position = pLeader ? OnlineFreeSpotNear( pLeader->GetPosition(), pLeader->GetYaw(), pActor->GetGuid() )
-                                   : (bLocal ? pActor->GetPosition() : m_PlayerSpawnPosition);
-    const radian Yaw     = pLeader ? pLeader->GetYaw() : (bLocal ? pActor->GetYaw() : m_PlayerSpawnYaw);
-    const s32    Zone1   = pLeader ? (s32)pLeader->GetZone1() : (bLocal ? (s32)pActor->GetZone1() : m_PlayerSpawnZone);
-    const s32    Zone2   = pLeader ? (s32)pLeader->GetZone2() : (bLocal ? (s32)pActor->GetZone2() : 0);
+                                   : (bHere ? pActor->GetPosition() : m_PlayerSpawnPosition);
+    const radian Yaw     = pLeader ? pLeader->GetYaw() : (bHere ? pActor->GetYaw() : m_PlayerSpawnYaw);
+    const s32    Zone1   = pLeader ? (s32)pLeader->GetZone1() : (bHere ? (s32)pActor->GetZone1() : m_PlayerSpawnZone);
+    const s32    Zone2   = pLeader ? (s32)pLeader->GetZone2() : (bHere ? (s32)pActor->GetZone2() : 0);
 
     if( bLocal )
     {
@@ -1017,6 +1025,58 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex )
 void logic_campaign::OnlineAdvance( f32 DeltaTime )
 {
     coop_world::HostAdvance( DeltaTime );
+
+    // The partner has caught up with the level; until then its floors were elsewhere for him.
+    if( coop_world::TakePartnerReady() )
+    {
+        actor* pHost = NULL;
+        actor* pGone = NULL;
+        s32    iGone = -1;
+        for( s32 i = 0; i < 32; i++ )
+        {
+            if( !GameMgr.m_Score.Player[i].IsInGame )
+                continue;
+            actor* p = (actor*)NetObjMgr.GetObjFromSlot( i );
+            if( g_NetworkMgr.IsLocal( i ) )
+                pHost = p;
+            else
+            {
+                pGone = p;
+                iGone = i;
+            }
+        }
+        if( pHost && pGone && !pHost->IsDead() && !pGone->IsDead() &&
+            ((pHost->GetPosition() - pGone->GetPosition()).LengthSquared() > 300.0f * 300.0f) )
+            OnlineSpawn( iGone );
+    }
+
+    s_OnlineFallTimer += DeltaTime;
+    if( s_OnlineFallTimer >= 0.5f )
+    {
+        const f32 Limit   = 1000.0f * s_OnlineFallTimer;
+        s_OnlineFallTimer = 0.0f;
+        for( s32 i = 0; i < 32; i++ )
+        {
+            actor* p = GameMgr.m_Score.Player[i].IsInGame ? (actor*)NetObjMgr.GetObjFromSlot( i ) : NULL;
+            if( !p || p->IsDead() )
+            {
+                s_OnlineFall[i] = 0;
+                continue;
+            }
+            const f32 Y     = p->GetPosition().GetY();
+            s_OnlineFall[i] = (s_OnlineFallY[i] - Y > Limit) ? (s_OnlineFall[i] + 1) : 0;
+            s_OnlineFallY[i] = Y;
+            if( s_OnlineFall[i] >= 5 )
+            {
+                LocalCoop_Probe( "online: player %d fell out of the level", (int)i );
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "online: player %d fell out of the level", (int)i );
+#endif
+                OnlineSpawn( i );
+            }
+        }
+    }
+
     for( s32 i = 0; i < 32; i++ )
     {
         if( !GameMgr.m_Score.Player[i].IsInGame )

@@ -156,6 +156,7 @@ private:
 
     // General flags
     mutable u32                 m_bSetupCalled:1,
+                                m_bResolved:1,                  // SetupResolved: damage and force are given
                                 m_bComputeDamageAndForceCalled:1,
                                 m_bCollisionAvailable:1,
                                 m_bIsFriendlyFire:1,                                                    
