@@ -1,0 +1,60 @@
+[New Thread 0x7fffec1bc6c0 (LWP 4738)]
+[New Thread 0x7fffec05e6c0 (LWP 4806)]
+[Thread 0x7fffec1bc6c0 (LWP 4738) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 4850)]
+[New Thread 0x7fffd0bf46c0 (LWP 4865)]
+[Thread 0x7fffec05e6c0 (LWP 4806) exited]
+[Thread 0x7fffec1bc6c0 (LWP 4850) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 4881)]
+[Thread 0x7fffec1bc6c0 (LWP 4881) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 4909)]
+[New Thread 0x7fffec05e6c0 (LWP 4925)]
+[Thread 0x7fffd0bf46c0 (LWP 4865) exited]
+[Thread 0x7fffec1bc6c0 (LWP 4909) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 4935)]
+[Thread 0x7fffec1bc6c0 (LWP 4935) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 4966)]
+[New Thread 0x7fffd0bf46c0 (LWP 4991)]
+[Thread 0x7fffec05e6c0 (LWP 4925) exited]
+[Thread 0x7fffec1bc6c0 (LWP 4966) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 5011)]
+[Thread 0x7fffec1bc6c0 (LWP 5011) exited]
+[New Thread 0x7fffec1bc6c0 (LWP 5043)]
+[New Thread 0x7fffec05e6c0 (LWP 5054)]
+[Thread 0x7fffd0bf46c0 (LWP 4991) exited]
+[Thread 0x7fffec05e6c0 (LWP 5054) exited]
+[Thread 0x7fffec1bc6c0 (LWP 5043) exited]
+[Thread 0x7fffee2306c0 (LWP 4718) exited]
+[Thread 0x7fff8dffd6c0 (LWP 4717) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4716) exited]
+[Thread 0x7fff8effe6c0 (LWP 4715) exited]
+[Thread 0x7fffee27b6c0 (LWP 4714) exited]
+[Thread 0x7fff99ffe6c0 (LWP 4712) exited]
+[Thread 0x7fff9afff6c0 (LWP 4713) exited]
+[Thread 0x7fffcd3ff6c0 (LWP 4698) exited]
+[Thread 0x7fffbeffe6c0 (LWP 4703) exited]
+[Thread 0x7fffaeffe6c0 (LWP 4706) exited]
+[Thread 0x7fffaffff6c0 (LWP 4705) exited]
+[Thread 0x7fffbdffd6c0 (LWP 4704) exited]
+[Thread 0x7fffc6ffe6c0 (LWP 4701) exited]
+[Thread 0x7fffc7fff6c0 (LWP 4699) exited]
+[Thread 0x7fffc5ffd6c0 (LWP 4702) exited]
+[Thread 0x7fffbffff6c0 (LWP 4700) exited]
+[Thread 0x7fffadffd6c0 (LWP 4707) exited]
+[Thread 0x7fffe6ffd6c0 (LWP 4693) exited]
+[Thread 0x7fffe57fa6c0 (LWP 4696) exited]
+
+Thread 1 "Idle" received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x0000555555dae8f8 in sys_thread_Destroy(xthread_private&) ()
+#6  0x0000555555da7e50 in xthread::~xthread() ()
+#7  0x0000555555dabfd7 in x_WorkersKill() ()
+#8  0x0000555555cc2d7d in x_Kill ()
+#9  0x0000555555c479fe in eng_ExitPoint() ()
+#10 0x000055555565fe99 in main ()
