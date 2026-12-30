@@ -90,6 +90,11 @@ struct net_pickup_update : net_projectile_update
 
     xbool               HasState;
     s32                 State;
+#ifdef A51_LOCAL_COOP
+    char                CoopGeom[64];       // Online Co-op
+    xbool               CoopActive;
+    xbool               CoopHide;
+#endif
 
     xbool               HasRequest;
     s32                 RequestPlayer;

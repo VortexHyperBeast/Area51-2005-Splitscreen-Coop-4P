@@ -14,6 +14,7 @@
 #include "../Support/Objects/Player/Player.hpp"
 #include "../TriggerEx_Object.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // CLASS FUNCTIONS
@@ -72,6 +73,12 @@ static xbool CoopAnyPadPressed( s32 ButtonID )
 xbool condition_player_button_state::Execute( guid TriggerGuid )
 {    
     (void) TriggerGuid;
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: the partner's button counts too.
+    if( coop_world::RemoteButton( m_ButtonID ) )
+        return (m_Code == BUTTON_CODE_PRESSED);
+#endif
 
 #ifdef A51_LOCAL_COOP
     if( LocalCoop_IsActive() &&

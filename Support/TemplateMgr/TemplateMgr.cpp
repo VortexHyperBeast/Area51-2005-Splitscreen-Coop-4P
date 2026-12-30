@@ -9,6 +9,7 @@
 #include "Dictionary/Global_Dictionary.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Replication/NetObj.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 //  Realistic Co-op investigation: which blueprints make characters at run time.
@@ -314,6 +315,19 @@ xbool template_mgr::CreateTemplate( const char* pName, const vector3& Pos, const
                 //now create the object
                 const char* pObjectString = m_pDictionary->GetString( m_pObject[j].TypeIndex) ;
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                {
+                    const object_desc* pCoopDesc = g_ObjMgr.GetDescFromName( pObjectString );
+                    if( pCoopDesc && coop_world::BlockSpawn( pCoopDesc->GetAttrBits(), pCoopDesc->GetType() ) )
+                    {
+                        // step over his properties, the next object's follow them
+                        for( s32 k = m_pObject[j].iProperty; k < (m_pObject[j].iProperty + m_pObject[j].nProperty); k++ )
+                            AddPropertyToObject( m_pProperties[k], NULL );
+                        continue;
+                    }
+                }
+#endif
+
                 guid ObjGuid = ObjectGuid;
                 if (  ObjGuid == NULL_GUID )
                 {
@@ -472,6 +486,11 @@ guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, 
                 const char* pObjectString = m_pDictionary->GetString( m_pObject[j].TypeIndex );
 
                 const object_desc* pDesc     = g_ObjMgr.GetDescFromName( pObjectString );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                // Online Co-op, joining PC: enemies and pickups come from the host.
+                if( pDesc && coop_world::BlockSpawn( pDesc->GetAttrBits(), pDesc->GetType() ) )
+                    return NULL_GUID;
+#endif
 #ifndef X_EDITOR
                 if( (pDesc->GetType() == object::TYPE_PICKUP) )
                 {
@@ -485,6 +504,10 @@ guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, 
                 }
 
                 object* pObject   = g_ObjMgr.GetObjectByGuid(CreatedObjectGuid);
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                if( pObject && (pObject->GetAttrBits() & object::ATTR_CHARACTER_OBJECT) )
+                    coop_world::OnHostSpawn( CreatedObjectGuid, pName );
+#endif
 
                 if( pObject )
                 {
@@ -660,7 +683,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             if( !m_BitStream.ReadString( cData, sizeof(cData) ) )
                 return;
             pq.WQueryExternal( m_pDictionary->GetString(pe.NameIndex), cData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_BUTTON:  
@@ -669,7 +693,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             if( !m_BitStream.ReadString( cData, sizeof(cData) ) )
                 return;
             pq.WQueryButton( m_pDictionary->GetString(pe.NameIndex), cData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_FILENAME:     
@@ -678,7 +703,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             if( !m_BitStream.ReadString( cData, sizeof(cData) ) )
                 return;
             pq.WQueryFileName( m_pDictionary->GetString(pe.NameIndex), cData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_ENUM:  
@@ -687,7 +713,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             if( !m_BitStream.ReadString( cData, sizeof(cData) ) )
                 return;
             pq.WQueryEnum( m_pDictionary->GetString(pe.NameIndex), cData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_STRING:   
@@ -696,7 +723,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             if( !m_BitStream.ReadString( cData, sizeof(cData) ) )
                 return;
             pq.WQueryString( m_pDictionary->GetString(pe.NameIndex), cData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_FLOAT:  
@@ -704,7 +732,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             f32 fData;
             m_BitStream.ReadF32(fData);
             pq.WQueryFloat( m_pDictionary->GetString(pe.NameIndex), fData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_INT:       
@@ -712,7 +741,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             s32 nData;
             m_BitStream.ReadS32(nData);
             pq.WQueryInt( m_pDictionary->GetString(pe.NameIndex), nData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_BOOL:
@@ -720,7 +750,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             xbool bData;
             bData = m_BitStream.ReadFlag();
             pq.WQueryBool( m_pDictionary->GetString(pe.NameIndex), bData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_VECTOR3:
@@ -728,7 +759,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             vector3 v3Data;
             m_BitStream.ReadVector(v3Data);
             pq.WQueryVector3( m_pDictionary->GetString(pe.NameIndex), v3Data);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_ANGLE:
@@ -736,7 +768,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             radian rData;
             m_BitStream.ReadF32(rData);
             pq.WQueryAngle( m_pDictionary->GetString(pe.NameIndex), rData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_ROTATION:              
@@ -744,7 +777,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             radian3 r3Data;
             m_BitStream.ReadRadian3(r3Data);
             pq.WQueryRotation( m_pDictionary->GetString(pe.NameIndex), r3Data);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_BBOX:      
@@ -753,7 +787,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             m_BitStream.ReadVector(bbData.Min);
             m_BitStream.ReadVector(bbData.Max);
             pq.WQueryBBox( m_pDictionary->GetString(pe.NameIndex), bbData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_COLOR:
@@ -761,7 +796,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             xcolor xcData;
             m_BitStream.ReadColor(xcData);
             pq.WQueryColor( m_pDictionary->GetString(pe.NameIndex), xcData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     case PROP_TYPE_GUID:     
@@ -769,7 +805,8 @@ void template_mgr::AddPropertyToObject( prop_entry& pe, object* pObject )
             u64 gData;
             m_BitStream.ReadU64(gData);
             pq.WQueryGUID( m_pDictionary->GetString(pe.NameIndex), gData);
-            pObject->OnProperty(pq);
+            if( pObject )
+                pObject->OnProperty(pq);
         }
         break;
     }

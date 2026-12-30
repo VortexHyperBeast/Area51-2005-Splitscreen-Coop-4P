@@ -16,6 +16,7 @@
 #include "CollisionMgr/CollisionMgr.hpp"  // For actor class
 #include "Objects/Render/PostEffectMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #ifdef A51_LOCAL_COOP
 #include "InputMgr/GamePad.hpp"
 #endif
@@ -752,6 +753,8 @@ void logic_campaign::BeginGame( void )
     for( s32 i = 0; i < 32; i++ )
         m_OnlineRespawn[i] = 0.0f;
     RealisticReset();
+    if( OnlineCoop_IsActive() )
+        coop_world::HostReset();
 #endif
     g_HoldAnimSurfaceGuid = 0;
     for( s32 k = 0; k < 4; k++ ) g_HoldStartMovers[k] = 0;
@@ -1013,6 +1016,7 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex )
 
 void logic_campaign::OnlineAdvance( f32 DeltaTime )
 {
+    coop_world::HostAdvance( DeltaTime );
     for( s32 i = 0; i < 32; i++ )
     {
         if( !GameMgr.m_Score.Player[i].IsInGame )
@@ -1046,10 +1050,12 @@ void OnlineCoop_ClientBegin( void )
 {
     s_OnlineClientTime  = 0.0f;
     s_OnlineClientCheck = 3.0f;
+    coop_world::ClientReset();
 }
 
 void OnlineCoop_ClientAdvance( f32 DeltaTime )
 {
+    coop_world::ClientAdvance( DeltaTime );
     s_OnlineClientTime  += DeltaTime;
     s_OnlineClientCheck -= DeltaTime;
     if( (s_OnlineClientTime < 60.0f) && (s_OnlineClientCheck <= 0.0f) )
@@ -1071,6 +1077,8 @@ void OnlineCoop_ClientAdvance( f32 DeltaTime )
 //  campaign logic, so its input script is started here too.
 static void OnlineCoop_QaClientCommand( const char* pName )
 {
+    if( pName && coop_world::QaCommand( pName ) )
+        return;
     if( pName && (x_strcmp( pName, "kill0" ) == 0) )
     {
         object* pObj = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( 0 ) );
@@ -1118,6 +1126,10 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     if( s_Log > 0.0f )
         return;
     s_Log = 0.25f;
+    static xbool s_bWorld = FALSE;
+    s_bWorld = !s_bWorld;
+    if( s_bWorld )
+        coop_world::QaLog();
 
     timespec Now;
     clock_gettime( CLOCK_REALTIME, &Now );
@@ -2327,6 +2339,9 @@ void logic_campaign::QaCommand( const char* pName )
         }
         return;
     }
+
+    if( OnlineCoop_IsActive() && coop_world::QaCommand( pName ) )
+        return;
 
     if( x_strcmp( pName, "kill0" ) == 0 )
     {

@@ -9,6 +9,7 @@
 //==============================================================================
 
 #include "Render/PrimitiveDebug.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #include "TriggerEx_Object.hpp"
 #include "../Support/TriggerEx/TriggerEx_Manager.hpp"
 #include "Entropy.hpp"
@@ -820,6 +821,14 @@ void trigger_ex_object::OnColCheck    ( void )
 
 void trigger_ex_object::OnColNotify( object& Object )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: the scripts run on the host only, and the partner sets them off too.
+    if( coop_world::IsClient() )
+        return;
+    const xbool bPlayer = Object.IsKindOf( player::GetRTTI() ) || coop_world::IsRemotePlayer( &Object );
+#else
+    const xbool bPlayer = Object.IsKindOf( player::GetRTTI() );
+#endif
     if (m_OnActivate && m_TriggerType == TRIGGER_TYPE_SPATIAL )
     {
         xbool bCollide = FALSE;
@@ -829,7 +838,7 @@ void trigger_ex_object::OnColNotify( object& Object )
         {
         case SPATIAL_ACTIVATE_ON_PLAYER:
             {
-                if ( Object.IsKindOf( player::GetRTTI() ) == TRUE )
+                if ( bPlayer )
                 {
                     bCollide = TRUE;
                 }
@@ -924,7 +933,7 @@ void trigger_ex_object::OnColNotify( object& Object )
         case SPATIAL_ACTIVATE_ON_NPC_OR_PLAYER:
             {
                if ( Object.IsKindOf( character::GetRTTI() ) == TRUE  || 
-                    Object.IsKindOf( player::GetRTTI() )    == TRUE )
+                    bPlayer )
                 {
                     bCollide = TRUE;
                 }
@@ -957,6 +966,10 @@ void trigger_ex_object::ActivateSpatialTrigger ( void )
 {  
     //the m_IsSpatialActivated flag is used to prevent multiple activation events to cause the trigger
     //to udpate faster than its natural update rate and also prevent multiple triggering of actions.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsClient() )
+        return;
+#endif
     if (m_IsSpatialActivated)
         return;
 
@@ -2879,6 +2892,19 @@ xbool trigger_ex_object::QueryPlayerInVolume ( void )
         
         SlotID = g_ObjMgr.GetNext( SlotID );
     }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: the partner counts as a player.
+    if( coop_world::IsHost() )
+    {
+        for( SlotID = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); SlotID != SLOT_NULL; SlotID = g_ObjMgr.GetNext( SlotID ) )
+        {
+            object* pObject = g_ObjMgr.GetObjectBySlot( SlotID );
+            if( pObject != NULL )
+                bVal |= QueryObjectInVolume( pObject );
+        }
+    }
+#endif
     
     return bVal;
 }
@@ -2991,6 +3017,10 @@ void trigger_ex_object::OnAdvanceSimulation( f32 DeltaTime )
     X_PROFILE_SCOPE_CATEGORY( "Context", "trigger_ex_object::OnAdvanceSimulation" );
 
     (void)DeltaTime;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsClient() )
+        return;
+#endif
     g_TriggerAdvLogicCount++;
 
     // TODO:SH - Not sure where this needs to go.
@@ -3121,7 +3151,14 @@ xbool trigger_ex_object::ExecuteIndividualAction ( actions_ex_base* pAction, s32
     static guid        s_LastErrTrigger = 0;
     static s32         s_LastErrIndex   = -1;
 #endif
-    if (pAction->Execute( DeltaTime ))
+    const xbool bExecuted = pAction->Execute( DeltaTime );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: the partner's PC repeats what an action does, from the moment it starts to.
+    if( !pAction->WasExecuteAnError() && (m_pCoopSent != pAction) )
+        coop_world::OnHostAction( *this, *pAction, ActionIndex );
+    m_pCoopSent = (bExecuted || pAction->WasExecuteAnError()) ? NULL : pAction;
+#endif
+    if (bExecuted)
     {
 #ifdef A51_LOCAL_COOP_QA
         if( s_bTrace )

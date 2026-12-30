@@ -1,0 +1,100 @@
+//==============================================================================
+//
+//  CoopWorld.hpp
+//
+//  Online Co-op, stage 2: the host's world on the joining PC.
+//
+//  The host runs the level (enemies, scripts, doors, pickups) as in the campaign.  The
+//  joining PC loads the same level, but its enemies are puppets that follow the host's,
+//  and its trigger scripts only repeat the actions that the host's scripts really did.
+//  What the joining player does to the world (damage, the use button, what he looks at)
+//  goes to the host.
+//
+//  Transport: its own small packet type on the engine's connection: ordered, reliable
+//  events first, then the newest enemy states (unreliable).
+//
+//==============================================================================
+
+#ifndef COOP_WORLD_HPP
+#define COOP_WORLD_HPP
+
+#include "x_files.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#include "x_bitstream.hpp"
+
+//  Writes a network value.  Campaign values can be outside of what the multiplayer code expects:
+//  Online Co-op keeps them inside, so both PCs read the same bits.
+#ifdef A51_LOCAL_COOP
+void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 Max );
+#define COOP_WRITE_RANGED( Value, Min, Max )    CoopWriteRanged( BS, #Value, Value, Min, Max )
+#else
+#define COOP_WRITE_RANGED( Value, Min, Max )    BS.WriteRangedS32( Value, Min, Max )
+#endif
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+
+class  conn_mgr;
+class  netstream;
+class  object;
+class  character;
+class  trigger_ex_object;
+class  actions_ex_base;
+class  pain;
+struct coop_puppet;
+
+class coop_world
+{
+public:
+    // life
+    static void     HostReset       ( void );                       // the host's level begins
+    static void     ClientReset     ( void );                       // the client's level begins
+    static void     HostAdvance     ( f32 DeltaTime );
+    static void     ClientAdvance   ( f32 DeltaTime );
+
+    // network (conn_mgr)
+    static void     Send            ( conn_mgr& Conn, f32 DeltaTime );
+    static void     Receive         ( conn_mgr& Conn, netstream& Stream );
+
+    // who is who
+    static xbool    IsHost          ( void );
+    static xbool    IsClient        ( void );                       // and in the level
+    static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
+    static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined
+
+    // hooks: scripts
+    static void     OnHostAction    ( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index );
+    static xbool    RemoteButton    ( s32 LogicalID );
+    static xbool    RemoteFocus     ( guid FocusObject );
+
+    // hooks: enemies
+    static xbool    PuppetAdvance   ( character& Char, f32 DeltaTime );     // TRUE: done, skip the enemy's own logic
+    static xbool    IsPuppet        ( character& Char );                    // no own thinking (client, alive)
+    static xbool    BlockShot       ( character& Char );                    // client: only the host decides when he fires
+    static void     OnHostShot      ( character& Char, xbool bPrimary );
+    static xbool    FilterDamage    ( character& Char, const pain& Pain );  // TRUE: do not apply it here
+    static xbool    BlockSpawn      ( u32 AttrBits, s32 ObjectType );       // client: enemies and pickups come from the host
+    static void     OnHostSpawn     ( guid Guid, const char* pTemplate );
+    static void     OnHostSpeak     ( guid Guid, const char* pName, const char* pAction, u8 Flags );
+
+#ifdef A51_LOCAL_COOP_QA
+    static void     QaLog           ( void );
+    static xbool    QaCommand       ( const char* pName );
+#endif
+
+private:
+    static void     ApplyEvent      ( u8 Type, const u8* pData, s32 Length );
+    static void     ApplySnapshots  ( void );
+    static void     RunActions      ( f32 DeltaTime );
+    static void     HostScan        ( void );
+    static void     HostTriggers    ( void );
+    static void     HostDamage      ( character& Char, f32 Damage, f32 Force, const vector3& Dir, s32 HitType, guid Origin );
+    static void     WriteState      ( character& Char, u16 ID, void* pOut );
+    static void     Bind            ( coop_puppet& Puppet, character& Char );
+    static void     Kill            ( coop_puppet& Puppet );
+};
+
+#endif
+
+//==============================================================================
+#endif // COOP_WORLD_HPP
+//==============================================================================

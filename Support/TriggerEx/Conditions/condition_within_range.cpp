@@ -13,6 +13,7 @@
 #include "../xCore/Auxiliary/MiscUtils/Property.hpp"
 #include "../MiscUtils/SimpleUtils.hpp"
 #include "Entropy.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // CLASS FUNCTIONS
@@ -37,6 +38,23 @@ xbool condition_within_range::Execute( guid TriggerGuid )
         return FALSE;
 
     vector3 vDistance = pObject1->GetBBox().GetCenter() - pObject2->GetBBox().GetCenter();
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: for "the player", the nearer of the two players counts.
+    if( coop_world::IsHost() && ((pObject1->GetType() == object::TYPE_PLAYER) != (pObject2->GetType() == object::TYPE_PLAYER)) )
+    {
+        object* pOther = (pObject1->GetType() == object::TYPE_PLAYER) ? pObject2 : pObject1;
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pGhost = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pGhost )
+                continue;
+            const vector3 vGhost = pGhost->GetBBox().GetCenter() - pOther->GetBBox().GetCenter();
+            if( vGhost.LengthSquared() < vDistance.LengthSquared() )
+                vDistance = vGhost;
+        }
+    }
+#endif
 
     switch (m_CheckCode)
     {

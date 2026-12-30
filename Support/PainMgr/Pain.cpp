@@ -131,6 +131,43 @@ void pain::Setup( pain_handle PainHandle, guid OriginGuid, const vector3& Positi
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+void pain::SetupResolved( guid OriginGuid, guid VictimGuid, const vector3& Position, const vector3& Direction,
+                          f32 Damage, f32 Force, s32 HitType )
+{
+    SetupDefaults();
+    m_bSetupCalled                 = TRUE;
+    m_bComputeDamageAndForceCalled = TRUE;
+    m_bIsFriendlyFire              = FALSE;
+    m_OriginGuid         = OriginGuid;
+    m_VictimGuid         = VictimGuid;
+    m_DirectHitGuid      = VictimGuid;
+    m_bDirectHit         = TRUE;
+    m_Position           = Position;
+    m_ImpactPoint        = Position;
+    m_VictimPainPosition = Position;
+    m_Direction          = Direction;
+    if( !m_Direction.SafeNormalize() )
+        m_Direction.Set( 0.0f, 0.0f, 1.0f );
+    m_ImpactNormal       = -m_Direction;
+    m_ForceDirection     = m_Direction;
+    m_Damage             = Damage;
+    m_Force              = Force;
+    m_HitType            = HitType;
+    m_LOSCoverage        = 1.0f;
+    m_PainBBox           = bbox( Position, 10.0f );
+
+    object* pObj = g_ObjMgr.GetObjectByGuid( OriginGuid );
+    if( pObj )
+        m_pOriginRTTI = &pObj->GetRTTI();
+    pObj = g_ObjMgr.GetObjectByGuid( VictimGuid );
+    if( pObj )
+        m_pVictimRTTI = &pObj->GetRTTI();
+}
+#endif
+
+//==============================================================================
+
 xbool pain::SetupCalled( void ) const
 {
     return m_bSetupCalled;

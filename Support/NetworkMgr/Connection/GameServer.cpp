@@ -20,6 +20,7 @@
 #include "x_log.hpp"
 
 #include "NetworkMgr/NetLimits.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //#include "Entropy/VoIP/VoIP.hpp"
 
@@ -533,7 +534,7 @@ exit_reason game_server::Update( f32 DeltaTime )
     // If our average client ping time is greater than 1000ms, 
     // for 10 seconds then we look for the last client that 
     // joined and kick them.
-    if ( (GetAveragePing() > KICK_PING_THRESHOLD) || s_ForceClientDrop)
+    if ( ((GetAveragePing() > KICK_PING_THRESHOLD) && !OnlineCoop_IsActive()) || s_ForceClientDrop)
     {
         if (s_KickTimer.IsRunning() || s_ForceClientDrop)
         {

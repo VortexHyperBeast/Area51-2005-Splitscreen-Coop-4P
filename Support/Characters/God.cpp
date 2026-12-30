@@ -17,6 +17,7 @@
 #include "GameLib/StatsMgr.hpp"
 #include "ConversationMgr/ConversationMgr.hpp"
 #include "MusicStateMgr/MusicStateMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // DATA
@@ -190,6 +191,28 @@ void god::OnKill( void )
 
 //=============================================================================
 
+//  All players; for the host of an Online Co-op game the partner too (his ghost here).
+static slot_id FirstPlayerSlot( void )
+{
+    slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_PLAYER );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( (Slot == SLOT_NULL) && coop_world::IsHost() )
+        Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST );
+#endif
+    return Slot;
+}
+
+static slot_id NextPlayerSlot( slot_id Slot )
+{
+    const slot_id Next = g_ObjMgr.GetNext( Slot );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    object* pObject = g_ObjMgr.GetObjectBySlot( Slot );
+    if( (Next == SLOT_NULL) && pObject && (pObject->GetType() == object::TYPE_PLAYER) && coop_world::IsHost() )
+        return g_ObjMgr.GetFirst( object::TYPE_NET_GHOST );
+#endif
+    return Next;
+}
+
 xbool IntersectBBoxes( bbox ActiveBBox[k_MaxNumPlayers], object* pObject, s32 MaxIndex )
 {
     if ( MaxIndex < 0 )
@@ -270,7 +293,7 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
     s32 CurrentBBox = -1;
 
     // Grab active bbox around all players
-    slot_id PlayerID = g_ObjMgr.GetFirst(object::TYPE_PLAYER) ;
+    slot_id PlayerID = FirstPlayerSlot();
         
     while ( PlayerID != SLOT_NULL )
     {  
@@ -283,7 +306,7 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
         
         if (pObject == NULL)
         {
-            PlayerID = g_ObjMgr.GetNext(PlayerID);
+            PlayerID = NextPlayerSlot(PlayerID);
             continue;
         }
 
@@ -291,12 +314,12 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
         ActiveBBox[CurrentBBox].Inflate( 2000.f, 2000.f, 2000.f ) ;
 
         player* pPlayer = (player*)pObject;
-        if( (pPlayer->GetLocalSlot() != -1) && (LocalViewCount < k_MaxNumSimulationViews) )
+        if( (pObject->GetType() == object::TYPE_PLAYER) && (pPlayer->GetLocalSlot() != -1) && (LocalViewCount < k_MaxNumSimulationViews) )
         {
             LocalViews[LocalViewCount++] = &pPlayer->GetSimulationView();
         }
       
-        PlayerID = g_ObjMgr.GetNext(PlayerID);
+        PlayerID = NextPlayerSlot(PlayerID);
     }
 
     // Characters visible through an active PIP must remain simulation-active.
@@ -745,7 +768,7 @@ f32 god::GetMinDistanceToPlayersThroughZones( const vector3& position, u16 zoneI
     (void)zoneID;
 
     // Grab all players
-    slot_id PlayerID = g_ObjMgr.GetFirst(object::TYPE_PLAYER) ;
+    slot_id PlayerID = FirstPlayerSlot();
     f32 minDistSquared = 100000.0f * 100000.0f;    
 
     while ( PlayerID != SLOT_NULL )
@@ -754,7 +777,7 @@ f32 god::GetMinDistanceToPlayersThroughZones( const vector3& position, u16 zoneI
 
         if (pObject == NULL)
         {
-            PlayerID = g_ObjMgr.GetNext(PlayerID);
+            PlayerID = NextPlayerSlot(PlayerID);
             continue;
         }
 
@@ -763,7 +786,7 @@ f32 god::GetMinDistanceToPlayersThroughZones( const vector3& position, u16 zoneI
         {
             minDistSquared = zoneDistSquared;
         }
-        PlayerID = g_ObjMgr.GetNext(PlayerID);
+        PlayerID = NextPlayerSlot(PlayerID);
     }
     return minDistSquared;    
 }
@@ -775,7 +798,7 @@ xbool god::IsActiveZone( u16 ZoneID )
     //query the zonemngr for all active zones .... (ASK TOMAS TO IMPLEMENT)
 
     // Grab all players
-    slot_id PlayerID = g_ObjMgr.GetFirst(object::TYPE_PLAYER) ;
+    slot_id PlayerID = FirstPlayerSlot();
         
     while ( PlayerID != SLOT_NULL )
     {  
@@ -783,7 +806,7 @@ xbool god::IsActiveZone( u16 ZoneID )
 
         if (pObject == NULL)
         {
-            PlayerID = g_ObjMgr.GetNext(PlayerID);
+            PlayerID = NextPlayerSlot(PlayerID);
             continue;
         }
 
@@ -795,7 +818,7 @@ xbool god::IsActiveZone( u16 ZoneID )
         if ( g_ZoneMgr.IsAdjacentZone(PlayerZoneID, ZoneID) )
             return TRUE;
 
-        PlayerID = g_ObjMgr.GetNext(PlayerID);
+        PlayerID = NextPlayerSlot(PlayerID);
     }
 
     return FALSE;

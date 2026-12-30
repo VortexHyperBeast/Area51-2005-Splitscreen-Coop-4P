@@ -49,4 +49,9 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Left hand sometimes freezes during reloads (seen as P1).
 
 ## Online co-op (started 2026-12-30)
-Plan and findings: project memory `online-coop-plan.md`. Stage 1 (Host/Join by IP via Radmin-style VPN) in progress on branch `claude/project-thread-83lkvi`; engine has `PrepareHost`/`PrepareDirectConnection`; host must allow cheats (no build key).
+Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-thread-qyeh35`.
+- Stage 1 (works): page `Support/Dialogs/dlg_OnlineCoop.cpp`, host logic `Online*` in `logic_Campaign.cpp`, UDP 3658.
+- Stage 2 (in test): `Support/NetworkMgr/Game/CoopWorld.cpp`: own packet type `CONN_PACKET_COOP`; the host runs enemies and scripts, the joining PC shows enemies as puppets and repeats the host's script actions; its hits, use button and focus go to the host. Pickups use the engine's own sync and are shared.
+- Not synced yet: checkpoints, level change, turrets, vehicles, orbs/shields (non-character enemies).
+- Test: modes `online2` and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
+- Ask Vortex before each use of the ROG Allies.

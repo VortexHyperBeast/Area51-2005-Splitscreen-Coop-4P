@@ -63,6 +63,7 @@
 #include "Characters/MutantTank/Mutant_Tank.hpp"
 #include "Objects/AlienGlob.hpp"
 #include "Characters/Scientist/FriendlyScientist.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 xbool SPLIT_LONG_LOS = FALSE;
 const f32 k_VerySmallNumber = 0.00000001f;
@@ -1484,6 +1485,12 @@ xbool g_RunCharacterLogic = TRUE;
 void character::OnAdvanceSimulation( f32 DeltaTime )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "character::OnAdvanceSimulation" );
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op, joining PC: he follows the host's.
+    if( coop_world::PuppetAdvance( *this, DeltaTime ) )
+        return;
+#endif
 
     if( m_bWasPlayingFullBodyLipSync && !IsPlayingFullBodyLipSync() && m_PostLipsyncState != character_state::STATE_NULL )
     {
@@ -3452,6 +3459,11 @@ vector3 character::CalculateShotDestination( xbool& isHit, s32 accuracyModifier 
 
 void character::CinemaFireWeapon( )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::BlockShot( *this ) )
+        return;
+    coop_world::OnHostShot( *this, TRUE );
+#endif
     new_weapon *pWeapon = GetCurrentWeaponPtr();
     if( !pWeapon )
     {
@@ -3485,6 +3497,10 @@ void character::CinemaFireWeapon( )
 
 void character::FireWeapon( xbool firingPrimary )
 {    
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::BlockShot( *this ) )
+        return;
+#endif
     new_weapon *pWeapon = GetCurrentWeaponPtr();
     if( !pWeapon )
     {
@@ -3523,6 +3539,9 @@ void character::FireWeapon( xbool firingPrimary )
             #ifndef X_EDITOR
             m_Net.FireMode = 0;
             m_NetDirtyBits |= FIRE_BIT;
+            #ifdef A51_LOCAL_COOP
+            coop_world::OnHostShot( *this, firingPrimary );
+            #endif
             #endif
 
             if( firingPrimary )
@@ -6123,6 +6142,11 @@ xbool character::TakeDamage( const pain& Pain )
         
     ASSERT( Pain.ComputeDamageAndForceCalled() );
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::FilterDamage( *this, Pain ) )
+        return FALSE;
+#endif
+
     f32 Damage = Pain.GetDamage();
 
     Damage = ModifyDamageByDifficulty(Damage);
@@ -6131,12 +6155,12 @@ xbool character::TakeDamage( const pain& Pain )
     // (enemy_health_percent in a51_coop.cfg).  Done on the damage, not the health, so boss
     // stages, health bars and scripts that read health as a fraction stay right.  A hit that
     // was meant to kill outright (at least the full health) still does.
-    if( LocalCoop_IsActive() && ( Damage > 0.0f ) && ( Damage < GetMaxHealth() ) &&
+    if( (LocalCoop_IsActive() || OnlineCoop_IsActive()) && ( Damage > 0.0f ) && ( Damage < GetMaxHealth() ) &&
         SMP_UTIL_IsPlayerGuid( Pain.GetOriginGuid() ) )
     {
         // Difficulty (Easy 100 / Normal 150 / Hard 200 for 2 players) plus 25 per extra player;
         // Realistic Co-op: 100, bosses 100 + 50 per player.
-        const f32 Pct = LocalCoop_HealthPctFor( LocalCoop_IsBossGuid( GetGuid() ), LocalCoop_PlayerCount() );
+        const f32 Pct = LocalCoop_HealthPctFor( LocalCoop_IsBossGuid( GetGuid() ), OnlineCoop_IsActive() ? 2 : LocalCoop_PlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
         const f32 Raw = Damage;
 #endif
@@ -6775,6 +6799,10 @@ void character::UpdateInNavMap()
 // Calls state think
 void character::OnThink( void )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsPuppet( *this ) )
+        return;
+#endif
     if( !g_RunCharacterLogic || !m_bDoRunLogic )
     {
         return;
@@ -8531,6 +8559,10 @@ void character::PlayReloadAnimation( )
 
 void character::ThrowGrenade( const vector3& grenadePosition  )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsPuppet( *this ) )
+        return;     // the host's grenade is sent over
+#endif
     if( m_GrenadeItem != INVEN_GRENADE_FRAG )
     {
         x_DebugMsg("ERROR: Attempted to throw frag grenade, but none in inventory!\n");
@@ -9271,6 +9303,10 @@ void character::OnAlert( alert_package& Package )
 
 xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbool hotVoice, const char* animName , const char* animPkg, u32 Flags, u8 DialogFlags, f32 BlendOutTime )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsPuppet( *this ) )
+        return FALSE;       // Online Co-op, joining PC: the host says who speaks
+#endif
     xtick CurrTime = g_ObjMgr.GetGameTime();
 /*
     if( !hotVoice )
@@ -9369,6 +9405,9 @@ xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbo
         {
             // next see if we have this dialog and try to play it.
             SetVoiceID( g_ConverseMgr.PlayStream(dialogName, GetPosition(), GetGuid(), GetZone1(), IMMEDIATE_PLAY, FALSE, DialogFlags) );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            coop_world::OnHostSpeak( GetGuid(), dialogName, NULL, DialogFlags );
+#endif
             if( m_VoiceID == 0 )
             {
                 //ASSERTS( 0, "Jason you need to queue up this dialog!" );
@@ -9546,6 +9585,10 @@ xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbo
         {        
             // next see if we have this dialog and try to play it.
             SetVoiceID(g_ConverseMgr.PlayStream( characterName, actionName, GetGuid(), GetZone1(), GetPosition(), IMMEDIATE_PLAY, FALSE ));
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            if( m_VoiceID )
+                coop_world::OnHostSpeak( GetGuid(), characterName, actionName, 0 );
+#endif
             if( m_VoiceID == 0 )
             {
 //                ASSERTS( 0, "Jason you need to queue up this dialog!" );

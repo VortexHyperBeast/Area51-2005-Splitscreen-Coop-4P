@@ -48,6 +48,12 @@ public:
     void Setup                  ( pain_handle PainID,   guid OriginGuid, const vector3& Position );
     void Setup                  ( const char* PainDesc, guid OriginGuid, const vector3& Position );
 
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: a pain whose damage was worked out on the other PC.
+    void SetupResolved          ( guid OriginGuid, guid VictimGuid, const vector3& Position, const vector3& Direction,
+                                  f32 Damage, f32 Force, s32 HitType );
+#endif
+
     // Status routines
     xbool SetupCalled                   ( void ) const;
     xbool ComputeDamageAndForceCalled   ( void ) const;

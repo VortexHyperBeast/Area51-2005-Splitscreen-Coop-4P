@@ -14,6 +14,7 @@
 #include "../MiscUtils/SimpleUtils.hpp"
 #include "Entropy.hpp"
 #include "../Support/Objects/FocusObject.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // CLASS FUNCTIONS
@@ -38,6 +39,10 @@ xbool condition_check_focus_object::Execute( guid TriggerGuid )
         {
             return TRUE;
         }
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( coop_world::RemoteFocus( m_FocusObj ) )
+            return TRUE;
+#endif
     }
     
     return FALSE; 

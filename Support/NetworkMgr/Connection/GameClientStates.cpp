@@ -23,6 +23,7 @@
 #include "NetworkMgr/ServerVersion.hpp"
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //==============================================================================
 //------------------------------------------------------------------------------
@@ -38,7 +39,7 @@ void game_client::SetState( client_state NewState )
         ExitState ( m_State  );
         EnterState( NewState );
         m_StateTime = 0.0f;
-        m_Retries   = 3;
+        m_Retries   = OnlineCoop_IsActive() ? 20 : 3;   // Online Co-op: the host may be frozen for a while
     }
 
     // Tell the connection manager our state changed. This will

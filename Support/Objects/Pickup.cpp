@@ -18,6 +18,7 @@
 #include "Objects/Player/Player.hpp"
 #include "../Support/NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 
@@ -106,6 +107,11 @@ pickup* pickup::CreatePickup( guid              OriginGuid,
     // Get the name of the geom for the pickup to create
     const char* pGeomName = inventory2::ItemToPickupGeomName( Item, Amount );
     ASSERT( pGeomName );
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsClient() )
+        return NULL;        // Online Co-op, joining PC: pickups come from the host
+#endif
 
     // Did we get a valid name?
     if( pGeomName )
@@ -476,6 +482,10 @@ void pickup::OnInit(void)
 void pickup::OnActivate( xbool Flag )
 {    
     m_bIsActive = Flag;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsHost() )
+        m_NetDirtyBits |= DIRTY_STATE;
+#endif
 }
 
 //==============================================================================
@@ -705,6 +715,37 @@ void pickup::OnAdvanceSimulation  ( f32 DeltaTime )
 
 //==============================================================================
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Online Co-op: what one player picks up, the other gets as well (as in splitscreen).
+//  pTaker is the player who touched it; on the joining PC, NULL: the host's player did.
+void CoopShareTake( pickup& Pickup, actor* pTaker )
+{
+    if( !OnlineCoop_IsActive() )
+        return;
+
+    const s32 LocalSlot = g_NetworkMgr.GetLocalPlayerSlot( 0 );
+    object*   pLocal    = (object*)NetObjMgr.GetObjFromSlot( LocalSlot );
+    if( pLocal && (pLocal != pTaker) && (pLocal->GetType() == object::TYPE_PLAYER) && !((player*)pLocal)->IsDead() )
+    {
+        ((player*)pLocal)->TakePickup( Pickup );
+        g_AudioMgr.Play( Pickup.GetSound() );
+    }
+
+    // the partner's health is kept by the host
+    if( g_NetworkMgr.IsServer() && (Pickup.GetItem() == INVEN_HEALTH) )
+    {
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            actor* pGhost = (actor*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( pGhost && (pGhost != pTaker) && !pGhost->IsDead() )
+                pGhost->AddHealth( Pickup.GetAmount() );
+        }
+    }
+}
+#endif
+
+//==============================================================================
+
 void pickup::OnColNotify( object& Object )
 {
     // Exit if we have been collected already
@@ -746,6 +787,9 @@ void pickup::OnColNotify( object& Object )
                 m_NetDirtyBits |= DIRTY_ASSIGN; // So that clients know to play the sound.
                 #endif
                 ProcessTake( Actor );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                CoopShareTake( *this, &Actor );
+#endif
             }
         }
     }
@@ -866,6 +910,11 @@ void pickup::net_AcceptUpdate( const net_pickup_update& Update )
         m_Amount = (f32)Update.Amount;
         m_bSpins = Update.Spins;
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( OnlineCoop_IsActive() && Update.CoopGeom[0] )
+            m_Inst.SetUpRigidGeom( Update.CoopGeom );
+        else
+#endif
         SetupRigidGeom();
     }
 
@@ -874,6 +923,13 @@ void pickup::net_AcceptUpdate( const net_pickup_update& Update )
     {
         ASSERT( g_NetworkMgr.IsClient() );
         m_State = (state)Update.State;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( OnlineCoop_IsActive() )
+        {
+            m_bIsActive          = Update.CoopActive;
+            m_bHideWhileInactive = Update.CoopHide;
+        }
+#endif
 
         // Fade in
         if( (m_State == STATE_RESPAWNING) || (m_State == STATE_IDLE) )
@@ -924,6 +980,9 @@ void pickup::net_AcceptUpdate( const net_pickup_update& Update )
                 {
                     Actor.AddHealth( m_Amount );
                 }
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                CoopShareTake( *this, &Actor );
+#endif
             }
 
             /*
@@ -968,6 +1027,9 @@ void pickup::net_AcceptUpdate( const net_pickup_update& Update )
         {
             // Play the pickup sound.
             g_AudioMgr.PlayVolumeClipped( GetSound(), GetPosition(), GetZone1(), TRUE );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            CoopShareTake( *this, NULL );
+#endif
         }
     }
 
@@ -990,6 +1052,13 @@ void pickup::net_ProvideUpdate( bitstream& BS, u32& DirtyBits )
         BS.WriteVariableLenS32( (s32)m_Amount );
 
         BS.WriteFlag( m_bSpins );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( OnlineCoop_IsActive() )
+        {
+            const char* pGeom = m_Inst.GetRigidGeomName();
+            BS.WriteString( (pGeom && (x_strlen( pGeom ) < 64)) ? pGeom : "" );
+        }
+#endif
 
         // Don't clear the dirty bit, let the net_proj do that when it does its
         // own activation processing.
@@ -1000,6 +1069,13 @@ void pickup::net_ProvideUpdate( bitstream& BS, u32& DirtyBits )
     {
         ASSERT( g_NetworkMgr.IsServer() );
         BS.WriteRangedS32( m_State, STATE_FIRST, STATE_LAST );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( OnlineCoop_IsActive() )
+        {
+            BS.WriteFlag( m_bIsActive );
+            BS.WriteFlag( m_bHideWhileInactive );
+        }
+#endif
         DirtyBits &= ~DIRTY_STATE;
     }
 

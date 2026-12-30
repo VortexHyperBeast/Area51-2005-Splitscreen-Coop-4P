@@ -30,6 +30,7 @@ class check_point_mgr;
 
 class trigger_ex_object : public object
 {
+friend class coop_world;
 public:
     
     CREATE_RTTI( trigger_ex_object, object, object )
@@ -374,6 +375,7 @@ protected:
 
     action_status           m_CurrentActionStatus;       
     s32                     m_iCurrentActionIndex;          // Are we doing advance logic's?
+    actions_ex_base*        m_pCoopSent;                    // Online Co-op: the running action, already told to the partner
     
 //Spatial Variables
 protected:

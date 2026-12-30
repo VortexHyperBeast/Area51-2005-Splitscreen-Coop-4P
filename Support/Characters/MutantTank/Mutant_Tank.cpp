@@ -20,6 +20,7 @@
 #include "Objects/ParticleEventEmitter.hpp"
 #include "Objects/ParticleEmiter.hpp"
 #include "TemplateMgr/TemplateMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 
 //=========================================================================
@@ -857,6 +858,10 @@ void mutant_tank::PlayImpactAnim( const pain& Pain, eHitType HitType )
 
 xbool mutant_tank::TakeDamage( const pain& Pain )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::FilterDamage( *this, Pain ) )
+        return FALSE;
+#endif
     // Nothing to do if already dead
     // SB: 
     // NOTE: Cannot call "IsDead" function because the m_bDead flag is

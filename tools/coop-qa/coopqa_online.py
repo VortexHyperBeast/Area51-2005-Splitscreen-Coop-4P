@@ -13,12 +13,16 @@ import sys
 PROBE = re.compile(r"online probe t=(\d+) role=(\w+) me=(-?\d+) dead=(-?\d+) hp=(-?\d+) weapon=(-?\d+) "
                    r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)")
 
+WORLD = re.compile(r"online world t=(\d+) role=\w+ link=(\d) synced=(\d) alive=(\d+) actions=(\d+) bad=(\d+) shots=(\d+) "
+                   r"hits=(\d+) missing=(\d+) list(.*)")
+ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
+
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "60000 61000 0 rt 100", "quit 80000"],
+             "cmd 30000 wake", "60000 61000 0 rt 100", "quit 95000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "quit 70000"],
+             "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "quit 85000"],
 }
 
 
@@ -64,6 +68,75 @@ def seen(owner, viewer):
             "own": spread(o), "view": spread(v)}
 
 
+def world(text):
+    out = []
+    for m in WORLD.finditer(text):
+        t, link, synced, alive, actions, bad, shots, hits, missing = (int(x) for x in m.groups()[:9])
+        who = {}
+        for item in m.group(10).split():
+            i, active, pos, hp, anim = item.split(":")
+            who[int(i)] = (int(active), [float(x) for x in pos.split(",")], float(hp), int(anim))
+        out.append({"t": t, "link": link, "synced": synced, "alive": alive, "actions": actions, "bad": bad,
+                    "shots": shots, "hits": hits, "missing": missing, "who": who})
+    return out
+
+
+def score_world(host_text, client_text, add):
+    """Enemies and scripts: the client's world against the host's."""
+    h, c = world(host_text), [s for s in world(client_text) if s["synced"]]
+    add("client gets the host's world", c and "in step with the host" in client_text,
+        "%d characters, %d of them unknown here" % (c[0]["alive"], c[0]["missing"]) if c else "never in step")
+    if not c or not h:
+        return
+    ts = [s["t"] for s in h]
+    same, far, near_n, anims, n = 0, [], 0, 0, 0
+    for s in c:
+        if s["t"] < c[0]["t"] + 3000:
+            continue
+        i = bisect.bisect_left(ts, s["t"])
+        o = min((h[k] for k in (i - 1, i) if 0 <= k < len(h)), key=lambda x: abs(x["t"] - s["t"]))
+        if abs(o["t"] - s["t"]) > 400:
+            continue
+        n += 1
+        same += abs(o["alive"] - s["alive"]) <= (1 if o["alive"] > 3 else 0)
+        for k, v in s["who"].items():
+            if k in o["who"]:
+                far.append(dist(v[1], o["who"][k][1]))
+                if o["who"][k][0]:
+                    near_n += 1
+                    anims += v[3] == o["who"][k][3]
+    add("same enemies alive on both", n >= 20 and same >= 0.85 * n, "%d of %d samples" % (same, n))
+    far.sort()
+    if far:
+        add("enemies stand in the same places", far[len(far) // 2] < 60 and far[len(far) * 9 // 10] < 250,
+            "median %.0f, 90%% %.0f, worst %.0f cm (%d samples, %d awake, %d%% of those in the same animation)" %
+            (far[len(far) // 2], far[len(far) * 9 // 10], far[-1], len(far), near_n, 100 * anims // max(1, near_n)))
+    else:
+        add("enemies stand in the same places", False, "no enemy seen on both")
+    add("host's enemies act", h[-1]["shots"] == 0 or c[-1]["shots"] > 0, "%d shots on the host, %d shown to the client" % (h[-1]["shots"], c[-1]["shots"]))
+
+    kills = [int(x) for x in re.findall(r"qa killenemy: id=(\d+)", client_text)]
+    if not kills:
+        add("client kills an enemy", False, "no enemy to kill")
+    else:
+        last = h[-1]["who"], c[-1]["who"]
+        gone = [k for k in kills if k not in last[0] and k not in last[1]]
+        add("client kills an enemy", len(gone) == len(kills) and "partner hit" in host_text, "%d of %d dead on both, %d hits taken by the host" %
+            (len(gone), len(kills), len(re.findall("partner hit", host_text))))
+
+    k = host_text.find("online world: partner in the level")
+    live = [m.group(1) for m in ACTION.finditer(host_text[max(k, 0):])]
+    got = [m.group(1) for m in ACTION.finditer(client_text)]
+    lost = list(live)
+    for a in got:
+        if a in lost:
+            lost.remove(a)
+    here = client_text.count(": NOT HERE")
+    add("scripted events reach the client", len(lost) <= 2 and here <= 0.05 * max(1, len(got)) and got,
+        "%d on the host since he joined, %d missed, %d past ones replayed, %d not found here" %
+        (len(live), len(lost), client_text.count("(past)"), here))
+
+
 def score(host_text, client_text):
     h, c = parse(host_text), parse(client_text)
     res = []
@@ -98,6 +171,7 @@ def score(host_text, client_text):
             "seen dead by the host: %s, back after %s s, armed: %s" %
             ("yes" if hs else "no", "%.1f" % ((back[0]["t"] - died[0]) / 1000.0) if back else "-",
              any(s["weapon"] >= 0 for s in back)))
+    score_world(host_text, client_text, add)
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
@@ -125,6 +199,25 @@ def simulate(fault=None):
         logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx))
         if not (fault == "norespawn" and i >= 160):
             logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx))
+    # the shared world: two enemies, one killed by the client
+    entry = " 1:1:%d,0,0:100:5" + " 2:0:900,0,0:100:7"
+    logs["host"].append("online world: partner in the level, 3 past actions, 2 characters")
+    logs["join"].append("online world: in step with the host, 3 past actions, 2 characters (0 missing)")
+    for i in range(150):
+        t, x = i * 500, i * 4
+        for role, off in (("host", 0), ("join", 90)):
+            who = entry % (x if role == "host" or fault != "enemyfar" else x + 5000)
+            alive = 2
+            if i > 120 and not (fault == "nokill" and role == "host"):
+                who, alive = " 2:0:900,0,0:100:7", 1
+            if fault == "ghosts" and role == "join":
+                alive = 6
+            logs[role].append("online world t=%d role=%s link=1 synced=%d alive=%d actions=5 bad=0 shots=4 hits=1 missing=0 list%s" %
+                              (t + off, "host" if role == "host" else "client", int(role == "join"), alive, who))
+            if i % 30 == 0 and not (fault == "noevents" and role == "join"):
+                logs[role].append("online world action 00000001:%08X if 0: Door" % i)
+    logs["join"].append("online world qa killenemy: id=1 health=100")
+    logs["host"].append("online world: partner hit 00000001:00000002 damage=400.0 health=100.0 -> 0.0")
     for k in logs:
         if fault != "nofire":
             logs[k].append("online partner weapon event")
@@ -141,7 +234,7 @@ def main(a):
         return report(score(*[open(p, errors="replace").read() for p in a[1:3]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
-        bad = [f for f in ("frozen", "norespawn", "nofire") if all(r[1] for r in score(*simulate(f)))]
+        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents") if all(r[1] for r in score(*simulate(f)))]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

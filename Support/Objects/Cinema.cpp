@@ -20,6 +20,7 @@
 #include "Objects/Player/Player.hpp"
 #include "Input/backend/sdl/qa_bot.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // DATA
@@ -2115,6 +2116,11 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
 
 void cinema_object::OnActivate( xbool Flag )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: a cinematic from before the partner joined is not played for him.
+    if( Flag && coop_world::InReplay() )
+        return;
+#endif
     if( !Flag )
     {
         if( m_Playback.IsActive() )

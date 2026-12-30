@@ -45,6 +45,7 @@
 //==============================================================================
 
 #include "GameMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "NetworkMgr/Connection/GameServer.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
@@ -2498,7 +2499,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
         BS.WriteFlag( Score.IsTeamBased );
         BS.WriteRangedF32( m_TeamDamageFactor, 10, 0.0f, 1.0f );
 
-    //  BS.WriteRangedS32( Score.ScoreFieldMask, 0, SCORE_ALL );
+    //  COOP_WRITE_RANGED( Score.ScoreFieldMask, 0, SCORE_ALL );
         // Want to send the ScoreFieldMask here, but if the client misses this 
         // packet, he won't be able to read any score updates.  Current solution
         // is to resend this value in front of every score update.  Proper 
@@ -2522,8 +2523,8 @@ void game_mgr::ProvideUpdate( bitstream& BS,
     //
     if( BS.OpenSection( (DirtyBits & DIRTY_CLOCK_CONFIG), ControlBits ) )
     {
-        BS.WriteRangedS32( m_ClockMode, -1,    1 );
-        BS.WriteRangedS32( m_ClockLimit, 0, 4095 );
+        COOP_WRITE_RANGED( m_ClockMode, -1,    1 );
+        COOP_WRITE_RANGED( m_ClockLimit, 0, 4095 );
         if( BS.CloseSection() )  DirtyBits &= ~DIRTY_CLOCK_CONFIG;
     }
 
@@ -2590,7 +2591,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
     {          
         for( s32 i = 0; i < 2; i++ )
         {
-            BS.WriteRangedS32( Score.Team[i].Size, 0, 32 );
+            COOP_WRITE_RANGED( Score.Team[i].Size, 0, 32 );
 
             s32 Value = Score.Team[i].Score;
             if     ( BS.WriteFlag( IN_RANGE( -255, Value,  255 ) ) )  BS.WriteRangedS32( Value, -255,  255 );
@@ -2643,7 +2644,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
                     // If player is actively in the game...
                     if( BS.WriteFlag( Score.Player[i].IsInGame ) )
                     {
-                        BS.WriteRangedS32( Score.Player[i].Team, 0, 31 );
+                        COOP_WRITE_RANGED( Score.Player[i].Team, 0, 31 );
                     //  BS.WriteFlag( Score.Player[i].IsBot );
                     //  BS.WriteFlag( Score.Player[i].IsMale );
                     }
@@ -2667,7 +2668,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
     //
     if( BS.WriteFlag( ScoreBits ) )
     {
-        BS.WriteRangedS32( Score.ScoreFieldMask, 0, SCORE_ALL );
+        COOP_WRITE_RANGED( Score.ScoreFieldMask, 0, SCORE_ALL );
 
         s32 Limit = 4;
 
@@ -2735,7 +2736,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
 
                 // Music.
                 {
-                    BS.WriteRangedS32( P.MusicLevel, 0, 15 );
+                    COOP_WRITE_RANGED( P.MusicLevel, 0, 15 );
                 }
 
                 // Stats data.
@@ -2782,7 +2783,7 @@ void game_mgr::ProvideUpdate( bitstream& BS,
     //
     if( BS.OpenSection( DirtyBits & DIRTY_SCORE_DISPLAY, ControlBits ) )
     {
-        BS.WriteRangedS32( m_ScoreDisplay, 0, SCORE_DISPLAY_MAX-1 );
+        COOP_WRITE_RANGED( m_ScoreDisplay, 0, SCORE_DISPLAY_MAX-1 );
 
         if( BS.CloseSection() )  DirtyBits &= ~DIRTY_SCORE_DISPLAY;
     }

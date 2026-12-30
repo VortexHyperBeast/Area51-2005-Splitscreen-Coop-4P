@@ -32,6 +32,10 @@
 
 
 #include "NetworkMgr/ServerVersion.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 xbool SHOW_CLIENT_PACKETS = FALSE;
 
@@ -686,6 +690,11 @@ void game_client::SetExitReason( exit_reason Reason )
     // Store the exit reason in the network manager.
     //
     g_ActiveConfig.SetExitReason( Reason );
+
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() )
+        qa_bot_Log( "online: client exit reason %s", GetExitReasonName( Reason ) );
+#endif
 
     switch( Reason )
     {

@@ -32,6 +32,7 @@
 //==============================================================================
 
 #include "Actor.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #include "x_bitstream.hpp"
 #include "Objects/Event.hpp"
 #include "Objects/Player/PlayerLoco.hpp"
@@ -540,8 +541,8 @@ void update::Write( bitstream& BS )
         LOG('A');
 
         // Write skin and voice actor.
-        BS.WriteRangedS32( Skin,       0, SKIN_COUNT );
-        BS.WriteRangedS32( VoiceActor, 0, 3          );
+        COOP_WRITE_RANGED( Skin,       0, SKIN_COUNT );
+        COOP_WRITE_RANGED( VoiceActor, 0, 3          );
 
         ASSERT( DirtyBits & POSITION_BIT    );
         ASSERT( DirtyBits & ORIENTATION_BIT );
@@ -640,7 +641,7 @@ void update::Write( bitstream& BS )
     } 
 
     // Always write the LifeSeq.
-    BS.WriteRangedS32( LifeSeq, 0, 7 );
+    COOP_WRITE_RANGED( LifeSeq, 0, 7 );
 
     // Write corpse death pain?
     if( LifeSeq & 0x01 )    // Odd = Death
@@ -656,13 +657,13 @@ void update::Write( bitstream& BS )
         {
             // Spawn information.
             BS.WriteU32      ( WeaponBits, INVEN_WEAPON_LAST+1 );
-            BS.WriteRangedS32( AmmoSMP      , 0, 750 );
-            BS.WriteRangedS32( AmmoShotgun  , 0, 120 );
-            BS.WriteRangedS32( AmmoSniper   , 0,  30 );
-            BS.WriteRangedS32( AmmoEagle    , 0, 120 );
-            BS.WriteRangedS32( AmmoMSN      , 0,   3 );
-            BS.WriteRangedS32( AmmoGrensFrag, 0,   7 );
-            BS.WriteRangedS32( AmmoGrensJB  , 0,   7 );
+            COOP_WRITE_RANGED( AmmoSMP, 0, 750 );
+            COOP_WRITE_RANGED( AmmoShotgun, 0, 120 );
+            COOP_WRITE_RANGED( AmmoSniper, 0,  30 );
+            COOP_WRITE_RANGED( AmmoEagle, 0, 120 );
+            COOP_WRITE_RANGED( AmmoMSN, 0,   3 );
+            COOP_WRITE_RANGED( AmmoGrensFrag, 0,   7 );
+            COOP_WRITE_RANGED( AmmoGrensJB, 0,   7 );
         }
 
         LOG('L');
@@ -711,7 +712,7 @@ void update::Write( bitstream& BS )
     if( BS.WriteFlag( DirtyBits & WEAPON_BIT ) )
     {
         DirtyBits &= ~WEAPON_BIT;
-        BS.WriteRangedS32( Weapon, INVEN_NULL, INVEN_WEAPON_LAST );
+        COOP_WRITE_RANGED( Weapon, INVEN_NULL, INVEN_WEAPON_LAST );
         LOG('W');
         LOG('0' + Weapon % 10);
         GotWeapon = TRUE;
@@ -728,7 +729,7 @@ void update::Write( bitstream& BS )
     {
         ASSERT( GotWeapon );
         DirtyBits &= ~CURRENT_AMMO_BIT;
-        BS.WriteRangedS32( CurrentAmmo, 0, 1000 );
+        COOP_WRITE_RANGED( CurrentAmmo, 0, 1000 );
         LOG('(');
         LOG('0' + CurrentAmmo / 10);
         LOG('0' + CurrentAmmo % 10);
@@ -774,8 +775,8 @@ void update::Write( bitstream& BS )
     if( BS.WriteFlag( DirtyBits & TOSS_BIT ) )
     {
         DirtyBits &= ~TOSS_BIT;
-        BS.WriteRangedS32( CurrentFragGrenades,  0, 7 );
-        BS.WriteRangedS32( CurrentJBeanGrenades, 0, 7 );
+        COOP_WRITE_RANGED( CurrentFragGrenades,  0, 7 );
+        COOP_WRITE_RANGED( CurrentJBeanGrenades, 0, 7 );
         LOG('T');
     }
     

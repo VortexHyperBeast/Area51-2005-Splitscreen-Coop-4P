@@ -367,6 +367,8 @@ void debris_cannon::DoCollisions    ( f32 DeltaTime )
     {
         s32 NetSlot = g_NetworkMgr.GetLocalPlayerSlot( i );
         netobj* pNetObj = NetObjMgr.GetObjFromSlot( NetSlot );
+        if( !pNetObj || !pNetObj->IsKindOf( player::GetRTTI() ) )
+            return;     // The local player is not in the game (joining, or just dropped)
         PlayerPos[i] = pNetObj->GetL2W().GetTranslation();   
         player& Player = player::GetSafeType( *pNetObj );
         PlayerPtr[i] = &Player;

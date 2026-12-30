@@ -105,6 +105,7 @@ public:
 friend class character_state ;
 friend class character_death_state;
 friend class god ;
+friend class coop_world ;
 
 //=========================================================================
 // Defines

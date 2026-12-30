@@ -13,6 +13,7 @@
 #include "Objects/FlagBase.hpp"
 #include "Objects/CapPoint.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 
 //==============================================================================
 
@@ -219,6 +220,11 @@ void net_pickup_update::Read( const bitstream& BS )
         BS.ReadRangedS32( Item, INVEN_NULL, INVEN_GLOVES );
         BS.ReadVariableLenS32( Amount );
         BS.ReadFlag( Spins );
+#ifdef A51_LOCAL_COOP
+        CoopGeom[0] = 0;
+        if( OnlineCoop_IsActive() && !BS.ReadString( CoopGeom, sizeof(CoopGeom) ) )
+            CoopGeom[0] = 0;
+#endif
 
         if( Amount < 0 )
             BS.SetReadError();
@@ -227,7 +233,18 @@ void net_pickup_update::Read( const bitstream& BS )
     HasState = BS.ReadFlag();
 
     if( HasState )
+    {
         BS.ReadRangedS32( State, pickup::STATE_FIRST, pickup::STATE_LAST );
+#ifdef A51_LOCAL_COOP
+        CoopActive = TRUE;
+        CoopHide   = FALSE;
+        if( OnlineCoop_IsActive() )
+        {
+            BS.ReadFlag( CoopActive );
+            BS.ReadFlag( CoopHide );
+        }
+#endif
+    }
 
     HasRequest = BS.ReadFlag();
 

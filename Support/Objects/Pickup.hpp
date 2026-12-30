@@ -38,6 +38,7 @@ struct net_pickup_update;
 class pickup : public net_proj
 {
     friend struct net_pickup_update;
+    friend void CoopShareTake( pickup& Pickup, actor* pTaker );     // Online Co-op
 protected:
     enum state
     {

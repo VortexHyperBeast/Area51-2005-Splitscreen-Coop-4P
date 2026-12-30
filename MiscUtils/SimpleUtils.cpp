@@ -17,6 +17,7 @@
 #include "Entropy.hpp"
 #include "../MiscUtils/SimpleUtils.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=============================================================================
 
@@ -567,6 +568,10 @@ xbool SMP_UTIL_IsPlayerGuid( guid Guid )
     if( Guid == NULL_GUID )
         return FALSE;
     object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsRemotePlayer( pObj ) )
+        return TRUE;
+#endif
     return ( pObj && pObj->IsKindOf( player::GetRTTI() ) ) ? TRUE : FALSE;
 }
 

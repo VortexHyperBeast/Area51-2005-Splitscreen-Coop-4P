@@ -23,6 +23,7 @@
 
 #include "NetworkMgr/ServerVersion.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 static inline f32 AliveTimeout( void ) { return OnlineCoop_IsActive() ? COOP_ALIVE_TIMEOUT : CONFIRM_ALIVE_TIMEOUT; }
 
@@ -279,6 +280,7 @@ void conn_mgr::ClearConnection( void )
     m_LastSeqReceived       = -1;
     m_LastSeqSent           = -1;
     m_LastAckReceived       = -1;
+    m_LastStallSend         = 0;
     m_AckBits.Clear();
 
     m_AveragePing           = 16;
@@ -529,6 +531,14 @@ xbool conn_mgr::ReceivePacket( netstream& BitStream )
         break;
 
     //----------------------------------------------------------------
+    // Online Co-op: the shared world
+    case CONN_PACKET_COOP:
+#ifdef A51_LOCAL_COOP
+        coop_world::Receive( *this, BitStream );
+#endif
+        break;
+
+    //----------------------------------------------------------------
     // Any other packet type, we drop it.
     default:
         return FALSE;
@@ -581,6 +591,27 @@ xbool conn_mgr::SendPacket( void )
     {
         if( m_Packet[P].Seq == -1 )
             break;
+    }
+
+    // Online Co-op: a partner that is frozen (loading, shaders) stops answering for
+    // a while.  Keep the connection, and send only once a second, so the packet
+    // numbers stay inside the partner's window; the alive timeout decides.
+    if( (P==CONN_NUM_PACKETS) && OnlineCoop_IsActive() )
+    {
+        const xtick Now = x_GetTime();
+        if( x_TicksToSec( Now - m_LastStallSend ) < 1.0f )
+            return FALSE;
+        m_LastStallSend = Now;
+
+        s32 Oldest = 0;
+        for( s32 i=1; i<CONN_NUM_PACKETS; i++ )
+        {
+            if( m_Packet[i].Seq < m_Packet[Oldest].Seq )
+                Oldest = i;
+        }
+        m_LastAckReceived = MAX( m_LastAckReceived, m_Packet[Oldest].Seq );
+        HandlePacketNotify( m_Packet[Oldest].Seq, FALSE );
+        P = Oldest;
     }
 
     if( P==CONN_NUM_PACKETS )
@@ -1496,6 +1527,10 @@ void conn_mgr::Update(f32 DeltaTime)
     }
 
     UpdateShipInterval( DeltaTime );
+
+#ifdef A51_LOCAL_COOP
+    coop_world::Send( *this, DeltaTime );
+#endif
 
     // Stat processing.
     m_StatsClock += DeltaTime;

@@ -163,6 +163,7 @@ class conn_mgr
 
 public:
                             conn_mgr                ( void );
+        void                SendCoop                ( netstream& BitStream ) { Send( BitStream ); }
                            ~conn_mgr                ( void );
 
         void                Init                    ( net_socket&           Local,
@@ -234,6 +235,7 @@ private:
         s32                 m_LastSeqReceived;
         s32                 m_LastSeqSent;
         s32                 m_LastAckReceived;
+        xtick               m_LastStallSend;        // Online Co-op (see SendPacket)
         ack_bits            m_AckBits;
                             
         s32                 m_PacketsReceived;

@@ -10,6 +10,7 @@
 
 #include "../Support/TriggerEx/TriggerEx_Manager.hpp"
 #include "GameLib/StatsMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // GLOBALS
@@ -52,6 +53,11 @@ trigger_ex_object* trigger_ex_mngr::GetTriggerPtr(  guid TriggerGuid )
 void trigger_ex_mngr::OnUpdate ( f32 DeltaTime )
 {
     STAT_LOGGER( temp, k_stats_TriggerSystem );
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsClient() )
+        return;     // Online Co-op: the host's scripts run for both PCs
+#endif
 
 #ifndef CONFIG_RETAIL
     xtLastTriggerUpdateTime     = g_ObjMgr.GetGameTime();

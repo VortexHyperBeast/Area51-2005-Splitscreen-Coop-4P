@@ -34,6 +34,7 @@ enum conn_packet_type
             CONN_PACKET_CANCEL_LOGIN,
             CONN_PACKET_CANCEL_ACK,
             CONN_PACKET_BUILD_CHALLENGE,
+            CONN_PACKET_COOP,                   // Online Co-op (CoopWorld)
             CONN_PACKET_LAST            ,
 };
 
