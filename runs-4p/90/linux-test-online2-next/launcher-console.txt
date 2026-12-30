@@ -1,0 +1,14 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+one copy ended, the other did not finish in 5 minutes
+host ended: exit code 0 after 892s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 58:  4495 Killed                  ( cd "$R" && exec env HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=640x360 SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="$ROLE" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 892s
+join crashed: 0
+PASS host reaches the next level: 1040 -> 1050
+FAIL client follows: levels: 1040
+ONLINE: FAIL
+RESULT: FAIL
