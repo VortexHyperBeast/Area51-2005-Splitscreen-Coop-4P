@@ -81,7 +81,9 @@ inven_item OnlineCoop_GiveLevelWeapons( const char* pLevelName, actor& Actor )
     const inven_item Start = GetEquipedWeaponForLevel( pLevelName );
     if( (Start != INVEN_NULL) && (Inv.GetAmount( Start ) > 0) )
         return Start;
-    return (Weapons & WB_SMP) ? INVEN_WEAPON_SMP : INVEN_WEAPON_DESERT_EAGLE;
+    if( Weapons & (WB_SMP | WB_DE) )
+        return (Weapons & WB_SMP) ? INVEN_WEAPON_SMP : INVEN_WEAPON_DESERT_EAGLE;
+    return INVEN_WEAPON_SCANNER;        // a level that starts without a gun
 }
 
 //=========================================================================

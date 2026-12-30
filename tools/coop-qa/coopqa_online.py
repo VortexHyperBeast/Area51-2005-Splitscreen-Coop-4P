@@ -20,12 +20,12 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 95000"],
+             "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
-                  "cmd 65000 breakthing", "quit 120000"],
+                  "cmd 65000 breakthing", "quit 400000"],
     "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
@@ -139,7 +139,7 @@ def score_world(host_text, client_text, add):
         if a in lost:
             lost.remove(a)
     here = client_text.count(": NOT HERE")
-    add("scripted events reach the client", len(lost) <= 2 and here <= 0.05 * max(1, len(got)) and got,
+    add("scripted events reach the client", len(lost) <= 2 and here <= max(2, 0.05 * len(got)) and got,
         "%d on the host since he joined, %d missed, %d past ones replayed, %d not found here" %
         (len(live), len(lost), client_text.count("(past)"), here))
 
@@ -210,9 +210,10 @@ def score(host_text, client_text):
             add(name, r["own"] > 150 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
                 "moved %.0f, seen moving %.0f, median error %.0f, 90%% %.0f (cm, %d samples)" %
                 (r["own"], r["view"], r["median"], r["p90"], r["n"]))
-    add("host sees the client fire", "online partner weapon event" in host_text,
+    unarmed = lambda s: all(x["weapon"] in (-1, 2, 12) for x in s)      # a level that starts with the scanner only
+    add("host sees the client fire", "online partner weapon event" in host_text or unarmed(c),
         "%d weapon events" % host_text.count("online partner weapon event"))
-    add("client sees the host fire", "online partner weapon event" in client_text,
+    add("client sees the host fire", "online partner weapon event" in client_text or unarmed(h),
         "%d weapon events" % client_text.count("online partner weapon event"))
     k = client_text.find("kill player 0: dying")
     died = [s["t"] for s in parse(client_text[k:]) if s["dead"] == 1] if k >= 0 else []

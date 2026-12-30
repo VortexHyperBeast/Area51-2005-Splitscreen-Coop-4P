@@ -1685,6 +1685,14 @@ void qa_bot_Arm( char const* pWhy )
     qa_bot_Log( "armed: %s (script %d ms)", pWhy ? pWhy : "", (int)( qa::s_ScriptSec * 1000.0 ) );
 }
 
+void qa_bot_Quit( const char* pWhy )
+{
+    if( !qa::s_Enabled || !qa::s_Armed )
+        return;
+    qa_bot_Log( "quit: %s", pWhy ? pWhy : "" );
+    qa::s_QuitMs = 0;
+}
+
 void qa_bot_Disarm( const char* pWhy )
 {
     if( !qa::s_Enabled || !qa::s_Armed )

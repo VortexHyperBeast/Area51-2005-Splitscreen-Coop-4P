@@ -1176,6 +1176,20 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
         Other  = i;
     }
 
+    // The host's script lasts until the client has done his: the two PCs do not run equally fast.
+    if( !bClient )
+    {
+        static xbool s_bHadPartner = FALSE;
+        static f32   s_Alone       = 0.0f;
+        s_Alone = pOther ? 0.0f : (s_Alone + DeltaTime);
+        s_bHadPartner |= (pOther != NULL);
+        if( s_bHadPartner && (s_Alone > 5.0f) )
+        {
+            s_bHadPartner = FALSE;
+            qa_bot_Quit( "the partner has left" );
+        }
+    }
+
     // Both scripts start 5 s after both players are in.
     if( bClient )
     {

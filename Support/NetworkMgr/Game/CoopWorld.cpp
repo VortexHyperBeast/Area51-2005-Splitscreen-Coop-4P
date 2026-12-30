@@ -632,6 +632,10 @@ static size_t                       s_SurfaceCursor = 0;
 static f32                          s_SurfaceTimer  = 0.0f;
 static xbool                        s_bPartnerReady = FALSE;
 
+static f32                          s_CatchTime      = 0.0f;        // client: seconds left in which a fall past the partner is caught
+static f32                          s_CatchCheck     = 0.0f;
+static f32                          s_CatchY         = 0.0f;
+
 static f32                          s_LastRemoteUse  = -100.0f;     // host: the partner's button set off a script
 static xbool                        s_bPartnerTurret = FALSE;       // host: the partner sits in a turret
 static xbool                        s_bShareThis     = FALSE;       // host: the action that runs now is for the partner
@@ -753,6 +757,7 @@ static void ResetAll( void )
     s_SurfaceCursor = 0;
     s_SurfaceTimer  = 0.0f;
     s_bPartnerReady = FALSE;
+    s_CatchTime      = 0.0f;
     s_LastRemoteUse  = -100.0f;
     s_bPartnerTurret = FALSE;
     s_bShareThis     = FALSE;
@@ -1704,6 +1709,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             player*       pMe   = LocalPlayer();
             if( R.Bad || !pMe || pMe->IsDead() || pMe->IsCinemaRunning() || pMe->InTurret() )
                 break;
+            s_CatchTime = 20.0f;
             COOP_LOG( "online: placed at (%.0f, %.0f, %.0f) by the host", Pos.GetX(), Pos.GetY(), Pos.GetZ() );
             pMe->Teleport( Pos, R_0, Yaw, static_cast<zone_mgr::zone_id>( Zone1 ), static_cast<zone_mgr::zone_id>( Zone2 ),
                            PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
@@ -1724,6 +1730,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
     case EV_SYNC_DONE:
         s_bSynced = TRUE;
         s_Link.Push( EV_READY, coop_writer() );
+        s_CatchTime = 20.0f;
         COOP_LOG( "online world: in step with the host, %d past actions, %d characters (%d missing)",
                   (int)s_nActions, (int)s_Puppets.size(), (int)s_nNoTemplate );
         break;
@@ -2073,6 +2080,33 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         RunActions( DeltaTime );
     ApplySnapshots();
     ScanThings( DeltaTime );
+
+    // New in the level on a moving lift: this PC's lift can still be above him.  He goes back up to
+    // his partner until the lift carries him.
+    if( s_CatchTime > 0.0f )
+    {
+        s_CatchTime  -= DeltaTime;
+        s_CatchCheck -= DeltaTime;
+        actor* pGhost = RemoteActor();
+        if( (s_CatchCheck <= 0.0f) && pMe && pGhost && !pMe->IsDead() && !pGhost->IsDead() && !pMe->IsCinemaRunning() && !pMe->InTurret() )
+        {
+            s_CatchCheck = 0.25f;
+            const vector3 Mine  = pMe->GetPosition();
+            const vector3 His   = pGhost->GetPosition();
+            const f32     dX    = Mine.GetX() - His.GetX();
+            const f32     dZ    = Mine.GetZ() - His.GetZ();
+            const xbool   bFall = Mine.GetY() < s_CatchY - 10.0f;
+            s_CatchY = Mine.GetY();
+            if( bFall && (Mine.GetY() < His.GetY() - 120.0f) && (dX*dX + dZ*dZ < 600.0f * 600.0f) )
+            {
+                COOP_LOG( "online: caught at %.0f, back to %.0f", Mine.GetY(), His.GetY() + 40.0f );
+                pMe->Teleport( vector3( His.GetX(), His.GetY() + 40.0f, His.GetZ() ), R_0, pGhost->GetYaw(),
+                               static_cast<zone_mgr::zone_id>( pGhost->GetZone1() ), static_cast<zone_mgr::zone_id>( pGhost->GetZone2() ),
+                               PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                s_CatchY = His.GetY() + 40.0f;
+            }
+        }
+    }
 
     // the dead: the normal death makes the corpse; one that cannot is taken away
     for( size_t i = 0; i < s_Puppets.size(); )
