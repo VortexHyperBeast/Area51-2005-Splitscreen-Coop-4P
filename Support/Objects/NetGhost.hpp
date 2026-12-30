@@ -87,6 +87,13 @@ public:
 
             s32             GetNetSlot                  ( void )    { return m_NetSlot; }
 
+#ifdef A51_LOCAL_COOP
+            // Online Co-op: this partner is down; his body lies on the floor until he is revived.
+            void            CoopSetDown                 ( xbool bDown );
+            xbool           CoopIsDown                  ( void ) const { return m_bCoopDown; }
+            void            CoopSetHealth               ( f32 Health );     // host: his health is this now
+#endif
+
 //------------------------------------------------------------------------------
 //  NETWORK FUNCTIONS
 //------------------------------------------------------------------------------
@@ -104,7 +111,10 @@ public:
 //------------------------------------------------------------------------------
 
 protected:
-
+#ifdef A51_LOCAL_COOP
+    xbool                   m_bCoopDown;
+    guid                    m_CoopCorpse;
+#endif
 
 //------------------------------------------------------------------------------
 //  NETWORKING STUFF

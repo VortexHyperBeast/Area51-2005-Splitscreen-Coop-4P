@@ -291,8 +291,8 @@ xbool check_point_mgr::SetCheckPoint( guid RespawnGUID,
 {
     xbool Result = FALSE;
 
-    // Online Co-op (stage 1): no checkpoints and no saving; dead players come back by themselves.
-    if( OnlineCoop_IsActive() )
+    // Online Co-op: the checkpoints are the host's.
+    if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() )
         return Result;
 
     // Find the damn player.

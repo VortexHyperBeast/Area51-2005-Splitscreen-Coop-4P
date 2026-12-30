@@ -762,6 +762,11 @@ public:
                                  (m_bSecondaryMutationFireEnabled ? 4u : 0u) | (m_bCanToggleMutation ? 8u : 0u); }
             xbool       CoopTryGoDown               ( void );           // instead of dying; FALSE = die
             void        CoopClearDowned             ( void );
+            void        CoopSetHealth               ( f32 Health );     // also right in an online game
+            u8          CoopMutationBits            ( void ) const;     // Online Co-op: what he may do as a mutant
+            void        CoopSetMutationBits         ( u8 Bits );
+            void        CoopOnlineUpdate            ( f32 DeltaTime );
+            void        CoopJoinActor               ( actor& Other );
             // Mutate / turn back this player only (no property mirroring; tests).
             void        CoopForceMutation           ( xbool bMutate ) { ForceMutationChange( bMutate ); }
 protected:

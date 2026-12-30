@@ -11,6 +11,10 @@
 //==============================================================================
 
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#ifndef X_EDITOR
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/NetworkMgr.hpp"
+#endif
 #include "HudObject.hpp"
 #include "e_View.hpp"
 #include "Entropy.hpp"
@@ -654,9 +658,64 @@ void hud_object::OnRender( void )
 //==============================================================================
 #ifdef A51_LOCAL_COOP
 // Local co-op: downed / revive messages in this player's view.
+static void CoopRenderDownedLines( const rect& View, const char* pLine1, xcolor Color, const char* pLine2 )
+{
+    const s32 X0 = (s32)x_floor( View.Min.X );
+    const s32 X1 = (s32)x_ceil( View.Max.X );
+    const s32 Y  = (s32)( View.Min.Y + (View.Max.Y - View.Min.Y) * 0.30f );
+    irect Rect1( X0, Y,      X1, Y + 30 );
+    irect Rect2( X0, Y + 30, X1, Y + 60 );
+    xwchar Text[96];
+    x_wstrcpy( Text, (const xwchar*)((xwstring)pLine1) );
+    RenderLine( Text, Rect1, 255, Color, 2, ui_font::h_center|ui_font::v_center, TRUE );
+    x_wstrcpy( Text, (const xwchar*)((xwstring)pLine2) );
+    xcolor White = XCOLOR_WHITE;
+    RenderLine( Text, Rect2, 255, White, 1, ui_font::h_center|ui_font::v_center, TRUE );
+}
+
+#ifndef X_EDITOR
+//  The same for Online Co-op, where the others are on their own PCs.
+static void CoopRenderDownedOnline( player* pSelf, const rect& View )
+{
+    char Line1[64], Line2[90];
+    if( pSelf->CoopIsDowned() )
+    {
+        if( pSelf->CoopReviveProgress() > 0.0f )
+            x_strncpy( Line2, xfs( "Being revived... %d%%", (s32)(pSelf->CoopReviveProgress() * 100.0f) ), 89 );
+        else
+            x_strncpy( Line2, xfs( "Your team can revive you: %d s left", (s32)x_ceil( pSelf->CoopBleedoutLeft() ) ), 89 );
+        Line2[89] = 0;
+        CoopRenderDownedLines( View, "YOU ARE DOWN", xcolor( 220, 40, 40, 255 ), Line2 );
+        return;
+    }
+
+    actor* pDown = coop_world::NearestOther( pSelf->GetPosition(), TRUE );
+    if( !pDown )
+        return;
+    f32 Left, Progress;
+    const s32 Slot = pDown->net_GetSlot();
+    coop_world::DownState( Slot, Left, Progress );
+    const char* pName = IN_RANGE( 0, Slot, 31 ) ? GameMgr.GetScore().Player[ Slot ].NName : "";
+    x_strncpy( Line1, xfs( "%s IS DOWN", pName[0] ? pName : "YOUR PARTNER" ), 63 );
+    Line1[63] = 0;
+    if( Progress > 0.0f )
+        x_strncpy( Line2, xfs( "Reviving... %d%%", (s32)(Progress * 100.0f) ), 89 );
+    else
+        x_strncpy( Line2, xfs( "Go there and hold USE (%d m, %d s left)",
+                               (s32)( (pDown->GetPosition() - pSelf->GetPosition()).Length() / 100.0f ), (s32)Left ), 89 );
+    Line2[89] = 0;
+    CoopRenderDownedLines( View, Line1, xcolor( 255, 200, 40, 255 ), Line2 );
+}
+#endif
+
 static void CoopRenderDowned( player* pSelf, const rect& View )
 {
 #ifndef X_EDITOR
+    if( pSelf && OnlineCoop_IsActive() && !pSelf->IsDead() )
+    {
+        CoopRenderDownedOnline( pSelf, View );
+        return;
+    }
     if( !pSelf || !LocalCoop_IsActive() || pSelf->IsDead() )
         return;
 
@@ -717,20 +776,8 @@ static void CoopRenderDowned( player* pSelf, const rect& View )
                          (s32)Dist, (s32)x_ceil( pPartner->CoopBleedoutLeft() ) ), 127 );
         }
     }
-    if( !pLine1 )
-        return;
-
-    const s32 X0 = (s32)x_floor( View.Min.X );
-    const s32 X1 = (s32)x_ceil( View.Max.X );
-    const s32 Y  = (s32)( View.Min.Y + (View.Max.Y - View.Min.Y) * 0.30f );
-    irect Rect1( X0, Y,      X1, Y + 30 );
-    irect Rect2( X0, Y + 30, X1, Y + 60 );
-    xwchar Text[96];
-    x_wstrcpy( Text, (const xwchar*)((xwstring)pLine1) );
-    RenderLine( Text, Rect1, 255, Color, 2, ui_font::h_center|ui_font::v_center, TRUE );
-    x_wstrcpy( Text, (const xwchar*)((xwstring)Line2) );
-    xcolor White = XCOLOR_WHITE;
-    RenderLine( Text, Rect2, 255, White, 1, ui_font::h_center|ui_font::v_center, TRUE );
+    if( pLine1 )
+        CoopRenderDownedLines( View, pLine1, Color, Line2 );
 #else
     (void)pSelf; (void)View;
 #endif

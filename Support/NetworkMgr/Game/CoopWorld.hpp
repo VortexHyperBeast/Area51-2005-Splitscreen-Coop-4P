@@ -36,6 +36,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 class  conn_mgr;
 class  netstream;
 class  object;
+class  actor;
 class  character;
 class  trigger_ex_object;
 class  actions_ex_base;
@@ -60,8 +61,18 @@ public:
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
     static xbool    PartnerTurret   ( guid Trigger, guid Turret, xbool bEnter );
-    static void     PlacePartner    ( const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 );
-    static xbool    TakePartnerReady( void );                       // host: once, when the partner has caught up with the level
+    static void     PlacePartner    ( s32 Slot, const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 );
+    static s32      TakePartnerReady( void );                       // host: the player who has just caught up with the level, or -1
+    static s32      PlayerCount     ( void );                       // in the game now
+
+    // downed and revive (each PC decides about its own player)
+    static xbool    IsDown          ( object* pObject );            // a player on any PC
+    static xbool    AnyoneElseUp    ( void );
+    static xbool    IsBeingRevived  ( s32 Slot );
+    static void     Revive          ( s32 Slot );                   // every frame while this PC's player does it
+    static actor*   NearestOther    ( const vector3& Position, xbool bDown );
+    static void     DownState       ( s32 Slot, f32& Left, f32& Progress );
+    static void     TellRestart     ( void );
     static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined
 
     // hooks: scripts
@@ -91,6 +102,8 @@ private:
     static void     HostScan        ( void );
     static void     ScanThings      ( f32 DeltaTime );
     static void     HostTriggers    ( void );
+    static void     HostTriggersFor ( actor* pGhost );
+    static void     HostEvents      ( s32 iPartner );
     static void     HostDamage      ( character& Char, f32 Damage, f32 Force, const vector3& Dir, s32 HitType, guid Origin );
     static void     WriteState      ( character& Char, u16 ID, void* pOut );
     static void     Bind            ( coop_puppet& Puppet, character& Char );

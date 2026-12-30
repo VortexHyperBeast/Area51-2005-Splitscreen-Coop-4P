@@ -159,6 +159,10 @@ net_ghost::net_ghost( void )
     m_Health.Dead();
     m_bDead        = TRUE;
     m_bWantToSpawn = TRUE;
+#ifdef A51_LOCAL_COOP
+    m_bCoopDown    = FALSE;
+    m_CoopCorpse   = NULL_GUID;
+#endif
 
 #ifndef X_EDITOR
     f32 const InitialUpdateInterval = 4.0f / 60.0f;
@@ -201,8 +205,51 @@ void net_ghost::OnInit( void )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+void net_ghost::CoopSetDown( xbool bDown )
+{
+    if( bDown == m_bCoopDown )
+        return;
+    m_bCoopDown = bDown;
+    if( bDown )
+    {
+        // the same limp body as in splitscreen (player::CoopStartDownedPose)
+        if( m_pLoco && (m_CoopCorpse == NULL_GUID) )
+        {
+            const guid OldCorpse = m_CorpseGuid;
+            corpse* pCorpse = CreateCorpseObject( FALSE );
+            if( pCorpse )
+                m_CoopCorpse = pCorpse->GetGuid();
+            m_CorpseGuid = OldCorpse;       // the real death keeps its own
+        }
+        return;
+    }
+    if( m_CoopCorpse != NULL_GUID )
+    {
+        object* pObj = g_ObjMgr.GetObjectByGuid( m_CoopCorpse );
+        if( pObj && pObj->IsKindOf( corpse::GetRTTI() ) )
+            g_ObjMgr.DestroyObject( m_CoopCorpse );
+        m_CoopCorpse = NULL_GUID;
+    }
+}
+
+//  The two running totals only ever grow, so his own PC takes the new value over.
+void net_ghost::CoopSetHealth( f32 Health )
+{
+    const f32 Delta = Health - m_Health.GetHealth();
+    if( Delta > 0.0f )  m_Health.Add( Delta );
+    else                m_Health.Sub( -Delta );
+    m_NetDirtyBits |= HEALTH_BIT;
+}
+#endif
+
+//==============================================================================
+
 void net_ghost::OnKill( void )
 {
+#ifdef A51_LOCAL_COOP
+    CoopSetDown( FALSE );
+#endif
     if( GameMgr.GameInProgress() )
     {
         CreateCorpse();
@@ -448,6 +495,10 @@ void net_ghost::OnRender( void )
     // Skip if dead body is present.
     if( m_bDead )
         return;
+#ifdef A51_LOCAL_COOP
+    if( m_bCoopDown && (m_CoopCorpse != NULL_GUID) )
+        return;
+#endif
 
     ASSERTS( (m_SkinInst.GetVMeshMask() != 0), 
              "net_ghost has 0 skin VMeshMask, see M.Reed or D.M.Traub" );

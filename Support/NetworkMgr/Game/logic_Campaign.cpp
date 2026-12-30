@@ -46,6 +46,7 @@ logic_campaign::logic_campaign( void ) :
     m_CoopJoinWait = 3.0f;
     for( s32 i = 0; i < 32; i++ )
         m_OnlineRespawn[i] = 0.0f;
+    m_OnlineRestart = 0.0f;
 #endif
 }
 
@@ -81,6 +82,20 @@ void logic_campaign::PlayerDied( s32 Victim, s32 Killer, s32 PainType )
 #ifdef A51_LOCAL_COOP
     if( OnlineCoop_IsActive() )
     {
+        // As in splitscreen: when somebody dies (bled out, or nobody left to revive him), the attempt
+        // is over for everyone and the last checkpoint follows.
+        if( m_OnlineRestart > 0.0f )
+            return;
+        if( (g_CheckPointMgr.GetCheckPointIndex() >= 0) && IN_RANGE( 0, Victim, 31 ) && GameMgr.m_Score.Player[Victim].IsInGame )
+        {
+            m_OnlineRestart = 5.0f;
+            g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 4.0f );
+            coop_world::TellRestart();
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "online: player %d died, back to checkpoint %d", (int)Victim, (int)g_CheckPointMgr.GetCheckPointIndex() );
+#endif
+            return;
+        }
         if( IN_RANGE( 0, Victim, 31 ) && (m_OnlineRespawn[Victim] <= 0.0f) )
             m_OnlineRespawn[Victim] = 4.0f;
         return;
@@ -117,7 +132,7 @@ void logic_campaign::RequestSpawn( s32 PlayerIndex, xbool /*Immediate*/ )
 #ifdef A51_LOCAL_COOP
     if( OnlineCoop_IsActive() )
     {
-        if( IN_RANGE( 0, PlayerIndex, 31 ) && (m_OnlineRespawn[PlayerIndex] <= 0.0f) )
+        if( IN_RANGE( 0, PlayerIndex, 31 ) && (m_OnlineRespawn[PlayerIndex] <= 0.0f) && (m_OnlineRestart <= 0.0f) )
         {
             actor* pActor = (actor*)NetObjMgr.GetObjFromSlot( PlayerIndex );
             if( pActor && pActor->IsDead() )
@@ -752,6 +767,7 @@ void logic_campaign::BeginGame( void )
 #ifdef A51_LOCAL_COOP
     for( s32 i = 0; i < 32; i++ )
         m_OnlineRespawn[i] = 0.0f;
+    m_OnlineRestart = 0.0f;
     RealisticReset();
     if( OnlineCoop_IsActive() )
         coop_world::HostReset();
@@ -1009,14 +1025,44 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
         pActor->SetZone2( (u8)Zone2 );
         if( bAlive )
         {
-            coop_world::PlacePartner( Position, Yaw, Zone1, Zone2 );
+            coop_world::PlacePartner( PlayerIndex, Position, Yaw, Zone1, Zone2 );
             return;
         }
         pActor->OnSpawn();
 
         // the level's starting weapons, as when the host starts it from Level Select
         pActor->ClearInventory2();
-        const inven_item Equip = OnlineCoop_GiveLevelWeapons( g_ActiveConfig.GetLevelPath(), *pActor );
+        inven_item Equip = OnlineCoop_GiveLevelWeapons( g_ActiveConfig.GetLevelPath(), *pActor );
+        // and what the host carries (from the levels before, or from the checkpoint), as in splitscreen
+        player* pHost = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[0] );
+        if( pHost )
+        {
+            static const struct { inven_item Weapon, Ammo; f32 Amount; } s_Ammo[] =
+            {
+                { INVEN_WEAPON_DUAL_EAGLE,   INVEN_AMMO_DESERT_EAGLE, 40.0f  }, { INVEN_WEAPON_DESERT_EAGLE, INVEN_AMMO_DESERT_EAGLE, 40.0f },
+                { INVEN_WEAPON_DUAL_SMP,     INVEN_AMMO_SMP,          240.0f }, { INVEN_WEAPON_SMP,          INVEN_AMMO_SMP,          240.0f },
+                { INVEN_WEAPON_DUAL_SHT,     INVEN_AMMO_SHOTGUN,      24.0f  }, { INVEN_WEAPON_SHOTGUN,      INVEN_AMMO_SHOTGUN,      24.0f },
+                { INVEN_WEAPON_SNIPER_RIFLE, INVEN_AMMO_SNIPER_RIFLE, 15.0f  }, { INVEN_WEAPON_MESON_CANNON, INVEN_AMMO_MESON,        2.0f },
+                { INVEN_WEAPON_BBG,          INVEN_NULL,              0.0f   }, { INVEN_WEAPON_MUTATION,     INVEN_NULL,              0.0f },
+                { INVEN_WEAPON_SCANNER,      INVEN_NULL,              0.0f   },
+            };
+            inventory2& His = pActor->GetInventory2();
+            inventory2& Own = pHost->GetInventory2();
+            for( s32 i = 0; i < (s32)( sizeof(s_Ammo) / sizeof(s_Ammo[0]) ); i++ )
+            {
+                if( Own.GetAmount( s_Ammo[i].Weapon ) <= 0 )
+                    continue;
+                His.SetAmount( s_Ammo[i].Weapon, 1.0f );
+                if( (s_Ammo[i].Ammo != INVEN_NULL) && (His.GetAmount( s_Ammo[i].Ammo ) < s_Ammo[i].Amount) )
+                    His.SetAmount( s_Ammo[i].Ammo, s_Ammo[i].Amount );
+            }
+            for( s32 i = INVEN_GRENADE_FIRST; i <= INVEN_GRENADE_LAST; i++ )
+                if( Own.GetAmount( (inven_item)i ) > His.GetAmount( (inven_item)i ) )
+                    His.SetAmount( (inven_item)i, (f32)Own.GetAmount( (inven_item)i ) );
+            const inven_item Held = pHost->GetCurrentWeapon2();
+            if( IN_RANGE( INVEN_WEAPON_FIRST, Held, INVEN_WEAPON_LAST ) && (Held != INVEN_WEAPON_MUTATION) && (Held != INVEN_WEAPON_SCANNER) )
+                Equip = Held;
+        }
         pActor->ReloadAllWeapons();
         if( (Equip != INVEN_NULL) && (pActor->GetInventory2().GetAmount( Equip ) > 0) )
             pActor->net_EquipWeapon2( Equip );
@@ -1034,25 +1080,22 @@ void logic_campaign::OnlineAdvance( f32 DeltaTime )
 {
     coop_world::HostAdvance( DeltaTime );
 
-    // The partner has caught up with the level; until then its floors were elsewhere for him.
-    if( coop_world::TakePartnerReady() )
+    if( m_OnlineRestart > 0.0f )
     {
-        actor* pHost = NULL;
-        actor* pGone = NULL;
-        s32    iGone = -1;
-        for( s32 i = 0; i < 32; i++ )
+        m_OnlineRestart -= DeltaTime;
+        if( m_OnlineRestart <= 0.0f )
         {
-            if( !GameMgr.m_Score.Player[i].IsInGame )
-                continue;
-            actor* p = (actor*)NetObjMgr.GetObjFromSlot( i );
-            if( g_NetworkMgr.IsLocal( i ) )
-                pHost = p;
-            else
-            {
-                pGone = p;
-                iGone = i;
-            }
+            m_OnlineRestart = 0.001f;       // nobody comes back while the level ends
+            g_ActiveConfig.SetExitReason( GAME_EXIT_RELOAD_CHECKPOINT );
         }
+        return;
+    }
+
+    // A partner has caught up with the level; until then its floors were elsewhere for him.
+    for( s32 iGone = coop_world::TakePartnerReady(); iGone >= 0; iGone = coop_world::TakePartnerReady() )
+    {
+        actor* pHost = (actor*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[0] );
+        actor* pGone = (actor*)NetObjMgr.GetObjFromSlot( iGone );
         if( pHost && pGone && !pHost->IsDead() && !pGone->IsDead() &&
             ((pHost->GetPosition() - pGone->GetPosition()).LengthSquared() > 300.0f * 300.0f) )
             OnlineSpawn( iGone, TRUE );

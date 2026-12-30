@@ -603,7 +603,7 @@ xbool alien_glob::UpdateAI( void )
         slot_id PlayerSlot = g_ObjMgr.GetFirst( object::TYPE_PLAYER ) ;
         object* pObject = g_ObjMgr.GetObjectBySlot( PlayerSlot );
         // Local co-op: the nearest player, not the first player object.
-        if( LocalCoop_IsActive() )
+        if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
             pObject = SMP_UTIL_GetNearestPlayer( GetPosition() );
         if( pObject )
             m_TargetGuid = pObject->GetGuid();

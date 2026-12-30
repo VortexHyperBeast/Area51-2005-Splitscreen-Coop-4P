@@ -3084,6 +3084,7 @@ void state_mgr::EnterMainMenu( void )
     if( OnlineCoop_IsActive() )
     {
         OnlineCoop_ActiveRef() = FALSE;
+        LocalCoop_ReloadRules();        // a joined game used the host's
         g_PendingConfig.SetCheatsAllowed( FALSE );
         g_PendingConfig.SetLanOnly( FALSE );
     }
@@ -5806,7 +5807,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
         {
             if( ((dlg_online_coop*)m_CurrentDialog)->IsHosting() )
             {
-                // A campaign for two.  The engine refuses unsigned builds unless the host allows
+                // A campaign for up to four.  The engine refuses unsigned builds unless the host allows
                 // cheats; "LAN only" keeps the game off the public server list.
                 const char* pName = x_getenv( "COMPUTERNAME" );
                 char        Name[NET_SERVER_NAME_LENGTH];
@@ -5818,7 +5819,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
                 g_PendingConfig.SetGameType( xwstring( "Online Co-op" ) );
                 g_PendingConfig.SetShortGameType( xwstring( "COOP" ) );
                 g_PendingConfig.SetPlayerCount( 1 );
-                g_PendingConfig.SetMaxPlayerCount( 2 );
+                g_PendingConfig.SetMaxPlayerCount( LOCAL_COOP_MAX_PLAYERS );
                 g_PendingConfig.SetVoiceEnabled( FALSE );
                 g_PendingConfig.SetPrivateServer( FALSE );
                 g_PendingConfig.SetLanOnly( TRUE );
@@ -6798,7 +6799,7 @@ void state_mgr::UpdateLevelSelect( void )
                     }
                 }
 #endif
-                g_PendingConfig.SetMaxPlayerCount( OnlineCoop_IsActive() ? 2 : LocalCoop_PlayerCount() );
+                g_PendingConfig.SetMaxPlayerCount( OnlineCoop_IsActive() ? LOCAL_COOP_MAX_PLAYERS : LocalCoop_PlayerCount() );
 
                 g_NetworkMgr.BecomeServer();
                 EnableDefaultLoadOut();

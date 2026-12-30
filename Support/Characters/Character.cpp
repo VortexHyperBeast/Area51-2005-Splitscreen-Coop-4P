@@ -6160,7 +6160,7 @@ xbool character::TakeDamage( const pain& Pain )
     {
         // Difficulty (Easy 100 / Normal 150 / Hard 200 for 2 players) plus 25 per extra player;
         // Realistic Co-op: 100, bosses 100 + 50 per player.
-        const f32 Pct = LocalCoop_HealthPctFor( LocalCoop_IsBossGuid( GetGuid() ), OnlineCoop_IsActive() ? 2 : LocalCoop_PlayerCount() );
+        const f32 Pct = LocalCoop_HealthPctFor( LocalCoop_IsBossGuid( GetGuid() ), OnlineCoop_IsActive() ? MAX( 2, coop_world::PlayerCount() ) : LocalCoop_PlayerCount() );
 #ifdef A51_LOCAL_COOP_QA
         const f32 Raw = Damage;
 #endif
@@ -6260,7 +6260,7 @@ xbool character::TakeDamage( const pain& Pain )
         m_TargetNotSeenTimer = 0.0f;
         guid Attacker = Pain.GetOriginGuid();
         xbool bSwitch = (GetTargetGuid() == 0 || IsNewTargetCloser(Attacker));
-        if( LocalCoop_IsActive() && SMP_UTIL_IsPlayerGuid( Attacker ) )
+        if( (LocalCoop_IsActive() || OnlineCoop_IsActive()) && SMP_UTIL_IsPlayerGuid( Attacker ) )
         {
             // Local co-op: turn on the player who shoots us, unless the player we
             // are fighting also hurt us in the last few seconds (no ping-pong).
@@ -6300,6 +6300,12 @@ xbool character::IsValidTarget( guid targetGuid )
     {
         return FALSE;
     }
+#ifndef X_EDITOR
+    if( coop_world::IsDown( targetObject ) )
+    {
+        return FALSE;
+    }
+#endif
 #endif
 
     // dead, inactive, and invulnerable turrets are not valid.

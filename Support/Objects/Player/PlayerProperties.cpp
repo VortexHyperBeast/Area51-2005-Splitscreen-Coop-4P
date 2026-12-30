@@ -21,6 +21,10 @@
 #include "StateMgr/StateMgr.hpp"
 #include "PerceptionMgr/PerceptionMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#ifndef X_EDITOR
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/NetworkMgr.hpp"
+#endif
 #include "NetworkMgr/Game/GameMgr.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
@@ -382,7 +386,7 @@ static void CoopDownLog( const char* pFormat, s32 A, f32 B )
 
 xbool player::CoopTryGoDown( void )
 {
-    if( !LocalCoop_IsActive() || (m_LocalSlot == -1) || m_CoopDowned || IsCinemaRunning() )
+    if( !(LocalCoop_IsActive() || OnlineCoop_IsActive()) || (m_LocalSlot == -1) || m_CoopDowned || IsCinemaRunning() )
         return FALSE;
     const local_coop_revive_rules& Rules = LocalCoop_ReviveRules();
     if( !Rules.bEnabled )
@@ -397,6 +401,10 @@ xbool player::CoopTryGoDown( void )
             !pOther->IsDead() && !pOther->CoopIsDowned() )
             bPartnerUp = TRUE;
     }
+#ifndef X_EDITOR
+    if( OnlineCoop_IsActive() && coop_world::AnyoneElseUp() )
+        bPartnerUp = TRUE;
+#endif
     if( !bPartnerUp )
         return FALSE;
 
@@ -404,7 +412,7 @@ xbool player::CoopTryGoDown( void )
     m_CoopBleedLeft  = Rules.BleedoutSec;
     m_CoopReviveTime = 0.0f;
     m_CoopRevivedThisFrame = FALSE;
-    ResetHealth( 1.0f );
+    CoopSetHealth( 1.0f );
 
     // Drop out of zoom, stop any shot, grenade or melee in progress, stop moving.
     new_weapon* pWeapon = GetCurrentWeaponPtr();
@@ -510,8 +518,39 @@ void player::CoopRevive( void )
     f32 Health = GetMaxHealth() * Rules.ReviveHealthPct / 100.0f;
     if( Health < 1.0f )
         Health = 1.0f;
-    ResetHealth( Health );
+    CoopSetHealth( Health );
     CoopDownLog( "coop revived slot=%d health=%.0f", m_LocalSlot, Health );
+}
+
+//  In an online game the host keeps two running totals of every player's health, which only grow
+//  (actor_health): he changes them, and a joining player starts from zero to take his over.
+void player::CoopSetHealth( f32 Health )
+{
+#ifndef X_EDITOR
+    if( OnlineCoop_IsActive() && g_NetworkMgr.IsServer() )
+    {
+        const f32 Delta = Health - m_Health.GetHealth();
+        if( Delta > 0.0f )  m_Health.Add( Delta );
+        else                m_Health.Sub( -Delta );
+        m_NetDirtyBits |= HEALTH_BIT;
+        return;
+    }
+#endif
+    ResetHealth( Health );
+}
+
+u8 player::CoopMutationBits( void ) const
+{
+    return (u8)( (m_bMutationMeleeEnabled         ? 1 : 0) | (m_bPrimaryMutationFireEnabled ? 2 : 0) |
+                 (m_bSecondaryMutationFireEnabled ? 4 : 0) | (m_bCanToggleMutation          ? 8 : 0) );
+}
+
+void player::CoopSetMutationBits( u8 Bits )
+{
+    m_bMutationMeleeEnabled         = (Bits & 1) != 0;
+    m_bPrimaryMutationFireEnabled   = (Bits & 2) != 0;
+    m_bSecondaryMutationFireEnabled = (Bits & 4) != 0;
+    m_bCanToggleMutation            = (Bits & 8) != 0;
 }
 
 void player::CoopBleedOut( void )
@@ -521,7 +560,9 @@ void player::CoopBleedOut( void )
     m_Health.Sub( m_Health.GetHealth() + 1.0f, TRUE );
     OnDeath();
 #ifndef X_EDITOR
-    if( pGameLogic )
+    if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() )
+        net_ReportNetPain( m_NetSlot, m_NetSlot, 0, m_Net.LifeSeq, TRUE, 1000.0f );
+    else if( pGameLogic )
         pGameLogic->PlayerDied( m_NetSlot, m_NetSlot, 0 );
 #endif
 }
@@ -536,12 +577,35 @@ void player::CoopUpdate( f32 DeltaTime )
         else if( m_CoopDownBlend > Target ) m_CoopDownBlend = x_max( Target, m_CoopDownBlend - Step );
     }
 
-    if( !LocalCoop_IsActive() || (m_LocalSlot == -1) || IsDead() )
+    if( !(LocalCoop_IsActive() || OnlineCoop_IsActive()) || (m_LocalSlot == -1) || IsDead() )
     {
+        if( m_CoopDowned )
+            CoopEndDownedPose();
         m_CoopDowned = FALSE;
         m_CoopDownBlend = 0.0f;
         return;
     }
+
+#ifndef X_EDITOR
+    if( m_CoopDowned && OnlineCoop_IsActive() )
+    {
+        if( !coop_world::AnyoneElseUp() )
+        {
+            CoopBleedOut();             // nobody left to come
+            return;
+        }
+        if( coop_world::IsBeingRevived( m_NetSlot ) )
+        {
+            m_CoopReviveTime      += DeltaTime;
+            m_CoopRevivedThisFrame = TRUE;
+            if( m_CoopReviveTime >= LocalCoop_ReviveRules().ReviveSec )
+            {
+                CoopRevive();
+                return;
+            }
+        }
+    }
+#endif
 
     // Downed: bleed out unless the partner is reviving us.
     if( m_CoopDowned )
@@ -557,6 +621,14 @@ void player::CoopUpdate( f32 DeltaTime )
             return;
         }
     }
+
+#ifndef X_EDITOR
+    if( OnlineCoop_IsActive() )
+    {
+        CoopOnlineUpdate( DeltaTime );
+        return;
+    }
+#endif
 
     // The other local players (2 to 4 in all):
     //   pLeader   player 1 (the level's own player),
@@ -667,6 +739,51 @@ void player::CoopUpdate( f32 DeltaTime )
         if( (Button.GetIsValue() > 0.5f) && (Button.GetWasValue() <= 0.5f) )
             CoopMoveNextTo( *pPartner );
     }
+}
+
+//  Online Co-op: the partners are on other PCs (net ghosts here).  Revive one, join one, and come
+//  back when falling out of the level.
+void player::CoopOnlineUpdate( f32 DeltaTime )
+{
+#ifndef X_EDITOR
+    if( m_CoopDowned || m_bInTurret || IsCinemaRunning() )
+    {
+        m_CoopFallTime = 0.0f;
+        return;
+    }
+
+    actor* pDown = coop_world::NearestOther( GetPosition(), TRUE );
+    if( pDown && ((pDown->GetPosition() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange )) &&
+        m_Input.GetState().IsHeld( PlayerAction::Use ) )
+        coop_world::Revive( pDown->net_GetSlot() );
+
+    actor* pUp = coop_world::NearestOther( GetPosition(), FALSE );
+    if( !pUp )
+        return;
+
+    const f32 Below = pUp->GetPosition().GetY() - GetPosition().GetY();
+    m_CoopFallTime  = ( IsAirborn() && (GetVelocity().GetY() < -300.0f) && (Below > 1000.0f) ) ? (m_CoopFallTime + DeltaTime) : 0.0f;
+    if( m_CoopFallTime > 1.0f )
+        CoopJoinActor( *pUp );
+
+    if( (m_ActivePlayerPad >= 0) && (m_ActivePlayerPad < MAX_LOCAL_PLAYERS) )
+    {
+        const input_action_state& Button = g_GameInput[ m_ActivePlayerPad ].GetFrameLogical( ingame_pad::ACTION_SCOREBOARD );
+        if( (Button.GetIsValue() > 0.5f) && (Button.GetWasValue() <= 0.5f) )
+            CoopJoinActor( *pUp );
+    }
+#else
+    (void)DeltaTime;
+#endif
+}
+
+void player::CoopJoinActor( actor& Other )
+{
+    m_CoopFallTime = 0.0f;
+    Teleport( Other.GetPosition() + vector3( 0.0f, 10.0f, 0.0f ), R_0, Other.GetYaw(),
+              static_cast<zone_mgr::zone_id>( Other.GetZone1() ), static_cast<zone_mgr::zone_id>( Other.GetZone2() ),
+              PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+    CoopDownLog( "coop join: player %d beside his partner", m_NetSlot, 0.0f );
 }
 
 static void CoopForEachOtherPlayer( player* pSelf, prop_query& rPropQuery, xbool CinemaOnWrite )

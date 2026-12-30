@@ -236,7 +236,7 @@ xbool IntersectBBoxes( bbox ActiveBBox[k_MaxNumPlayers], object* pObject, s32 Ma
 xbool god::GetCanMeleePlayer( guid reqestNPC )
 {
     s32 c;
-    if( LocalCoop_IsActive() )
+    if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
     {
         // Local co-op: k_MaxMeleeingPlayer NPCs may melee each player.
         guid Target = NULL_GUID;
@@ -391,7 +391,7 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
         m_MeleeingPlayerGuids[c] = NULL_GUID;
         m_MeleeingTargetGuids[c] = NULL_GUID;
     }
-    const s32 nMeleeSlots = LocalCoop_IsActive() ? k_MaxMeleeingSlots : k_MaxMeleeingPlayer;
+    const s32 nMeleeSlots = (LocalCoop_IsActive() || OnlineCoop_IsActive()) ? k_MaxMeleeingSlots : k_MaxMeleeingPlayer;
 
     u32 objectTypeCount;
     s32 HighestAwareness = 0;

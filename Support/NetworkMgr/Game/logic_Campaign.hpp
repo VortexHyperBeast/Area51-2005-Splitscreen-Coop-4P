@@ -63,10 +63,11 @@ virtual void    BeginGame       ( void );
         void    WriteProbe      ( f32 DeltaTime );
         void    SyncCoopCinema  ( f32 DeltaTime );
         void    CoopScanDropIn  ( f32 DeltaTime );
-        // Online Co-op: nobody reloads a checkpoint; a dead player comes back next to the other one.
+        // Online Co-op: a joining player appears next to the others; a death reloads the checkpoint.
         void    OnlineAdvance   ( f32 DeltaTime );
         void    OnlineSpawn     ( s32 PlayerIndex, xbool bAlive = FALSE );
         f32     m_OnlineRespawn[ 32 ];      // seconds until the player may come back
+        f32     m_OnlineRestart;            // seconds until the checkpoint is loaded, 0: no
 #endif
 #ifdef A51_LOCAL_COOP_QA
         void    ArmQaBot        ( f32 DeltaTime );

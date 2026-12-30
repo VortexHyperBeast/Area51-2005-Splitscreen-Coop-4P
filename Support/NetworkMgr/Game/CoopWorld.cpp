@@ -37,6 +37,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "Objects/Player/Player.hpp"
+#include "Objects/NetGhost.hpp"
+#include "Objects/Render/PostEffectMgr.hpp"
 #include "Objects/FocusObject.hpp"
 #include "Objects/NewWeapon.hpp"
 #include "Objects/Turret.hpp"
@@ -65,6 +67,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 //==============================================================================
 //  SMALL TOOLS
 //==============================================================================
+
+extern s32 g_Difficulty;
 
 typedef std::vector<u8> bytes;
 
@@ -140,6 +144,8 @@ enum
     EV_THING,               // both ways: a turret, shield or breakable object lost health
     EV_SURFACE,             // a lift, train or other animated surface: where it is in its animation
     EV_PLACE,               // the client's player stands here now
+    EV_RULES,               // the host's co-op settings
+    EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
@@ -168,6 +174,7 @@ struct coop_link
     u32                     Expect;
     std::deque<coop_event>  In;
     f32                     SendTimer;
+    s32                     Cursor;         // host: whose state comes next
 
     void Reset( u32 NewNonce )
     {
@@ -177,6 +184,7 @@ struct coop_link
         SinceProgress = 0.0f;
         Expect        = 0;
         SendTimer     = 0.0f;
+        Cursor        = 0;
         Out.clear();
         In.clear();
     }
@@ -288,7 +296,7 @@ struct coop_enemy                       // host
     std::string Template;               // empty: placed in the level, the client has him too
     xbool       bDead;
     vector3     DeathDir;
-    f32         SinceSent;
+    f32         SentAt[3];              // s_Clock, for each partner
     u8          Fire[2];
     xbool       bSeen;
 };
@@ -324,10 +332,39 @@ struct coop_pending_action              // client
     f32                 Age;
 };
 
-static coop_link                        s_Link;
-static conn_mgr*                        s_pLinkConn         = NULL; // host: the partner's connection
+//  Host: one of the other PCs.
+struct coop_partner
+{
+    coop_link   Link;                   // Link.Nonce 0: nobody
+    conn_mgr*   pConn;
+    s32         Slot;                   // his player
+    f32         ButtonTime[64];         // s_Clock until which the button counts
+    guid        Focus;
+    f32         FocusTime;
+    f32         LastUse;                // his button set off a script
+    f32         NoPlayer;               // seconds without his player
+    xbool       bReady;                 // he has caught up, not yet reported
+
+    void Reset( u32 Nonce, conn_mgr* pNewConn, s32 NewSlot )
+    {
+        Link.Reset( Nonce );
+        pConn     = pNewConn;
+        Slot      = NewSlot;
+        Focus     = 0;
+        FocusTime = LastUse = -100.0f;
+        NoPlayer  = 0.0f;
+        bReady    = FALSE;
+        for( s32 i = 0; i < 64; i++ )
+            ButtonTime[i] = -1.0f;
+    }
+};
+
+enum { MAX_PARTNERS = 3 };              // 4 players
+
+static coop_partner                     s_Partners[ MAX_PARTNERS ]; // host
+static coop_link                        s_Link;                     // client: to the host
 static u32                              s_NonceCounter      = 0;
-static u32                              s_DeadNonce         = 0;    // host: the link of the previous level
+static std::vector<u32>                 s_DeadNonces;               // host: links of the previous level
 static f32                              s_Clock             = 0.0f;
 
 // host
@@ -336,13 +373,24 @@ static std::vector<coop_enemy>          s_Enemies;
 static std::vector<std::pair<guid, std::string> > s_Templates;      // who came from which template
 static u16                              s_NextID            = 1;
 static f32                              s_ScanTimer         = 0.0f;
-static s32                              s_SendCursor        = 0;
-static u64                              s_RemoteButtons     = 0;
-static guid                             s_RemoteFocus       = 0;
-static f32                              s_ButtonTime[64];           // s_Clock until which the button counts
-static f32                              s_FocusTime         = -1.0f;
 static xbool                            s_bApplyingDamage   = FALSE;
-static f32                              s_NoPartner         = 0.0f;
+
+//  Who is down, and who is reviving whom: each PC tells about its own player, the host passes it on.
+struct coop_member
+{
+    xbool   bDown;
+    f32     Left;                       // seconds until he bleeds out
+    f32     Progress;                   // of the revive, 0..1
+    s32     Reviving;                   // the player he is reviving, or -1
+    f32     Age;                        // seconds since it was told
+};
+static coop_member                      s_Team[32];
+static f32                              s_MyReviveTime      = 0.0f;
+static s32                              s_MyReviving        = -1;
+static xbool                            s_bHostCinema       = FALSE;    // client: the host watches a cutscene
+static xbool                            s_bSawCinema        = FALSE;    // client: a cutscene ran, for either
+static f32                              s_CinemaOver        = 0.0f;     // client: seconds since it ended for the host
+static xbool                            s_bFaded            = FALSE;    // client: dark until the next level is there
 
 // client
 static std::vector<bytes>               s_StatePackets;             // received, applied in ClientAdvance
@@ -390,11 +438,52 @@ xbool coop_world::IsRemotePlayer( object* pObject )
     return pObject && (pObject->GetType() == object::TYPE_NET_GHOST) && IsHost();
 }
 
-//  The other PC's player: the ghost here.
+//  Host: is there anybody to tell?
+static xbool HasPartner( void )
+{
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce )
+            return TRUE;
+    return FALSE;
+}
+
+//  To every other PC (host) or to the host (client).
+static void Tell( u8 Type, const coop_writer& W, coop_partner* pExcept = NULL )
+{
+    if( !coop_world::IsHost() )
+    {
+        if( s_Link.Nonce )
+            s_Link.Push( Type, W );
+        return;
+    }
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce && (&s_Partners[i] != pExcept) )
+            s_Partners[i].Link.Push( Type, W );
+}
+
+static actor* ActorOfSlot( s32 Slot )
+{
+    object* p = IN_RANGE( 0, Slot, 31 ) ? (object*)NetObjMgr.GetObjFromSlot( Slot ) : NULL;
+    return ( p && ((p->GetType() == object::TYPE_PLAYER) || (p->GetType() == object::TYPE_NET_GHOST)) ) ? (actor*)p : NULL;
+}
+
+//  Another PC's player: the first ghost here (on the client that is the host, as long as he is there).
 static actor* RemoteActor( void )
 {
     const slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST );
     return ( Slot == SLOT_NULL ) ? NULL : (actor*)g_ObjMgr.GetObjectBySlot( Slot );
+}
+
+//  Client: the host's player.  Never local, and the first one in the game.
+static actor* HostActor( void )
+{
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p = ActorOfSlot( i );
+        if( p && (p->GetType() == object::TYPE_NET_GHOST) )
+            return p;
+    }
+    return NULL;
 }
 
 static player* LocalPlayer( void )
@@ -545,13 +634,16 @@ public:
         }
     }
 
-    static void Push( const coop_thing& T )
+    static void Push( const coop_thing& T, coop_link* pLink = NULL )
     {
         coop_writer W;
         W.G ( T.Guid );
         W.U8( T.Stage );
         W.F ( T.Health );
-        s_Link.Push( EV_THING, W );
+        if( pLink )
+            pLink->Push( EV_THING, W );
+        else
+            Tell( EV_THING, W );
     }
 
     static void Scan( void )
@@ -599,19 +691,18 @@ public:
                     T.Stage    = Stage;
                     T.Health   = Health;
                     T.bChanged = TRUE;
-                    if( s_Link.Nonce )
-                        Push( T );
+                    Push( T );
                 }
             }
         }
     }
 
     //  The partner is new in the level: everything that is not as the level began.
-    static void PushAll( void )
+    static void PushAll( coop_link& Link )
     {
         for( size_t i = 0; i < s_Things.size(); i++ )
             if( s_Things[i].bChanged )
-                Push( s_Things[i] );
+                Push( s_Things[i], &Link );
     }
 };
 
@@ -630,18 +721,18 @@ struct coop_surface
 static std::vector<coop_surface>    s_Surfaces;             // as last told
 static size_t                       s_SurfaceCursor = 0;
 static f32                          s_SurfaceTimer  = 0.0f;
-static xbool                        s_bPartnerReady = FALSE;
 
 static f32                          s_CatchTime      = 0.0f;        // client: seconds left in which a fall past the partner is caught
 static f32                          s_CatchCheck     = 0.0f;
 static f32                          s_CatchY         = 0.0f;
 
-static f32                          s_LastRemoteUse  = -100.0f;     // host: the partner's button set off a script
-static xbool                        s_bPartnerTurret = FALSE;       // host: the partner sits in a turret
-static xbool                        s_bShareThis     = FALSE;       // host: the action that runs now is for the partner
+static coop_partner*                s_pTurretPartner = NULL;        // host: the partner who sits in a turret
+static coop_partner*                s_pShareWith     = NULL;        // host: the action that runs now is for him alone
 
-static void SendSurfaces( xbool bAll )
+//  pLink: everything, to him.  NULL: what moved, to everyone.
+static void SendSurfaces( coop_link* pLink )
 {
+    const xbool bAll = (pLink != NULL);
     std::vector<guid> List;
     for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_ANIM_SURFACE ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
     {
@@ -685,7 +776,10 @@ static void SendSurfaces( xbool bAll )
         W.F  ( Anim.GetFrame() );
         W.F  ( Anim.GetRate() );
         W.U8 ( (u8)(Anim.IsLooping() ? 1 : 0) );
-        s_Link.Push( EV_SURFACE, W );
+        if( pLink )
+            pLink->Push( EV_SURFACE, W );
+        else
+            Tell( EV_SURFACE, W );
         nSent++;
     }
 }
@@ -756,20 +850,25 @@ static void ResetAll( void )
     s_Surfaces.clear();
     s_SurfaceCursor = 0;
     s_SurfaceTimer  = 0.0f;
-    s_bPartnerReady = FALSE;
     s_CatchTime      = 0.0f;
-    s_LastRemoteUse  = -100.0f;
-    s_bPartnerTurret = FALSE;
-    s_bShareThis     = FALSE;
+    s_pTurretPartner = NULL;
+    s_pShareWith     = NULL;
+    s_MyReviveTime   = 0.0f;
+    s_MyReviving     = -1;
+    s_bHostCinema    = FALSE;
+    s_bSawCinema     = FALSE;
+    s_CinemaOver     = 0.0f;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        s_Team[i].bDown    = FALSE;
+        s_Team[i].Left     = s_Team[i].Progress = 0.0f;
+        s_Team[i].Reviving = -1;
+        s_Team[i].Age      = 0.0f;
+    }
     s_ThingTimer    = 0.0f;
     s_Templates.clear();
     s_NextID        = 1;
     s_ScanTimer     = 0.0f;
-    s_SendCursor    = 0;
-    s_RemoteButtons = 0;
-    s_RemoteFocus   = 0;
-    s_FocusTime     = -1.0f;
-    s_NoPartner     = 0.0f;
     s_StatePackets.clear();
     s_Puppets.clear();
     s_Pending.clear();
@@ -782,18 +881,22 @@ static void ResetAll( void )
     s_Clock         = 0.0f;
     s_nActions = s_nActionsBad = s_nShots = s_nHits = s_nNoTemplate = 0;
     for( s32 i = 0; i < 64; i++ )
-    {
-        s_ButtonTime[i]  = -1.0f;
         s_ButtonLatch[i] = 0.0f;
-    }
 }
 
 void coop_world::HostReset( void )
 {
     ResetAll();
     s_bInLevel  = FALSE;
-    s_DeadNonce = s_Link.Nonce;
     s_Link.Reset( 0 );
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+    {
+        if( s_Partners[i].Link.Nonce )
+            s_DeadNonces.push_back( s_Partners[i].Link.Nonce );
+        s_Partners[i].Reset( 0, NULL, -1 );
+    }
+    while( s_DeadNonces.size() > 16 )
+        s_DeadNonces.erase( s_DeadNonces.begin() );
 }
 
 void coop_world::ClientReset( void )
@@ -930,32 +1033,228 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 }
 
 //------------------------------------------------------------------------------
+//  Who is down.
+
+enum { TEAM_BYTES = 28 };
+
+static void MyState( coop_member& M )
+{
+    player* pMe = LocalPlayer();
+    M.bDown     = pMe && !pMe->IsDead() && pMe->CoopIsDowned();
+    M.Left      = M.bDown ? pMe->CoopBleedoutLeft()   : 0.0f;
+    M.Progress  = M.bDown ? pMe->CoopReviveProgress() : 0.0f;
+    M.Reviving  = (s_MyReviveTime > 0.0f) ? s_MyReviving : -1;
+    M.Age       = 0.0f;
+}
+
+static void WriteMember( coop_writer& W, const coop_member& M )
+{
+    W.U8( (u8)(M.bDown ? 1 : 0) );
+    W.U8( (u8)MINMAX( 0.0f, M.Left + 0.5f, 255.0f ) );
+    W.U8( (u8)MINMAX( 0.0f, M.Progress * 250.0f, 250.0f ) );
+    W.U8( (u8)(M.Reviving + 1) );
+}
+
+static coop_member ReadMember( coop_reader& R )
+{
+    coop_member M;
+    M.bDown    = R.U8() != 0;
+    M.Left     = R.U8();
+    M.Progress = R.U8() / 250.0f;
+    M.Reviving = (s32)R.U8() - 1;
+    M.Age      = 0.0f;
+    return M;
+}
+
+//  Host: everyone's state, and what his player may do as a mutant (the others follow it, as in
+//  splitscreen).
+static void WriteTeam( coop_writer& W )
+{
+    std::vector<s32> Slots;
+    for( s32 i = 0; (i < 32) && (Slots.size() < 5); i++ )
+        if( ActorOfSlot( i ) )
+            Slots.push_back( i );
+    player* pMe = LocalPlayer();
+    W.U8( (u8)(pMe ? (pMe->CoopMutationBits() | (pMe->IsCinemaRunning() ? 0x80 : 0)) : 0) );
+    W.U8( (u8)Slots.size() );
+    for( size_t i = 0; i < Slots.size(); i++ )
+    {
+        coop_member M = s_Team[ Slots[i] ];
+        if( pMe && (ActorOfSlot( Slots[i] ) == pMe) )
+            MyState( M );
+        W.U8( (u8)Slots[i] );
+        WriteMember( W, M );
+    }
+}
+
+static void ReadTeam( coop_reader& R )
+{
+    const u8  Bits = R.U8();
+    const s32 n    = R.U8();
+    for( s32 i = 0; (i < n) && !R.Bad; i++ )
+    {
+        const s32         Slot = R.U8();
+        const coop_member M    = ReadMember( R );
+        if( !R.Bad && IN_RANGE( 0, Slot, 31 ) )
+            s_Team[ Slot ] = M;
+    }
+    player* pMe = LocalPlayer();
+    if( !R.Bad && pMe )
+        pMe->CoopSetMutationBits( Bits );
+    if( !R.Bad )
+        s_bHostCinema = (Bits & 0x80) != 0;
+}
+
+static s32 LinkIndex( const coop_link& Link )
+{
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( &s_Partners[i].Link == &Link )
+            return i;
+    return 0;
+}
+
+static xbool StateDue( const coop_enemy& E, const coop_link& Link, f32 Interval )
+{
+    return s_Clock - E.SentAt[ LinkIndex( Link ) ] >= Interval;
+}
+
+//  The bodies of the others who are down, and the host's record of their health.
+static void UpdateTeam( f32 DeltaTime )
+{
+    DeltaTime       = MIN( DeltaTime, 0.1f );       // on a slow PC a frame is longer than these waits
+    s_MyReviveTime -= DeltaTime;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        coop_member& M = s_Team[i];
+        M.Age += DeltaTime;
+        actor* p = ActorOfSlot( i );
+        if( !p || (p->GetType() != object::TYPE_NET_GHOST) )
+            continue;
+        net_ghost&  Ghost = *(net_ghost*)p;
+        const xbool bDown = M.bDown && !Ghost.IsDead();
+        if( bDown == Ghost.CoopIsDown() )
+            continue;
+        Ghost.CoopSetDown( bDown );
+        COOP_LOG( "online team: player %d %s", (int)i, bDown ? "is down" : "is up" );
+        if( coop_world::IsHost() && !Ghost.IsDead() )
+            Ghost.CoopSetHealth( bDown ? 1.0f : MAX( 1.0f, Ghost.GetMaxHealth() * LocalCoop_ReviveRules().ReviveHealthPct / 100.0f ) );
+    }
+}
+
+xbool coop_world::IsDown( object* pObject )
+{
+    if( !OnlineCoop_IsActive() || !pObject )
+        return FALSE;
+    if( pObject->GetType() == object::TYPE_NET_GHOST )
+        return ((net_ghost*)pObject)->CoopIsDown();
+    return (pObject->GetType() == object::TYPE_PLAYER) && ((player*)pObject)->CoopIsDowned();
+}
+
+//  Somebody else is on his feet and can come to revive.
+xbool coop_world::AnyoneElseUp( void )
+{
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        net_ghost* p = (net_ghost*)g_ObjMgr.GetObjectBySlot( Slot );
+        if( p && !p->IsDead() && !p->CoopIsDown() && !(IN_RANGE( 0, p->GetNetSlot(), 31 ) && s_Team[ p->GetNetSlot() ].bDown) )
+            return TRUE;
+    }
+    return FALSE;
+}
+
+xbool coop_world::IsBeingRevived( s32 Slot )
+{
+    for( s32 i = 0; i < 32; i++ )
+        if( (i != Slot) && (s_Team[i].Reviving == Slot) && (s_Team[i].Age < 0.6f) && ActorOfSlot( i ) )
+            return TRUE;
+    return FALSE;
+}
+
+void coop_world::Revive( s32 Slot )
+{
+    s_MyReviving   = Slot;
+    s_MyReviveTime = 0.2f;
+}
+
+//  The nearest other player who is down, or else on his feet.
+actor* coop_world::NearestOther( const vector3& Position, xbool bDown )
+{
+    actor* pBest = NULL;
+    f32    Best  = 0.0f;
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        net_ghost* p = (net_ghost*)g_ObjMgr.GetObjectBySlot( Slot );
+        if( !p || p->IsDead() || (p->CoopIsDown() != bDown) )
+            continue;
+        const f32 D = (p->GetPosition() - Position).LengthSquared();
+        if( !pBest || (D < Best) )
+        {
+            pBest = p;
+            Best  = D;
+        }
+    }
+    return pBest;
+}
+
+void coop_world::DownState( s32 Slot, f32& Left, f32& Progress )
+{
+    Left     = IN_RANGE( 0, Slot, 31 ) ? s_Team[Slot].Left     : 0.0f;
+    Progress = IN_RANGE( 0, Slot, 31 ) ? s_Team[Slot].Progress : 0.0f;
+}
+
+s32 coop_world::PlayerCount( void )
+{
+    s32 n = 0;
+    for( s32 i = 0; i < 32; i++ )
+        n += ActorOfSlot( i ) ? 1 : 0;
+    return MAX( n, 1 );
+}
+
+//  Host: the attempt is over.  Everyone sees the fade; the reload ends the level for them.
+void coop_world::TellRestart( void )
+{
+    if( IsHost() )
+        Tell( EV_RESTART, coop_writer() );
+}
+
+//------------------------------------------------------------------------------
 //  Every frame while connected.
 
 void coop_world::Send( conn_mgr& Conn, f32 DeltaTime )
 {
-    if( !OnlineCoop_IsActive() || !s_Link.Nonce )
+    if( !OnlineCoop_IsActive() )
         return;
 
     const xbool bServer = Conn.IsServer();
-    if( bServer ? (s_pLinkConn != &Conn) : !s_bInLevel )
+    coop_link*  pLink   = bServer ? NULL : &s_Link;
+    if( bServer )
+    {
+        for( s32 i = 0; (i < MAX_PARTNERS) && !pLink; i++ )
+            if( s_Partners[i].Link.Nonce && (s_Partners[i].pConn == &Conn) )
+                pLink = &s_Partners[i].Link;
+    }
+    else if( !s_bInLevel )
+        return;
+    if( !pLink || !pLink->Nonce )
         return;
 
-    s_Link.SinceProgress += DeltaTime;
-    s_Link.SendTimer     -= DeltaTime;
-    if( s_Link.SendTimer > 0.0f )
+    coop_link& Link = *pLink;
+    Link.SinceProgress += DeltaTime;
+    Link.SendTimer     -= DeltaTime;
+    if( Link.SendTimer > 0.0f )
         return;
-    s_Link.SendTimer = SEND_INTERVAL;
+    Link.SendTimer = SEND_INTERVAL;
 
     coop_writer W;
-    W.U32( s_Link.Nonce );
-    W.U32( s_Link.Expect );
+    W.U32( Link.Nonce );
+    W.U32( Link.Expect );
     W.U32( (u32)( x_GetTimeSec() * 1000.0 ) );
 
     if( bServer )
     {
         const xbool bStates = !s_Enemies.empty() && GameMgr.GameInProgress();
-        s_Link.WriteEvents( W, bStates ? EVENT_BYTES : PACKET_BYTES );
+        Link.WriteEvents( W, bStates ? EVENT_BYTES : (PACKET_BYTES - TEAM_BYTES) );
+        WriteTeam( W );
 
         //  Enemy states, taking turns: the ones that do something 10 times a second, the
         //  sleeping ones once a second.
@@ -965,25 +1264,25 @@ void coop_world::Send( conn_mgr& Conn, f32 DeltaTime )
             s32       i = 0;
             for( ; i < n; i++ )
             {
-                coop_enemy& E = s_Enemies[ (s_SendCursor + i) % n ];
+                coop_enemy& E = s_Enemies[ (Link.Cursor + i) % n ];
                 if( E.bDead )
                     continue;
                 character* pChar = FindCharacter( E.Guid );
-                if( !pChar || (E.SinceSent < (pChar->IsActive() ? 0.09f : 1.0f)) )
+                if( !pChar || !StateDue( E, Link, pChar->IsActive() ? 0.09f : 1.0f ) )
                     continue;
                 coop_writer One;
                 WriteState( *pChar, E.ID, &One );
                 if( (s32)(W.B.size() + One.B.size()) > PACKET_BYTES )
                     break;
                 W.Raw( &One.B[0], (s32)One.B.size() );
-                E.SinceSent = 0.0f;
+                E.SentAt[ LinkIndex( Link ) ] = s_Clock;
             }
-            s_SendCursor = (s_SendCursor + i) % n;
+            Link.Cursor = (Link.Cursor + i) % n;
         }
     }
     else
     {
-        s_Link.WriteEvents( W, PACKET_BYTES );
+        Link.WriteEvents( W, PACKET_BYTES - TEAM_BYTES );
         u64 Buttons = 0;
         for( s32 i = 0; i < 64; i++ )
             if( s_ButtonLatch[i] > 0.0f )
@@ -991,6 +1290,9 @@ void coop_world::Send( conn_mgr& Conn, f32 DeltaTime )
         W.U32( (u32)(Buttons >> 32) );
         W.U32( (u32)Buttons );
         W.G  ( s_FocusLatchTime > 0.0f ? s_FocusLatch : guid( 0 ) );
+        coop_member Me;
+        MyState( Me );
+        WriteMember( W, Me );
     }
 
     netstream Stream;
@@ -1019,16 +1321,46 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
     const u32 Nonce = R.U32();
     const u32 Ack   = R.U32();
     const u32 Time  = R.U32();
+    coop_partner* pPartner = NULL;
 
     if( bServer )
     {
-        if( (Nonce == s_DeadNonce) || !GameMgr.GameInProgress() )
+        if( !Nonce || !GameMgr.GameInProgress() )
             return;
-        if( Nonce != s_Link.Nonce )
+        for( size_t i = 0; i < s_DeadNonces.size(); i++ )
+            if( s_DeadNonces[i] == Nonce )
+                return;
+        coop_partner* pFree = NULL;
+        for( s32 i = 0; i < MAX_PARTNERS; i++ )
         {
-            //  The partner is in the level: first what the scripts did so far, then who is here.
-            s_Link.Reset( Nonce );
-            s_pLinkConn = &Conn;
+            if( s_Partners[i].Link.Nonce == Nonce )
+                pPartner = &s_Partners[i];
+            if( (s_Partners[i].pConn == &Conn) || (!pFree && !s_Partners[i].Link.Nonce) )
+                pFree = &s_Partners[i];
+        }
+        if( !pPartner )
+        {
+            //  A partner is in the level: first what the scripts did so far, then who is here.
+            if( !pFree )
+                return;
+            pPartner = pFree;
+            if( pPartner->Link.Nonce )
+                s_DeadNonces.push_back( pPartner->Link.Nonce );
+            pPartner->Reset( Nonce, &Conn, g_NetworkMgr.GetClientPlayerSlot( Conn.GetClientIndex(), 0 ) );
+            coop_link& s_Link = pPartner->Link;
+            {
+                const local_coop_revive_rules& Rules = LocalCoop_ReviveRules();
+                coop_writer W;
+                W.U8( (u8)(Rules.bEnabled ? 1 : 0) );
+                W.F ( Rules.BleedoutSec );
+                W.F ( Rules.ReviveSec );
+                W.F ( Rules.ReviveHealthPct );
+                W.F ( Rules.ReviveRange );
+                W.F ( Rules.MutantDamagePct );
+                W.F ( Rules.EnemyHealthPct );
+                W.U8( (u8)g_Difficulty );
+                s_Link.Push( EV_RULES, W );
+            }
             for( size_t i = 0; i < s_History.size(); i++ )
             {
                 coop_writer W;
@@ -1052,37 +1384,44 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 s_Link.Push( EV_ADD, W );
                 nAlive++;
             }
-            coop_things::PushAll();
-            SendSurfaces( TRUE );
+            coop_things::PushAll( s_Link );
+            SendSurfaces( &s_Link );
             s_Link.Push( EV_SYNC_DONE, coop_writer() );
-            COOP_LOG( "online world: partner in the level, %d past actions, %d characters", (int)s_History.size(), (int)nAlive );
+            COOP_LOG( "online world: partner in the level, %d past actions, %d characters, player %d", (int)s_History.size(), (int)nAlive, (int)pPartner->Slot );
             (void)nAlive;
         }
     }
     else if( !s_bInLevel || (Nonce != s_Link.Nonce) )
         return;
 
-    s_Link.Acked( Ack );
-    if( !s_Link.ReadEvents( R ) )
+    coop_link& Link = pPartner ? pPartner->Link : s_Link;
+    Link.Acked( Ack );
+    if( !Link.ReadEvents( R ) )
         return;
 
-    if( bServer )
+    if( pPartner )
     {
         u64  Buttons = (u64)R.U32() << 32;
         Buttons     |= R.U32();
-        const guid Focus = R.G();
+        const guid        Focus = R.G();
+        const coop_member M     = ReadMember( R );
         if( R.Bad )
             return;
         for( s32 i = 0; i < 64; i++ )
             if( (Buttons >> i) & 1 )
-                s_ButtonTime[i] = s_Clock + 0.15f;
+                pPartner->ButtonTime[i] = s_Clock + 0.15f;
         if( Focus )
         {
-            s_RemoteFocus = Focus;
-            s_FocusTime   = s_Clock + 0.15f;
+            pPartner->Focus     = Focus;
+            pPartner->FocusTime = s_Clock + 0.15f;
         }
+        if( IN_RANGE( 0, pPartner->Slot, 31 ) )
+            s_Team[ pPartner->Slot ] = M;
+        return;
     }
-    else if( R.n > 0 )
+
+    ReadTeam( R );
+    if( !R.Bad && (R.n > 0) )
     {
         coop_writer W;
         W.U32( Time );
@@ -1117,21 +1456,21 @@ void coop_world::HostScan( void )
             E.Guid      = Char.GetGuid();
             E.bDead     = FALSE;
             E.DeathDir.Set( 0.0f, 0.0f, 1.0f );
-            E.SinceSent = 0.0f;
+            E.SentAt[0] = E.SentAt[1] = E.SentAt[2] = s_Clock;
             E.Fire[0]   = E.Fire[1] = 0;
             for( size_t t = 0; t < s_Templates.size(); t++ )
                 if( s_Templates[t].first == E.Guid )
                     E.Template = s_Templates[t].second;
             s_Enemies.push_back( E );
             pEnemy = &s_Enemies.back();
-            if( s_Link.Nonce )
+            if( HasPartner() )
             {
                 coop_writer W;
                 W.G ( E.Guid );
                 W.S ( E.Template.c_str() );
                 W.U8( (u8)Char.GetWeaponItem() );
                 WriteState( Char, E.ID, &W );
-                s_Link.Push( EV_ADD, W );
+                Tell( EV_ADD, W );
             }
         }
         pEnemy->bSeen = TRUE;
@@ -1139,13 +1478,12 @@ void coop_world::HostScan( void )
         if( !pEnemy->bDead && (Char.GetHealth() <= 0.0f) )
         {
             pEnemy->bDead = TRUE;
-            if( s_Link.Nonce )
             {
                 coop_writer W;
                 W.U16( pEnemy->ID );
                 W.V  ( Char.GetPosition() );
                 W.V  ( pEnemy->DeathDir );
-                s_Link.Push( EV_DEATH, W );
+                Tell( EV_DEATH, W );
             }
         }
     }
@@ -1157,23 +1495,30 @@ void coop_world::HostScan( void )
             i++;
             continue;
         }
-        if( !s_Enemies[i].bDead && s_Link.Nonce )
+        if( !s_Enemies[i].bDead )
         {
             coop_writer W;
             W.U16( s_Enemies[i].ID );
-            s_Link.Push( EV_REMOVE, W );
+            Tell( EV_REMOVE, W );
         }
         s_Enemies.erase( s_Enemies.begin() + i );
     }
 }
 
-//  The partner has no collision body here, so the level's volumes are tested for him.
+//  The partners have no collision body here, so the level's volumes are tested for them.
 void coop_world::HostTriggers( void )
 {
-    actor* pGhost = RemoteActor();
-    if( !pGhost || pGhost->IsDead() || !s_Link.Nonce )
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce )
+            HostTriggersFor( ActorOfSlot( s_Partners[i].Slot ) );
+}
+
+void coop_world::HostTriggersFor( actor* pGhost )
+{
+    if( !pGhost || pGhost->IsDead() )
         return;
 
+    const guid Ghost = pGhost->GetGuid();
     std::vector<guid> Hit;
     for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TRIGGER_EX ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
     {
@@ -1189,9 +1534,10 @@ void coop_world::HostTriggers( void )
     }
     for( size_t i = 0; i < Hit.size(); i++ )
     {
-        object* p = g_ObjMgr.GetObjectByGuid( Hit[i] );
-        if( p )
-            p->OnColNotify( *pGhost );
+        object* p  = g_ObjMgr.GetObjectByGuid( Hit[i] );
+        object* pG = g_ObjMgr.GetObjectByGuid( Ghost );
+        if( p && pG )
+            p->OnColNotify( *pG );
     }
 }
 
@@ -1234,26 +1580,60 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
 void coop_world::HostAdvance( f32 DeltaTime )
 {
     s_Clock += DeltaTime;
-    for( size_t i = 0; i < s_Enemies.size(); i++ )
-        s_Enemies[i].SinceSent += DeltaTime;
 
-    //  He left: stop collecting events for him.
-    if( RemoteActor() )
-        s_NoPartner = 0.0f;
-    else if( s_Link.Nonce && ((s_NoPartner += DeltaTime) > 20.0f) )
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
     {
-        s_NoPartner = 0.0f;
-        s_DeadNonce = s_Link.Nonce;
-        s_Link.Reset( 0 );
+        coop_partner& P = s_Partners[i];
+        if( !P.Link.Nonce )
+            continue;
+        //  He left: stop collecting events for him.
+        if( ActorOfSlot( P.Slot ) )
+            P.NoPlayer = 0.0f;
+        else if( (P.NoPlayer += DeltaTime) > 20.0f )
+        {
+            if( s_pTurretPartner == &P )
+                s_pTurretPartner = NULL;
+            if( IN_RANGE( 0, P.Slot, 31 ) )
+                s_Team[ P.Slot ].bDown = FALSE;
+            s_DeadNonces.push_back( P.Link.Nonce );
+            P.Reset( 0, NULL, -1 );
+            continue;
+        }
+        HostEvents( i );
     }
+    UpdateTeam( DeltaTime );
 
-    while( !s_Link.In.empty() )
+    s_ScanTimer -= DeltaTime;
+    if( s_ScanTimer <= 0.0f )
     {
-        const coop_event E = s_Link.In.front();
-        s_Link.In.pop_front();
+        s_ScanTimer = 0.1f;
+        HostScan();
+        HostTriggers();
+    }
+    ScanThings( DeltaTime );
+
+    size_t Waiting = 0;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        Waiting = MAX( Waiting, s_Partners[i].Link.Out.size() );
+    s_SurfaceTimer -= DeltaTime;
+    if( HasPartner() && (s_SurfaceTimer <= 0.0f) && (Waiting < 40) )
+    {
+        s_SurfaceTimer = 0.25f;
+        SendSurfaces( NULL );
+    }
+}
+
+//  What one of the partners did.
+void coop_world::HostEvents( s32 iPartner )
+{
+    coop_partner& P = s_Partners[ iPartner ];
+    while( !P.Link.In.empty() )
+    {
+        const coop_event E = P.Link.In.front();
+        P.Link.In.pop_front();
         if( E.Type == EV_READY )
         {
-            s_bPartnerReady = TRUE;
+            P.bReady = TRUE;
             continue;
         }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING)) )
@@ -1261,6 +1641,9 @@ void coop_world::HostAdvance( f32 DeltaTime )
         if( E.Type == EV_THING )
         {
             ApplyEvent( E.Type, &E.Data[0], (s32)E.Data.size() );
+            coop_writer W;                          // the other partners have not seen it
+            W.B = E.Data;
+            Tell( EV_THING, W, &P );
             continue;
         }
         coop_reader R( &E.Data[0], (s32)E.Data.size() );
@@ -1269,7 +1652,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         const f32     Force   = R.F();
         const vector3 Dir     = R.V();
         const s32     HitType = (s8)R.U8();
-        actor*        pGhost  = RemoteActor();
+        actor*        pGhost  = ActorOfSlot( P.Slot );
         if( R.Bad || !pGhost )
         {
             COOP_LOG( "online world: partner's hit lost, bad=%d ghost=%d", (int)R.Bad, pGhost ? 1 : 0 );
@@ -1290,29 +1673,19 @@ void coop_world::HostAdvance( f32 DeltaTime )
             COOP_LOG( "online world: partner's hit on %d, not here", (int)ID );
         (void)bFound;
     }
-
-    s_ScanTimer -= DeltaTime;
-    if( s_ScanTimer <= 0.0f )
-    {
-        s_ScanTimer = 0.1f;
-        HostScan();
-        HostTriggers();
-    }
-    ScanThings( DeltaTime );
-
-    s_SurfaceTimer -= DeltaTime;
-    if( s_Link.Nonce && (s_SurfaceTimer <= 0.0f) && (s_Link.Out.size() < 40) )
-    {
-        s_SurfaceTimer = 0.25f;
-        SendSurfaces( FALSE );
-    }
 }
 
-xbool coop_world::TakePartnerReady( void )
+s32 coop_world::TakePartnerReady( void )
 {
-    const xbool b   = s_bPartnerReady;
-    s_bPartnerReady = FALSE;
-    return b;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+    {
+        if( s_Partners[i].Link.Nonce && s_Partners[i].bReady )
+        {
+            s_Partners[i].bReady = FALSE;
+            return s_Partners[i].Slot;
+        }
+    }
+    return -1;
 }
 
 void coop_world::ScanThings( f32 DeltaTime )
@@ -1343,7 +1716,7 @@ void coop_world::OnHostShot( character& Char, xbool bPrimary )
 
 void coop_world::OnHostSpeak( guid Guid, const char* pName, const char* pAction, u8 Flags )
 {
-    if( !IsHost() || !s_Link.Nonce || !pName || !pName[0] )
+    if( !IsHost() || !HasPartner() || !pName || !pName[0] )
         return;
     coop_enemy* pEnemy = EnemyByGuid( Guid );
     if( !pEnemy )
@@ -1353,7 +1726,7 @@ void coop_world::OnHostSpeak( guid Guid, const char* pName, const char* pAction,
     W.U8 ( Flags );
     W.S  ( pName );
     W.S  ( pAction );
-    s_Link.Push( EV_SPEAK, W );
+    Tell( EV_SPEAK, W );
 }
 
 //------------------------------------------------------------------------------
@@ -1370,7 +1743,6 @@ static xbool ActionIsShared( s32 Type )
     case actions_ex_base::TYPE_ACTION_EXIT_TURRET:
     case actions_ex_base::TYPE_ACTION_MISSION_FAILED:
     case actions_ex_base::TYPE_ACTION_LOAD_LEVEL:
-    case actions_ex_base::TYPE_ACTION_CHECKPOINT:
         return FALSE;
     }
     if( (Type >= actions_ex_base::TYPE_ACTION_AI_ATTACK_GUID) && (Type <= actions_ex_base::TYPE_ACTION_AI_DEATH) )
@@ -1387,6 +1759,7 @@ static xbool ActionIsMomentary( s32 Type )
     {
     case actions_ex_base::TYPE_ACTION_PLAYER_CAMERA_SHAKE:
     case actions_ex_base::TYPE_ACTION_DISPLAY_TEXT:
+    case actions_ex_base::TYPE_ACTION_CHECKPOINT:           // here only its message
     case actions_ex_base::TYPE_ACTION_SCREEN_FADE:
     case actions_ex_base::TYPE_ACTION_PLAY_2D_SOUND:
     case actions_ex_base::TYPE_ACTION_DAMAGE_OBJECT:
@@ -1398,8 +1771,9 @@ static xbool ActionIsMomentary( s32 Type )
 
 void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index )
 {
-    const xbool bForPartner = s_bShareThis;
-    s_bShareThis = FALSE;
+    coop_partner* pFor        = s_pShareWith;
+    const xbool   bForPartner = (pFor != NULL);
+    s_pShareWith = NULL;
     if( !IsHost() || !(bForPartner || ActionIsShared( Action.GetType() )) || !IN_RANGE( 0, Index, 255 ) )
         return;
 
@@ -1423,14 +1797,14 @@ void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Acti
         s_History.push_back( A );
     }
 
-    if( s_Link.Nonce )
-    {
-        coop_writer W;
-        W.G ( A.Trigger );
-        W.U8( A.bElse );
-        W.U8( A.Index );
-        s_Link.Push( EV_ACTION, W );
-    }
+    coop_writer W;
+    W.G ( A.Trigger );
+    W.U8( A.bElse );
+    W.U8( A.Index );
+    if( !pFor )
+        Tell( EV_ACTION, W );
+    else if( pFor->Link.Nonce )
+        pFor->Link.Push( EV_ACTION, W );
 }
 
 //  A script puts "the player" into a turret or takes him out.  TRUE: it means the partner, whose
@@ -1439,59 +1813,83 @@ xbool coop_world::PartnerTurret( guid Trigger, guid Turret, xbool bEnter )
 {
     if( !IsHost() )
         return FALSE;
-    actor* pGhost = RemoteActor();
-    if( !pGhost || !s_Link.Nonce )
-    {
-        s_bPartnerTurret = FALSE;
-        return FALSE;
-    }
 
     if( bEnter )
     {
-        xbool   bPartner = !pGhost->IsDead() && (s_Clock - s_LastRemoteUse < 1.0f);
-        player* pMe      = LocalPlayer();
-        object* pAt      = g_ObjMgr.GetObjectByGuid( Trigger );
+        player* pMe = LocalPlayer();
+        object* pAt = g_ObjMgr.GetObjectByGuid( Trigger );
         if( !pAt )
             pAt = g_ObjMgr.GetObjectByGuid( Turret );
-        if( !bPartner && !pGhost->IsDead() && pAt && pMe )
-            bPartner = pMe->IsDead() || ( (pGhost->GetPosition() - pAt->GetPosition()).LengthSquared() * 1.5f <
-                                          (pMe->GetPosition()    - pAt->GetPosition()).LengthSquared() );
-        s_bPartnerTurret = bPartner;
-        s_bShareThis     = bPartner;
-        COOP_LOG( "online turret: %s gets in", bPartner ? "the partner" : "the host" );
-        return bPartner;
+
+        //  Whose button it was a moment ago, else the nearest partner who is clearly nearer than the host.
+        coop_partner* pWho  = NULL;
+        xbool         bUsed = FALSE;
+        f32           Best  = ( pMe && pAt && !pMe->IsDead() && !pMe->CoopIsDowned() ) ? (pMe->GetPosition() - pAt->GetPosition()).LengthSquared() : F32_MAX;
+        for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        {
+            coop_partner& P = s_Partners[i];
+            actor*        p = P.Link.Nonce ? ActorOfSlot( P.Slot ) : NULL;
+            if( !p || p->IsDead() || IsDown( p ) )
+                continue;
+            const xbool bUse = (s_Clock - P.LastUse < 1.0f);
+            const f32   D    = pAt ? (p->GetPosition() - pAt->GetPosition()).LengthSquared() * 1.5f : F32_MAX;
+            if( (bUse && !bUsed) || ((bUse == bUsed) && (D < Best)) )
+            {
+                pWho  = &P;
+                bUsed = bUse;
+                Best  = D;
+            }
+        }
+        s_pTurretPartner = pWho;
+        s_pShareWith     = pWho;
+        COOP_LOG( "online turret: %s gets in", pWho ? "a partner" : "the host" );
+        return pWho != NULL;
     }
 
-    const xbool bPartner = s_bPartnerTurret;
-    s_bPartnerTurret = FALSE;
-    s_bShareThis     = bPartner;
-    return bPartner;
+    s_pShareWith     = s_pTurretPartner;
+    s_pTurretPartner = NULL;
+    return s_pShareWith != NULL;
 }
 
-//  Puts the living partner somewhere else (he fell out of the level, or was not there yet).
-void coop_world::PlacePartner( const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 )
+//  Puts a living partner somewhere else (he fell out of the level, or was not there yet).
+void coop_world::PlacePartner( s32 Slot, const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 )
 {
-    if( !s_Link.Nonce )
-        return;
     coop_writer W;
     W.V ( Position );
     W.A ( Yaw );
     W.U8( (u8)Zone1 );
     W.U8( (u8)Zone2 );
-    s_Link.Push( EV_PLACE, W );
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce && (s_Partners[i].Slot == Slot) )
+            s_Partners[i].Link.Push( EV_PLACE, W );
 }
 
 xbool coop_world::RemoteButton( s32 LogicalID )
 {
-    const xbool b = IN_RANGE( 0, LogicalID, 63 ) && IsHost() && (s_ButtonTime[LogicalID] > s_Clock);
-    if( b )
-        s_LastRemoteUse = s_Clock;
+    xbool b = FALSE;
+    if( IN_RANGE( 0, LogicalID, 63 ) && IsHost() )
+    {
+        for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        {
+            coop_partner& P = s_Partners[i];
+            if( P.Link.Nonce && (P.ButtonTime[LogicalID] > s_Clock) )
+            {
+                P.LastUse = s_Clock;
+                b         = TRUE;
+            }
+        }
+    }
     return b;
 }
 
 xbool coop_world::RemoteFocus( guid FocusObject )
 {
-    return IsHost() && FocusObject && (FocusObject == s_RemoteFocus) && (s_FocusTime > s_Clock);
+    if( !IsHost() || !FocusObject )
+        return FALSE;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce && (s_Partners[i].Focus == FocusObject) && (s_Partners[i].FocusTime > s_Clock) )
+            return TRUE;
+    return FALSE;
 }
 
 //==============================================================================
@@ -1716,6 +2114,34 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         }
         break;
 
+    case EV_RULES:
+        {
+            //  The host's co-op settings count for everyone (until this PC is back at its main menu).
+            local_coop_revive_rules Rules = LocalCoop_ReviveRules();
+            Rules.bEnabled        = R.U8() != 0;
+            Rules.BleedoutSec     = R.F();
+            Rules.ReviveSec       = R.F();
+            Rules.ReviveHealthPct = R.F();
+            Rules.ReviveRange     = R.F();
+            Rules.MutantDamagePct = R.F();
+            Rules.EnemyHealthPct  = R.F();
+            const s32 Difficulty  = R.U8();
+            if( !R.Bad )
+            {
+                const_cast<local_coop_revive_rules&>( LocalCoop_ReviveRules() ) = Rules;
+                g_Difficulty = MINMAX( 0, Difficulty, 2 );
+                COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d", (int)Rules.bEnabled,
+                          Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty );
+            }
+        }
+        break;
+
+    case EV_RESTART:
+        COOP_LOG( "online: back to the last checkpoint" );
+        g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 3.5f );
+        s_bFaded = TRUE;
+        break;
+
     case EV_THING:
         {
             const guid Guid   = R.G();
@@ -1731,6 +2157,11 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         s_bSynced = TRUE;
         s_Link.Push( EV_READY, coop_writer() );
         s_CatchTime = 20.0f;
+        if( s_bFaded )
+        {
+            s_bFaded = FALSE;
+            g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,0), 1.5f );
+        }
         COOP_LOG( "online world: in step with the host, %d past actions, %d characters (%d missing)",
                   (int)s_nActions, (int)s_Puppets.size(), (int)s_nNoTemplate );
         break;
@@ -2080,6 +2511,39 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         RunActions( DeltaTime );
     ApplySnapshots();
     ScanThings( DeltaTime );
+    UpdateTeam( DeltaTime );
+
+    // A cutscene ends for both at about the same time, and afterwards nobody is left behind (as in
+    // splitscreen).
+    if( pMe && !pMe->IsDead() )
+    {
+        const xbool bMine = pMe->IsCinemaRunning();
+        if( s_bHostCinema || (bMine && !s_bSawCinema) )
+        {
+            s_bSawCinema = TRUE;
+            s_CinemaOver = 0.0f;
+        }
+        else if( s_bSawCinema )
+        {
+            s_CinemaOver += MIN( DeltaTime, 0.25f );
+            if( bMine && (s_CinemaOver > 10.0f) )
+            {
+                COOP_LOG( "online cinema: still running here, ended" );
+                pMe->SetCinemaActive( FALSE );
+            }
+            else if( !bMine && (s_CinemaOver > 1.5f) )
+            {
+                s_bSawCinema = FALSE;
+                actor* pHost = HostActor();
+                if( pHost && !pHost->IsDead() && !pMe->InTurret() && !pMe->CoopIsDowned() &&
+                    ((pHost->GetPosition() - pMe->GetPosition()).LengthSquared() > 1000.0f * 1000.0f) )
+                {
+                    COOP_LOG( "online cinema: over, back to the host" );
+                    pMe->CoopJoinActor( *pHost );
+                }
+            }
+        }
+    }
 
     // New in the level on a moving lift: this PC's lift can still be above him.  He goes back up to
     // his partner until the lift carries him.
@@ -2087,7 +2551,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     {
         s_CatchTime  -= DeltaTime;
         s_CatchCheck -= DeltaTime;
-        actor* pGhost = RemoteActor();
+        actor* pGhost = HostActor();
         if( (s_CatchCheck <= 0.0f) && pMe && pGhost && !pMe->IsDead() && !pGhost->IsDead() && !pMe->IsCinemaRunning() && !pMe->InTurret() )
         {
             s_CatchCheck = 0.25f;
@@ -2177,7 +2641,7 @@ void coop_world::QaLog( void )
         Line += Text;
     }
     qa_bot_Log( "online world t=%d role=%s link=%d synced=%d alive=%d actions=%d bad=%d shots=%d hits=%d missing=%d list%s", (int)Ms,
-                bHost ? "host" : "client", s_Link.Nonce ? 1 : 0, (int)s_bSynced, (int)nAlive, (int)s_nActions, (int)s_nActionsBad,
+                bHost ? "host" : "client", (bHost ? HasPartner() : (s_Link.Nonce != 0)) ? 1 : 0, (int)s_bSynced, (int)nAlive, (int)s_nActions, (int)s_nActionsBad,
                 (int)s_nShots, (int)s_nHits, (int)s_nNoTemplate, Line.c_str() );
 }
 
@@ -2185,6 +2649,16 @@ void coop_world::QaLog( void )
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 xbool coop_world::QaCommand( const char* pName )
 {
+    if( x_strcmp( pName, "gotodown" ) == 0 )
+    {
+        // beside the partner who is down, to revive him
+        player* pMe   = LocalPlayer();
+        actor*  pDown = pMe ? NearestOther( pMe->GetPosition(), TRUE ) : NULL;
+        qa_bot_Log( "online qa gotodown: %s", pDown ? "there" : "nobody is down" );
+        if( pDown )
+            pMe->CoopJoinActor( *pDown );
+        return TRUE;
+    }
     if( x_strcmp( pName, "endlevel" ) == 0 )
     {
         qa_bot_Log( "online qa endlevel: level=%d", (int)g_ActiveConfig.GetLevelID() );

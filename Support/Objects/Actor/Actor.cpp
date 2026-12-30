@@ -3614,7 +3614,7 @@ xbool actor::TakeDamage( const pain& Pain )
 #ifdef A51_LOCAL_COOP
     // Local co-op (owner's rule): a mutated player takes half damage
     // (mutant_damage_percent in a51_coop.cfg).  Single player is unchanged.
-    if( bIsPlayer && m_bIsMutated && LocalCoop_IsActive() )
+    if( bIsPlayer && m_bIsMutated && (LocalCoop_IsActive() || OnlineCoop_IsActive()) )
     {
         Damage *= LocalCoop_ReviveRules().MutantDamagePct / 100.0f;
     }
@@ -3659,6 +3659,7 @@ xbool actor::TakeDamage( const pain& Pain )
         else if( bIsPlayer && IsKindOf( player::GetRTTI() ) && ((player*)this)->CoopTryGoDown() )
         {
             m_TimeSinceLastPain = 0.0f;
+            Damage = 0.0f;      // Online Co-op: nothing to report, the host hears that he is down
         }
 #endif
         else

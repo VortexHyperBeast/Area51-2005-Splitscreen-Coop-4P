@@ -2348,6 +2348,12 @@ void actor::net_ApplyNetPain( net_pain& NetPain )
     if( NetPain.Kill )
         m_CorpseDeathPain = NetPain.CorpseDeathPain;
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: only his own PC says that he dies (it can put him down instead).
+    if( OnlineCoop_IsActive() && !NetPain.Kill && (NetPain.Damage > m_Health.GetHealth() - 1.0f) )
+        NetPain.Damage = MAX( 0.0f, m_Health.GetHealth() - 1.0f );
+#endif
+
     // Update health (will create ragdoll on kill)
     net_UpdateHealth( -NetPain.Damage );
     if( IsDead() )
