@@ -57,5 +57,6 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - Test: modes `online2`, `online2-next` (host ends the level, both go on) and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
 - Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Run 87: everything passed; the one FAIL (scripted events) was the scorer counting events after the client had quit, fixed. Run 88 was cancelled by the next dispatch (one run per branch at a time: never dispatch while one runs). Run 90 = that code plus shared turrets/breakables and the level change test, with a Windows draft in any case (`release_anyway`).
 - Vortex 2026-12-30 11:10: no Windows versions for now (`linux_only=true`), test and fix on our own.
-- Next steps: 1. read the first run with `online2-next` (level change) and the shared turrets/breakables, fix in one batch; 2. cutscenes for both, vehicles, manned turrets.
+- Run 90: coop, single pass; online2-1050/1070 mostly pass. Found: client fell through a moving lift (1070), breakable damage was reset to 0, client hits on some enemies lost in 1050/1090/1110 (cause unknown, look for "partner's hit" lines in the next run). First two fixed after 90 (`EV_SURFACE`, `EV_READY`, fall rescue in `OnlineAdvance`, `pain::m_bResolved`), untested.
+- Next steps: 1. read online2-next of run 90 (level change), fix; 2. run 91 with everything, `linux_only`; 3. cutscenes for both, vehicles, manned turrets.
 - Ask Vortex before each use of the ROG Allies.
