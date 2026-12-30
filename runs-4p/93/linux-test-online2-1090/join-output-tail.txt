@@ -1,0 +1,60 @@
+A51 pipeline ready: request=3538 ms=128.59
+A51 pipeline begin: request=3539 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=cac9d29ff203cd9f
+A51 pipeline ready: request=3532 ms=280.96
+A51 pipeline ready: request=3533 ms=289.84
+A51 pipeline begin: request=3540 name='GeomRigidForward' vs=30d92b3f2101e0ec ps=443775f559ce17ff
+A51 pipeline ready: request=3539 ms=31.67
+A51 pipeline begin: request=3541 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=f2e76c04c41de24c
+A51 pipeline ready: request=3540 ms=72.32
+A51 pipeline ready: request=3541 ms=68.00
+[New Thread 0x7fffec1ca6c0 (LWP 4595)]
+[New Thread 0x7fffa8d276c0 (LWP 4611)]
+[Thread 0x7fffa8d276c0 (LWP 4611) exited]
+[Thread 0x7fffec1ca6c0 (LWP 4595) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 4681)]
+[New Thread 0x7fffa8d276c0 (LWP 4715)]
+[Thread 0x7fffec1ca6c0 (LWP 4681) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 4744)]
+[Thread 0x7fffa8d276c0 (LWP 4715) exited]
+[New Thread 0x7fffa8d276c0 (LWP 4778)]
+[Thread 0x7fffec1ca6c0 (LWP 4744) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 4803)]
+[Thread 0x7fffa8d276c0 (LWP 4778) exited]
+[New Thread 0x7fffa8d276c0 (LWP 4825)]
+[Thread 0x7fffec1ca6c0 (LWP 4803) exited]
+[Thread 0x7fffa8d276c0 (LWP 4825) exited]
+[Thread 0x7fffee03b6c0 (LWP 4557) exited]
+[Thread 0x7fff8dffd6c0 (LWP 4556) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4555) exited]
+[Thread 0x7fff8effe6c0 (LWP 4554) exited]
+[Thread 0x7fffee0866c0 (LWP 4553) exited]
+[Thread 0x7fff9afff6c0 (LWP 4552) exited]
+[Thread 0x7fff99ffe6c0 (LWP 4551) exited]
+[Thread 0x7fffcd3ff6c0 (LWP 4537) exited]
+[Thread 0x7fffaaffe6c0 (LWP 4545) exited]
+[Thread 0x7fffabfff6c0 (LWP 4544) exited]
+[Thread 0x7fffbdffd6c0 (LWP 4543) exited]
+[Thread 0x7fffbeffe6c0 (LWP 4542) exited]
+[Thread 0x7fffbffff6c0 (LWP 4541) exited]
+[Thread 0x7fffc6ffe6c0 (LWP 4539) exited]
+[Thread 0x7fffc7fff6c0 (LWP 4538) exited]
+[Thread 0x7fffc5ffd6c0 (LWP 4540) exited]
+[Thread 0x7fffa9ffd6c0 (LWP 4546) exited]
+[Thread 0x7fffe77fe6c0 (LWP 4532) exited]
+[Thread 0x7fffecb706c0 (LWP 4530) exited]
+[Thread 0x7fffed3716c0 (LWP 4529) exited]
+
+Thread 1 "Idle" received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x0000555555dae8f8 in sys_thread_Destroy(xthread_private&) ()
+#6  0x0000555555da7e50 in xthread::~xthread() ()
+#7  0x0000555555dabfd7 in x_WorkersKill() ()
+#8  0x0000555555cc2d7d in x_Kill ()
+#9  0x0000555555c479fe in eng_ExitPoint() ()
+#10 0x000055555565fe99 in main ()
