@@ -1,0 +1,60 @@
+A51 pipeline begin: request=6258 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=f5f40b422d5bc8f1
+A51 pipeline ready: request=6258 ms=15.40
+A51 pipeline ready: request=6256 ms=20.35
+A51 pipeline ready: request=6257 ms=23.99
+A51 pipeline begin: request=6259 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=516ed2c1769644d4
+A51 pipeline ready: request=6255 ms=76.69
+A51 pipeline begin: request=6260 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=470d29f61c17d05c
+A51 pipeline begin: request=6261 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=62144b2ad9aec252
+A51 pipeline ready: request=6259 ms=20.55
+A51 pipeline begin: request=6262 name='GeomRigidForward' vs=e1f1e9412a80eb51 ps=5544987229c7dbe9
+A51 pipeline begin: request=6263 name='GeomRigidForward' vs=e1f1e9412a80eb51 ps=b3d344b1d3e2e0bb
+A51 pipeline ready: request=6261 ms=43.94
+A51 pipeline ready: request=6263 ms=30.79
+A51 pipeline begin: request=6264 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=aed7a20554814dd5
+A51 pipeline ready: request=6260 ms=61.44
+A51 pipeline begin: request=6265 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=02c03a9edb220714
+A51 pipeline begin: request=6266 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=84a1998d0911e950
+A51 pipeline ready: request=6262 ms=85.00
+A51 pipeline ready: request=6265 ms=44.46
+A51 pipeline begin: request=6267 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=fc04f600b1ca550c
+A51 pipeline ready: request=6264 ms=96.27
+A51 pipeline begin: request=6268 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=999dd83304c00987
+A51 pipeline ready: request=6266 ms=101.10
+A51 pipeline ready: request=6267 ms=101.21
+A51 pipeline ready: request=6268 ms=74.88
+[New Thread 0x7fffedbdd6c0 (LWP 5022)]
+[New Thread 0x7fffec1ca6c0 (LWP 5029)]
+[New Thread 0x7fffde58e6c0 (LWP 5033)]
+[Thread 0x7fffec1ca6c0 (LWP 5029) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5035)]
+[Thread 0x7fffec1ca6c0 (LWP 5035) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5039)]
+[Thread 0x7fffec1ca6c0 (LWP 5039) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5048)]
+[Thread 0x7fffec1ca6c0 (LWP 5048) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5066)]
+[Thread 0x7fffec1ca6c0 (LWP 5066) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5070)]
+[Thread 0x7fffec1ca6c0 (LWP 5070) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5077)]
+[Thread 0x7fffec1ca6c0 (LWP 5077) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5088)]
+[New Thread 0x7fff72e6e6c0 (LWP 5089)]
+[Thread 0x7fffec1ca6c0 (LWP 5088) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 5091)]
+[Thread 0x7fffec1ca6c0 (LWP 5091) exited]
+[Thread 0x7fffde58e6c0 (LWP 5033) exited]
+[New Thread 0x7fffde58e6c0 (LWP 5101)]
+[Thread 0x7fffde58e6c0 (LWP 5101) exited]
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x00005555556637a8 in matrix4::GetTranslation() const ()
+#0  0x00005555556637a8 in matrix4::GetTranslation() const ()
+#1  0x0000555555a2ba5e in debris_cannon::DoCollisions(float) ()
+#2  0x0000555555a2b2d0 in debris_cannon::OnAdvanceSimulation(float) ()
+#3  0x00005555557fb6e3 in obj_mgr::AdvanceSimulation(float) ()
+#4  0x000055555565afb9 in AdvanceSimulation(float) ()
+#5  0x000055555565ee04 in RunGame() ()
+#6  0x000055555565fbc8 in AppMain(int, char**) ()
+#7  0x000055555565fe54 in main ()

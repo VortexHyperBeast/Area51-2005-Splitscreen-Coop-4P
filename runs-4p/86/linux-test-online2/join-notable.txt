@@ -1,0 +1,9 @@
+12742:Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+12744:#0  0x00005555556637a8 in matrix4::GetTranslation() const ()
+12745:#1  0x0000555555a2ba5e in debris_cannon::DoCollisions(float) ()
+12746:#2  0x0000555555a2b2d0 in debris_cannon::OnAdvanceSimulation(float) ()
+12747:#3  0x00005555557fb6e3 in obj_mgr::AdvanceSimulation(float) ()
+12748:#4  0x000055555565afb9 in AdvanceSimulation(float) ()
+12749:#5  0x000055555565ee04 in RunGame() ()
+12750:#6  0x000055555565fbc8 in AppMain(int, char**) ()
+12751:#7  0x000055555565fe54 in main ()

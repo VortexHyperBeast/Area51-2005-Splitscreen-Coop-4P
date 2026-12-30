@@ -1,0 +1,18 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 0 after 421s
+host crashed: 0
+join ended: exit code 0 after 421s
+join crashed: 1
+PASS connected: found by itself
+PASS host sees the client move: moved 168, seen moving 238, median error 2, 90% 40 (cm, 70 samples)
+PASS client sees the host move: moved 1911, seen moving 1913, median error 2, 90% 104 (cm, 68 samples)
+FAIL host sees the client fire: 0 weapon events
+PASS client sees the host fire: 3 weapon events
+FAIL client dies and comes back: he never died
+FAIL both scripts finished: host True, client False
+FAIL joined at the first try: 2 logins
+ONLINE: FAIL
+RESULT: FAIL

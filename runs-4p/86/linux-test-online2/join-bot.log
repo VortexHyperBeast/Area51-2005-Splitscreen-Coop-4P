@@ -1,0 +1,558 @@
+wall=300 qt=-1 QA bot starting (wall limit 2400 s, menu pulses 1)
+wall=300 qt=-1 script '/mnt/pack/work/online2/join/script.txt' loaded: 6 events, quit at 70000 ms
+wall=300 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=300 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1928 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1965 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=2230 qt=-1 main menu: Online Co-op chosen (test start)
+wall=2240 qt=-1 state SM_MAIN_MENU -> SM_ONLINE_CONNECT
+wall=2281 qt=-1 state SM_ONLINE_CONNECT -> SM_ONLINE_PROFILE_SELECT
+wall=5062 qt=-1 state SM_ONLINE_PROFILE_SELECT -> SM_ONLINE_IDENTITY
+wall=5067 qt=-1 state SM_ONLINE_IDENTITY -> SM_ONLINE_COOP_MENU
+wall=6067 qt=-1 online: pressing Join
+wall=10009 qt=-1 perf frames=591 in 5002 ms
+wall=14139 qt=-1 online: host found by itself, joining
+wall=14148 qt=-1 state SM_ONLINE_COOP_MENU -> SM_ONLINE_LOGIN
+wall=15012 qt=-1 perf frames=567 in 5003 ms
+wall=20027 qt=-1 perf frames=427 in 5015 ms
+wall=20500 qt=-1 state SM_ONLINE_LOGIN -> SM_POST_GAME
+wall=20509 qt=-1 state SM_POST_GAME -> SM_REPORT_ERROR
+wall=21048 qt=-1 state SM_REPORT_ERROR -> SM_ONLINE_COOP_MENU
+wall=22049 qt=-1 online: pressing Join
+wall=25033 qt=-1 perf frames=573 in 5006 ms
+wall=27607 qt=-1 online: host found by itself, joining
+wall=27628 qt=-1 state SM_ONLINE_COOP_MENU -> SM_ONLINE_LOGIN
+wall=28103 qt=-1 state SM_ONLINE_LOGIN -> SM_START_GAME
+wall=28399 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=30223 qt=-1 perf frames=561 in 5190 ms
+wall=35228 qt=-1 perf frames=49 in 5005 ms
+wall=40237 qt=-1 perf frames=67 in 5009 ms
+wall=45240 qt=-1 perf frames=115 in 5003 ms
+wall=50305 qt=-1 perf frames=128 in 5065 ms
+wall=55319 qt=-1 perf frames=152 in 5014 ms
+wall=60343 qt=-1 perf frames=161 in 5024 ms
+wall=65399 qt=-1 perf frames=255 in 5056 ms
+wall=70447 qt=-1 perf frames=374 in 5048 ms
+wall=74437 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_CLIENT_SYNC
+wall=75045 qt=-1 state SM_CLIENT_SYNC -> SM_PLAYING_GAME
+wall=75148 qt=-1 dialog stop - id=00000000
+wall=75158 qt=-1 online probe t=24305457 role=client me=1 dead=0 hp=100 weapon=4 pos=-9616,-399,-5198 other=0 dead=0 weapon=4 pos=-9620,-400,-5098
+wall=75165 qt=-1 dialog stop - id=00000000
+wall=75191 qt=-1 dialog stop - id=00000000
+wall=75203 qt=-1 dialog stop - id=00000000
+wall=75212 qt=-1 dialog stop - id=00000000
+wall=75224 qt=-1 dialog stop - id=00000000
+wall=75233 qt=-1 dialog stop - id=00000000
+wall=75239 qt=-1 dialog stop - id=00000000
+wall=75244 qt=-1 dialog stop - id=00000000
+wall=75249 qt=-1 dialog stop - id=00000000
+wall=75254 qt=-1 dialog stop - id=00000000
+wall=75365 qt=-1 dialog stream BATTLE_AMBIENCE id=0001802c
+wall=75406 qt=-1 online probe t=24305705 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=0 dead=0 weapon=4 pos=-9620,-400,-5098
+wall=75454 qt=-1 perf frames=1382 in 5007 ms
+wall=75494 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=1 views=1
+wall=75507 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=88436 qt=-1 perf frames=5 in 12982 ms
+wall=88484 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=2 views=1
+wall=88486 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=97568 qt=-1 perf frames=1 in 9132 ms
+wall=97570 qt=-1 state SM_PLAYING_GAME -> SM_CLIENT_COOLDOWN
+wall=97594 qt=-1 dialog stop - id=00000000
+wall=97594 qt=-1 dialog stop - id=0001802c
+wall=98717 qt=-1 state SM_CLIENT_COOLDOWN -> SM_CLIENT_DISCONNECT
+wall=98877 qt=-1 state SM_CLIENT_DISCONNECT -> SM_POST_GAME
+wall=98884 qt=-1 state SM_POST_GAME -> SM_REPORT_ERROR
+wall=100910 qt=-1 state SM_REPORT_ERROR -> SM_GAME_EXIT_PROMPT_FOR_SAVE
+wall=100916 qt=-1 state SM_GAME_EXIT_PROMPT_FOR_SAVE -> SM_GAME_EXIT_REDIRECT
+wall=100922 qt=-1 state SM_GAME_EXIT_REDIRECT -> SM_ONLINE_COOP_MENU
+wall=102069 qt=-1 online: pressing Join
+wall=102570 qt=-1 perf frames=240 in 5002 ms
+wall=102570 qt=-1 online: host found by itself, joining
+wall=102579 qt=-1 state SM_ONLINE_COOP_MENU -> SM_ONLINE_LOGIN
+wall=103544 qt=-1 state SM_ONLINE_LOGIN -> SM_START_GAME
+wall=103851 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=107706 qt=-1 perf frames=243 in 5136 ms
+wall=112820 qt=-1 perf frames=40 in 5114 ms
+wall=117847 qt=-1 perf frames=64 in 5027 ms
+wall=122855 qt=-1 perf frames=97 in 5008 ms
+wall=127997 qt=-1 perf frames=132 in 5142 ms
+wall=133003 qt=-1 perf frames=170 in 5006 ms
+wall=138045 qt=-1 perf frames=295 in 5042 ms
+wall=143050 qt=-1 perf frames=372 in 5005 ms
+wall=144406 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_CLIENT_SYNC
+wall=144615 qt=-1 state SM_CLIENT_SYNC -> SM_PLAYING_GAME
+wall=144663 qt=-1 dialog stop - id=00000000
+wall=144671 qt=-1 dialog stop - id=00000000
+wall=144683 qt=-1 dialog stop - id=00000000
+wall=144688 qt=-1 dialog stop - id=00000000
+wall=144695 qt=-1 dialog stop - id=00000000
+wall=144703 qt=-1 dialog stop - id=00000000
+wall=144709 qt=-1 dialog stop - id=00000000
+wall=144714 qt=-1 dialog stop - id=00000000
+wall=144720 qt=-1 dialog stop - id=00000000
+wall=144726 qt=-1 dialog stop - id=00000000
+wall=144732 qt=-1 dialog stop - id=00000000
+wall=144735 qt=-1 online probe t=24375034 role=client me=1 dead=0 hp=100 weapon=4 pos=-9618,-399,-5008 other=0 dead=0 weapon=4 pos=-9620,-319,-5103
+wall=144736 qt=-1 dialog stop - id=00000000
+wall=144740 qt=-1 dialog stop - id=00000000
+wall=144744 qt=-1 dialog stop - id=00000000
+wall=144850 qt=-1 dialog stream BATTLE_AMBIENCE id=00018049
+wall=144990 qt=-1 online probe t=24375290 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=0 dead=0 weapon=4 pos=-9620,-319,-5103
+wall=145005 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=3 views=1
+wall=145007 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=153179 qt=-1 perf frames=292 in 10129 ms
+wall=153211 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=5 views=1
+wall=153212 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=153333 qt=-1 online probe t=24383633 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-539,-5100 other=0 dead=0 weapon=4 pos=-9570,-319,-5160
+wall=153962 qt=-1 online probe t=24384262 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-533,-5100 other=0 dead=0 weapon=4 pos=-9570,-305,-5160
+wall=154243 qt=-1 view 0 viewport=0,0,640,360 eye=-9609,-353,-5080 frames=11 views=1
+wall=154244 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=154361 qt=-1 online probe t=24384661 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-522,-5100 other=0 dead=0 weapon=4 pos=-9570,-279,-5160
+wall=155029 qt=-1 online probe t=24385329 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-507,-5100 other=0 dead=0 weapon=4 pos=-9570,-285,-5160
+wall=155794 qt=-1 view 0 viewport=0,0,640,360 eye=-9613,-328,-5079 frames=16 views=1
+wall=155795 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=156486 qt=-1 online probe t=24386786 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-489,-5100 other=0 dead=0 weapon=4 pos=-9566,-338,-5164
+wall=156863 qt=-1 view 0 viewport=0,0,640,360 eye=-9618,-303,-5078 frames=20 views=1
+wall=156864 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=157778 qt=-1 online probe t=24388078 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-470,-5100 other=0 dead=0 weapon=4 pos=-9559,-398,-5172
+wall=158009 qt=-1 view 0 viewport=0,0,640,360 eye=-9621,-290,-5079 frames=22 views=1
+wall=158010 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=158328 qt=-1 perf frames=18 in 5149 ms
+wall=158503 qt=-1 dialog stream RAMIREZ_BLUSL1_76 id=00018089
+wall=158517 qt=-1 online probe t=24388817 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-451,-5100 other=0 dead=0 weapon=4 pos=-9565,-279,-5176
+wall=159022 qt=-1 view 0 viewport=0,0,640,360 eye=-9625,-265,-5080 frames=26 views=1
+wall=159022 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=159179 qt=-1 online probe t=24389479 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-432,-5100 other=0 dead=0 weapon=4 pos=-9565,-319,-5176
+wall=159638 qt=-1 online probe t=24389938 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-417,-5100 other=0 dead=0 weapon=4 pos=-9564,-341,-5179
+wall=160061 qt=-1 online probe t=24390361 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-405,-5100 other=0 dead=0 weapon=2 pos=-9563,-356,-5180
+wall=160061 qt=-1 view 0 viewport=0,0,640,360 eye=-9631,-232,-5085 frames=33 views=1
+wall=160062 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=160607 qt=-1 online probe t=24390907 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-353,-5180
+wall=161063 qt=-1 online probe t=24391363 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-345,-5180
+wall=161064 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5088 frames=39 views=1
+wall=161064 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=161493 qt=-1 online probe t=24391793 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-321,-5180
+wall=162080 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=44 views=1
+wall=162081 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=162223 qt=-1 online probe t=24392523 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-298,-5180
+wall=162690 qt=-1 online probe t=24392990 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-306,-5180
+wall=163129 qt=-1 online probe t=24393429 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-367,-5180
+wall=163129 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=51 views=1
+wall=163130 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=163231 qt=-1 dialog stream SPEC42_BLUSL1_04A id=000180a4
+wall=163643 qt=-1 perf frames=30 in 5315 ms
+wall=163787 qt=-1 online probe t=24394087 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=164262 qt=-1 online probe t=24394562 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=164262 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=57 views=1
+wall=164263 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=164676 qt=-1 online probe t=24394976 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=165361 qt=-1 online probe t=24395661 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=165361 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=63 views=1
+wall=165362 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=165825 qt=-1 online probe t=24396125 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=166255 qt=-1 online probe t=24396555 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=166633 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=70 views=1
+wall=166634 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=166938 qt=-1 online probe t=24397238 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=167405 qt=-1 online probe t=24397705 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=167662 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=77 views=1
+wall=167663 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=168060 qt=-1 online probe t=24398360 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=168522 qt=-1 online probe t=24398822 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=168662 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=82 views=1
+wall=168934 qt=-1 perf frames=30 in 5291 ms
+wall=168955 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=169089 qt=-1 online probe t=24399389 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=169764 qt=-1 online probe t=24400064 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=169764 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=87 views=1
+wall=174553 qt=-1 perf frames=5 in 5619 ms
+wall=174556 qt=-1 online partner weapon event
+wall=174590 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=88 views=1
+wall=174592 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=175954 qt=-1 online probe t=24406254 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9563,-398,-5180
+wall=175954 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=90 views=1
+wall=175956 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=176434 qt=-1 dialog stream RAMIREZ_BLUSL1_79 id=000180d0
+wall=176452 qt=-1 online probe t=24406752 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9508,-398,-5162
+wall=177052 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000151
+wall=177053 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000152
+wall=177054 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 00000153
+wall=177055 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000154
+wall=177056 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000155
+wall=177056 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 00000156
+wall=177066 qt=-1 dialog voice Mutant1_Vox_Walk id=000180d2
+wall=177067 qt=-1 dialog voice Mutant1_Vox_Walk id=000180d3
+wall=177068 qt=-1 dialog voice Mutant1_Vox_ReactSound id=000180d4
+wall=177069 qt=-1 dialog voice Mutant1_Vox_Walk id=000180d5
+wall=177070 qt=-1 dialog voice Mutant1_Vox_Walk id=000180d6
+wall=177087 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=95 views=1
+wall=177091 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=177273 qt=-1 dialog voice Mutant1_Vox_Run id=000180d9
+wall=177277 qt=-1 online probe t=24407577 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=177874 qt=-1 online probe t=24408174 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=178245 qt=-1 dialog voice Mutant1_Vox_Run id=000180eb
+wall=178246 qt=-1 dialog voice Mutant1_Vox_Walk id=000180ee
+wall=178264 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=100 views=1
+wall=178266 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=178426 qt=-1 dialog voice Mutant1_Vox_Run id=000180f1
+wall=178430 qt=-1 dialog voice Mutant1_Vox_Run id=000180f4
+wall=178623 qt=-1 dialog voice Mutant1_Vox_Run id=000180fa
+wall=178625 qt=-1 dialog voice Mutant1_Vox_Run id=000180fb
+wall=178638 qt=-1 online probe t=24408938 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=179026 qt=-1 dialog voice Mutant1_Vox_Walk id=00018101
+wall=179243 qt=-1 online probe t=24409543 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=179402 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=106 views=1
+wall=179404 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=179824 qt=-1 perf frames=19 in 5271 ms
+wall=180039 qt=-1 dialog voice Mutant1_Vox_Run id=00018111
+wall=180040 qt=-1 dialog voice Mutant1_Vox_Run id=00018113
+wall=180053 qt=-1 online probe t=24410353 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=180234 qt=-1 dialog voice Mutant1_Vox_Run id=00018117
+wall=180391 qt=-1 dialog voice Mutant1_Vox_Run id=00018118
+wall=180391 qt=-1 dialog voice Mutant1_Vox_Run id=0001811b
+wall=180411 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=110 views=1
+wall=180414 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=180589 qt=-1 dialog voice Mutant1_Vox_Walk id=00018123
+wall=180604 qt=-1 online probe t=24410904 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=181444 qt=-1 online probe t=24411744 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9444,-398,-5119
+wall=181444 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=114 views=1
+wall=181447 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=181826 qt=-1 dialog voice Mutant1_Vox_Run id=00018138
+wall=181827 qt=-1 dialog voice Mutant1_Vox_Run id=0001813a
+wall=181833 qt=-1 dialog voice Mutant1_Vox_Run id=0001813e
+wall=182034 qt=-1 online probe t=24412334 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9356,-398,-5183
+wall=182228 qt=-1 dialog voice Mutant1_Vox_Run id=00018146
+wall=182231 qt=-1 dialog voice Mutant1_Vox_Run id=00018149
+wall=182821 qt=-1 online probe t=24413121 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9228,-398,-5280
+wall=182821 qt=-1 view 0 viewport=0,0,640,360 eye=-9634,-227,-5089 frames=120 views=1
+wall=182823 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=182962 qt=-1 dialog voice Mutant1_Vox_Run id=00018156
+wall=183384 qt=-1 online probe t=24413685 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=0 dead=0 weapon=2 pos=-9071,-398,-5416
+wall=183576 qt=-1 dialog voice Mutant1_Vox_Run id=00018166
+wall=183577 qt=-1 dialog voice Mutant1_Vox_Run id=00018168
+wall=184852 qt=-1 perf frames=18 in 5028 ms
+wall=184868 qt=-1 dialog voice Mutant1_Vox_Run id=00018173
+wall=184888 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-185,-5092 frames=125 views=1
+wall=184892 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=187486 qt=-1 dialog voice Mutant1_Vox_Run id=0001818e
+wall=187488 qt=-1 dialog voice Mutant1_Vox_Run id=00018191
+wall=187506 qt=-1 online probe t=24417806 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8997,-398,-5489
+wall=187507 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-150,-5092 frames=126 views=1
+wall=187512 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=188708 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-110,-5092 frames=128 views=1
+wall=188712 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=189147 qt=-1 dialog voice Mutant1_Vox_Run id=000181b7
+wall=189174 qt=-1 online probe t=24419474 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-274,-5100 other=0 dead=0 weapon=2 pos=-8672,-398,-5774
+wall=189478 qt=-1 dialog stream RAMIREZA_ALERT id=000181c7
+wall=194493 qt=-1 perf frames=6 in 9641 ms
+wall=194533 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-125,-5092 frames=131 views=1
+wall=194535 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=194950 qt=-1 dialog voice Mutant1_Vox_Run id=000181e4
+wall=194951 qt=-1 dialog voice Mutant1_Vox_Run id=000181e7
+wall=194967 qt=-1 online probe t=24425267 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8095,-398,-6149
+wall=195134 qt=-1 dialog voice Mutant1_Vox_Walk id=000181f6
+wall=195142 qt=-1 dialog voice Mutant1_Vox_Run id=000181f9
+wall=195810 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=134 views=1
+wall=195811 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=195968 qt=-1 dialog voice Mutant1_Vox_Run id=0002800f
+wall=195983 qt=-1 online probe t=24426283 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8046,-398,-6185
+wall=196164 qt=-1 dialog voice Mutant1_PainGrunt id=0002801d
+wall=196619 qt=-1 dialog voice Mutant1_Vox_Run id=00028030
+wall=196621 qt=-1 dialog voice Mutant1_Vox_Walk id=00028033
+wall=196640 qt=-1 online probe t=24426941 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8046,-398,-6185
+wall=196820 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-185,-5093 frames=139 views=1
+wall=196822 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=197010 qt=-1 dialog voice Mutant1_Vox_Run id=00028040
+wall=197186 qt=-1 online probe t=24427487 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-294,-5100 other=0 dead=0 weapon=2 pos=-8046,-398,-6185
+wall=197620 qt=-1 dialog voice Mutant1_Vox_Run id=00028050
+wall=198004 qt=-1 online probe t=24428304 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-279,-5100 other=0 dead=0 weapon=2 pos=-8046,-398,-6185
+wall=198004 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-110,-5092 frames=144 views=1
+wall=198006 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=198400 qt=-1 dialog voice Mutant1_Vox_Run id=00028068
+wall=198599 qt=-1 online probe t=24428900 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-354,-5100 other=0 dead=0 weapon=2 pos=-8046,-398,-6185
+wall=199046 qt=-1 dialog voice Mutant1_Vox_Run id=00028078
+wall=199061 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=148 views=1
+wall=199063 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=199224 qt=-1 dialog voice Mutant1_Vox_Idle id=00028084
+wall=199445 qt=-1 dialog voice Mutant1_Vox_Run id=00028092
+wall=199457 qt=-1 online probe t=24429758 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8095,-398,-6149
+wall=199639 qt=-1 perf frames=20 in 5146 ms
+wall=199672 qt=-1 dialog stream SPEC41A_UNDERFIRE id=0002809b
+wall=200088 qt=-1 online probe t=24430388 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-274,-5100 other=0 dead=0 weapon=2 pos=-8149,-398,-6144
+wall=200088 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-105,-5093 frames=153 views=1
+wall=200090 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=200245 qt=-1 dialog voice Mutant1_Vox_Walk id=000280ae
+wall=200920 qt=-1 dialog voice Mutant1_Vox_Run id=000280c2
+wall=200939 qt=-1 online probe t=24431239 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8232,-398,-6077
+wall=201146 qt=-1 dialog voice Mutant1_Vox_Run id=000280c8
+wall=201151 qt=-1 dialog voice Mutant1_Vox_Run id=000280cb
+wall=201174 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-185,-5093 frames=157 views=1
+wall=201175 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=201563 qt=-1 dialog voice Mutant1_Vox_Run id=000280d8
+wall=201580 qt=-1 online probe t=24431880 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-354,-5100 other=0 dead=0 weapon=2 pos=-8342,-398,-5971
+wall=202175 qt=-1 dialog voice Mutant1_Vox_Run id=000280ec
+wall=202196 qt=-1 view 0 viewport=0,0,640,360 eye=-9630,-128,-5092 frames=161 views=1
+wall=202200 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=202471 qt=-1 online probe t=24432771 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-279,-5100 other=0 dead=0 weapon=2 pos=-8422,-398,-5904
+wall=202997 qt=-1 dialog voice Mutant1_Vox_Run id=00028106
+wall=202999 qt=-1 dialog voice Mutant1_Vox_Run id=00028109
+wall=203000 qt=-1 dialog voice Mutant1_Vox_Evade id=0002810a
+wall=203248 qt=-1 online probe t=24433548 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-294,-5100 other=0 dead=0 weapon=2 pos=-8662,-398,-5725
+wall=203248 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-125,-5093 frames=165 views=1
+wall=203251 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=203716 qt=-1 dialog voice Mutant1_Vox_Run id=0002811e
+wall=203940 qt=-1 dialog voice Mutant1_Vox_Run id=00028126
+wall=204214 qt=-1 dialog voice Mutant1_Vox_Run id=00028130
+wall=204229 qt=-1 online probe t=24434529 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8758,-398,-5660
+wall=204513 qt=-1 view 0 viewport=0,0,640,360 eye=-9630,-234,-5092 frames=169 views=1
+wall=204517 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=204970 qt=-1 perf frames=19 in 5331 ms
+wall=205228 qt=-1 online probe t=24435529 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8855,-398,-5632
+wall=205430 qt=-1 dialog voice Mutant1_Vox_Run id=0002814e
+wall=205432 qt=-1 dialog voice Mutant1_Vox_Run id=00028151
+wall=205670 qt=-1 view 0 viewport=0,0,640,360 eye=-9629,-185,-5093 frames=173 views=1
+wall=205673 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=205868 qt=-1 dialog voice Mutant1_Vox_Run id=00028167
+wall=205869 qt=-1 dialog voice Mutant1_Vox_Walk id=0002816a
+wall=205879 qt=0 armed: online client in the level (script 0 ms)
+wall=205879 qt=100 online probe t=24436179 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=206057 qt=100 pad 0 a = 0
+wall=206574 qt=200 dialog voice Mutant1_Vox_Run id=00028175
+wall=206804 qt=300 dialog stream SPEC41A_HIT id=0002817e
+wall=206804 qt=400 online probe t=24437105 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-274,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=206805 qt=400 view 0 viewport=0,0,640,360 eye=-9629,-105,-5093 frames=177 views=1
+wall=206808 qt=400 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=207221 qt=500 dialog voice Mutant1_Vox_Run id=0002818c
+wall=207455 qt=600 dialog voice Mutant1_Vox_Run id=00028193
+wall=207471 qt=700 online probe t=24437772 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-319,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=207880 qt=800 view 0 viewport=0,0,640,360 eye=-9629,-185,-5092 frames=181 views=1
+wall=207884 qt=800 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=208120 qt=800 dialog voice Mutant1_Vox_Run id=000281a5
+wall=208343 qt=900 dialog voice Mutant1_Vox_Evade id=000281b1
+wall=208364 qt=1000 online probe t=24438665 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=208581 qt=1000 dialog voice Mutant1_Vox_Run id=000281b6
+wall=208583 qt=1000 dialog voice Mutant1_Vox_Run id=000281ba
+wall=209024 qt=1200 dialog voice Mutant1_Vox_Run id=000281cb
+wall=209039 qt=1300 online probe t=24439340 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=209040 qt=1300 view 0 viewport=0,0,640,360 eye=-9629,-231,-5092 frames=186 views=1
+wall=209043 qt=1300 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=209727 qt=1400 dialog voice Mutant1_Vox_Run id=000281dc
+wall=209974 qt=1600 online probe t=24440274 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=210134 qt=1600 perf frames=20 in 5164 ms
+wall=210148 qt=1600 dialog voice Mutant1_Vox_Run id=000281f1
+wall=210162 qt=1700 view 0 viewport=0,0,640,360 eye=-9629,-230,-5093 frames=190 views=1
+wall=210164 qt=1700 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=210596 qt=1800 dialog voice Mutant1_Vox_Walk id=0003800a
+wall=210599 qt=1800 dialog voice Mutant1_Vox_Run id=0003800f
+wall=210618 qt=1900 online probe t=24440918 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=211123 qt=1900 dialog stop - id=0003800a
+wall=211123 qt=1900 dialog voice Mutant1_PainGrunt id=00038017
+wall=211129 qt=1900 dialog voice Mutant1_Vox_Run id=0003801a
+wall=211462 qt=2100 view 0 viewport=0,0,640,360 eye=-9629,-231,-5092 frames=194 views=1
+wall=211466 qt=2100 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=211710 qt=2100 dialog voice Mutant1_Vox_Run id=00038026
+wall=211715 qt=2100 dialog voice Mutant1_Vox_Run id=0003802a
+wall=211738 qt=2200 online probe t=24442038 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=212520 qt=2400 view 0 viewport=0,0,640,360 eye=-9629,-230,-5093 frames=197 views=1
+wall=212525 qt=2400 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=212806 qt=2500 online probe t=24443106 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=213067 qt=2500 dialog voice Mutant1_Vox_Run id=00038048
+wall=213529 qt=2700 dialog voice Mutant1_Vox_Run id=00038058
+wall=213536 qt=2700 dialog voice Mutant1_Vox_Run id=0003805b
+wall=213549 qt=2800 online probe t=24443849 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=213549 qt=2800 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=201 views=1
+wall=213552 qt=2800 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=214079 qt=2800 dialog stop - id=0003802a
+wall=214079 qt=2800 dialog voice Mutant1_Vox_Run id=00038061
+wall=214336 qt=2900 dialog voice Mutant1_Vox_Run id=00038069
+wall=214337 qt=2900 dialog voice Mutant1_Vox_Run id=0003806b
+wall=214609 qt=3100 online probe t=24444910 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-8904,-398,-5603
+wall=214610 qt=3100 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=204 views=1
+wall=214614 qt=3100 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=215113 qt=3200 dialog voice Mutant1_Vox_Walk id=00038088
+wall=215552 qt=3300 perf frames=17 in 5418 ms
+wall=215565 qt=3300 dialog voice Mutant1_Vox_Run id=00038093
+wall=215588 qt=3400 online probe t=24445888 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=215864 qt=3500 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=208 views=1
+wall=215869 qt=3500 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=216122 qt=3500 dialog voice Mutant1_Vox_Walk id=000380a1
+wall=216369 qt=3600 dialog voice Mutant1_Vox_Run id=000380a9
+wall=216376 qt=3600 dialog voice Mutant1_Vox_Run id=000380aa
+wall=216387 qt=3700 online probe t=24446688 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=217081 qt=3900 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=212 views=1
+wall=217086 qt=3900 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=217365 qt=4000 online probe t=24447666 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=217620 qt=4000 dialog stream SPEC41A_KILL id=000380c8
+wall=218087 qt=4100 dialog voice Mutant1_Vox_Death03 id=000380ce
+wall=218089 qt=4100 dialog stop - id=000380a9
+wall=218089 qt=4100 dialog voice Mutant1_Vox_ReactSound id=000380cf
+wall=218089 qt=4100 dialog voice Mutant1_Vox_Evade id=000380d3
+wall=218090 qt=4100 dialog voice Mutant1_Vox_Run id=000380d4
+wall=218111 qt=4200 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=215 views=1
+wall=218115 qt=4200 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=218619 qt=4300 online probe t=24448920 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=218867 qt=4300 dialog voice Mutant1_Vox_Evade id=000380e6
+wall=219126 qt=4400 dialog voice Mutant1_Vox_Run id=000380ed
+wall=219134 qt=4500 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=218 views=1
+wall=219137 qt=4500 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=219408 qt=4600 online probe t=24449708 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=220325 qt=4900 online probe t=24450626 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=220326 qt=4900 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=222 views=1
+wall=220330 qt=4900 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=220666 qt=4900 perf frames=16 in 5114 ms
+wall=220684 qt=4900 dialog voice Mutant1_Vox_Run id=00038108
+wall=221426 qt=5100 dialog voice Mutant1_Vox_Run id=00038125
+wall=221441 qt=5200 online probe t=24451741 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=221441 qt=5200 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=225 views=1
+wall=221444 qt=5200 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=221925 qt=5300 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 000005D0
+wall=221943 qt=5300 dialog voice Mutant1_Vox_Run id=00038141
+wall=222195 qt=5400 dialog voice Mutant1_Vox_Run id=00038147
+wall=222214 qt=5500 online probe t=24452514 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=222484 qt=5600 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=229 views=1
+wall=222487 qt=5600 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=222659 qt=5600 dialog voice Mutant1_Vox_Run id=0003815d
+wall=223170 qt=5800 online probe t=24453470 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=1 weapon=2 pos=-8904,-398,-5603
+wall=223411 qt=5800 dialog voice Mutant1_Vox_Run id=00038179
+wall=223416 qt=5800 dialog voice Mutant1_Vox_Run id=0003817d
+wall=223706 qt=6000 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=233 views=1
+wall=223709 qt=6000 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=223930 qt=6000 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000616
+wall=223941 qt=6000 dialog voice Mutant1_Vox_Walk id=00038195
+wall=223971 qt=6100 online probe t=24454272 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=224193 qt=6100 dialog voice Mutant1_Vox_Run id=000381a0
+wall=224194 qt=6100 dialog voice Mutant1_Vox_Run id=000381a9
+wall=224601 qt=6200 dialog voice Mutant1_Vox_Run id=000381ab
+wall=224896 qt=6300 dialog voice Mutant1_Vox_Run id=000381bb
+wall=224908 qt=6400 online probe t=24455209 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=224909 qt=6400 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=237 views=1
+wall=224912 qt=6400 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=225164 qt=6400 dialog voice Mutant1_Vox_Run id=000381c8
+wall=225166 qt=6400 dialog stop - id=000381a0
+wall=226112 qt=6600 perf frames=17 in 5446 ms
+wall=226122 qt=6600 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 0000064A
+wall=226133 qt=6600 dialog voice Mutant1_Vox_Walk id=000381e0
+wall=226135 qt=6600 dialog voice Mutant1_Vox_Run id=000381e2
+wall=226161 qt=6700 online probe t=24456462 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=226162 qt=6700 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=240 views=1
+wall=226165 qt=6700 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=226368 qt=6700 dialog stream SPEC41A_ALERT id=000381ef
+wall=227535 qt=7000 online probe t=24457835 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=227535 qt=7000 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=243 views=1
+wall=227538 qt=7000 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=227726 qt=7000 dialog voice Mutant1_Vox_Run id=00048013
+wall=227734 qt=7000 dialog voice Mutant1_Vox_Run id=0004801c
+wall=227939 qt=7100 dialog voice Mutant1_Vox_Run id=00048023
+wall=227943 qt=7100 dialog voice Mutant1_Vox_Run id=00048026
+wall=228151 qt=7200 dialog voice Mutant1_Vox_MeleeAttack01 id=00048035
+wall=228166 qt=7300 online probe t=24458467 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=228356 qt=7300 dialog voice Mutant1_Vox_Run id=0004803f
+wall=228612 qt=7400 dialog voice Mutant1_Vox_Run id=00048051
+wall=228635 qt=7500 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=248 views=1
+wall=228639 qt=7500 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=228991 qt=7600 online probe t=24459292 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=229535 qt=7800 dialog voice Mutant1_Vox_Run id=00048071
+wall=229542 qt=7800 dialog stream SPEC41A_HITMELEE id=00048076
+wall=229554 qt=7900 online probe t=24459855 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=229755 qt=7900 dialog voice Mutant1_Vox_Run id=0004807e
+wall=229763 qt=8000 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=253 views=1
+wall=229766 qt=8000 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=229986 qt=8000 dialog voice Mutant1_Vox_Run id=00048084
+wall=230392 qt=8100 dialog voice Mutant1_Vox_Run id=0004808c
+wall=230402 qt=8200 online probe t=24460702 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=230582 qt=8200 dialog voice Mutant1_Vox_Run id=0004808e
+wall=230797 qt=8400 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=257 views=1
+wall=230800 qt=8400 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=230994 qt=8500 online probe t=24461295 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=231175 qt=8500 perf frames=19 in 5063 ms
+wall=231788 qt=8700 dialog voice Mutant1_Vox_Run id=000480ad
+wall=231797 qt=8700 dialog voice Mutant1_Vox_Run id=000480b0
+wall=231807 qt=8800 online probe t=24462107 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=231808 qt=8800 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=261 views=1
+wall=231811 qt=8800 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=232003 qt=8800 dialog voice Mutant1_Vox_Death01 id=000480b7
+wall=232208 qt=8900 dialog voice Mutant1_Vox_Run id=000480ba
+wall=232414 qt=9000 dialog voice Mutant1_Vox_Run id=000480c3
+wall=232416 qt=9000 dialog voice Mutant1_Vox_Run id=000480c6
+wall=232430 qt=9000 dialog stream RAMIREZA_KILL id=00000000
+wall=232430 qt=9100 online probe t=24462731 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=232620 qt=9100 dialog stop - id=000480b0
+wall=232887 qt=9300 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=266 views=1
+wall=232892 qt=9300 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=233223 qt=9300 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000725
+wall=233234 qt=9300 dialog voice Mutant1_Vox_Walk id=000480d2
+wall=233249 qt=9400 online probe t=24463549 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=233436 qt=9400 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 00000727
+wall=233448 qt=9400 dialog voice Mutant1_Vox_ReactSound id=000480d4
+wall=233657 qt=9500 dialog voice Mutant1_Vox_Run id=000480de
+wall=233661 qt=9500 dialog voice Mutant1_Vox_Run id=000480e1
+wall=233849 qt=9700 online probe t=24464149 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=234014 qt=9800 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=271 views=1
+wall=234017 qt=9800 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=234236 qt=9800 dialog voice Mutant1_Vox_Run id=000480f2
+wall=234237 qt=9800 dialog voice Mutant1_Vox_Run id=000480f3
+wall=234240 qt=9800 dialog voice Mutant1_Vox_Run id=000480f6
+wall=234656 qt=10000 online probe t=24464957 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=234852 qt=10000 dialog voice Mutant1_Vox_Run id=00048104
+wall=235092 qt=10200 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=275 views=1
+wall=235095 qt=10200 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=235297 qt=10200 dialog voice Mutant1_Vox_Walk id=0004810d
+wall=235312 qt=10300 online probe t=24465613 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=235503 qt=10300 dialog voice Mutant1_Vox_Run id=00048113
+wall=235506 qt=10300 dialog voice Mutant1_Vox_Run id=00048117
+wall=236169 qt=10600 online probe t=24466469 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=236169 qt=10600 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=279 views=1
+wall=236172 qt=10600 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=236338 qt=10600 perf frames=21 in 5163 ms
+wall=236367 qt=10600 dialog voice Mutant1_Vox_Run id=00048125
+wall=236608 qt=10700 dialog voice Mutant1_Vox_Run id=0004812c
+wall=236609 qt=10700 dialog voice Mutant1_Vox_Walk id=0004812f
+wall=236614 qt=10700 dialog voice Mutant1_Vox_Run id=00048130
+wall=236892 qt=10900 online probe t=24467193 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=237527 qt=11000 dialog voice Mutant1_Vox_Walk id=00048139
+wall=237546 qt=11100 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=284 views=1
+wall=237550 qt=11100 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=237785 qt=11100 dialog voice Mutant1_Vox_Run id=0004813f
+wall=237798 qt=11200 online probe t=24468099 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=238547 qt=11400 dialog voice Mutant1_Vox_Run id=0004814a
+wall=238560 qt=11500 online probe t=24468860 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=238560 qt=11500 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=288 views=1
+wall=238563 qt=11500 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=239047 qt=11500 dialog voice Mutant1_Vox_Run id=0004814f
+wall=239517 qt=11800 online probe t=24469818 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=239802 qt=11900 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=292 views=1
+wall=239807 qt=11900 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=240018 qt=11900 dialog voice Mutant1_Vox_Run id=00048165
+wall=240507 qt=12100 online probe t=24470807 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=241028 qt=12200 dialog voice Mutant1_Vox_Run id=0004817c
+wall=241030 qt=12200 dialog voice Mutant1_Vox_Run id=00048182
+wall=241045 qt=12300 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=296 views=1
+wall=241049 qt=12300 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=241294 qt=12400 online probe t=24471594 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=241765 qt=12400 perf frames=18 in 5427 ms
+wall=241766 qt=12400 online partner weapon event
+wall=241782 qt=12400 dialog voice Mutant1_Vox_Run id=0004818b
+wall=242186 qt=12600 dialog voice Mutant1_Vox_Run id=00048198
+wall=242205 qt=12700 online probe t=24472505 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9700,-399,-5037
+wall=242205 qt=12700 view 0 viewport=0,0,640,360 eye=-9629,-230,-5092 frames=300 views=1
+wall=242207 qt=12700 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=242386 qt=12700 dialog voice Mutant1_Vox_Run id=000481ac
+wall=242676 qt=12800 dialog voice Mutant1_Vox_Run id=000481b7
+wall=242959 qt=13000 online probe t=24473260 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9692,-399,-5029
+wall=243148 qt=13000 online partner weapon event
+wall=243163 qt=13000 dialog voice Mutant1_Vox_Run id=000481d0
+wall=243699 qt=13100 dialog voice Mutant1_Vox_Run id=000481d9
+wall=243720 qt=13100 dialog stream CRISPYA_UNDERFIRE id=000481de
+wall=243721 qt=13200 view 0 viewport=0,0,640,360 eye=-9621,-230,-5100 frames=305 views=1
+wall=243726 qt=13200 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=244142 qt=13300 online probe t=24474443 role=client me=1 dead=0 hp=100 weapon=4 pos=-9602,-399,-5113 other=0 dead=0 weapon=2 pos=-9692,-399,-5069
+wall=244394 qt=13300 dialog voice Mutant1_Vox_Run id=000481ef
+wall=244403 qt=13300 dialog voice Mutant1_Vox_Run id=000481f2
+wall=244933 qt=13500 view 0 viewport=0,0,640,360 eye=-9610,-230,-5105 frames=308 views=1
+wall=244936 qt=13500 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=245203 qt=13600 online probe t=24475503 role=client me=1 dead=0 hp=100 weapon=4 pos=-9602,-399,-5113 other=0 dead=0 weapon=2 pos=-9748,-399,-5151
+wall=245456 qt=13600 dialog voice Mutant1_Vox_Run id=00058010
+wall=245457 qt=13600 dialog voice Mutant1_Vox_Run id=00058013
+wall=248100 qt=13800 perf frames=14 in 6335 ms
+wall=248110 qt=13800 state SM_PLAYING_GAME -> SM_CLIENT_COOLDOWN
+wall=248126 qt=13800 dialog voice Mutant1_Vox_Run id=00058022
