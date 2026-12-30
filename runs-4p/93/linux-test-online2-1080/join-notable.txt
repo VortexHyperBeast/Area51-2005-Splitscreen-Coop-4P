@@ -1,0 +1,12 @@
+7275:Thread 1 "Idle" received signal SIGABRT, Aborted.
+7278:#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+7279:#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+7280:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+7281:#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+7282:#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+7283:#5  0x0000555555dae8f8 in sys_thread_Destroy(xthread_private&) ()
+7284:#6  0x0000555555da7e50 in xthread::~xthread() ()
+7285:#7  0x0000555555dabfd7 in x_WorkersKill() ()
+7286:#8  0x0000555555cc2d7d in x_Kill ()
+7287:#9  0x0000555555c479fe in eng_ExitPoint() ()
+7288:#10 0x000055555565fe99 in main ()
