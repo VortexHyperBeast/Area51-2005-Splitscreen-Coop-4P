@@ -1,0 +1,24 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 0 after 421s
+host crashed: 0
+join ended: exit code 0 after 421s
+join crashed: 0
+PASS connected: found by itself
+PASS host sees the client move: moved 991, seen moving 1092, median error 2, 90% 35 (cm, 151 samples)
+PASS client sees the host move: moved 1870, seen moving 1844, median error 1, 90% 120 (cm, 199 samples)
+PASS host sees the client fire: 12 weapon events
+PASS client sees the host fire: 7 weapon events
+PASS client dies and comes back: seen dead by the host: yes, back after 10.5 s, armed: True
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS same enemies alive on both: 58 of 59 samples
+PASS enemies stand in the same places: median 0, 90% 59, worst 208 cm (776 samples, 659 awake, 89% of those in the same animation)
+PASS host's enemies act: 976 shots on the host, 540 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host
+FAIL scripted events reach the client: 125 on the host since he joined, 22 missed, 34 past ones replayed, 0 not found here
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
