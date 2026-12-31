@@ -1,0 +1,16 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 0 probe lines
+join started on display :121
+one copy ended, the others did not finish in time
+host ended: exit code 1 after 1608s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 77:  5225 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1608s
+join crashed: 0
+FAIL the host's settings count: never received
+FAIL client bleeds out: False
+FAIL host restarts: restart ordered: False, level begun again: False
+FAIL client is back in the same level: levels: 
+ONLINE: FAIL
+RESULT: FAIL
