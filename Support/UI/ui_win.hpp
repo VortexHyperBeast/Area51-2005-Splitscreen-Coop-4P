@@ -68,7 +68,7 @@ public:
     virtual const irect&    GetPosition         ( void ) const;
     s32                     GetWidth            ( void ) const;
     s32                     GetHeight           ( void ) const;
-    ui_win*                 GetWindowAtXY       ( s32 x, s32 y ) const;
+    virtual ui_win*         GetWindowAtXY       ( s32 x, s32 y ) const;
 
     void                    SetFlags            ( s32 Flags );
     s32                     GetFlags            ( void ) const;
