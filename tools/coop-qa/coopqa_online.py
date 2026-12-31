@@ -258,7 +258,13 @@ def score_down(host_text, client_text, add):
     down = [s["t"] for s in parse(client_text[max(k, 0):]) if s["all"].get(me, (0, 0, 0))[2]] if k >= 0 else []
     seen_down = [s["t"] for s in parse(host_text) if s["all"].get(me, (0, 0, 0))[2]]
     up = re.search(r"coop revived slot=\d+ health=(\d+)", client_text)
-    after = [s for s in parse(client_text) if down and s["t"] > down[-1]]
+    if up:      # he can go down again later, even in the last second (run 109)
+        first = client_text.find("coop downed slot=")
+        t = [s["t"] for s in parse(client_text[max(k, 0):up.end()]) if s["all"].get(me, (0, 0, 0))[2]]
+        down = t or down
+        again = client_text.find("coop downed slot=", up.end())
+        cut = parse(client_text[:again])[-1]["t"] if again > 0 and first >= 0 else None
+    after = [s for s in parse(client_text) if down and s["t"] > down[-1] and not (up and cut and s["t"] > cut)]
     dead = any(s["dead"] for s in after)
     hp = [s["hp"] for s in after[2:12]]
     add("client goes down, the host revives him", down and seen_down and up and after and not dead and hp and min(hp) > 1,

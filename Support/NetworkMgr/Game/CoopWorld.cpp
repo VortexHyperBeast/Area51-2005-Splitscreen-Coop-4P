@@ -3214,7 +3214,7 @@ void coop_world::QaLog( void )
         return;
 
     timespec Now;
-    clock_gettime( CLOCK_REALTIME, &Now );
+    timespec_get( &Now, TIME_UTC );
     const s32 Ms = (s32)( (Now.tv_sec % 100000) * 1000 + Now.tv_nsec / 1000000 );
 
     // how the others look here, on a change

@@ -1288,7 +1288,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
         coop_world::QaLog();
 
     timespec Now;
-    clock_gettime( CLOCK_REALTIME, &Now );
+    timespec_get( &Now, TIME_UTC );
     const s32 Ms = (s32)( (Now.tv_sec % 100000) * 1000 + Now.tv_nsec / 1000000 );
     const vector3 A = pMe    ? pMe->GetPosition()    : vector3( 0, 0, 0 );
     const vector3 B = pOther ? pOther->GetPosition() : vector3( 0, 0, 0 );

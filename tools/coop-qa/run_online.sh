@@ -14,7 +14,7 @@ python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
-SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x180
+SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
 declare -A PIDS XPIDS
@@ -32,7 +32,7 @@ for ROLE in $ROLES; do
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
-  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}" A51_QA_PADS="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}" A51_QA_PADS="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$NP" -ge 3 ] && EXTRA+=(A51_QA_LAZY_PIPELINES=1); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
   if [ "$KIND$ROLE" = resumehost ]; then
     # a first game alone, to have one to continue
     python3 -I "$HERE/coopqa_online.py" gen host-first "$WORK/first.txt"
@@ -94,7 +94,8 @@ running() { local n=0 r; for r in $ROLES; do kill -0 "${PIDS[$r]}" 2>/dev/null &
 while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
-  [ "$FREE" -lt 300 ] && { say "machine guard: ${FREE} MB left"; break; }
+  TICK=$((${TICK:-0} + 1)); [ $((TICK % 12)) = 1 ] && echo "$(( $(date +%s) - START ))s free ${FREE} MB, load $(cut -d' ' -f1 /proc/loadavg), MB per copy: $(ps -C A51 -o rss= | awk '{printf "%d ", $1/1024}')swapped: $(for p in $(pgrep -x A51); do awk '/^VmSwap/{printf "%d ", $2/1024}' /proc/$p/status; done)" | tee -a "$OUT/machine.txt"
+  [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"

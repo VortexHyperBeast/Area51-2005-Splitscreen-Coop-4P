@@ -44,6 +44,10 @@ on:
         description: 'Only these bot modes, as a JSON list, e.g. ["coop3-kbm","coop4-enemy"] (empty = the usual set)'
         type: string
         default: ''
+      windows_online:
+        description: 'Also build the Windows TEST build and play Online Co-op with two copies on a cloud Windows PC'
+        type: boolean
+        default: false
       official_run:
         description: 'OFFICIAL RELEASE: the Actions run id of an already tested build to publish for everyone (nothing is rebuilt; leave empty for a normal build)'
         type: string
@@ -534,7 +538,7 @@ jobs:
   windows-smoke:
     name: Windows start-up check (play build, real setup script)
     needs: windows
-    if: ${{ inputs.full_tests }}
+    if: ${{ inputs.full_tests || inputs.windows_online }}
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
@@ -639,6 +643,99 @@ jobs:
           echo "sha: $GITHUB_SHA" >> report/meta.txt
           echo "job status: ${{ job.status }}" >> report/meta.txt
           bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-smoke"
+
+  windows-online:
+    name: Online Co-op on Windows (test build, two copies)
+    if: ${{ inputs.windows_online }}
+    runs-on: windows-2022
+    timeout-minutes: 340
+    env:
+      _CL_: '/w'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore shader kit
+        id: kit
+        uses: actions/cache/restore@v4
+        with:
+          path: build/shaders/GameApp/release
+          key: shaderkit-windows-${{ env.KIT_VERSION }}-${{ hashFiles('Apps/GameApp/media/shaders/**', 'Apps/ShaderTool/**', 'xCore/Entropy/Shader/**', 'xCore/3rdParty/DXC/**', 'cmake/A51ShaderKit.cmake') }}
+
+      - name: Prepare shader kit
+        if: steps.kit.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          cmake --preset shader-tools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build --preset prepare-shaders --parallel 4 -- /p:WarningLevel=0 /clp:ErrorsOnly /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build the test build
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force report | Out-Null
+          cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_COOP_BUILD=${{ github.run_number }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/windows-msvc-x64 --config Release --target A51 --parallel 4 -- /p:WarningLevel=0 /clp:ErrorsOnly /nologo 2>&1 | Tee-Object -FilePath build.txt
+          $code = $LASTEXITCODE
+          Select-String -Path build.txt -Pattern 'error' | Select-Object -First 60 | ForEach-Object { $_.Line } | Set-Content report/build-errors.txt -Encoding Ascii
+          if ($code -ne 0) { exit $code }
+          cmake "-DA51_BINARY=build/windows-msvc-x64/Apps/GameApp/Release/A51.exe" "-DA51_SHADER_KIT=build/shaders/GameApp/release" "-DA51_PACKAGE_DIR=build/packages/windows-x64-qa" -P cmake/PackageRuntime.cmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Software Vulkan (Mesa)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh release download --repo pal1000/mesa-dist-win --pattern '*-release-msvc.7z' --dir C:\mesa-dl
+          7z x (Get-ChildItem C:\mesa-dl\*.7z | Select-Object -First 1).FullName -oC:\mesa -y | Out-Null
+          $icd = Get-ChildItem C:\mesa -Recurse -Filter 'lvp_icd*.json' | Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+          if (-not $icd) { throw 'no lavapipe in the Mesa package' }
+          # The Vulkan loader ignores the variables for an administrator, which this machine's user is.
+          New-Item -Path 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -Force | Out-Null
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -Name $icd.FullName -Value 0 -PropertyType DWord -Force | Out-Null
+          $loader = Get-ChildItem 'C:\Program Files\Google\Chrome\Application', 'C:\Program Files (x86)\Microsoft\Edge\Application' -Recurse -Filter vulkan-1.dll -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $loader) { throw 'no Vulkan loader' }
+          Copy-Item $loader.FullName build\packages\windows-x64-qa\ -Force
+          "driver $($icd.FullName), loader $($loader.FullName)" | Tee-Object report\machine.txt
+
+      - name: Asset Pack
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /c/pack
+          gh release download "$ASSET_TAG" --repo "$ASSET_REPO" --dir /c/pack/dl --clobber
+          7z x /c/pack/dl/*.zip -o'C:\pack\data' -y > /dev/null
+          rm -rf /c/pack/dl
+          ROOT="$(find /c/pack/data -maxdepth 2 -type d -name Main-Assets | head -n 1)"
+          test -d "$ROOT"
+          cp -a "$(dirname "$ROOT")/PC-Textures/." "$ROOT"/
+          echo "DATA_DIR=$(cygpath -w "$ROOT")" >> "$GITHUB_ENV"
+          df -h /c | tail -n 1 | tee -a report/machine.txt
+
+      - name: Play (one player on each PC, then 1 + 2)
+        id: play
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          python tools/coop-qa/run_online_win.py build/packages/windows-x64-qa "$env:DATA_DIR" C:\pack\work report 1040
+          $one = $LASTEXITCODE
+          python tools/coop-qa/run_online_win.py build/packages/windows-x64-qa "$env:DATA_DIR" C:\pack\work report 1040 1+2
+          if (($one -ne 0) -or ($LASTEXITCODE -ne 0)) { exit 1 }
+
+      - name: Publish test results (text only)
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p report
+          echo "job status: ${{ job.status }}" >> report/meta.txt
+          bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-online"
 
   nexus-package:
     name: NexusMods package (drop-in files, A51.exe alone)
