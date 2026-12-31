@@ -12,6 +12,8 @@
 #include "GeomFile.hpp"
 #include "ResourceMgr/ResourceMgr.hpp"
 #include "FrameGraph/RenderFailure.hpp"
+#include "IOManager/io_mgr.hpp"
+#include "IOManager/io_filesystem.hpp"
 #ifdef A51_LOCAL_COOP
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
@@ -154,33 +156,30 @@ struct skin_geom_loader : public rsc_loader
         if( std::strstr( pFileName, COOP_HD_BODY_NAME ) )
         {
             COOP_HD_LOG( "COOP-HD: loader asked for %s", pFileName );
-            char Real[512];
-            x_strcpy( Real, pFileName );
-            char* pSlash = std::strstr( Real, COOP_HD_BODY_NAME );
-            x_strcpy( pSlash, COOP_HD_SOURCE );
-            Fp = x_fopen( Real, "rb" );
-            if( Fp == NULL )
-            {
-                // The suit lives in a campaign level's resource folder, which is not searched
-                // outside that level: try the folders it is stored in.
-                static char const* const Dirs[] = { "LEVELS/CAMPAIGN/DREAMLND/RESOURCE/", "LEVELS/CAMPAIGN/DREAMLND/",
-                                                    "LEVELS/CAMPAIGN/DREAMLND/RESOURCE/", "" };
-                static char const* const Names[] = { "NPC_MIL_HAZMAT_01_LEVELBLUE_SL0-1.SKINGEOM", COOP_HD_SOURCE };
-                char Base[512];
-                x_strcpy( Base, pFileName );
-                *std::strstr( Base, COOP_HD_BODY_NAME ) = 0;
-                for( s32 d = 0; d < 3 && Fp == NULL; d++ )
-                    for( s32 n = 0; n < 2 && Fp == NULL; n++ )
-                    {
-                        x_strcpy( Real, xfs( "%s%s%s", Base, Dirs[d], Names[n] ) );
-                        Fp = x_fopen( Real, "rb" );
-                    }
-                COOP_HD_LOG( "COOP-HD: suit file %s (%s)\n", Fp ? "found" : "NOT found", Real );
-            }
-            if( Fp == NULL ) return NULL;
+            // The suit is stored in a campaign level's resource folder, which is only mounted
+            // while that level is loaded: mount it for the moment, read the suit, unmount.
+            static char const* const kSuitFS = "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
+            xbool bMounted = FALSE;
+            if( g_IOFSMgr.GetFileSystemIndex( kSuitFS ) < 0 )
+                bMounted = g_IOFSMgr.MountFileSystem( kSuitFS, 3 );
+            COOP_HD_LOG( "COOP-HD: suit folder %s", bMounted ? "mounted" : "already mounted or missing" );
+
+            X_FILE* pSuit = x_fopen( COOP_HD_SOURCE, "rb" );
+            COOP_HD_LOG( "COOP-HD: suit file %s", pSuit ? "found" : "NOT found" );
+            void* p = NULL;
             xstring error;
-            void* p = CoopHD_Build( Fp, error );
-            if( !p ) COOP_HD_LOG( "COOP-HD: build failed: %s\n", (char const*)error );
+            if( pSuit )
+            {
+                p = CoopHD_Build( pSuit, error );
+                x_fclose( pSuit );
+                if( !p ) COOP_HD_LOG( "COOP-HD: build failed: %s", (char const*)error );
+            }
+            if( bMounted ) g_IOFSMgr.UnmountFileSystem( kSuitFS );
+
+            // The resource manager wants an open file to close afterwards: any small one will do.
+            Fp = x_fopen( "MP_AVATAR_BIND.skingeom", "rb" );
+            if( Fp == NULL ) { delete static_cast<skin_geom*>( p ); return NULL; }
+            if( p == NULL ) { x_fclose( Fp ); Fp = NULL; return NULL; }
             return p;
         }
 #endif
