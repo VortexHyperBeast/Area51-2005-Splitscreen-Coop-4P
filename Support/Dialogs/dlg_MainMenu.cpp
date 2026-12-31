@@ -304,7 +304,7 @@ void LocalCoop_RenderFrontEndBanner( const char* pBackground )
     // owner asked; every other screen stays clean.
     const s32 State = g_StateMgr.GetState();
     const xbool bMain = ( State == SM_MAIN_MENU );
-    const xbool bCoop = ( State == SM_CAMPAIGN_MENU ) && LocalCoop_IsActive();
+    const xbool bCoop = ( State == SM_CAMPAIGN_MENU ) && (LocalCoop_IsActive() || OnlineCoop_IsActive());
     if( !bMain && !bCoop )
         return;
     LocalCoop_RenderMenuBanner( TRUE );

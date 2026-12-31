@@ -1833,13 +1833,15 @@ static xbool s_CoopSplitProfileActive = FALSE;
 
 xbool state_mgr::CoopPrepareSplitscreenProfile( void )
 {
+    // Online Co-op keeps its own campaign, apart from the splitscreen one.
+    const char* const pName = OnlineCoop_IsActive() ? ONLINE_COOP_PROFILE : LOCAL_COOP_PROFILE_P1;
     static player_profile s_Profile;
     s_Profile = player_profile();
-    s_Profile.SetProfileName( LOCAL_COOP_PROFILE_P1 );
+    s_Profile.SetProfileName( pName );
     s_Profile.SetHash();
 
     xbool bCreated = FALSE;
-    if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LOCAL_COOP_PROFILE_P1, 0, s_Profile, bCreated ) )
+    if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( pName, 0, s_Profile, bCreated ) )
         return FALSE;
 
     m_Profiles[0] = s_Profile;
@@ -1885,7 +1887,7 @@ void state_mgr::CoopReleaseSecondProfile( void )
 //  Player 1's only if autosave is on (the game's own rule for progress).
 void state_mgr::CoopSaveProfilesNow( void )
 {
-    if( !LocalCoop_IsActive() )
+    if( !LocalCoop_IsActive() && !OnlineCoop_IsActive() )
         return;
 
     for( s32 Slot = 0; Slot < SM_PROFILE_COUNT; Slot++ )
@@ -4114,6 +4116,15 @@ void state_mgr::UpdateCampaignMenu( void )
     if( CONFIG_IS_AUTOCAMPAIGN )
     {
         // use profile defaults
+#ifdef A51_LOCAL_COOP_QA
+        // TEST ONLY: the online host continues his saved campaign (its last checkpoint)
+        if( OnlineCoop_IsActive() && x_getenv( "A51_QA_ONLINE_RESUME" ) )
+        {
+            m_CampaignType = SM_LOAD_CAMPAIGN_GAME;
+            SetState( SM_RESUME_CAMPAIGN );
+            return;
+        }
+#endif
         SetState( SM_LEVEL_SELECT );        
     }
 #endif
@@ -4143,10 +4154,10 @@ void state_mgr::UpdateCampaignMenu( void )
                         const map_entry* pMapEntry = g_MapList.Find( -1, GAME_CAMPAIGN);
                         ASSERTS( pMapEntry, "Cannot find a campaign map in the maplist" );
                         g_PendingConfig.SetLevelID( pMapEntry->GetMapID() );
-                        g_PendingConfig.SetMaxPlayerCount( LocalCoop_PlayerCount() );
+                        g_PendingConfig.SetMaxPlayerCount( OnlineCoop_IsActive() ? LOCAL_COOP_MAX_PLAYERS : LocalCoop_PlayerCount() );
                         g_StateMgr.SetLevelIndex( 0 );
 
-                        ASSERT( g_NetworkMgr.IsOnline()==FALSE );
+                        ASSERT( OnlineCoop_IsActive() || (g_NetworkMgr.IsOnline()==FALSE) );
                         g_NetworkMgr.BecomeServer();
 
                         // Set campaign game type.
@@ -4211,7 +4222,11 @@ void state_mgr::UpdateCampaignMenu( void )
 
             case DIALOG_STATE_BACK:
             {
-                if( GetSelectedProfile(0) != 0 )
+                if( OnlineCoop_IsActive() )
+                {
+                    SetState( SM_ONLINE_COOP_MENU );
+                }
+                else if( GetSelectedProfile(0) != 0 )
                 {
                     SetState( SM_MAIN_MENU );
                 }
@@ -4352,6 +4367,14 @@ void state_mgr::EnterResumeCampaign( void )
 
 void state_mgr::UpdateResumeCampaign( void )
 {
+#ifdef A51_LOCAL_COOP_QA
+    if( CONFIG_IS_AUTOCAMPAIGN && m_CurrentDialog && (m_CurrentDialog->GetState() == DIALOG_STATE_ACTIVE) )
+    {
+        m_CurrentDialog->OnNotify( ui_notification( ui_notification_type::ListAccepted, NULL, 0, NULL ) );
+        qa_bot_Log( "continue: level=%d checkpoint=%d %s", (int)g_PendingConfig.GetLevelID(), (int)g_CheckPointMgr.GetCheckPointIndex(),
+                    (m_CurrentDialog->GetState() == DIALOG_STATE_SELECT) ? "chosen" : "NOT chosen" );
+    }
+#endif
     if( m_CurrentDialog != NULL )
     {
         u32 DialogState = m_CurrentDialog->GetState();
@@ -4363,7 +4386,7 @@ void state_mgr::UpdateResumeCampaign( void )
                 // The checkpoint is actually restored within the dialog code. But this is where
                 // we need to tell the statemgr that we're going to restore a level from a save.
                 m_bStartSaveGame = TRUE;
-                g_PendingConfig.SetMaxPlayerCount( LocalCoop_PlayerCount() );
+                g_PendingConfig.SetMaxPlayerCount( OnlineCoop_IsActive() ? LOCAL_COOP_MAX_PLAYERS : LocalCoop_PlayerCount() );
 
                 g_NetworkMgr.BecomeServer();
 
@@ -5828,7 +5851,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
                 g_PendingConfig.SetPrivateServer( FALSE );
                 g_PendingConfig.SetLanOnly( TRUE );
                 g_PendingConfig.SetCheatsAllowed( TRUE );
-                SetState( SM_LEVEL_SELECT );
+                SetState( SM_CAMPAIGN_MENU );       // as splitscreen: new game, continue, settings, level select
             }
             else
             {
@@ -12432,10 +12455,6 @@ void state_mgr::SilentSaveProfileReturn( void )
 // save the player profile.
 void state_mgr::SilentSaveProfile( void )
 {
-    // Online Co-op (stage 1) keeps no progress; the Splitscreen Co-op save stays as it is.
-    if( OnlineCoop_IsActive() )
-        return;
-
     // if we've detected a pulled controller, defer the save until it's back in.
     // state_mgr::Update() will detect when we exit the controller error, and will
     // call this again, and cause this to reset.
@@ -12450,6 +12469,14 @@ void state_mgr::SilentSaveProfile( void )
     s32                     i;
     level_check_points*     pOldestCheckpoint;
 
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: the campaign's progress is the host's; what a partner found is his to keep.
+    if( OnlineCoop_IsActive() && !g_NetworkMgr.IsServer() )
+    {
+        CoopSaveProfilesNow();
+        return;
+    }
+#endif
 
     player_profile& ActiveProfile = GetActiveProfile( GetProfileListIndex(0) );
 

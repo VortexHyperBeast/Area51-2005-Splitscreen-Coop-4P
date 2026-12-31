@@ -22,7 +22,7 @@ SCRIPTS = {
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
              "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
@@ -35,6 +35,8 @@ SCRIPTS = {
     "host-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
     "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
                      "cmd 60000 killenemy", "quit 80000"],
+    # the host saves a game alone first, then continues it and the client joins him there
+    "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
@@ -288,6 +290,12 @@ def score(host_text, client_text, *more):
         return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
+    body = re.search(r"online qa nextbody: player (\d+) body (\d+)", client_text)
+    if body:
+        res.append(("host sees the client's new body", "player %s body %s, was" % body.groups() in host_text, body.group(0)))
+    cont = re.search(r"continue: level=(\d+) checkpoint=(-?\d+) (.*)", host_text)
+    if cont:
+        res.append(("host continues his saved game", cont.group(3) == "chosen" and len(h) > 20, cont.group(0)))
 
     def add(name, ok, note):
         res.append((name, bool(ok), note))
@@ -383,6 +391,8 @@ def splitscreen(n):
 
 def main(a):
     if a[:1] == ["gen"]:
+        if a[1] not in SCRIPTS:
+            a[1] = a[1].split("-")[0]
         with open(a[2], "w") as f:
             f.write("\n".join(SCRIPTS[a[1]] + splitscreen(int(a[3]) if len(a) > 3 else 1)) + "\n")
         return 0

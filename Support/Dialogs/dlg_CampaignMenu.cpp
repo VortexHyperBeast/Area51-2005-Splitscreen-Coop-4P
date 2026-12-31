@@ -146,7 +146,7 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 #if defined(CONFIG_RETAIL) && defined(A51_LOCAL_COOP)
     // The play build offers the level select only in Splitscreen Co-op, so a
     // co-op save can start at any part of the story (owner request).
-    m_bCoopLevelSelect = LocalCoop_IsActive();
+    m_bCoopLevelSelect = LocalCoop_IsActive() || OnlineCoop_IsActive();
     if( m_pButtonLevelSelect )
     {
         m_pButtonLevelSelect->SetLabel( xwstring( "Level Select" ) );
@@ -162,7 +162,7 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
     // Splitscreen Co-op layout (owner 2026-12-02): Co-op Settings moves here from the main menu,
     // and Level Select, Databank, Secrets and the game's Extras ("Bonus Content") go on an
     // Extras page.  Single Player keeps the original menu.
-    m_bCoopMenu      = LocalCoop_IsActive();
+    m_bCoopMenu      = LocalCoop_IsActive() || OnlineCoop_IsActive();
     m_CoopPage       = PAGE_MAIN;
     m_pCoopFocus     = NULL;
     m_pCoopDifficulty = NULL;
@@ -875,7 +875,7 @@ void dlg_campaign_menu::CoopOpenAt( s32 iControl )
 s32 dlg_campaign_menu::CoopDifficultyIndex( void )
 {
     const s32 Level = MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
-    return ( (Level == 1) && LocalCoop_ReviveRules().bRealistic ) ? 3 : Level;
+    return ( (Level == 1) && !OnlineCoop_IsActive() && LocalCoop_ReviveRules().bRealistic ) ? 3 : Level;
 }
 
 void dlg_campaign_menu::CoopDifficultyLabel( void )
@@ -895,9 +895,10 @@ void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
 {
     // the campaign menu shows the pending profile (player 1's, chosen before this menu)
     player_profile& Profile = g_StateMgr.GetPendingProfile();
-    const s32 Index = ( CoopDifficultyIndex() + Direction + 4 ) % 4;
+    const s32 Count = OnlineCoop_IsActive() ? 3 : 4;        // no Realistic Co-op online
+    const s32 Index = ( CoopDifficultyIndex() + Direction + Count ) % Count;
     const s32 Level = (Index == 3) ? 1 : Index;             // Realistic Co-op plays on Medium
-    if( ( Index == 3 ) != ( LocalCoop_ReviveRules().bRealistic != FALSE ) )
+    if( !OnlineCoop_IsActive() && (( Index == 3 ) != ( LocalCoop_ReviveRules().bRealistic != FALSE )) )
     {
         LocalCoop_SetConfigValue( "realistic_coop", (Index == 3) ? 1 : 0 );
         LocalCoop_ReloadRules();

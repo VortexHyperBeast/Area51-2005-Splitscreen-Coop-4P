@@ -300,7 +300,7 @@ void dlg_profile_options::Configure( profile_dlg_types Type, xbool bCreate )
     // Splitscreen Co-op (owner 2026-12-04): every difficulty option is on the campaign menu's
     // Difficulty page, so no Profile Options has one (Edit Profiles / Campaign nor the pause
     // menu's).  Single Player keeps it.
-    m_bCoopNoDifficulty = LocalCoop_IsActive();
+    m_bCoopNoDifficulty = LocalCoop_IsActive() || OnlineCoop_IsActive();
 #endif
 
     // reconfigure for pause state

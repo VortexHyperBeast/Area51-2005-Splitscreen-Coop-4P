@@ -399,7 +399,9 @@ jobs:
           if [ "$FREE_ROOT" -ge "$FREE_MNT" ]; then SW=/swapfile; FREE=$FREE_ROOT; else SW=/mnt/swapfile; FREE=$FREE_MNT; fi
           # Loading 3 or 4 views with software Vulkan takes about 9.5 GB (run 11); the test's own
           # files need well under 1 GB of disk.
-          MB=$(( FREE - 1536 )); [ "$MB" -gt 10240 ] && MB=10240
+          MB=$(( FREE - 1536 )); MAX=10240
+          case "${{ matrix.mode }}" in online3*) MAX=24576 ;; online4*) MAX=36864 ;; esac     # each copy of the game takes about 9 GB (run 94)
+          [ "$MB" -gt $MAX ] && MB=$MAX
           if [ "$MB" -ge 1024 ]; then
             sudo fallocate -l ${MB}M "$SW" || sudo dd if=/dev/zero of="$SW" bs=1M count="$MB"
             sudo chmod 600 "$SW"
@@ -417,9 +419,9 @@ jobs:
           export QA_WORK=/mnt/pack/work
           export QA_GDB=1
           MODE="${{ matrix.mode }}"
-          if [ "${MODE#online}" != "$MODE" ]; then     # Online Co-op: 2 to 4 copies of the game (online<n>[-next|-restart|-1+3 (players on each PC)|-<level id>])
+          if [ "${MODE#online}" != "$MODE" ]; then     # Online Co-op: 2 to 4 copies of the game (online<n>[-next|-restart|-resume|-1+3 (players on each PC)|-<level id>])
             BASE="${MODE%%-*}"; export QA_ONLINE_PLAYERS="${BASE#online}"
-            case "$MODE" in *-next|*-restart) export QA_ONLINE_KIND="${MODE#*-}" ;; *-*+*) export QA_ONLINE_LOCAL="${MODE#*-}" ;; *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
+            case "$MODE" in *-next|*-restart|*-resume) export QA_ONLINE_KIND="${MODE#*-}" ;; *-*+*) export QA_ONLINE_LOCAL="${MODE#*-}" ;; *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
             bash tools/coop-qa/run_online.sh pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
             exit "${PIPESTATUS[0]}"
           fi

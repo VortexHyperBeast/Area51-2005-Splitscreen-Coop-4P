@@ -2,7 +2,7 @@
 # Online Co-op test: 2 to 4 copies of the game on one machine, one hosts and the others join, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) or restart (one bleeds out), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) restart (one bleeds out) or resume (the host continues a saved game), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -33,6 +33,16 @@ for ROLE in $ROLES; do
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
   EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  if [ "$KIND$ROLE" = resumehost ]; then
+    # a first game alone, to have one to continue
+    python3 -I "$HERE/coopqa_online.py" gen host-first "$WORK/first.txt"
+    ( cd "$R" && exec env HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/first.txt" A51_QA_MAX_SECONDS=600 \
+        A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 A51_QA_ONLINE=host A51_QA_ONLINE_PLAYERS=1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
+        timeout --kill-after=30 720 "$I/A51" > "$WORK/first-output.txt" 2>&1 )
+    say "first game alone: exit code $?"
+    mv "$R/a51_qa_bot.log" "$WORK/first-bot.log" 2>/dev/null; tail -n 5 "$WORK/first-bot.log"
+    EXTRA+=(A51_QA_ONLINE_RESUME=1)
+  fi
   ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
       A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
       A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \

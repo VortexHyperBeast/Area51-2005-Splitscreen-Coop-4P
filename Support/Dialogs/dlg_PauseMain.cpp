@@ -32,6 +32,8 @@
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/logic_Campaign.hpp"
 #include "InputMgr/GamePad.hpp"
+#include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/GameMgr.hpp"
 
 extern          s32         g_Changelist;
 extern  const   char*       g_pBuildDate;
@@ -201,6 +203,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
     for( s32 i = 0; i < 16; i++ )
         m_CoopPortrait[i] = -1;
 #if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    const xbool bCoopPage = LocalCoop_IsActive() || OnlineCoop_IsActive();
     for( s32 Row = 0; Row < 5; Row++ )
     {
         ui_button* pButton = (ui_button*)FindChildByID( IDC_PAUSE_MENU_COOP_SWAP + Row );
@@ -209,7 +212,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
         pButton->SetFlag( ui_win::WF_VISIBLE, FALSE );
         // Row 0: "Controllers Swap" (opens the players and controllers page, any player count).
         // Body rows only for the players there are.
-        const xbool bUsed = LocalCoop_IsActive() && ( (Row == 0) || (Row <= LocalCoop_PlayerCount()) );
+        const xbool bUsed = bCoopPage && ( (Row == 0) ? LocalCoop_IsActive() : (Row <= LocalCoop_PlayerCount()) );
         if( bUsed )
             m_pButtonCoop[Row] = pButton;
         else
@@ -221,9 +224,9 @@ xbool dlg_pause_main::Create( s32                        UserID,
         if( !pButton )
             continue;
         pButton->SetFlag( ui_win::WF_VISIBLE, FALSE );
-        if( LocalCoop_IsActive() )
+        if( bCoopPage )
         {
-            pButton->SetLabel( xwstring( (i == 0) ? "Splitscreen Co-op" : "Back" ) );
+            pButton->SetLabel( xwstring( (i == 0) ? (OnlineCoop_IsActive() ? "Online Co-op" : "Splitscreen Co-op") : "Back" ) );
             if( i == 0 ) m_pButtonCoopOpen = pButton; else m_pButtonCoopBack = pButton;
         }
         else
@@ -253,7 +256,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
         {
             pLeave->SetFlag( ui_win::WF_VISIBLE, FALSE );
             const s32 Slot = LocalCoop_IsActive() ? g_StateMgr.CoopPausingLocalSlot() : 0;
-            if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && logic_campaign::CoopActive() )
+            if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && !OnlineCoop_IsActive() && logic_campaign::CoopActive() )
             {
                 pLeave->SetLabel( xwstring( (const char*)xfs( "Leave game (Player %d)", (int)g_StateMgr.CoopPlayerNumber( Slot ) ) ) );
                 m_pButtonCoopLeave = pLeave;
@@ -264,7 +267,7 @@ xbool dlg_pause_main::Create( s32                        UserID,
             }
         }
     }
-    if( LocalCoop_IsActive() )
+    if( bCoopPage )
     {
         // The same pictures as the multiplayer avatar select screen.
         static const char* const s_Files[16] =
@@ -629,6 +632,12 @@ static player* CoopFindLocalPlayer( s32 LocalSlot )
 static s32 CoopBodyOf( s32 LocalSlot )
 {
     s32 Skin = LocalCoop_SkinOverride( LocalSlot );
+    if( OnlineCoop_IsActive() )
+    {
+        player* pPlayer = CoopFindLocalPlayer( LocalSlot );
+        if( pPlayer )
+            Skin = pPlayer->net_GetSkin();
+    }
     if( Skin < 0 )
     {
         const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( LocalSlot );
@@ -703,6 +712,8 @@ void dlg_pause_main::CoopOnAccept( s32 Row )
         {
             const s32 Skin = (CoopBodyOf( Slot ) + 1) % 12;   // human bodies only
             g_StateMgr.GetActiveProfile( ProfileIndex ).SetAvatarID( Skin );
+            if( OnlineCoop_IsActive() )
+                GameMgr.CoopSkin( g_NetworkMgr.GetLocalPlayerSlot( Slot ) ) = Skin;      // the others follow (CoopWorld.cpp)
             for( s32 Other = 0; Other < 4; Other++ )
             {
                 player* pPlayer = CoopFindLocalPlayer( Other );

@@ -80,6 +80,7 @@ inline void LocalCoop_SetPlayerCount( s32 Count )
 //  the co-op campaign progress and player 1's settings; player 2's holds
 //  player 2's settings and body.
 #define LOCAL_COOP_PROFILE_P1  "Splitscreen P1"
+#define ONLINE_COOP_PROFILE    "Online Co-op"
 #define LOCAL_COOP_PROFILE_P2  "Splitscreen P2"
 #define LOCAL_COOP_PROFILE_P3  "Splitscreen P3"
 #define LOCAL_COOP_PROFILE_P4  "Splitscreen P4"

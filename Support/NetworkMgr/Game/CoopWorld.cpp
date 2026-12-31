@@ -391,6 +391,7 @@ struct coop_member
     f32     Left;                       // seconds until he bleeds out
     f32     Progress;                   // of the revive, 0..1
     s32     Reviving;                   // the player he is reviving, or -1
+    s32     Skin;                       // his body, or -1
     f32     Age;                        // seconds since it was told
 };
 static coop_member                      s_Team[32];
@@ -884,6 +885,7 @@ static void ResetAll( void )
         s_Team[i].bDown    = FALSE;
         s_Team[i].Left     = s_Team[i].Progress = 0.0f;
         s_Team[i].Reviving = -1;
+        s_Team[i].Skin     = -1;
         s_Team[i].Age      = 0.0f;
     }
     s_ThingTimer    = 0.0f;
@@ -1059,7 +1061,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 28, CLIENT_BYTES = 52 };
+enum { TEAM_BYTES = 32, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1068,6 +1070,7 @@ static void MyState( coop_member& M, s32 Index )
     M.Left      = M.bDown ? pMe->CoopBleedoutLeft()   : 0.0f;
     M.Progress  = M.bDown ? pMe->CoopReviveProgress() : 0.0f;
     M.Reviving  = (s_MyReviveTime[Index] > 0.0f) ? s_MyReviving[Index] : -1;
+    M.Skin      = pMe ? pMe->net_GetSkin() : -1;
     M.Age       = 0.0f;
 }
 
@@ -1077,6 +1080,7 @@ static void WriteMember( coop_writer& W, const coop_member& M )
     W.U8( (u8)MINMAX( 0.0f, M.Left + 0.5f, 255.0f ) );
     W.U8( (u8)MINMAX( 0.0f, M.Progress * 250.0f, 250.0f ) );
     W.U8( (u8)(M.Reviving + 1) );
+    W.U8( (u8)(M.Skin + 1) );
 }
 
 static coop_member ReadMember( coop_reader& R )
@@ -1086,6 +1090,7 @@ static coop_member ReadMember( coop_reader& R )
     M.Left     = R.U8();
     M.Progress = R.U8() / 250.0f;
     M.Reviving = (s32)R.U8() - 1;
+    M.Skin     = (s32)R.U8() - 1;
     M.Age      = 0.0f;
     return M;
 }
@@ -1158,6 +1163,13 @@ static void UpdateTeam( f32 DeltaTime )
         if( !p || (p->GetType() != object::TYPE_NET_GHOST) )
             continue;
         net_ghost&  Ghost = *(net_ghost*)p;
+        if( (M.Age < 0.6f) && IN_RANGE( 0, M.Skin, 11 ) && (M.Skin != Ghost.net_GetSkin()) )
+        {
+            // he chose another body in the pause menu
+            COOP_LOG( "online team: player %d body %d, was %d", (int)i, (int)M.Skin, (int)Ghost.net_GetSkin() );
+            GameMgr.CoopSkin( i ) = M.Skin;
+            Ghost.net_SetSkin( M.Skin );
+        }
         const xbool bDown = M.bDown && !Ghost.IsDead();
         if( bDown == Ghost.CoopIsDown() )
             continue;
@@ -2807,6 +2819,18 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );
         s_bQaMedic = TRUE;
+        return TRUE;
+    }
+    if( x_strcmp( pName, "nextbody" ) == 0 )
+    {
+        player* pMe = LocalPlayer();
+        if( pMe && IN_RANGE( 0, pMe->net_GetSlot(), 31 ) )
+        {
+            s32& Skin = GameMgr.CoopSkin( pMe->net_GetSlot() );
+            Skin = (Skin + 4) % 12;
+            pMe->CoopApplySkin();
+            qa_bot_Log( "online qa nextbody: player %d body %d", (int)pMe->net_GetSlot(), (int)pMe->net_GetSkin() );
+        }
         return TRUE;
     }
     if( x_strcmp( pName, "endlevel" ) == 0 )

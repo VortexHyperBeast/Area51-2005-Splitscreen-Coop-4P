@@ -461,6 +461,15 @@ void player::CoopApplySkin( void )
         return;
 
     const s32 Slot = (m_LocalSlot > 0) ? m_LocalSlot : 0;
+#ifndef X_EDITOR
+    if( OnlineCoop_IsActive() )
+    {
+        // the body the game gave him (no two alike), the same on every PC
+        if( IN_RANGE( 0, m_NetSlot, NET_MAX_PLAYERS - 1 ) )
+            net_SetSkin( GameMgr.CoopSkin( m_NetSlot ) );
+        return;
+    }
+#endif
     s32 Skin = LocalCoop_SkinOverride( Slot );
 #ifndef X_EDITOR
     if( Skin < 0 )

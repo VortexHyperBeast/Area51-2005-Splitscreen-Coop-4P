@@ -87,7 +87,7 @@ void coop_settings_page::UpdateLabels( void )
             case ROW_BLEEDOUT:      x_sprintf( Text, "Bleed-out time: %d s", (int)(Rules.BleedoutSec + 0.5f) );     break;
             case ROW_REVIVE_TIME:   x_sprintf( Text, "Revive time: %d s", (int)(Rules.ReviveSec + 0.5f) );          break;
             case ROW_REVIVE_HEALTH: x_sprintf( Text, "Revive health: %d%%", (int)(Rules.ReviveHealthPct + 0.5f) );  break;
-            case ROW_SWAP:          x_strcpy( Text, "Controllers Swap..." );                                        break;
+            case ROW_SWAP:          x_strcpy( Text, LocalCoop_IsActive() ? "Controllers Swap..." : "Controllers Swap: 2+ players here" );                                        break;
             default:                x_strcpy( Text, "Back" );                                                       break;
         }
         m_pRow[Row]->SetLabel( xwstring( (const char*)Text ) );
@@ -115,7 +115,7 @@ coop_settings_page::result coop_settings_page::Change( s32 Row, s32 Direction )
                 CoopNextChoice( s_ReviveHealthChoices, (s32)(sizeof(s_ReviveHealthChoices) / sizeof(s32)), Rules.ReviveHealthPct, Direction ) );
             break;
         case ROW_SWAP:
-            return RESULT_SWAP;
+            return LocalCoop_IsActive() ? RESULT_SWAP : RESULT_NONE;     // Online Co-op with one player here
         case ROW_BACK:
             return RESULT_BACK;
         default:

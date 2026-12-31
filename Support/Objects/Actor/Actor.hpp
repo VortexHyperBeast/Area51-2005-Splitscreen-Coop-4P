@@ -909,6 +909,7 @@ public:
     virtual void            net_Activate        ( void );
     virtual void            net_SetTeamBits     ( u32 TeamBits );
     virtual void            net_SetSkin         ( s32 Skin );
+            s32             net_GetSkin         ( void ) const { return m_Net.Skin; }
     virtual void            net_SetVoiceActor   ( s32 VoiceActor );
     
     virtual void            net_AcceptUpdate    ( const update&    Update    );

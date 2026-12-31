@@ -42,6 +42,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Owner plays special levels (vehicles, turrets, lifts, bosses) and 1110-1130 with 4 players; batch resulting fixes into one build.
 - Test-tool gaps: 4-view screenshot capture, "targeted" list.
 - Nexus: add VERSIONINFO + manifest to A51.exe (file was quarantined for containing an .exe).
+- Later (Vortex 2026-12-31): upgrade the models to HD models, as its own separate build so nothing else can break; details in project memory `todo-later.md`.
 - Ideas (not started): copy/reset on controls tracker, respawn instead of checkpoint reload, end-of-level stats, co-op performance setting, online co-op.
 
 ## Known bugs (on hold by owner)
