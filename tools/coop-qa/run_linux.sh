@@ -40,10 +40,12 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MAX_SECONDS="${QA_MAX_SECONDS:-3300}"
 STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
+case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
 
 case "$MODE" in
   coop)   EXPECT=coop ;;
+  coop4-hd) EXPECT=coopn; NPLAYERS=4; HD_BODY=1; KEEP_SHOTS=8 ;;   # 4 players, each with a different HD face and gear
   coop-hd) EXPECT=coop; HD_BODY=1; KEEP_SHOTS=6 ;;   # as coop, players use the experimental hazmat HD body; keeps 6 small screenshots for a look
   coop3)  EXPECT=coopn; NPLAYERS=3 ;;   # 3 local players (coopqa_n.py): own pads, layout, bodies
   coop4)  EXPECT=coopn; NPLAYERS=4 ;;   # 4 local players
@@ -63,7 +65,7 @@ case "$MODE" in
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, coop-hd, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, realistic4, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop-hd, coop4-hd, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, realistic4, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -267,7 +269,7 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
   for k in $(seq 1 "$KEEP_SHOTS"); do
     idx=$(( NSHOTS * k / (KEEP_SHOTS + 1) ))
     f="$SHOTS/$(printf '%03d' "$idx").ppm"
-    [ -f "$f" ] && convert "$f" -resize 640x -quality 55 "$KEEP/shot-$k.jpg" 2>/dev/null
+    [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/shot-$k.jpg" 2>/dev/null
   done
   say "kept $(ls "$KEEP" | wc -l) screenshots in $KEEP"
 fi

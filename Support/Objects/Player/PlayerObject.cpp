@@ -484,7 +484,16 @@ void player::CoopApplySkin( void )
         return;
     if( m_CoopHDBody )
     {
-        m_SkinInst.SetVMeshMask( 1 );
+        // Virtual meshes of the campaign hazmat suit: 0 BODY, 1-3 FACE_IN_HELMET (Crispy, McCan,
+        // Ramirez), 4-7 GEAR (Crispy, Crispy head, McCann, Ramirez), 8-11 HEAD (Crispy, HELMET,
+        // McCann, Ramirez).  Body + helmet + visor face + gear (the breathing tank) per player;
+        // a different face and gear for each of the first four.
+        static const u32 s_HDMask[4] = { (1u<<0)|(1u<<3)|(1u<<7)|(1u<<9),    // Ramirez
+                                         (1u<<0)|(1u<<2)|(1u<<6)|(1u<<9),    // McCan
+                                         (1u<<0)|(1u<<1)|(1u<<4)|(1u<<9),    // Crispy
+                                         (1u<<0)|(1u<<1)|(1u<<5)|(1u<<9) };  // Crispy, head gear
+        const s32 HDSlot = (m_LocalSlot > 0) ? m_LocalSlot : 0;
+        m_SkinInst.SetVMeshMask( s_HDMask[ HDSlot & 3 ] );
         m_SkinInst.SetVirtualTexture( 0 );
         return;
     }
