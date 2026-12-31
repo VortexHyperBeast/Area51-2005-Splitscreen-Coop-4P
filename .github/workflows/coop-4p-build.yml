@@ -419,6 +419,15 @@ jobs:
           bash tools/coop-qa/run_linux.sh "${{ matrix.mode }}" pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
           exit "${PIPESTATUS[0]}"
 
+      - name: Keep the HD body screenshots (draft release, not public)
+        if: ${{ always() && matrix.mode == 'coop-hd' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ls /mnt/pack/work/keep-shots/*.jpg >/dev/null 2>&1; then
+            gh release create "hd-shots-${{ github.run_number }}" --draft --title "HD body screenshots, run ${{ github.run_number }}" --notes "Proof screenshots, draft only." /mnt/pack/work/keep-shots/*.jpg
+          fi
+
       - name: Publish test results (text only)
         if: always()
         env:

@@ -750,6 +750,7 @@ public:
             void        CoopMoveNextTo              ( player& Leader );
             void        CoopFollowCinema            ( player& Leader );
             void        CoopApplySkin               ( void );
+            xbool       m_CoopHDBody = FALSE;             // experimental hazmat HD body in use
             void        CoopUpdate                  ( f32 DeltaTime );
             // Downed / revive (local co-op).
             xbool       CoopIsDowned                ( void ) const { return m_CoopDowned; }

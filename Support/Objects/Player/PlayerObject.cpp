@@ -438,7 +438,18 @@ const object_desc& player::GetObjectType( void )
 
 void player::PrepLocalCoopAvatar( void )
 {
-    m_SkinInst.SetUpSkinGeom( PRELOAD_MP_FILE( "MP_AVATAR_BIND.skingeom" ) );
+    // HD body (experimental): the campaign hazmat suit refitted onto the avatar skeleton.
+    // Falls back to the normal body if the suit cannot be loaded.
+    m_CoopHDBody = FALSE;
+    if( getenv( "A51_COOP_HD" ) )
+    {
+        m_SkinInst.SetUpSkinGeom( "COOP_HD_BODY.skingeom" );
+        m_CoopHDBody = (m_SkinInst.GetGeom() != NULL);
+        if( !m_CoopHDBody )
+            x_DebugMsg( "COOP-HD: suit not available, using the normal body\n" );
+    }
+    if( !m_CoopHDBody )
+        m_SkinInst.SetUpSkinGeom( PRELOAD_MP_FILE( "MP_AVATAR_BIND.skingeom" ) );
     m_hAnimGroup.SetName( PRELOAD_MP_FILE( "MP_AVATAR.anim" ) );
 
     if( m_SkinInst.GetGeom() && m_hAnimGroup.GetPointer() && m_pLoco )
@@ -459,6 +470,12 @@ void player::CoopApplySkin( void )
 {
     if( !m_SkinInst.GetGeom() )
         return;
+    if( m_CoopHDBody )
+    {
+        m_SkinInst.SetVMeshMask( 1 );
+        m_SkinInst.SetVirtualTexture( 0 );
+        return;
+    }
 
     const s32 Slot = (m_LocalSlot > 0) ? m_LocalSlot : 0;
     s32 Skin = LocalCoop_SkinOverride( Slot );

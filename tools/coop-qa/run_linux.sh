@@ -44,6 +44,7 @@ CYCLES="${QA_CYCLES:-3}"
 
 case "$MODE" in
   coop)   EXPECT=coop ;;
+  coop-hd) EXPECT=coop; HD_BODY=1; KEEP_SHOTS=6 ;;   # as coop, players use the experimental hazmat HD body; keeps 6 small screenshots for a look
   coop3)  EXPECT=coopn; NPLAYERS=3 ;;   # 3 local players (coopqa_n.py): own pads, layout, bodies
   coop4)  EXPECT=coopn; NPLAYERS=4 ;;   # 4 local players
   coop3-kbm) EXPECT=coopn; NPLAYERS=3; KBM=1 ;;   # keyboard+mouse player 1's own input (bot keyboard), pads drive players 2-3
@@ -62,7 +63,7 @@ case "$MODE" in
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, realistic4, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop-hd, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, realistic4, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -124,10 +125,11 @@ export A51_QA_WINDOW="$WINDOW"
 export SDL_AUDIODRIVER=dummy
 export SDL_VIDEODRIVER=x11
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
-if [ "$MODE" = coop ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
+if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
 # the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
+if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD=1; else unset A51_COOP_HD; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
 # Realistic Co-op: the realistic4 mode, or a sweep started with the workflow's "realistic" input
 if [ -n "${REAL:-}" ]; then export A51_COOP_REALISTIC=1; fi
@@ -258,6 +260,16 @@ say "game output: $(wc -l < "$WORK/game-output.txt") lines, a51_qa_bot.log: $(wc
 # Score
 #------------------------------------------------------------------------------
 say "screenshots taken: $NSHOTS"
+# Experimental HD body: keep a few small JPEGs (outside the published results) so they can be looked at.
+if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/null 2>&1; then
+  KEEP="${QA_WORK:-/tmp}/keep-shots"; mkdir -p "$KEEP"
+  for k in $(seq 1 "$KEEP_SHOTS"); do
+    idx=$(( NSHOTS * k / (KEEP_SHOTS + 1) ))
+    f="$SHOTS/$(printf '%03d' "$idx").ppm"
+    [ -f "$f" ] && convert "$f" -resize 640x -quality 55 "$KEEP/shot-$k.jpg" 2>/dev/null
+  done
+  say "kept $(ls "$KEEP" | wc -l) screenshots in $KEEP"
+fi
 python3 -I "$HERE/coopqa.py" shots "$SHOTS" --log "$OUT/a51_qa_bot.log" --out "$OUT/shots.txt" 2>&1 | tee -a "$OUT/run.txt"
 python3 -I "$HERE/coopqa.py" audio "$OUT/a51_qa_bot.log" > "$OUT/audio.txt" 2>&1
 say "cutscene sound: $(head -c 2000 "$OUT/audio.txt")"
