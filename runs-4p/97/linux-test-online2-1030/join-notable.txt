@@ -1,0 +1,25 @@
+6336:Thread 1 "Idle" received signal SIGABRT, Aborted.
+6339:#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+6340:#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+6341:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+6342:#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+6343:#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+6344:#5  0x00007ffff7ca5ff5 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+6345:#6  0x00007ffff7cbb0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+6346:#7  0x00007ffff7ca5a55 in std::terminate() () from /lib/x86_64-linux-gnu/libstdc++.so.6
+6347:#8  0x00007ffff7cbb391 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+6348:#9  0x0000555555bec8f2 in render::render_ReportFailure(char const*, int, char const*, char const*, ...) ()
+6349:#10 0x0000555555b42a0d in render::FrameGraphBuilder::Fail(char const*) ()
+6350:#11 0x0000555555b62ca6 in unsigned int render::FrameGraphBuilder::AddPass<render::RenderPipeline*>(render::RenderPassDesc const&, render::RenderPassPayloadTraits<render::RenderPipeline*>::ExecuteFn, render::RenderPipeline*&&) ()
+6351:#12 0x0000555555b5c42d in render::RenderPipeline::BuildPresentPass() ()
+6352:#13 0x0000555555b49ef4 in render::OutputFeature::BuildGraphStage(render::RenderFeatureGraphStage, render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+6353:#14 0x0000555555c153bf in render::RenderFeatureRegistry::BuildGraphStage(render::RenderFeatureGraphStage, render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+6354:#15 0x0000555555c15219 in render::RenderFeatureRegistry::BuildGraph(render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+6355:#16 0x0000555555b5d606 in render::RenderPipeline::DeclareFrame() ()
+6356:#17 0x0000555555b5e174 in render::RenderPipeline::FinishRenderScope() ()
+6357:#18 0x0000555555c195a9 in render::platform::platform_EndRenderFrame() ()
+6358:#19 0x0000555555bf0ad6 in render::EndRenderScope() ()
+6359:#20 0x000055555565d6f4 in RenderGame() ()
+6360:#21 0x000055555565f003 in RunGame() ()
+6361:#22 0x000055555565fc08 in AppMain(int, char**) ()
+6362:#23 0x000055555565fe94 in main ()

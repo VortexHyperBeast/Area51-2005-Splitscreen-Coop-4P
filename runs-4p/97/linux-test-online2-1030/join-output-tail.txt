@@ -1,0 +1,60 @@
+A51 pipeline ready: request=3092 ms=54.73
+A51 pipeline begin: request=3093 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=8cad539a2da7effe
+A51 pipeline begin: request=3094 name='GeomRigidForward' vs=30d92b3f2101e0ec ps=443775f559ce17ff
+A51 pipeline begin: request=3095 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=f2e76c04c41de24c
+A51 pipeline ready: request=3093 ms=87.48
+A51 pipeline ready: request=3094 ms=62.83
+A51 pipeline ready: request=3095 ms=60.85
+[New Thread 0x7fffec1c76c0 (LWP 4850)]
+[Thread 0x7fffec1c76c0 (LWP 4850) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4874)]
+[New Thread 0x7fff989fa6c0 (LWP 4875)]
+[New Thread 0x7fff989736c0 (LWP 4876)]
+[Thread 0x7fffec1c76c0 (LWP 4874) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4877)]
+[Thread 0x7fffec1c76c0 (LWP 4877) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4883)]
+[Thread 0x7fffec1c76c0 (LWP 4883) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4892)]
+[Thread 0x7fffec1c76c0 (LWP 4892) exited]
+[Thread 0x7fff989736c0 (LWP 4876) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4894)]
+[New Thread 0x7fff989736c0 (LWP 4895)]
+[Thread 0x7fffec1c76c0 (LWP 4894) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4912)]
+[Thread 0x7fffec1c76c0 (LWP 4912) exited]
+[Thread 0x7fff989736c0 (LWP 4895) exited]
+[New Thread 0x7fffec1c76c0 (LWP 4922)]
+[New Thread 0x7fff989736c0 (LWP 4923)]
+[Thread 0x7fff989736c0 (LWP 4923) exited]
+[New Thread 0x7fff989736c0 (LWP 4930)]
+[Thread 0x7fffec1c76c0 (LWP 4922) exited]
+terminate called after throwing an instance of 'int'
+
+Thread 1 "Idle" received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x00007ffff7ca5ff5 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#6  0x00007ffff7cbb0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007ffff7ca5a55 in std::terminate() () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x00007ffff7cbb391 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#9  0x0000555555bec8f2 in render::render_ReportFailure(char const*, int, char const*, char const*, ...) ()
+#10 0x0000555555b42a0d in render::FrameGraphBuilder::Fail(char const*) ()
+#11 0x0000555555b62ca6 in unsigned int render::FrameGraphBuilder::AddPass<render::RenderPipeline*>(render::RenderPassDesc const&, render::RenderPassPayloadTraits<render::RenderPipeline*>::ExecuteFn, render::RenderPipeline*&&) ()
+#12 0x0000555555b5c42d in render::RenderPipeline::BuildPresentPass() ()
+#13 0x0000555555b49ef4 in render::OutputFeature::BuildGraphStage(render::RenderFeatureGraphStage, render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+#14 0x0000555555c153bf in render::RenderFeatureRegistry::BuildGraphStage(render::RenderFeatureGraphStage, render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+#15 0x0000555555c15219 in render::RenderFeatureRegistry::BuildGraph(render::FrameGraphBuilder&, render::RenderFrameContext&) ()
+#16 0x0000555555b5d606 in render::RenderPipeline::DeclareFrame() ()
+#17 0x0000555555b5e174 in render::RenderPipeline::FinishRenderScope() ()
+#18 0x0000555555c195a9 in render::platform::platform_EndRenderFrame() ()
+#19 0x0000555555bf0ad6 in render::EndRenderScope() ()
+#20 0x000055555565d6f4 in RenderGame() ()
+#21 0x000055555565f003 in RunGame() ()
+#22 0x000055555565fc08 in AppMain(int, char**) ()
+#23 0x000055555565fe94 in main ()
