@@ -121,7 +121,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
     pGeom->m_pBone      = pNewBone;
     pGeom->m_pBoneMasks = pNewMasks;
     pGeom->m_nBones     = 18;
-    x_DebugMsg( "COOP-HD: built the hazmat body on the 18-bone avatar skeleton\n" );
+    x_DebugMsg( "COOP-HD: built the hazmat body on the 18-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
     return pGeom;
 }
 #endif // A51_LOCAL_COOP
@@ -157,7 +157,9 @@ struct skin_geom_loader : public rsc_loader
             return p;
         }
 #endif
-        return rsc_loader::PreLoad( Fp, pFileName );
+        Fp = x_fopen( pFileName, "rb" );
+        if( Fp == NULL ) return NULL;
+        return PreLoad( Fp );
     }
 
     //-------------------------------------------------------------------------
