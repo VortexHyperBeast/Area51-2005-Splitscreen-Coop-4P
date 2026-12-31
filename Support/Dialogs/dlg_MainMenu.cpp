@@ -271,8 +271,7 @@ void LocalCoop_RenderMenuBanner( xbool bThanks )
         "by VortexHyperBeast.",
         "",
         "",
-        "Consider supporting me on my Kofi page",
-        "or endorsing this mod on NexusMods!",
+        "Consider supporting me on my Kofi page!",
     };
     const s32   iFont  = g_UiMgr->FindFont( "small" );
     const irect Screen = g_UIRenderer.GetViewport().GetLogicalClipBounds();
