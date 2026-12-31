@@ -25,4 +25,7 @@ for f in $(find . -type f \( -iname 'MP_AVATAR*' -o -iname 'FP_PLAYERARMS.ANIM' 
   grep -a -o -E 'B_[0-9]+_[A-Za-z0-9_]+|Attach_[A-Za-z0-9_]+' "$f" | awk '!s[$0]++' | tr '\n' ' ' >> "$OUT/bones.txt"
   echo >> "$OUT/bones.txt"
 done
-# run 3
+# Texture names for the colour variants (names and sizes only).
+find . -type f -iname '*.xbmp' -printf '%s\t%p\n' | grep -i -E 'hazmat|MP_SKIN|HazFace|breather' | sort -k2 > "$OUT/hazmat-textures.tsv"
+find . -type f -iname '*.anim' -printf '%s\t%p\n' | sort -k2 | grep -i -E 'MP_|avatar|PLR|player' > "$OUT/mp-anims.tsv"
+# run 5
