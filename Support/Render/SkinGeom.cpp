@@ -29,10 +29,10 @@
 //  CO-OP HD BODY
 //
 //  Builds a player body from the campaign hazmat suit (59-bone skeleton)
-//  that runs on the 18-bone multiplayer avatar animations.  The animation
+//  that runs on the 19-bone multiplayer avatar animations.  The animation
 //  file owns the bind pose and hierarchy, so only the bone indices in the
 //  geometry change: every vertex bone is folded onto the nearest of the
-//  18 multiplayer bones (fingers -> hand, toes -> foot, neck and face ->
+//  19 multiplayer bones (fingers -> hand, toes -> foot, neck and face ->
 //  head).  Nothing from the game data is written to disk.
 //=========================================================================
 
@@ -57,12 +57,12 @@ static char const* const s_CampaignBones[59] = {
     "face", "face", "face", "face", "face", "face", "face", "face", "face", "face", "face", "face",
     "face", "face", "face" };
 
-// Bone order of MP_AVATAR.anim (18 bones).
-static char const* const s_MPBones[18] = {
+// Bone order of MP_AVATAR.anim (19 bones; B_Flag has no campaign counterpart and carries no vertices).
+static char const* const s_MPBones[19] = {
     "B_01_Root", "B_01_Spine01", "B_01_Spine02", "B_01_Arm_R_UpperArm", "B_01_Arm_R_ForeArm",
     "B_02_Arm_R_Hand", "Attach_R", "B_01_Arm_L_UpperArm", "B_01_Arm_L_ForeArm", "B_02_Arm_L_Hand",
     "Attach_L", "B_01_Head", "B_01_Leg_L_Thigh", "B_01_Leg_L_Calf", "B_01_Leg_R_Thigh",
-    "B_01_Leg_R_Calf", "B_02_Leg_L_Foot", "B_02_Leg_R_Foot" };
+    "B_01_Leg_R_Calf", "B_02_Leg_L_Foot", "B_02_Leg_R_Foot", "B_Flag" };
 
 static s32 CoopHD_FoldedName( s32 iCampaign )
 {
@@ -72,7 +72,7 @@ static s32 CoopHD_FoldedName( s32 iCampaign )
     else if( std::strstr( n, "B_03_Hand_L" ) ) n = "B_02_Arm_L_Hand";
     else if( !std::strcmp( n, "B_03_Leg_R_Toe" ) ) n = "B_02_Leg_R_Foot";
     else if( !std::strcmp( n, "B_03_Leg_L_Toe" ) ) n = "B_02_Leg_L_Foot";
-    for( s32 i = 0; i < 18; i++ )
+    for( s32 i = 0; i < 19; i++ )
         if( !std::strcmp( n, s_MPBones[i] ) ) return i;
     return -1;
 }
@@ -93,25 +93,26 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
     for( s32 i = 0; i < 59; i++ ) Fold[i] = CoopHD_FoldedName( i );
 
     // The bone that stands in for each new bone (its own campaign bone).
-    s32 Source[18];
-    for( s32 j = 0; j < 18; j++ )
+    s32 Source[19];
+    for( s32 j = 0; j < 19; j++ )
     {
         Source[j] = -1;
         for( s32 i = 0; i < 59; i++ )
             if( !std::strcmp( s_CampaignBones[i], s_MPBones[j] ) ) { Source[j] = i; break; }
     }
     Source[10] = Source[6];                            // Attach_L has no campaign bone: copy Attach_R
+    Source[18] = Source[2];                            // B_Flag: copy Spine02
 
-    geom::bone* pNewBone = new geom::bone[18];
-    for( s32 j = 0; j < 18; j++ ) pNewBone[j] = pGeom->m_pBone[ Source[j] >= 0 ? Source[j] : 0 ];
+    geom::bone* pNewBone = new geom::bone[19];
+    for( s32 j = 0; j < 19; j++ ) pNewBone[j] = pGeom->m_pBone[ Source[j] >= 0 ? Source[j] : 0 ];
 
     geom::bone_masks* pNewMasks = pGeom->m_nBoneMasks > 0 ? new geom::bone_masks[pGeom->m_nBoneMasks] : NULL;
     for( s32 m = 0; m < pGeom->m_nBoneMasks; m++ )
     {
         pNewMasks[m] = pGeom->m_pBoneMasks[m];
         x_memset( pNewMasks[m].Weights, 0, sizeof( pNewMasks[m].Weights ) );
-        pNewMasks[m].nBones = 18;
-        for( s32 j = 0; j < 18; j++ )
+        pNewMasks[m].nBones = 19;
+        for( s32 j = 0; j < 19; j++ )
             pNewMasks[m].Weights[j] = pGeom->m_pBoneMasks[m].Weights[ Source[j] >= 0 ? Source[j] : 0 ];
     }
 
@@ -126,15 +127,15 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
         if( b >= 0 && b < 59 ) pGeom->m_pRigidBodies[i].iBone = (s16)( Fold[b] >= 0 ? Fold[b] : 0 );
     }
 
-    // Meshes count the bones they use: the new skeleton has 18 (the animation player asserts otherwise).
-    for( s32 i = 0; i < pGeom->m_nMeshes; i++ ) pGeom->m_pMesh[i].nBones = 18;
+    // Meshes count the bones they use: the new skeleton has 19 (the animation player asserts otherwise).
+    for( s32 i = 0; i < pGeom->m_nMeshes; i++ ) pGeom->m_pMesh[i].nBones = 19;
 
     delete[] pGeom->m_pBone;
     delete[] pGeom->m_pBoneMasks;
     pGeom->m_pBone      = pNewBone;
     pGeom->m_pBoneMasks = pNewMasks;
-    pGeom->m_nBones     = 18;
-    COOP_HD_LOG( "COOP-HD: built the hazmat body on the 18-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
+    pGeom->m_nBones     = 19;
+    COOP_HD_LOG( "COOP-HD: built the hazmat body on the 19-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
     return pGeom;
 }
 #endif // A51_LOCAL_COOP
