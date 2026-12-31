@@ -1,0 +1,837 @@
+wall=279 qt=-1 QA bot starting (wall limit 2400 s, menu pulses 1)
+wall=279 qt=-1 script '/mnt/pack/work/online2/join/script.txt' loaded: 6 events, quit at 85000 ms
+wall=279 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=279 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=2321 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=2346 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=2531 qt=-1 main menu: Online Co-op chosen (test start)
+wall=2544 qt=-1 state SM_MAIN_MENU -> SM_ONLINE_CONNECT
+wall=2574 qt=-1 state SM_ONLINE_CONNECT -> SM_ONLINE_PROFILE_SELECT
+wall=5034 qt=-1 state SM_ONLINE_PROFILE_SELECT -> SM_ONLINE_IDENTITY
+wall=5039 qt=-1 state SM_ONLINE_IDENTITY -> SM_ONLINE_COOP_MENU
+wall=6041 qt=-1 online: pressing Join
+wall=6544 qt=-1 online: host found by itself, joining
+wall=6544 qt=-1 online: joining with 1 players on this PC
+wall=6548 qt=-1 state SM_ONLINE_COOP_MENU -> SM_ONLINE_LOGIN
+wall=6851 qt=-1 online: client exit reason GAME_EXIT_CONTINUE
+wall=7062 qt=-1 state SM_ONLINE_LOGIN -> SM_START_GAME
+wall=7365 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10009 qt=-1 perf frames=449 in 5007 ms
+wall=15022 qt=-1 perf frames=145 in 5013 ms
+wall=20023 qt=-1 perf frames=223 in 5001 ms
+wall=25027 qt=-1 perf frames=360 in 5004 ms
+wall=30032 qt=-1 perf frames=444 in 5005 ms
+wall=33789 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_CLIENT_SYNC
+wall=33962 qt=-1 online: client level begins, level=1120
+wall=33963 qt=-1 state SM_CLIENT_SYNC -> SM_PLAYING_GAME
+wall=34057 qt=-1 online look: player 0 weapon=4 mutant=0 light=0
+wall=34057 qt=-1 online world t=27102323 role=client link=1 synced=0 alive=0 actions=0 bad=0 shots=0 hits=0 missing=0 list
+wall=34057 qt=-1 online probe t=27102323 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3292,-21375 other=0 dead=0 weapon=4 pos=-10500,-3292,-21275 mine=1 all 0:-10500,-3292,-21275:0:0 1:-10500,-3292,-21375:0:0
+wall=34143 qt=-1 online rules: downed=1 bleedout=25 revive=4 health=35 enemies=150 difficulty=1
+wall=34143 qt=-1 online world action A91CADDE:AA2B2801 if 0: NOT HERE (past)
+wall=34143 qt=-1 online world action A91CAF5D:A255FC00 if 0: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action CA3DD698:FAD58C00 if 0: Change Music Intensity. (past)
+wall=34143 qt=-1 online world action A91CAC1B:BC9B4000 if 3: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action A91CAF5D:A255FC00 if 2: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action 25AE561C:518B7400 if 1: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action 25AE561C:518B7400 if 3: Destroy an object. (past)
+wall=34143 qt=-1 online world action CA3DD4D9:2F796C00 if 0: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action CA3DD4D9:2F796C00 if 1: Change an exposed property on an object. (past)
+wall=34143 qt=-1 online world action CA3DD4D9:2F796C00 if 2: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action CA3DD4D9:2F796C00 if 3: Move an object to a marker. (past)
+wall=34143 qt=-1 online world action CA3DD4D9:2F796C00 if 4: Change an exposed property on an object. (past)
+wall=34143 qt=-1 online world action 65F5021B:4CE42800 if 0: Change an exposed property on an object. (past)
+wall=34143 qt=-1 online world action A91CAF5D:A255FC00 if 4: Activate or Deactivate an object. (past)
+wall=34143 qt=-1 online world action A91CAF5D:A255FC00 if 6: Activate or Deactivate an object. (past)
+wall=34238 qt=-1 online surface 93A45C5D:A2161800 anim=1 frame 0 -> 28
+wall=34238 qt=-1 online surface 93A45C5D:A215D000 anim=1 frame 0 -> 53
+wall=34238 qt=-1 online surface 93A45C5D:A210CC00 anim=1 frame 0 -> 79
+wall=34238 qt=-1 online orb A91CA5DC:51349404 is here
+wall=34238 qt=-1 online orb A91CA5DC:51349401 is here
+wall=34304 qt=-1 online probe t=27102570 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3324,-21375 other=0 dead=0 weapon=4 pos=-10500,-3292,-21275 mine=1 all 0:-10500,-3292,-21275:0:0 1:-10500,-3324,-21375:0:0
+wall=34325 qt=-1 online orb A91CAA1C:50B9FC07 is here
+wall=34325 qt=-1 online orb A91CAA1C:50B9FC04 is here
+wall=34325 qt=-1 online orb A91CAA1C:50B9FC01 is here
+wall=34325 qt=-1 online orb A91CA65B:9DB8E801 is here
+wall=34325 qt=-1 online orb A91CA65B:9DB8E401 is here
+wall=34325 qt=-1 online orb A91CA65B:9DB8DC01 is here
+wall=34325 qt=-1 online orb A91CA65B:9DB88001 is here
+wall=34325 qt=-1 online world: in step with the host, 15 past actions, 7 characters (0 missing)
+wall=34386 qt=-1 view 0 viewport=0,0,640,360 eye=-10499,-3180,-21385 frames=1 views=1
+wall=34397 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=44033 qt=-1 perf frames=703 in 14001 ms
+wall=44042 qt=-1 view 0 viewport=0,0,640,360 eye=-10499,-3217,-21386 frames=2 views=1
+wall=44044 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=44517 qt=-1 online world t=27112783 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=44517 qt=-1 online probe t=27112783 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3435,-21375 other=0 dead=0 weapon=4 pos=-10500,-3397,-21269 mine=1 all 0:-10500,-3397,-21269:0:0 1:-10500,-3435,-21375:0:0
+wall=44675 qt=-1 online surface 93A45C5D:A215B000 anim=1 frame 3 -> 18
+wall=45067 qt=-1 online probe t=27113333 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21375 other=0 dead=0 weapon=4 pos=-10500,-3312,-21265 mine=1 all 0:-10500,-3312,-21265:0:0 1:-10500,-3499,-21375:0:0
+wall=45067 qt=-1 online: caught at -3499, back to -3272
+wall=45067 qt=-1 view 0 viewport=0,0,640,360 eye=-10499,-3335,-21387 frames=6 views=1
+wall=45070 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=46138 qt=-1 online look: player 0 weapon=2 mutant=0 light=0
+wall=46138 qt=-1 online world t=27114404 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=46138 qt=-1 online probe t=27114404 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3217,-21265 other=0 dead=0 weapon=2 pos=-10500,-3397,-21265 mine=1 all 0:-10500,-3397,-21265:0:0 1:-10500,-3217,-21265:0:0
+wall=46138 qt=-1 view 0 viewport=0,0,640,360 eye=-10499,-3049,-21276 frames=9 views=1
+wall=46140 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=46238 qt=-1 online partner weapon event
+wall=46656 qt=-1 online probe t=27114922 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3217,-21265 other=0 dead=0 weapon=2 pos=-10500,-3397,-21265 mine=1 all 0:-10500,-3397,-21265:0:0 1:-10500,-3217,-21265:0:0
+wall=46656 qt=-1 online surface 93A45C5D:A2161800 anim=1 frame 34 -> 72
+wall=46656 qt=-1 online surface 93A45C5D:A215D000 anim=1 frame 60 -> 97
+wall=46656 qt=-1 online surface 93A45C5D:A215B000 anim=1 frame 22 -> 46
+wall=46656 qt=-1 online surface 93A45C5D:A210CC00 anim=1 frame 85 -> 22
+wall=46981 qt=-1 online world t=27115247 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=46981 qt=-1 online probe t=27115247 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3217,-21265 other=0 dead=0 weapon=2 pos=-10500,-3397,-21265 mine=1 all 0:-10500,-3397,-21265:0:0 1:-10500,-3217,-21265:0:0
+wall=47197 qt=-1 view 0 viewport=0,0,640,360 eye=-10500,-3153,-21375 frames=17 views=1
+wall=47198 qt=-1 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=47700 qt=-1 online probe t=27115966 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3437,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3437,-21364:0:0
+wall=48133 qt=-1 online world t=27116399 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=48133 qt=-1 online probe t=27116399 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=48274 qt=-1 view 0 viewport=0,0,640,360 eye=-10500,-3334,-21376 frames=22 views=1
+wall=48275 qt=-1 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=48595 qt=-1 online probe t=27116861 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3419,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3419,-21364:0:0
+wall=49016 qt=-1 online world t=27117282 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=49016 qt=-1 online probe t=27117282 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3374,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3374,-21364:0:0
+wall=49148 qt=-1 perf frames=26 in 5115 ms
+wall=49294 qt=-1 view 0 viewport=0,0,640,360 eye=-10500,-3225,-21375 frames=29 views=1
+wall=49295 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=49433 qt=-1 online probe t=27117699 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3419,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3419,-21364:0:0
+wall=49889 qt=-1 online world t=27118155 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=49889 qt=-1 online probe t=27118155 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=50304 qt=-1 online probe t=27118570 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=50304 qt=-1 view 0 viewport=0,0,640,360 eye=-10500,-3331,-21376 frames=36 views=1
+wall=50305 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=50765 qt=-1 online world t=27119031 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=50765 qt=-1 online probe t=27119031 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3394,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3394,-21364:0:0
+wall=51219 qt=-1 online probe t=27119485 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3379,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3379,-21364:0:0
+wall=51365 qt=-1 view 0 viewport=0,0,640,360 eye=-10500,-3225,-21375 frames=43 views=1
+wall=51369 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=51652 qt=-1 online world t=27119918 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=51652 qt=-1 online probe t=27119918 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3454,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3454,-21364:0:0
+wall=52113 qt=0 armed: online client in the level (script 0 ms)
+wall=52113 qt=100 online probe t=27120379 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=52389 qt=300 view 0 viewport=0,0,640,360 eye=-10500,-3331,-21376 frames=50 views=1
+wall=52390 qt=300 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=52527 qt=400 online world t=27120793 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=52527 qt=400 online probe t=27120793 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=53030 qt=700 online probe t=27121296 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=53470 qt=1000 online world t=27121736 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=53470 qt=1000 online probe t=27121736 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3397,-21264 mine=1 all 0:-10500,-3397,-21264:0:0 1:-10500,-3499,-21364:0:0
+wall=53470 qt=1000 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=57 views=1
+wall=53471 qt=1000 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=53608 qt=1000 command medic (hook set)
+wall=53608 qt=1000 online qa medic: revives whoever goes down
+wall=53890 qt=1300 online probe t=27122156 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3399,-21144 mine=1 all 0:-10500,-3399,-21144:0:0 1:-10500,-3499,-21364:0:0
+wall=54238 qt=1400 perf frames=34 in 5090 ms
+wall=54387 qt=1600 online world t=27122653 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=54387 qt=1600 online probe t=27122653 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3401,-20904 mine=1 all 0:-10500,-3401,-20904:0:0 1:-10500,-3499,-21364:0:0
+wall=54536 qt=1700 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=64 views=1
+wall=54537 qt=1700 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=54811 qt=1900 online probe t=27123077 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=55243 qt=2200 online world t=27123509 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=55243 qt=2200 online probe t=27123509 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=55658 qt=2500 online probe t=27123924 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=55659 qt=2500 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=72 views=1
+wall=55663 qt=2500 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=56058 qt=2800 online world t=27124324 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=56058 qt=2800 online probe t=27124324 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=56520 qt=3100 online probe t=27124786 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=56667 qt=3200 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=79 views=1
+wall=56668 qt=3200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=56946 qt=3400 online world t=27125212 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=56946 qt=3400 online probe t=27125212 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=57375 qt=3700 online probe t=27125641 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=57718 qt=3900 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=86 views=1
+wall=57719 qt=3900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=57855 qt=4000 online world t=27126121 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=57855 qt=4000 online probe t=27126121 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=58297 qt=4300 online probe t=27126563 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=58755 qt=4600 online world t=27127021 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=58755 qt=4600 online probe t=27127021 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3406,-20834 mine=1 all 0:-10500,-3406,-20834:0:0 1:-10500,-3499,-21364:0:0
+wall=58755 qt=4600 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=93 views=1
+wall=58756 qt=4600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=59182 qt=4900 online probe t=27127448 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3401,-21013 mine=1 all 0:-10500,-3401,-21013:0:0 1:-10500,-3499,-21364:0:0
+wall=59317 qt=4900 perf frames=35 in 5079 ms
+wall=59611 qt=5200 online world t=27127877 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=59611 qt=5200 online probe t=27127877 role=client me=1 dead=0 hp=100 weapon=4 pos=-10500,-3499,-21364 other=0 dead=0 weapon=2 pos=-10500,-3399,-21133 mine=1 all 0:-10500,-3399,-21133:0:0 1:-10500,-3499,-21364:0:0
+wall=59813 qt=5300 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21375 frames=100 views=1
+wall=59813 qt=5300 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=60099 qt=5500 online probe t=27128365 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10496,-3349,-21293 mine=1 all 0:-10496,-3349,-21293:0:0 1:-10501,-3499,-21378:0:0
+wall=60521 qt=5800 online world t=27128787 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=60521 qt=5800 online probe t=27128787 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3352,-21471 mine=1 all 0:-10493,-3352,-21471:0:0 1:-10501,-3499,-21378:0:0
+wall=61021 qt=6100 online probe t=27129287 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3398,-21566 mine=1 all 0:-10493,-3398,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=61022 qt=6100 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=108 views=1
+wall=61023 qt=6100 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=61466 qt=6400 online world t=27129732 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=61466 qt=6400 online probe t=27129732 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3398,-21566 mine=1 all 0:-10493,-3398,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=61889 qt=6700 online probe t=27130155 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=62195 qt=6900 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=116 views=1
+wall=62196 qt=6900 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=62335 qt=7000 online world t=27130601 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=62335 qt=7000 online probe t=27130601 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=62764 qt=7300 online probe t=27131030 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=63151 qt=7600 online world t=27131417 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=63151 qt=7600 online probe t=27131417 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=63345 qt=7700 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=124 views=1
+wall=63346 qt=7700 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=63640 qt=7900 online probe t=27131907 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=64070 qt=8200 online world t=27132336 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=64070 qt=8200 online probe t=27132336 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=64408 qt=8300 perf frames=34 in 5091 ms
+wall=64416 qt=8400 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=131 views=1
+wall=64417 qt=8400 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=64543 qt=8500 online probe t=27132809 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=64958 qt=8800 online world t=27133224 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=64958 qt=8800 online probe t=27133224 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=65399 qt=9100 online probe t=27133665 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=65584 qt=9200 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=139 views=1
+wall=65584 qt=9200 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=65874 qt=9400 online world t=27134140 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=65874 qt=9400 online probe t=27134140 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=66310 qt=9700 online probe t=27134576 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=66663 qt=9900 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=146 views=1
+wall=66664 qt=9900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=66780 qt=10000 online world t=27135047 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=66780 qt=10000 online probe t=27135047 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=67207 qt=10300 online probe t=27135473 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=67633 qt=10600 online world t=27135899 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=67633 qt=10600 online probe t=27135899 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=67765 qt=10700 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=154 views=1
+wall=67766 qt=10700 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=68106 qt=10900 online probe t=27136373 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=68540 qt=11200 online world t=27136806 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=68540 qt=11200 online probe t=27136806 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=68820 qt=11400 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=161 views=1
+wall=68821 qt=11400 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=69036 qt=11500 online probe t=27137302 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=69473 qt=11700 perf frames=34 in 5065 ms
+wall=69479 qt=11800 online world t=27137745 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=69479 qt=11800 online probe t=27137745 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=69911 qt=12100 online probe t=27138178 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=69912 qt=12100 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=168 views=1
+wall=69913 qt=12100 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=70375 qt=12400 online world t=27138641 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=70375 qt=12400 online probe t=27138641 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=70813 qt=12700 online probe t=27139079 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=70957 qt=12800 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=175 views=1
+wall=70958 qt=12800 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=71311 qt=13000 online world t=27139577 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=71311 qt=13000 online probe t=27139577 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=71700 qt=13300 online probe t=27139967 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=71994 qt=13500 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21389 frames=182 views=1
+wall=71995 qt=13500 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=72132 qt=13600 online world t=27140398 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=72132 qt=13600 online probe t=27140398 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=72599 qt=13900 online probe t=27140866 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21378 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21378:0:0
+wall=72875 qt=14000 pad 0 ly = -32767
+wall=73022 qt=14200 online world t=27141289 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=73022 qt=14200 online probe t=27141289 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21318 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21318:0:0
+wall=73023 qt=14200 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21329 frames=189 views=1
+wall=73025 qt=14200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=73392 qt=14500 online probe t=27141658 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21138 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21138:0:0
+wall=73583 qt=14500 online partner weapon event
+wall=73840 qt=14800 online world t=27142106 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=73840 qt=14800 online probe t=27142106 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20958 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20958:0:0
+wall=74100 qt=15000 view 0 viewport=0,0,640,360 eye=-10500,-3329,-20849 frames=197 views=1
+wall=74101 qt=15000 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=74239 qt=15100 online probe t=27142505 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=74369 qt=15100 online partner weapon event
+wall=74514 qt=15200 perf frames=35 in 5041 ms
+wall=74635 qt=15400 online world t=27142902 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=74635 qt=15400 online probe t=27142902 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=75134 qt=15700 online probe t=27143401 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=75135 qt=15700 view 0 viewport=0,0,640,360 eye=-10500,-3329,-20844 frames=204 views=1
+wall=75136 qt=15700 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=75504 qt=16000 online world t=27143770 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=75504 qt=16000 online probe t=27143770 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=75931 qt=16300 online probe t=27144197 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=76174 qt=16500 view 0 viewport=0,0,640,360 eye=-10500,-3329,-20844 frames=212 views=1
+wall=76175 qt=16500 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=76288 qt=16600 online world t=27144554 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=76288 qt=16600 online probe t=27144554 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=76664 qt=16900 online probe t=27144930 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=76884 qt=17000 pad 0 ly = 0
+wall=77061 qt=17200 online world t=27145327 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=77061 qt=17200 online probe t=27145327 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=77194 qt=17300 view 0 viewport=0,0,640,360 eye=-10500,-3330,-20845 frames=220 views=1
+wall=77195 qt=17300 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=77430 qt=17500 online probe t=27145696 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=77785 qt=17800 online world t=27146051 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=77785 qt=17800 online probe t=27146051 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=78223 qt=18000 pad 0 ly = 32767
+wall=78227 qt=18100 online probe t=27146493 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-20834 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-20834:0:0
+wall=78227 qt=18100 view 0 viewport=0,0,640,360 eye=-10500,-3330,-20845 frames=228 views=1
+wall=78228 qt=18100 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=78605 qt=18400 online world t=27146872 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=78605 qt=18400 online probe t=27146872 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21014 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21014:0:0
+wall=79011 qt=18700 online probe t=27147278 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21194 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21194:0:0
+wall=79336 qt=18900 view 0 viewport=0,0,640,360 eye=-10500,-3330,-21325 frames=236 views=1
+wall=79338 qt=18900 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=79480 qt=19000 online world t=27147746 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=79480 qt=19000 online probe t=27147746 role=client me=1 dead=0 hp=100 weapon=4 pos=-10501,-3499,-21374 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10501,-3499,-21374:0:0
+wall=79610 qt=19000 perf frames=38 in 5096 ms
+wall=79938 qt=19300 online probe t=27148204 role=client me=1 dead=0 hp=100 weapon=4 pos=-10516,-3499,-21482 other=0 dead=0 weapon=2 pos=-10493,-3399,-21566 mine=1 all 0:-10493,-3399,-21566:0:0 1:-10516,-3499,-21482:0:0
+wall=80355 qt=19600 online world t=27148621 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=80355 qt=19600 online probe t=27148621 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10490,-3398,-21566 mine=1 all 0:-10490,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=80355 qt=19600 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=243 views=1
+wall=80357 qt=19600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=80860 qt=19900 online probe t=27149126 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=81146 qt=20000 pad 0 ly = 0
+wall=81291 qt=20200 online world t=27149557 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=81291 qt=20200 online probe t=27149558 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=81441 qt=20300 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=250 views=1
+wall=81442 qt=20300 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=81805 qt=20500 online probe t=27150072 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=82235 qt=20800 online world t=27150501 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=82235 qt=20800 online probe t=27150501 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=82515 qt=21000 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=257 views=1
+wall=82516 qt=21000 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=82622 qt=21100 online probe t=27150889 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=83114 qt=21400 online world t=27151380 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=83114 qt=21400 online probe t=27151380 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=83535 qt=21700 online probe t=27151802 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=83536 qt=21700 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=264 views=1
+wall=83536 qt=21700 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=84020 qt=22000 online world t=27152286 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=84020 qt=22000 online probe t=27152286 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=84478 qt=22300 online probe t=27152745 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=84622 qt=22300 perf frames=33 in 5012 ms
+wall=84625 qt=22400 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=271 views=1
+wall=84626 qt=22400 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=84896 qt=22600 online world t=27153162 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3455,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3455,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=84896 qt=22600 online probe t=27153162 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=85392 qt=22900 online probe t=27153658 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=85681 qt=23100 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=278 views=1
+wall=85683 qt=23100 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=85824 qt=23200 online world t=27154090 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3484,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3484,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=85824 qt=23200 online probe t=27154090 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=86268 qt=23500 online probe t=27154534 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=86685 qt=23800 online world t=27154951 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=86685 qt=23800 online probe t=27154951 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=86685 qt=23800 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=285 views=1
+wall=86686 qt=23800 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=87081 qt=24100 online probe t=27155348 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=87567 qt=24400 online world t=27155833 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=87567 qt=24400 online probe t=27155833 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=87709 qt=24500 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=292 views=1
+wall=87710 qt=24500 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=87990 qt=24700 online probe t=27156257 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=88403 qt=25000 online world t=27156670 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=88403 qt=25000 online probe t=27156670 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=88760 qt=25200 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=299 views=1
+wall=88761 qt=25200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=88906 qt=25300 online probe t=27157173 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=89341 qt=25600 online world t=27157607 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=89341 qt=25600 online probe t=27157607 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=89641 qt=25700 perf frames=34 in 5019 ms
+wall=89780 qt=25900 online probe t=27158046 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=89780 qt=25900 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=306 views=1
+wall=89781 qt=25900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=90041 qt=26000 pad 0 rt = 32767
+wall=90170 qt=26200 online world t=27158436 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=90170 qt=26200 online probe t=27158436 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=90878 qt=26500 online probe t=27159145 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=90879 qt=26500 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=312 views=1
+wall=90880 qt=26500 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=91307 qt=26800 online world t=27159573 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=91307 qt=26800 online probe t=27159573 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=91746 qt=27000 pad 0 rt = -32768
+wall=91749 qt=27100 online probe t=27160016 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=91945 qt=27200 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=319 views=1
+wall=91946 qt=27200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=92228 qt=27400 online world t=27160494 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=92228 qt=27400 online probe t=27160494 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=92666 qt=27700 online probe t=27160932 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=92952 qt=27900 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=326 views=1
+wall=92953 qt=27900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=93142 qt=28000 online world t=27161409 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=93143 qt=28000 online probe t=27161409 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=93289 qt=28000 pad 0 rt = 32767
+wall=93584 qt=28300 online probe t=27161851 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=94017 qt=28600 online world t=27162283 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8053,-3474,-17766:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=94017 qt=28600 online probe t=27162283 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=94017 qt=28600 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=333 views=1
+wall=94018 qt=28600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=94492 qt=28900 online probe t=27162758 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=94638 qt=28900 online partner weapon event
+wall=94790 qt=29000 perf frames=33 in 5149 ms
+wall=94790 qt=29000 pad 0 rt = -32768
+wall=94948 qt=29200 online world t=27163214 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8047,-3470,-17676:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=94948 qt=29200 online probe t=27163214 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=95097 qt=29300 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=340 views=1
+wall=95098 qt=29300 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=95407 qt=29400 online partner weapon event
+wall=95409 qt=29500 online probe t=27163676 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=95807 qt=29800 online world t=27164073 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-8009,-3470,-17598:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17582:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=95807 qt=29800 online probe t=27164073 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=96233 qt=30100 online probe t=27164499 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=96233 qt=30100 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=348 views=1
+wall=96234 qt=30100 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=96714 qt=30400 online world t=27164981 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7971,-3470,-17544:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-17504:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=96714 qt=30400 online probe t=27164981 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=97141 qt=30700 online probe t=27165407 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=97285 qt=30800 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=355 views=1
+wall=97286 qt=30800 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=97542 qt=31000 online world t=27165808 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7923,-3470,-17487:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8735,-3474,-17427:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=97542 qt=31000 online probe t=27165808 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=97726 qt=31000 command nextbody (hook set)
+wall=97726 qt=31000 online qa nextbody: player 1 body 4
+wall=98012 qt=31300 online probe t=27166279 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=98288 qt=31500 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=362 views=1
+wall=98289 qt=31500 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=98431 qt=31600 online world t=27166697 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8740,-3474,-17332:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=98431 qt=31600 online probe t=27166697 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=98896 qt=31900 online probe t=27167163 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=99334 qt=32200 online world t=27167601 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8738,-3474,-17236:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=99335 qt=32200 online probe t=27167601 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=99335 qt=32200 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=369 views=1
+wall=99336 qt=32200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=99743 qt=32500 online probe t=27168009 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=99927 qt=32500 perf frames=35 in 5137 ms
+wall=100218 qt=32800 online world t=27168485 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8735,-3474,-17143:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=100218 qt=32800 online probe t=27168485 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=100357 qt=32900 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=376 views=1
+wall=100358 qt=32900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=100629 qt=33100 online probe t=27168895 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=101082 qt=33400 online world t=27169348 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8733,-3474,-17073:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=101082 qt=33400 online probe t=27169348 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=101363 qt=33600 view 0 viewport=0,0,640,360 eye=-10588,-3330,-21578 frames=383 views=1
+wall=101365 qt=33600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=101498 qt=33700 online probe t=27169764 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=101931 qt=34000 online world t=27170197 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8730,-3474,-16986:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=101931 qt=34000 online probe t=27170197 role=client me=1 dead=0 hp=100 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:0
+wall=102140 qt=34000 command kill0 (hook set)
+wall=102142 qt=34100 player damage: PLAYER difficulty=Medium scalar=+0.0% raw=1000000.00 taken=1000000.00
+wall=102143 qt=34100 coop down_pose slot=0 played=1
+wall=102143 qt=34100 coop downed slot=0 bleedout=25.0
+wall=102143 qt=34100 kill player 0: dying
+wall=102468 qt=34200 view 0 viewport=0,0,640,360 eye=-10588,-3356,-21578 frames=389 views=1
+wall=102470 qt=34200 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=102635 qt=34300 online probe t=27170902 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=103104 qt=34600 online world t=27171371 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8727,-3474,-16882:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=103104 qt=34600 online probe t=27171371 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=103577 qt=34900 online probe t=27171843 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=103577 qt=34900 view 0 viewport=0,0,640,360 eye=-10588,-3463,-21578 frames=396 views=1
+wall=103579 qt=34900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=103717 qt=35000 online thing A91CA31B:BDA67801 from the partner: stage=255 health=0
+wall=103978 qt=35200 online world t=27172244 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=103978 qt=35200 online probe t=27172244 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=104346 qt=35500 online probe t=27172612 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=104672 qt=35700 view 0 viewport=0,0,640,360 eye=-10588,-3463,-21578 frames=404 views=1
+wall=104674 qt=35700 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=104805 qt=35800 online world t=27173072 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=104805 qt=35800 online probe t=27173072 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=104945 qt=35800 perf frames=33 in 5018 ms
+wall=105219 qt=36100 online probe t=27173485 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=105677 qt=36400 online world t=27173943 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7901,-3470,-17463:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=105677 qt=36400 online probe t=27173944 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=105677 qt=36400 view 0 viewport=0,0,640,360 eye=-10588,-3463,-21578 frames=411 views=1
+wall=105679 qt=36400 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=106064 qt=36700 online probe t=27174331 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=106447 qt=37000 online world t=27174713 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7871,-3470,-17428:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=106447 qt=37000 online probe t=27174713 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=106759 qt=37200 view 0 viewport=0,0,640,360 eye=-10588,-3463,-21578 frames=419 views=1
+wall=106761 qt=37200 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=106892 qt=37300 online probe t=27175159 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=107296 qt=37600 online world t=27175563 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=107296 qt=37600 online probe t=27175563 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=107669 qt=37900 online probe t=27175936 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=107869 qt=38000 view 0 viewport=0,0,640,360 eye=-10588,-3463,-21578 frames=427 views=1
+wall=107871 qt=38000 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=108111 qt=38200 online world t=27176377 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=108111 qt=38200 online probe t=27176377 role=client me=1 dead=0 hp=1 weapon=4 pos=-10588,-3499,-21566 other=0 dead=0 weapon=2 pos=-10483,-3398,-21566 mine=1 all 0:-10483,-3398,-21566:0:0 1:-10588,-3499,-21566:0:1
+wall=108236 qt=38200 coop revived slot=0 health=35
+wall=108480 qt=38500 online probe t=27176746 role=client me=1 dead=0 hp=35 weapon=4 pos=-10615,-3499,-21481 other=0 dead=0 weapon=2 pos=-10614,-3319,-21481 mine=1 all 0:-10614,-3319,-21481:0:0 1:-10615,-3499,-21481:0:0
+wall=108864 qt=38800 online world t=27177130 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=108864 qt=38800 online probe t=27177130 role=client me=1 dead=0 hp=35 weapon=4 pos=-10615,-3499,-21481 other=0 dead=0 weapon=2 pos=-10614,-3319,-21482 mine=1 all 0:-10614,-3319,-21482:0:0 1:-10615,-3499,-21481:0:0
+wall=108985 qt=38900 view 0 viewport=0,0,640,360 eye=-10614,-3330,-21492 frames=436 views=1
+wall=108986 qt=38900 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=109341 qt=39100 online probe t=27177608 role=client me=1 dead=0 hp=35 weapon=4 pos=-10615,-3499,-21481 other=0 dead=0 weapon=2 pos=-10613,-3319,-21483 mine=1 all 0:-10613,-3319,-21483:0:0 1:-10615,-3499,-21481:0:0
+wall=109754 qt=39400 online world t=27178021 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=109754 qt=39400 online probe t=27178021 role=client me=1 dead=0 hp=35 weapon=4 pos=-10615,-3499,-21481 other=0 dead=0 weapon=2 pos=-10585,-3339,-21532 mine=1 all 0:-10585,-3339,-21532:0:0 1:-10615,-3499,-21481:0:0
+wall=109888 qt=39400 online partner weapon event
+wall=110017 qt=39500 perf frames=37 in 5072 ms
+wall=110020 qt=39600 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=443 views=1
+wall=110021 qt=39600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=110130 qt=39600 online look: player 0 reload
+wall=110131 qt=39700 online probe t=27178398 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=110576 qt=40000 online world t=27178843 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=110576 qt=40000 online probe t=27178843 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=110998 qt=40300 online probe t=27179265 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=111133 qt=40400 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=451 views=1
+wall=111136 qt=40400 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=111442 qt=40600 online world t=27179709 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8726,-3474,-16870:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=111442 qt=40600 online probe t=27179709 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=111846 qt=40900 online probe t=27180113 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=112238 qt=41200 online world t=27180505 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8728,-3474,-16860:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=112238 qt=41200 online probe t=27180505 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=112239 qt=41200 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=459 views=1
+wall=112240 qt=41200 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=112707 qt=41500 online probe t=27180974 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=113120 qt=41800 online world t=27181387 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8756,-3474,-16815:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=113120 qt=41800 online probe t=27181387 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=113254 qt=41900 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=466 views=1
+wall=113255 qt=41900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=113506 qt=42100 online probe t=27181773 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=113983 qt=42400 online world t=27182250 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7859,-3470,-17413:100:106 2:1:-7900,-3455,-17775:100:99 3:1:-8821,-3474,-16829:100:115 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=113983 qt=42400 online probe t=27182250 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=114274 qt=42600 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=473 views=1
+wall=114275 qt=42600 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=114413 qt=42700 online probe t=27182680 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=114883 qt=43000 online world t=27183150 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7852,-3470,-17407:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8785,-3474,-16920:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=114883 qt=43000 online probe t=27183150 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=115151 qt=43100 perf frames=36 in 5134 ms
+wall=115276 qt=43300 online probe t=27183543 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=115276 qt=43300 view 0 viewport=0,0,640,360 eye=-10616,-3330,-21489 frames=480 views=1
+wall=115277 qt=43300 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=115679 qt=43600 online world t=27183945 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7779,-3470,-17394:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8820,-3474,-16847:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=115679 qt=43600 online probe t=27183945 role=client me=1 dead=0 hp=35 weapon=4 pos=-10616,-3499,-21478 other=0 dead=0 weapon=2 pos=-10565,-3398,-21565 mine=1 all 0:-10565,-3398,-21565:0:0 1:-10616,-3499,-21478:0:0
+wall=116138 qt=43900 online probe t=27184405 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10534,-3398,-21522 mine=1 all 0:-10534,-3398,-21522:0:0 1:-10620,-3499,-21476:0:0
+wall=116281 qt=44000 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=487 views=1
+wall=116282 qt=44000 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=116548 qt=44200 online world t=27184815 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7720,-3470,-17428:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=116548 qt=44200 online probe t=27184815 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3397,-21340 mine=1 all 0:-10521,-3397,-21340:0:0 1:-10620,-3499,-21476:0:0
+wall=116962 qt=44500 online probe t=27185228 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3399,-21100 mine=1 all 0:-10521,-3399,-21100:0:0 1:-10620,-3499,-21476:0:0
+wall=117294 qt=44700 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=494 views=1
+wall=117295 qt=44700 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=117444 qt=44800 online world t=27185710 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7648,-3470,-17501:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=117444 qt=44800 online probe t=27185710 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3401,-20980 mine=1 all 0:-10521,-3401,-20980:0:0 1:-10620,-3499,-21476:0:0
+wall=117838 qt=45100 online probe t=27186104 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=118285 qt=45400 online world t=27186552 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7600,-3470,-17568:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=118285 qt=45400 online probe t=27186552 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=118411 qt=45500 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=502 views=1
+wall=118412 qt=45500 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=118688 qt=45700 online probe t=27186955 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=119091 qt=46000 online world t=27187357 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=119091 qt=46000 online probe t=27187358 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=119419 qt=46200 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=509 views=1
+wall=119421 qt=46200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=119569 qt=46300 online probe t=27187836 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=120002 qt=46600 online world t=27188269 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=120002 qt=46600 online probe t=27188269 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=120258 qt=46700 perf frames=36 in 5107 ms
+wall=120394 qt=46900 online probe t=27188660 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=120583 qt=47000 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=517 views=1
+wall=120584 qt=47000 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=120848 qt=47200 online world t=27189115 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=120848 qt=47200 online probe t=27189115 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=121265 qt=47500 online probe t=27189532 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=121720 qt=47800 online world t=27189987 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=121720 qt=47800 online probe t=27189987 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=121720 qt=47800 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=525 views=1
+wall=121721 qt=47800 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=122130 qt=48100 online probe t=27190396 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=122529 qt=48400 online world t=27190796 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8817,-3474,-16854:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=122529 qt=48400 online probe t=27190796 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=122725 qt=48500 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=532 views=1
+wall=122726 qt=48500 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=122980 qt=48700 online probe t=27191246 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=123399 qt=49000 online world t=27191666 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8906,-3474,-16867:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=123399 qt=49000 online probe t=27191666 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=123795 qt=49300 online probe t=27192062 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=123795 qt=49300 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=540 views=1
+wall=123796 qt=49300 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=124269 qt=49600 online world t=27192535 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8956,-3474,-16848:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=124269 qt=49600 online probe t=27192535 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=124665 qt=49900 online probe t=27192932 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=124806 qt=50000 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=547 views=1
+wall=124807 qt=50000 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=125149 qt=50200 online world t=27193416 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7595,-3470,-17575:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=125149 qt=50200 online probe t=27193416 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=125273 qt=50200 perf frames=35 in 5015 ms
+wall=125562 qt=50500 online probe t=27193829 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=125830 qt=50700 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=554 views=1
+wall=125831 qt=50700 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=125959 qt=50800 online world t=27194226 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7552,-3470,-17622:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=125959 qt=50800 online probe t=27194226 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=126417 qt=51100 online probe t=27194684 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=126811 qt=51400 online world t=27195077 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=126811 qt=51400 online probe t=27195077 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=126959 qt=51500 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21487 frames=562 views=1
+wall=126960 qt=51500 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=127293 qt=51700 online probe t=27195560 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=127685 qt=52000 online world t=27195951 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=127685 qt=52000 online probe t=27195951 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21476 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21476:0:0
+wall=127815 qt=52000 pad 0 ly = -32767
+wall=127959 qt=52200 view 0 viewport=0,0,640,360 eye=-10619,-3330,-21427 frames=569 views=1
+wall=127960 qt=52200 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=128095 qt=52300 online probe t=27196362 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3489,-21357 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3489,-21357:0:0
+wall=128570 qt=52600 online world t=27196837 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=128570 qt=52600 online probe t=27196837 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3499,-21177 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3499,-21177:0:0
+wall=128964 qt=52900 online probe t=27197231 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3496,-20997 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3496,-20997:0:0
+wall=128964 qt=52900 view 0 viewport=0,0,640,360 eye=-10619,-3327,-21008 frames=576 views=1
+wall=128965 qt=52900 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=129091 qt=52900 online partner weapon event
+wall=129357 qt=53200 online world t=27197624 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=129357 qt=53200 online probe t=27197624 role=client me=1 dead=0 hp=35 weapon=4 pos=-10621,-3497,-20834 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10621,-3497,-20834:0:0
+wall=129657 qt=53300 online partner weapon event
+wall=129785 qt=53500 online probe t=27198052 role=client me=1 dead=0 hp=35 weapon=4 pos=-10621,-3498,-20834 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10621,-3498,-20834:0:0
+wall=130050 qt=53700 view 0 viewport=0,0,640,360 eye=-10620,-3328,-20844 frames=584 views=1
+wall=130050 qt=53700 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=130178 qt=53800 online world t=27198445 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=130178 qt=53800 online probe t=27198445 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=130300 qt=53800 perf frames=36 in 5027 ms
+wall=130543 qt=54000 pad 0 ly = 0
+wall=130546 qt=54100 online probe t=27198813 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=130956 qt=54400 online world t=27199223 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8953,-3474,-16849:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=130956 qt=54400 online probe t=27199223 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=131079 qt=54500 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=592 views=1
+wall=131079 qt=54500 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=131319 qt=54700 online probe t=27199586 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=131676 qt=55000 online world t=27199943 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8948,-3474,-16839:100:114 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=131676 qt=55000 online probe t=27199943 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=132066 qt=55300 online probe t=27200333 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=132185 qt=55400 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=601 views=1
+wall=132186 qt=55400 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=132416 qt=55600 online world t=27200683 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7554,-3470,-17620:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8865,-3474,-16805:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=132416 qt=55600 online probe t=27200683 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=132768 qt=55900 online probe t=27201035 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=133181 qt=56200 online world t=27201448 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7617,-3470,-17640:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8818,-3474,-16860:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=133181 qt=56200 online probe t=27201448 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=133306 qt=56300 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=610 views=1
+wall=133306 qt=56300 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=133556 qt=56500 online probe t=27201823 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=133926 qt=56800 online world t=27202193 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7679,-3470,-17629:100:114 2:1:-7900,-3455,-17775:100:99 3:1:-8822,-3474,-16852:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=133926 qt=56800 online probe t=27202193 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=134317 qt=57100 online probe t=27202584 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=134318 qt=57100 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=618 views=1
+wall=134318 qt=57100 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=134649 qt=57400 online world t=27202916 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7678,-3470,-17619:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=134649 qt=57400 online probe t=27202916 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=135006 qt=57700 online probe t=27203273 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=135427 qt=57900 perf frames=41 in 5127 ms
+wall=135429 qt=58000 online world t=27203696 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=135429 qt=58000 online probe t=27203696 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=135430 qt=58000 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=627 views=1
+wall=135430 qt=58000 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=135788 qt=58300 online probe t=27204055 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=136129 qt=58600 online world t=27204396 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=136129 qt=58600 online probe t=27204396 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=136515 qt=58900 online probe t=27204782 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=136515 qt=58900 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=636 views=1
+wall=136516 qt=58900 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=136891 qt=59200 online world t=27205158 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=136891 qt=59200 online probe t=27205158 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=137268 qt=59500 online probe t=27205535 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=137584 qt=59700 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=644 views=1
+wall=137584 qt=59700 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=137683 qt=59799 online world t=27205950 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=137683 qt=59799 online probe t=27205950 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=138029 qt=60099 online probe t=27206296 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=138398 qt=60399 online world t=27206665 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=138398 qt=60399 online probe t=27206665 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=138651 qt=60599 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=653 views=1
+wall=138652 qt=60599 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=138805 qt=60699 online probe t=27207072 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=139159 qt=60999 online world t=27207426 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=139159 qt=60999 online probe t=27207426 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=139538 qt=61299 online probe t=27207805 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=139664 qt=61399 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=661 views=1
+wall=139665 qt=61399 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=139940 qt=61599 online world t=27208207 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=0 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=139940 qt=61599 online probe t=27208207 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=140295 qt=61899 online probe t=27208562 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=140518 qt=61999 perf frames=41 in 5091 ms
+wall=140639 qt=62099 command killenemy (hook set)
+wall=140639 qt=62099 online world qa killenemy: id=2 health=100
+wall=140641 qt=62199 online world t=27208908 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7677,-3470,-17625:100:107 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=140641 qt=62199 online probe t=27208908 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=140763 qt=62299 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=670 views=1
+wall=140764 qt=62299 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=141085 qt=62499 online probe t=27209352 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=141435 qt=62799 online world t=27209702 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7677,-3470,-17625:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8823,-3474,-16851:100:107 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=141435 qt=62799 online probe t=27209702 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=141815 qt=63099 online probe t=27210082 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=141816 qt=63099 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=678 views=1
+wall=141816 qt=63099 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=142227 qt=63399 online world t=27210494 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7755,-3470,-17617:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8808,-3474,-16929:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=142227 qt=63399 online probe t=27210494 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=142590 qt=63699 online probe t=27210857 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=142818 qt=63899 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=686 views=1
+wall=142819 qt=63899 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=142936 qt=63999 online world t=27211203 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7841,-3470,-17610:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8824,-3474,-17022:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=142936 qt=63999 online probe t=27211203 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=143366 qt=64299 online probe t=27211633 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=143748 qt=64599 online world t=27212015 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7928,-3470,-17626:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8844,-3474,-17095:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=143748 qt=64599 online probe t=27212015 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=143880 qt=64699 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=694 views=1
+wall=143881 qt=64699 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=144126 qt=64899 online probe t=27212393 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=144526 qt=65199 online world t=27212793 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-7999,-3470,-17664:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8868,-3474,-17187:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=144526 qt=65199 online probe t=27212793 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=144888 qt=65499 online probe t=27213155 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=144889 qt=65499 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=702 views=1
+wall=144889 qt=65499 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=145261 qt=65799 online world t=27213528 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8058,-3469,-17708:100:113 2:1:-7900,-3455,-17775:100:99 3:1:-8897,-3474,-17279:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=145262 qt=65799 online probe t=27213528 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=145661 qt=65999 perf frames=40 in 5143 ms
+wall=145665 qt=66099 online probe t=27213932 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=145902 qt=66299 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=710 views=1
+wall=145903 qt=66299 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=146028 qt=66399 online world t=27214295 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8096,-3474,-17738:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8935,-3474,-17366:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=146028 qt=66399 online probe t=27214295 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=146381 qt=66699 online probe t=27214648 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=146816 qt=66999 online world t=27215083 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-8994,-3474,-17406:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=146816 qt=66999 online probe t=27215083 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=146938 qt=67099 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=718 views=1
+wall=146938 qt=67099 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=147185 qt=67299 online probe t=27215452 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=147522 qt=67599 online world t=27215789 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-9093,-3474,-17418:100:113 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=147522 qt=67599 online probe t=27215789 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=147959 qt=67899 online probe t=27216226 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=147959 qt=67899 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=726 views=1
+wall=147960 qt=67899 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=148356 qt=68199 online world t=27216623 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-9184,-3474,-17408:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=148356 qt=68199 online probe t=27216623 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=148712 qt=68499 online probe t=27216979 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=149115 qt=68799 online world t=27217382 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-9192,-3474,-17407:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=149115 qt=68799 online probe t=27217382 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=149116 qt=68799 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=735 views=1
+wall=149117 qt=68799 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=149464 qt=69099 online probe t=27217731 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=149834 qt=69399 online world t=27218101 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-9192,-3474,-17407:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=149834 qt=69399 online probe t=27218101 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=150252 qt=69699 online probe t=27218519 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=150252 qt=69699 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=744 views=1
+wall=150253 qt=69699 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=150622 qt=69999 online world t=27218889 role=client link=1 synced=1 alive=7 actions=15 bad=1 shots=0 hits=1 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 3:1:-9192,-3474,-17407:100:105 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=150622 qt=69999 online probe t=27218889 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=150747 qt=69999 perf frames=40 in 5086 ms
+wall=150875 qt=70099 command killenemy (hook set)
+wall=150875 qt=70099 online world qa killenemy: id=3 health=100
+wall=150997 qt=70299 online probe t=27219264 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=151453 qt=70599 online world t=27219720 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=151453 qt=70599 online probe t=27219720 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=151454 qt=70599 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=753 views=1
+wall=151455 qt=70599 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=151808 qt=70899 online probe t=27220075 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=152188 qt=71199 online world t=27220455 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8094,-3474,-17737:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=152188 qt=71199 online probe t=27220455 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=152585 qt=71499 online probe t=27220852 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=152586 qt=71499 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=762 views=1
+wall=152586 qt=71499 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=152936 qt=71799 online world t=27221203 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8057,-3474,-17767:100:115 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=152936 qt=71799 online probe t=27221203 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=153286 qt=72099 online probe t=27221553 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=153696 qt=72399 online world t=27221963 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7988,-3474,-17788:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=153696 qt=72399 online probe t=27221963 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=153696 qt=72399 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=771 views=1
+wall=153697 qt=72399 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=154070 qt=72699 online probe t=27222337 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=154432 qt=72999 online world t=27222699 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7927,-3474,-17799:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=154432 qt=72999 online probe t=27222699 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=154831 qt=73299 online probe t=27223098 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=154831 qt=73299 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=780 views=1
+wall=154832 qt=73299 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=155200 qt=73599 online world t=27223467 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=155200 qt=73599 online probe t=27223467 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=155577 qt=73899 online probe t=27223844 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=155795 qt=73999 perf frames=40 in 5048 ms
+wall=155979 qt=74193 online world t=27224246 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=155979 qt=74193 online probe t=27224246 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=155980 qt=74193 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=789 views=1
+wall=155981 qt=74193 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=156355 qt=74493 online probe t=27224622 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=156734 qt=74793 online world t=27225001 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=156734 qt=74793 online probe t=27225001 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=157135 qt=75084 online probe t=27225402 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=157135 qt=75084 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=798 views=1
+wall=157136 qt=75084 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=157500 qt=75384 online world t=27225767 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=157500 qt=75384 online probe t=27225767 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=157873 qt=75684 online probe t=27226140 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=158181 qt=75884 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=806 views=1
+wall=158181 qt=75884 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=158294 qt=75984 online world t=27226561 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=158294 qt=75984 online probe t=27226561 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=158550 qt=76084 command breakthing (hook set)
+wall=158550 qt=76084 online qa breakthing: A91CA31B:BDA67802 type=111 distance=5074 broken=1 of 10 things
+wall=158683 qt=76284 online probe t=27226950 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=159041 qt=76584 online world t=27227308 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=159041 qt=76584 online probe t=27227308 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=159331 qt=76784 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=815 views=1
+wall=159332 qt=76784 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=159455 qt=76884 online probe t=27227722 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=159826 qt=77184 online world t=27228093 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=159826 qt=77184 online probe t=27228093 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=160187 qt=77484 online probe t=27228454 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=160476 qt=77684 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=824 views=1
+wall=160477 qt=77684 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=160591 qt=77784 online world t=27228858 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7919,-3474,-17801:100:105 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=160591 qt=77784 online probe t=27228858 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=160812 qt=77884 perf frames=39 in 5017 ms
+wall=160947 qt=78084 online probe t=27229214 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=161331 qt=78384 online world t=27229598 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7918,-3474,-17789:100:115 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=161331 qt=78384 online probe t=27229598 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=161650 qt=78584 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=833 views=1
+wall=161651 qt=78584 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=161776 qt=78684 online probe t=27230043 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=162153 qt=78984 online world t=27230421 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-7955,-3474,-17708:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=162153 qt=78984 online probe t=27230421 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=162523 qt=79284 online probe t=27230790 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=162814 qt=79484 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=842 views=1
+wall=162815 qt=79484 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=162936 qt=79584 online world t=27231204 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8025,-3470,-17659:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=162937 qt=79584 online probe t=27231204 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=163312 qt=79884 online probe t=27231579 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=163683 qt=80184 online world t=27231950 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8101,-3469,-17611:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=163683 qt=80184 online probe t=27231950 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=163864 qt=80284 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=850 views=1
+wall=163865 qt=80284 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=164104 qt=80484 online probe t=27232372 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=164479 qt=80784 online world t=27232746 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8184,-3469,-17582:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=164479 qt=80784 online probe t=27232746 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=164856 qt=81084 online probe t=27233124 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=165057 qt=81184 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=859 views=1
+wall=165058 qt=81184 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=165306 qt=81384 online world t=27233573 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8265,-3469,-17568:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=165306 qt=81384 online probe t=27233573 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=165689 qt=81684 online probe t=27233956 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=165918 qt=81784 perf frames=39 in 5106 ms
+wall=166032 qt=81984 online world t=27234299 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8350,-3475,-17552:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=166032 qt=81984 online probe t=27234300 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=166215 qt=82084 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=868 views=1
+wall=166216 qt=82084 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=166437 qt=82284 online probe t=27234704 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=166805 qt=82584 online world t=27235072 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8437,-3475,-17538:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=166805 qt=82584 online probe t=27235072 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=167178 qt=82884 online probe t=27235445 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=167347 qt=82984 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=877 views=1
+wall=167348 qt=82984 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=167595 qt=83184 online world t=27235862 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8518,-3475,-17531:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=167595 qt=83184 online probe t=27235862 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=167954 qt=83484 online probe t=27236221 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=168314 qt=83784 online world t=27236581 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8576,-3475,-17530:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=168314 qt=83784 online probe t=27236581 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=168460 qt=83884 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=886 views=1
+wall=168461 qt=83884 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=168696 qt=84084 online probe t=27236963 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=169064 qt=84384 online world t=27237331 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8662,-3475,-17549:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=169064 qt=84384 online probe t=27237331 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=169419 qt=84684 online probe t=27237686 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=169521 qt=84784 view 0 viewport=0,0,640,360 eye=-10620,-3329,-20845 frames=895 views=1
+wall=169522 qt=84784 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=169829 qt=84984 online world t=27238096 role=client link=1 synced=1 alive=6 actions=15 bad=1 shots=0 hits=2 missing=0 list 1:1:-8739,-3475,-17589:100:113 2:1:-7900,-3455,-17775:100:99 4:1:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=169829 qt=84984 online probe t=27238096 role=client me=1 dead=0 hp=35 weapon=4 pos=-10620,-3498,-20833 other=0 dead=0 weapon=2 pos=-10521,-3406,-20834 mine=1 all 0:-10521,-3406,-20834:0:0 1:-10620,-3498,-20833:0:0
+wall=170067 qt=85084 script finished, asking the game to exit
+wall=170069 qt=85084 unload: objects at 0 ms
+wall=170071 qt=85084 dialog stop - id=00000000
+wall=170072 qt=85084 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:752 expr=[m_ObjectType[i].FirstType == SLOT_NULL] msg=[]
+wall=170072 qt=85084 ASSERT #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:753 expr=[m_ObjectType[i].InstanceCount == 0] msg=[]
+wall=170072 qt=85084 ASSERT #3 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:764 expr=[m_ObjectZone[i].FirstRenderable[0] == SLOT_NULL] msg=[]
+wall=170072 qt=85084 ASSERT #4 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:766 expr=[m_ObjectZone[i].FirstZone[0] == SLOT_NULL] msg=[]
+wall=170072 qt=85084 ASSERT #5 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:767 expr=[m_ObjectZone[i].FirstZone[0] == SLOT_NULL] msg=[]
+wall=170076 qt=85084 ASSERT #6 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:781 expr=[m_ObjectSlot[i].pObject == NULL] msg=[]
+wall=170076 qt=85084 unload: pipelines at 7 ms
+wall=170216 qt=85084 unload: decals at 147 ms
+wall=170220 qt=85084 unload: resources at 151 ms
+wall=170237 qt=85084 unload: the rest at 167 ms
+wall=170237 qt=85084 unload: done at 168 ms
+wall=171038 qt=85084 ASSERT #7 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/PhysicsMgr/PhysicsMgr.cpp:212 expr=[m_AwakeInstances.GetCount() == 0] msg=[]
+wall=171079 qt=85084 ASSERT #8 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1230 expr=[s_RegisteredGeom.GetCount() == 0] msg=[]
+wall=171079 qt=85084 ASSERT #9 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1231 expr=[s_RegisteredInsts.GetCount() == 0] msg=[]
+wall=171079 qt=85084 ASSERT #10 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1232 expr=[s_RegisteredMaterials.GetCount() == 0] msg=[]
+wall=171081 qt=85084 QA bot shutting down (armed=1 finished=1)
+wall=171426 qt=85084 ASSERT #11 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/NetworkMgr/Voice/VoiceMgr.cpp:38 expr=[!m_Initialized] msg=[]
+wall=171426 qt=85084 ASSERT #12 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+wall=171426 qt=85084 ASSERT #13 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
