@@ -1,0 +1,16 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+one copy ended, the others did not finish in time
+host ended: exit code 1 after 694s
+host crashed: 0
+join ended: exit code 137 after 694s
+join crashed: 0
+PASS client gets into a turret: 
+PASS host shows him in it: online turret: player 1 is in 5C26D801, arm lifted=1
+PASS host sees him leave: online turret: player 1 is out of 5C26D801
+PASS host sees the client move: {'n': 132, 'median': 0.0, 'p90': 34.0, 'own': 7077.496873895459, 'view': 7071.04087104579}
+FAIL both scripts finished: 
+ONLINE: FAIL
+RESULT: FAIL
