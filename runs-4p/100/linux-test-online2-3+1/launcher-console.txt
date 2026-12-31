@@ -1,0 +1,18 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 0 probe lines
+the host never got into a level:
+wall=708695 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=709697 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=710702 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=711708 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=712711 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=713713 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=714714 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=715715 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=716719 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=717723 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=718725 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+wall=719732 qt=-1 online: controllers page, players=3 inputs 2 3 0 0
+tools/coop-qa/run_online.sh: line 22:  4427 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+RESULT: FAIL
