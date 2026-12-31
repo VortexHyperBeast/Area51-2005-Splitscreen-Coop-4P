@@ -32,7 +32,7 @@ SCRIPTS = {
     "join3": ["1000 1500 0 rx 0", "cmd 1000 medic", "11000 14000 0 lx -100", "16000 18000 0 lx 100", "22000 23000 0 rt 100", "cmd 45000 breakthing",
               "50000 52000 0 lx -100", "quit 85000"],
     # the client goes down and nobody comes: everyone is back at the checkpoint
-    "host-restart": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
+    "host-restart": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "32000 34000 0 ly 100", "44000 46000 0 ly -100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
     "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "cmd 30000 tough", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
                      "cmd 60000 killenemy", "quit 80000"],
     # The Last Stand: the client sits in a turret, turns and fires; the host shows it
@@ -201,8 +201,13 @@ def score_world(host_text, client_text, add):
 def score_things(host_text, client_text, add):
     """Turrets, shields, breakable objects: what one side broke is broken on the other."""
     tried, notes, ok = 0, [], True
+    last = max((s["t"] for s in parse(client_text)), default=0)
     for name, mine, other in (("host", host_text, client_text), ("client", client_text, host_text)):
-        for guid, broken in re.findall(r"qa breakthing: (\S+:\S+) type=\d+ distance=\S+ broken=(\d)", mine):
+        for m in re.finditer(r"qa breakthing: (\S+:\S+) type=\d+ distance=\S+ broken=(\d)", mine):
+            guid, broken = m.groups()
+            if name == "host" and max((s["t"] for s in parse(mine[max(0, m.start() - 20000):m.start()])), default=0) > last - 3000 and last:
+                notes.append("host broke %s after the client had finished" % guid)
+                continue
             tried += 1
             there = re.search("online thing %s from the partner: stage=255" % guid, other)
             ok = ok and broken == "1" and there

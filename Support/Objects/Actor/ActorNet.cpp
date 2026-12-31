@@ -839,7 +839,7 @@ void update::Write( bitstream& BS )
         DirtyBits &= ~MUTATION_FLAGS_BIT;
         BS.WriteFlag( ForceHuman );
         BS.WriteFlag( ForceMutant );
-        BS.WriteRangedS32( MutagenBurnMode, actor::MBM_FORCED, actor::MBM_AT_WILL );
+        BS.WriteRangedS32( MAX( (s32)MutagenBurnMode, (s32)actor::MBM_FORCED ), actor::MBM_FORCED, actor::MBM_AT_WILL );      // campaign: 0, which the reader ignores
         if( ForceHuman )
         {
             LOG('<');  LOG('H');  LOG('>');
