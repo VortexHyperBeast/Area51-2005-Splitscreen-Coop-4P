@@ -3809,7 +3809,7 @@ void character::EmitMeleePain( const pain_event& PainEvent )
         // Prefer a player among the hits; if the sweep touched no player, a
         // local player standing in the swept sphere (his collision box against
         // the segment) is hit as well.
-        if( LocalCoop_IsActive() )
+        if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
         {
             xbool bPlayerHit = FALSE;
             for( s32 iHit = 0; iHit < g_CollisionMgr.m_nCollisions; iHit++ )

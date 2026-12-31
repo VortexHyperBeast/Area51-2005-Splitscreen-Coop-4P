@@ -1140,6 +1140,19 @@ xbool player::OnProperty( prop_query& rPropQuery )
                 bIsMutated = TRUE;
         }
     }
+#ifndef X_EDITOR
+    // Online Co-op: the others are on other PCs.
+    if( rPropQuery.IsRead() && OnlineCoop_IsActive() && (GetLocalSlot() != -1) && !bIsMutated &&
+        rPropQuery.IsVar( "Player\\Mutation\\Is Mutated" ) )
+    {
+        for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+        {
+            actor* pOther = (actor*)g_ObjMgr.GetObjectBySlot( ID );
+            if( pOther && !pOther->IsDead() && (pOther->GetAvatarMutationState() == AVATAR_MUTANT) )
+                bIsMutated = TRUE;
+        }
+    }
+#endif
 #endif
     if ( rPropQuery.VarBool( "Player\\Mutation\\Is Mutated", bIsMutated ) )
     {
