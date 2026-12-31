@@ -16,5 +16,13 @@ find . -type f \( -iname '*cole*' -o -iname '*avatar*' \) -printf '%s\t%p\n' | s
   echo "=== $f ($(stat -c %s "$f") bytes)" >> "$OUT/strings.txt"
   strings -n 4 "$f" | head -150 >> "$OUT/strings.txt"
 done
-wc -l "$OUT"/*.tsv
-# run 2
+
+# Bone names in file order, for the skeleton comparison.
+: > "$OUT/bones.txt"
+for f in $(find . -type f \( -iname 'MP_AVATAR*' -o -iname 'FP_PLAYERARMS.ANIM' -o -iname 'NPC_MILITARY*.ANIM' -o -iname 'NPC_MIL_HAZMAT*.SKINGEOM' -o -iname 'NPC_GRUNT_MILITARY*.SKINGEOM' -o -iname 'NPC_MIL_SPEC4*.SKINGEOM' \) | sort); do
+  n=$(grep -a -o -E 'B_[0-9]+_[A-Za-z0-9_]+|Attach_[A-Za-z0-9_]+' "$f" | wc -l)
+  echo "=== $f  names=$n  distinct=$(grep -a -o -E 'B_[0-9]+_[A-Za-z0-9_]+|Attach_[A-Za-z0-9_]+' "$f" | sort -u | wc -l)" >> "$OUT/bones.txt"
+  grep -a -o -E 'B_[0-9]+_[A-Za-z0-9_]+|Attach_[A-Za-z0-9_]+' "$f" | awk '!s[$0]++' | tr '\n' ' ' >> "$OUT/bones.txt"
+  echo >> "$OUT/bones.txt"
+done
+# run 3
