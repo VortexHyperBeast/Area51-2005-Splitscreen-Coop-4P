@@ -1,0 +1,26 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 1 after 607s
+host crashed: 0
+join ended: exit code 1 after 607s
+join crashed: 0
+FAIL host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+PASS host sees the client move: moved 3640, seen moving 2774, median error 0, 90% 722 (cm, 263 samples)
+PASS client sees the host move: moved 1810, seen moving 1820, median error 1, 90% 685 (cm, 258 samples)
+PASS host sees the client fire: 19 weapon events
+PASS client sees the host fire: 8 weapon events
+FAIL client goes down, the host revives him: down: 80.1 s, seen by the host: False, revived: False, health after: [0, 0, 100], died: True
+PASS client gets the host's world: 37 characters, 0 of them unknown here
+PASS same enemies alive on both: 62 of 62 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 140 cm (1860 samples, 35 awake, 88% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 0 of 2 dead on both, 0 hits taken by the host, 2 ignored by protected enemies
+FAIL scripted events reach the client: 15 on the host since he joined, 3 missed, 16 past ones replayed, 0 not found here
+PASS broken objects agree: host broke B3CA139C:85FC1801 (1), partner too; client broke B3CA139C:85FC1801 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
