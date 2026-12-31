@@ -17,3 +17,4 @@ find . -type f \( -iname '*cole*' -o -iname '*avatar*' \) -printf '%s\t%p\n' | s
   strings -n 4 "$f" | head -150 >> "$OUT/strings.txt"
 done
 wc -l "$OUT"/*.tsv
+# run 1
