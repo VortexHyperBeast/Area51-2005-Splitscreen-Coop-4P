@@ -1,0 +1,24 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 1 after 391s
+host crashed: 0
+join ended: exit code 1 after 391s
+join crashed: 0
+PASS host reaches the next level: 1040 -> 1050
+PASS client follows: levels: 1040, 1050
+PASS host sees the client move there: moved 243, seen moving 275, median error 0 (163 samples)
+PASS client sees the host move there: moved 181, seen moving 191, median error 0 (160 samples)
+PASS client is armed there: 167 samples
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS same enemies alive on both: 58 of 58 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 103 cm (1307 samples, 205 awake, 93% of those in the same animation)
+PASS host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 1 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 15 on the host since he joined, 0 missed, 10 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 6E8873A0:055E3C73 (1), partner too
+PASS both scripts finished: host True, client True
+PASS no second login needed: 1 logins
+ONLINE: PASS
+RESULT: PASS
