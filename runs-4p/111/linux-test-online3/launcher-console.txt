@@ -1,0 +1,27 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+5s free 38239 MB, load 2.17, MB per copy: swapped: 
+65s free 38479 MB, load 5.91, MB per copy: swapped: 
+125s free 38466 MB, load 6.75, MB per copy: swapped: 
+185s free 38482 MB, load 7.70, MB per copy: swapped: 
+246s free 38487 MB, load 7.55, MB per copy: swapped: 
+306s free 38481 MB, load 7.80, MB per copy: swapped: 
+366s free 38477 MB, load 6.55, MB per copy: swapped: 
+one copy ended, the others did not finish in time
+host ended: exit code 0 after 406s
+host crashed: 1
+tools/coop-qa/run_online.sh: line 106:  4506 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 406s
+join crashed: 0
+tools/coop-qa/run_online.sh: line 106:  4530 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join2 ended: exit code 137 after 406s
+join2 crashed: 0
+FAIL the host's settings count: never received
+FAIL client bleeds out: False
+FAIL host restarts: restart ordered: False, level begun again: True
+FAIL client is back in the same level: levels: 
+ONLINE: FAIL
+RESULT: FAIL
