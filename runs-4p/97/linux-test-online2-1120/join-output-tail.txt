@@ -1,0 +1,60 @@
+162.21:   1] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Dual_SMP.bpx
+162.21:   2] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_MasonCannon.bpx
+162.21:   3] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Shotgun.bpx
+162.21:   4] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Mutation.bpx
+162.21:   5] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_SMP.bpx
+162.21:   6] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_SniperRifle.bpx
+162.21:   7] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_BBG.bpx
+162.21:   8] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Scanner.bpx
+162.21:   9] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Dual_SHT.bpx
+162.21:  10] C:\GameData\A51\Source\Themes\AI_AlienBase_SL4-5\Blueprint\NPC_MIL_BlackOps_AlienBBG_AB4-5.bpx
+162.21:  11] C:\GameData\A51\Source\Themes\AI\Blueprint\Alien_Orb.bpx
+162.21:  12] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_DesertEagle_Bullet.bpx
+162.21:  13] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_SMP_Bullet.bpx
+162.21:  14] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_MasonCannon_Bullet_Primary.bpx
+162.21:  15] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_MasonCannon_Bullet_Secondary.bpx
+162.21:  16] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Shotgun_Bullet.bpx
+162.21:  17] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Mutation_Bullet_Parasite.bpx
+162.21:  18] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Mutation_Bullet_Contagion.bpx
+162.21:  19] C:\GameData\A51\Source\Themes\Pickups\Blueprint\Mutagen\Pickup_Mutagen_Medium.bpx
+162.21:  20] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_SniperRifle_Bullet.bpx
+162.21:  21] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_BBG_Bullet_Primary.bpx
+162.21:  22] C:\GameData\A51\Source\Themes\Weapons\Blueprint\Turret_BulletHeavy.bpx
+189.96: GraphicsPipelineCache: queued=2791 native=2785 elapsed=27677.18ms failed=0
+190.15: audiopkg_loader::PreLoad [AI_Multiplayer_Player.audiopkg]
+190.30: GraphicsPipelineCache: queued=0 native=2785 elapsed=32.95ms failed=0
+226.79: GraphicsPipelineCache: cache=CompositePipeline prewarmed=31 hits=0 misses=0 unused=31
+226.84: GraphicsPipelineCache: cache=GeomRigidForward prewarmed=1455 hits=88887 misses=0 unused=1398
+226.85: GraphicsPipelineCache: cache=GeomSkinForward prewarmed=1231 hits=13902 misses=0 unused=1197
+226.92: GraphicsPipelineCache: cache=PrimitivePipeline prewarmed=36 hits=1521 misses=0 unused=32
+226.92: GraphicsPipelineCache: cache=ForwardDecalPipeline prewarmed=18 hits=0 misses=0 unused=18
+226.92: GraphicsPipelineCache: cache=ShadowRigidOpaqueSingleSidedCaster prewarmed=17 hits=319 misses=0 unused=12
+226.94: Unload level tool 156.88msGraphicsPipelineCache: cache=UIPipeline prewarmed=6 hits=7042 misses=0 unused=4
+227.77: PostProcessFeature: Shutting down post-processing feature
+227.78: PostProcessFeature: post-processing feature shutdown complete
+227.78: FrameCompiler: Shutting down shaders
+227.78: FrameCompiler: Rigid shaders released
+227.78: FrameCompiler: Skin shaders released
+227.78: FrameCompiler: Shaders shutdown complete
+227.78: === SDL ENGINE SHUTDOWN START ===
+227.98: === НУ Б[Thread 0x7fffe5ffb6c0 (LWP 4510) exited]
+[Thread 0x7fffe67fc6c0 (LWP 4509) exited]
+[Thread 0x7fffe77fe6c0 (LWP 4507) exited]
+[Thread 0x7fffecb706c0 (LWP 4505) exited]
+[Thread 0x7fffed3716c0 (LWP 4504) exited]
+[Thread 0x7fffe57fa6c0 (LWP 4511) exited]
+
+Thread 1 "Idle" received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x0000555555dbbde2 in sys_thread_Destroy(xthread_private&) ()
+#6  0x0000555555db533a in xthread::~xthread() ()
+#7  0x0000555555db94c1 in x_WorkersKill() ()
+#8  0x0000555555cd0267 in x_Kill ()
+#9  0x0000555555c54ee8 in eng_ExitPoint() ()
+#10 0x000055555565fe99 in main ()
