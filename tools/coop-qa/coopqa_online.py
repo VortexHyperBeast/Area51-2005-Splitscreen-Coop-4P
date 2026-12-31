@@ -151,7 +151,9 @@ def score_world(host_text, client_text, add):
 
     kills = [int(x) for x in re.findall(r"qa killenemy: id=(\d+)", client_text)]
     if not kills:
-        add("client kills an enemy", False, "no enemy to kill")
+        # Welcome to Dreamland starts without guns, and at first without enemies
+        early = "level=1000" in host_text and "qa killenemy: nobody" in client_text
+        add("client kills an enemy", early, "no enemy to kill")
     else:
         # as long as both played: the host may have gone back to a checkpoint after that
         last = min(h, key=lambda s: abs(s["t"] - c[-1]["t"]))["who"], c[-1]["who"]

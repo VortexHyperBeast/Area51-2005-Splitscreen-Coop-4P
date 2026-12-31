@@ -13,10 +13,10 @@ Written, in test:
 - A manned turret is shown on the other PCs as in splitscreen: arm lifted, turning, flashing (mode `online2-turret`).
 - With splitscreen online, one player's pause menu no longer stops the others on his PC.
 
-- The partner's flashlight lights the level on every PC; weapon change, reload, melee, grenade, mutant form and one player's pause menu: mode `online2-looks` (written after run 100).
+- The partner's flashlight lights the level on every PC; weapon change, reload, melee, grenade, mutant form and one player's pause menu: mode `online2-looks`, passed (run 105).
 
 To do:
 - Alien orbs: written, follow the host (which turret or tube they power); first test after run 95.
-- Leaving, a lost connection and coming back into the running game: mode `online2-rejoin` (written after run 100).
+- Leaving, a lost connection and coming back into the running game: mode `online2-rejoin`, passed (run 105).
 - Not planned: adding or removing a splitscreen player on a PC in the middle of an online game. He leaves and joins again with the new number of players.
 - Level sweep: all 19 levels passed (runs 100 and 103).
