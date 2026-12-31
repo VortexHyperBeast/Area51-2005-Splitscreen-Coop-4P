@@ -1,0 +1,39 @@
+selftest: good run True, faults missed: none
+first game alone: exit code 0
+wall=122086 qt=9000 unload: done at 258 ms
+wall=122922 qt=9000 QA bot shutting down (armed=1 finished=1)
+wall=123470 qt=9000 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/NetworkMgr/Voice/VoiceMgr.cpp:38 expr=[!m_Initialized] msg=[]
+wall=123470 qt=9000 ASSERT #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+wall=123470 qt=9000 ASSERT #3 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+host started on display :120
+host in the level: 4 probe lines
+join started on display :121
+5s free 21388 MB, load 4.64, MB per copy: swapped: 
+65s free 12647 MB, load 8.13, MB per copy: swapped: 
+125s free 12599 MB, load 6.52, MB per copy: swapped: 
+185s free 12577 MB, load 5.91, MB per copy: swapped: 
+246s free 21661 MB, load 5.40, MB per copy: swapped: 
+306s free 21667 MB, load 4.49, MB per copy: swapped: 
+host ended: exit code 1 after 361s
+host crashed: 0
+join ended: exit code 1 after 361s
+join crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS host continues his saved game: continue: level=1040 checkpoint=1 chosen
+PASS connected: found by itself
+PASS host sees the client move: moved 1478, seen moving 1650, median error 0, 90% 46 (cm, 174 samples)
+PASS client sees the host move: moved 368, seen moving 371, median error 0, 90% 2 (cm, 243 samples)
+PASS host sees the client fire: 13 weapon events
+PASS client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 7.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS same enemies alive on both: 61 of 61 samples
+PASS enemies stand in the same places: median 0, 90% 55, worst 363 cm (907 samples, 772 awake, 86% of those in the same animation)
+PASS host's enemies act: 4 shots on the host, 619 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 63 on the host since he joined, 0 missed, 44 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke 6E887960:055B45ED (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
