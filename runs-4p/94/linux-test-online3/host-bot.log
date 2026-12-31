@@ -1,0 +1,342 @@
+wall=542 qt=-1 QA bot starting (wall limit 2400 s, menu pulses 1)
+wall=542 qt=-1 script '/mnt/pack/work/online2/host/script.txt' loaded: 9 events, quit at 400000 ms
+wall=542 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=542 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1719 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1743 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=1888 qt=-1 main menu: Online Co-op chosen (test start)
+wall=1909 qt=-1 state SM_MAIN_MENU -> SM_ONLINE_CONNECT
+wall=1954 qt=-1 state SM_ONLINE_CONNECT -> SM_ONLINE_PROFILE_SELECT
+wall=5048 qt=-1 state SM_ONLINE_PROFILE_SELECT -> SM_ONLINE_IDENTITY
+wall=5055 qt=-1 state SM_ONLINE_IDENTITY -> SM_ONLINE_COOP_MENU
+wall=6053 qt=-1 online: pressing Host
+wall=6062 qt=-1 state SM_ONLINE_COOP_MENU -> SM_LEVEL_SELECT
+wall=6062 qt=-1 level list 0: id=1000
+wall=6062 qt=-1 level list 1: id=1010
+wall=6062 qt=-1 level list 2: id=1020
+wall=6062 qt=-1 level list 3: id=1030
+wall=6062 qt=-1 level list 4: id=1040
+wall=6062 qt=-1 level list 5: id=1050
+wall=6062 qt=-1 level list 6: id=1060
+wall=6062 qt=-1 level list 7: id=1070
+wall=6062 qt=-1 level list 8: id=1075
+wall=6062 qt=-1 level list 9: id=1080
+wall=6062 qt=-1 level list 10: id=1090
+wall=6062 qt=-1 level list 11: id=1095
+wall=6062 qt=-1 level list 12: id=1100
+wall=6062 qt=-1 level list 13: id=1105
+wall=6062 qt=-1 level list 14: id=1110
+wall=6062 qt=-1 level list 15: id=1115
+wall=6062 qt=-1 level list 16: id=1120
+wall=6062 qt=-1 level list 17: id=1125
+wall=6062 qt=-1 level list 18: id=1130
+wall=7019 qt=-1 level picked by the test: 1040
+wall=7019 qt=-1 state SM_LEVEL_SELECT -> SM_START_GAME
+wall=7313 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10013 qt=-1 perf frames=322 in 5012 ms
+wall=15044 qt=-1 perf frames=110 in 5031 ms
+wall=20047 qt=-1 perf frames=160 in 5003 ms
+wall=25065 qt=-1 perf frames=202 in 5018 ms
+wall=30081 qt=-1 perf frames=259 in 5016 ms
+wall=31631 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_SERVER_SYNC
+wall=31652 qt=-1 campaign BeginGame done: players=1 level=1040
+wall=31683 qt=-1 state SM_SERVER_SYNC -> SM_PLAYING_GAME
+wall=31724 qt=-1 dialog stop - id=00000000
+wall=31729 qt=-1 audio voices=0 top=- x0
+wall=31729 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-399,-5100 yaw=-1500 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=31729 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=31729 qt=-1 online world t=8234771 role=host link=0 synced=0 alive=9 actions=0 bad=0 shots=0 hits=0 missing=0 list 1:1:-6175,-380,-8450:5000:101 2:1:-5725,-380,-7650:5000:99 3:1:-9340,-380,-4980:1000:81 4:1:-10400,-380,-5750:1000:101 5:1:-9950,-380,-5840:1000:101 6:1:-9340,-380,-5250:1000:100 7:1:-8987,20,-11329:100:68 8:1:-4800,-400,-9706:100:60 9:1:-9305,-5,-8740:100:70
+wall=31729 qt=-1 online probe t=8234771 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-399,-5100:0:0
+wall=31732 qt=-1 dialog stop - id=00000000
+wall=31740 qt=-1 dialog stop - id=00000000
+wall=31744 qt=-1 online world action AE5A891B:9D714800 if 0: Full Screen Fading
+wall=31744 qt=-1 dialog stop - id=00000000
+wall=31748 qt=-1 dialog stop - id=00000000
+wall=31753 qt=-1 dialog stop - id=00000000
+wall=31757 qt=-1 dialog stop - id=00000000
+wall=31762 qt=-1 dialog stop - id=00000000
+wall=31766 qt=-1 dialog stop - id=00000000
+wall=31770 qt=-1 dialog stop - id=00000000
+wall=31774 qt=-1 dialog stop - id=00000000
+wall=31777 qt=-1 online world action 9D153817:F8ED5000 if 0: Change Music Intensity.
+wall=31777 qt=-1 dialog stop - id=00000000
+wall=31781 qt=-1 dialog stop - id=00000000
+wall=31785 qt=-1 dialog stop - id=00000000
+wall=31789 qt=-1 dialog stop - id=00000000
+wall=31793 qt=-1 dialog stop - id=00000000
+wall=31797 qt=-1 dialog stop - id=00000000
+wall=31801 qt=-1 dialog stop - id=00000000
+wall=31804 qt=-1 dialog stop - id=00000000
+wall=31808 qt=-1 dialog stop - id=00000000
+wall=31812 qt=-1 dialog stop - id=00000000
+wall=31815 qt=-1 dialog stop - id=00000000
+wall=31819 qt=-1 dialog stop - id=00000000
+wall=31823 qt=-1 dialog stop - id=00000000
+wall=31827 qt=-1 dialog stop - id=00000000
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 0: Activate or deactivate a portal.
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 1: Activate or deactivate a portal.
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 2: Change an exposed property on an object.
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 3: Change an exposed property on an object.
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 4: Change an exposed property on an object.
+wall=31831 qt=-1 online world action A91CA857:8F2EB000 if 7: Activate or Deactivate an object.
+wall=31831 qt=-1 dialog stop - id=00000000
+wall=31842 qt=-1 online world action 25AE5BD9:C20E3800 if 0: Activate or Deactivate an object.
+wall=31842 qt=-1 online world action 25AE5BD9:C20E3800 if 1: Activate or Deactivate an object.
+wall=31842 qt=-1 online world action 25AE5BD9:C20E3800 if 2: Activate or Deactivate an object.
+wall=31878 qt=-1 online world action AE5A8E9A:FE730400 if 0: Change an exposed property on an object.
+wall=31945 qt=-1 dialog stream BATTLE_AMBIENCE id=00018013
+wall=31977 qt=-1 online probe t=8235019 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-540,-5100:0:0
+wall=31998 qt=-1 online world action AE5A891B:9D714800 if 2: Full Screen Fading
+wall=32061 qt=-1 view 0 viewport=0,0,1024,768 eye=-9607,-367,-5081 frames=1 views=1
+wall=32066 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=38247 qt=-1 perf frames=191 in 8166 ms
+wall=38342 qt=-1 view 0 viewport=0,0,1024,768 eye=-9607,-367,-5081 frames=2 views=1
+wall=38344 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=45609 qt=-1 perf frames=1 in 7362 ms
+wall=45650 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-539,-5100 yaw=-1468 pitch=-67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=45650 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2440 collidable=1 rideable=1
+wall=45650 qt=-1 online world t=8248691 role=host link=0 synced=0 alive=9 actions=13 bad=0 shots=0 hits=0 missing=0 list 1:1:-6185,-399,-8506:5000:82 2:1:-5709,-399,-7779:5000:88 3:1:-9373,-399,-5014:1000:87 4:1:-10288,-399,-5692:1000:79 5:1:-9888,-399,-5860:1000:78 6:1:-9257,-399,-5347:1000:79 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=45650 qt=-1 online probe t=8248691 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-540,-5100:0:0
+wall=45650 qt=-1 view 0 viewport=0,0,1024,768 eye=-9607,-367,-5081 frames=3 views=1
+wall=45651 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=46764 qt=-1 view 0 viewport=0,0,1024,768 eye=-9607,-366,-5081 frames=4 views=1
+wall=46768 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=47872 qt=-1 online probe t=8250913 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-536,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-536,-5100:0:0
+wall=47872 qt=-1 view 0 viewport=0,0,1024,768 eye=-9608,-363,-5081 frames=6 views=1
+wall=47874 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=48786 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-526,-5100 yaw=-1534 pitch=-66 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=48786 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2437 collidable=1 rideable=1
+wall=48786 qt=-1 online world t=8251827 role=host link=0 synced=0 alive=9 actions=13 bad=0 shots=0 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:43 2:1:-5700,-399,-7845:5000:43 3:1:-9425,-399,-5105:1000:87 4:1:-10033,-399,-5564:1000:79 5:1:-9744,-399,-5907:1000:101 6:1:-9092,-399,-5548:1000:79 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=48786 qt=-1 online probe t=8251827 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-526,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-526,-5100:0:0
+wall=49264 qt=-1 view 0 viewport=0,0,1024,768 eye=-9610,-349,-5080 frames=10 views=1
+wall=49267 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=49785 qt=-1 online probe t=8252826 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-512,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-512,-5100:0:0
+wall=50858 qt=-1 perf frames=11 in 5249 ms
+wall=50882 qt=-1 view 0 viewport=0,0,1024,768 eye=-9613,-328,-5079 frames=14 views=1
+wall=50886 qt=-1 bodies view=0 drawn=0 frames=4 others=0 with_body=0
+wall=53105 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-495,-5100 yaw=-1694 pitch=-50 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=53105 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2430 collidable=1 rideable=1
+wall=53105 qt=-1 online world t=8256146 role=host link=0 synced=0 alive=9 actions=13 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:54 2:1:-5701,-399,-7838:5000:54 3:1:-9435,-399,-5164:1000:81 4:1:-9778,-399,-5435:1000:79 5:1:-9653,-399,-5907:1000:87 6:1:-8927,-399,-5748:1000:79 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=53105 qt=-1 online probe t=8256146 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-495,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-495,-5100:0:0
+wall=53105 qt=-1 view 0 viewport=0,0,1024,768 eye=-9614,-322,-5078 frames=15 views=1
+wall=53107 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=54338 qt=-1 view 0 viewport=0,0,1024,768 eye=-9616,-316,-5078 frames=16 views=1
+wall=54364 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=56528 qt=-1 perf frames=4 in 5670 ms
+wall=56602 qt=-1 online probe t=8259643 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-477,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-477,-5100:0:0
+wall=56603 qt=-1 view 0 viewport=0,0,1024,768 eye=-9618,-304,-5078 frames=18 views=1
+wall=56616 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=58705 qt=-1 view 0 viewport=0,0,1024,768 eye=-9619,-297,-5078 frames=19 views=1
+wall=58714 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=60338 qt=-1 view 0 viewport=0,0,1024,768 eye=-9621,-291,-5079 frames=20 views=1
+wall=60343 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=61624 qt=-1 audio voices=8 top=BLUE_AMB_COMBO_2 x2
+wall=61624 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-457,-5100 yaw=1710 pitch=-14 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=61624 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2423 collidable=1 rideable=1
+wall=61624 qt=-1 online world t=8264665 role=host link=0 synced=0 alive=9 actions=13 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9430,-399,-5170:1000:82 4:1:-9524,-399,-5307:1000:79 5:1:-9541,-399,-5905:1000:87 6:1:-8860,-399,-5830:1000:76 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=61624 qt=-1 online probe t=8264665 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-457,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-457,-5100:0:0
+wall=61624 qt=-1 view 0 viewport=0,0,1024,768 eye=-9622,-284,-5079 frames=21 views=1
+wall=61633 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=62523 qt=-1 perf frames=4 in 5995 ms
+wall=63024 qt=-1 view 0 viewport=0,0,1024,768 eye=-9624,-272,-5080 frames=23 views=1
+wall=63025 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=63531 qt=-1 online probe t=8266572 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-438,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-438,-5100:0:0
+wall=64401 qt=-1 dialog stream RAMIREZ_BLUSL1_76 id=0001804d
+wall=64415 qt=-1 view 0 viewport=0,0,1024,768 eye=-9626,-260,-5081 frames=25 views=1
+wall=64416 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=65116 qt=-1 online world action A91CA857:8F2EB000 if 9: Change an exposed property on an object.
+wall=65116 qt=-1 online world action A91CA857:8F2EB000 if 10: Change an exposed property on an object.
+wall=65116 qt=-1 online world action A91CA857:8F2EB000 if 11: Activate or Deactivate an object.
+wall=65116 qt=-1 online world action A91CA857:8F2EB000 if 12: Activate or Deactivate an object.
+wall=65141 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-421,-5100 yaw=1494 pitch=32 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=65141 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2416 collidable=1 rideable=1
+wall=65141 qt=-1 online world t=8268182 role=host link=0 synced=0 alive=9 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9430,-399,-5170:1000:82 4:1:-9490,-399,-5290:1000:76 5:1:-9432,-399,-5902:1000:87 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=65141 qt=-1 online probe t=8268182 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-422,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-422,-5100:0:0
+wall=66252 qt=-1 view 0 viewport=0,0,1024,768 eye=-9629,-244,-5083 frames=28 views=1
+wall=66253 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=67941 qt=-1 perf frames=8 in 5418 ms
+wall=68057 qt=-1 online probe t=8271098 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-408,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-408,-5100:0:0
+wall=68057 qt=-1 view 0 viewport=0,0,1024,768 eye=-9631,-235,-5085 frames=30 views=1
+wall=68059 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=69646 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1330 pitch=62 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=69646 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=69646 qt=-1 online world t=8272687 role=host link=0 synced=0 alive=9 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9433,-399,-5175:1000:9 4:1:-9490,-399,-5290:1000:76 5:1:-9323,-399,-5899:1000:87 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=69646 qt=-1 online probe t=8272687 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=69647 qt=-1 view 0 viewport=0,0,1024,768 eye=-9632,-227,-5087 frames=33 views=1
+wall=69654 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=70792 qt=-1 online probe t=8273833 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=70792 qt=-1 view 0 viewport=0,0,1024,768 eye=-9633,-227,-5088 frames=36 views=1
+wall=70793 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=72498 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=38 views=1
+wall=72499 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=73186 qt=-1 perf frames=9 in 5245 ms
+wall=73221 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=73221 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=73221 qt=-1 online world t=8276262 role=host link=0 synced=0 alive=9 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9427,-399,-5166:1000:9 4:1:-9490,-399,-5290:1000:99 5:1:-9213,-399,-5896:1000:87 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=73221 qt=-1 online probe t=8276262 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=73893 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=40 views=1
+wall=73903 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=74747 qt=-1 online probe t=8277788 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=75344 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=43 views=1
+wall=75355 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=76314 qt=-1 audio voices=6 top=RAMIREZ_BLUSL1_76 x1
+wall=76314 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=76314 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=76314 qt=-1 online world t=8279355 role=host link=0 synced=0 alive=9 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9431,-399,-5168:1000:9 4:1:-9490,-399,-5290:1000:99 5:1:-9104,-399,-5893:1000:87 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=76314 qt=-1 online probe t=8279355 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=76983 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=46 views=1
+wall=76984 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=77957 qt=-1 online probe t=8280998 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=78500 qt=-1 perf frames=10 in 5314 ms
+wall=78501 qt=-1 online world action AE5A8E9A:FE730400 if 4: Change an exposed property on an object.
+wall=78504 qt=-1 dialog stream SPEC42_BLUSL1_04A id=0001805e
+wall=78523 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=49 views=1
+wall=78524 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=79178 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=79178 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=79178 qt=-1 online world t=8282219 role=host link=0 synced=0 alive=9 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:52 2:1:-5703,-399,-7829:5000:52 3:1:-9428,-399,-5167:1000:81 4:1:-9490,-399,-5290:1000:19 5:1:-8976,-399,-5890:1000:89 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=79178 qt=-1 online probe t=8282219 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=79987 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=52 views=1
+wall=79988 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=81064 qt=-1 online probe t=8284105 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=81064 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=54 views=1
+wall=81065 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=82110 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=56 views=1
+wall=82112 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=82796 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=82796 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=82796 qt=-1 online world t=8285837 role=host link=0 synced=0 alive=9 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:52 2:1:-5703,-399,-7829:5000:52 3:1:-9428,-399,-5167:1000:81 4:1:-9490,-399,-5290:1000:19 5:1:-8788,-399,-5912:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=82796 qt=-1 online probe t=8285837 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=83384 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=58 views=1
+wall=83385 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=83849 qt=-1 perf frames=10 in 5349 ms
+wall=84593 qt=-1 online probe t=8287634 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=84593 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=60 views=1
+wall=84598 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=85629 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=61 views=1
+wall=85631 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=86440 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=86440 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=86440 qt=-1 online world t=8289481 role=host link=0 synced=0 alive=9 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:52 2:1:-5703,-399,-7829:5000:52 3:1:-9428,-399,-5167:1000:81 4:1:-9490,-399,-5290:1000:19 5:1:-8585,-399,-5912:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=86440 qt=-1 online probe t=8289481 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=86911 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=64 views=1
+wall=86912 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=88552 qt=-1 online probe t=8291592 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=88552 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=66 views=1
+wall=88553 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=89289 qt=-1 perf frames=8 in 5440 ms
+wall=89802 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=68 views=1
+wall=89803 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=90566 qt=-1 audio voices=8 top=SPEC41_FOOTFALL_HEEL_CONCRETE x2
+wall=90566 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=90566 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=90566 qt=-1 online world t=8293606 role=host link=0 synced=0 alive=9 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:52 2:1:-5703,-399,-7829:5000:52 3:1:-9428,-399,-5167:1000:81 4:1:-9490,-399,-5290:1000:19 5:1:-8382,-399,-5912:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=90566 qt=-1 online probe t=8293606 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=91249 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=70 views=1
+wall=91250 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=92245 qt=-1 online probe t=8295286 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=92786 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=73 views=1
+wall=92787 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=93594 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=93594 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=93594 qt=-1 online world t=8296634 role=host link=0 synced=0 alive=9 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:52 2:1:-5703,-399,-7829:5000:51 3:1:-9428,-399,-5167:1000:81 4:1:-9490,-399,-5290:1000:19 5:1:-8194,-399,-5961:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=93594 qt=-1 online probe t=8296634 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=94273 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=76 views=1
+wall=94274 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=95235 qt=-1 perf frames=10 in 5946 ms
+wall=95268 qt=-1 online world action AE5A8E9A:FE730400 if 6: Change an exposed property on an object.
+wall=95361 qt=-1 online world action AE5A8E9A:FE730400 if 7: Change an exposed property on an object.
+wall=95361 qt=-1 online world action AE5A8E9A:FE730400 if 8: Change an exposed property on an object.
+wall=95361 qt=-1 online world action AE5A8E9A:FE730400 if 9: Change an exposed property on an object.
+wall=95492 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=77 views=1
+wall=95493 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=96296 qt=-1 online probe t=8299337 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=96831 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=79 views=1
+wall=96840 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=97611 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=97611 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=97611 qt=-1 online world t=8300652 role=host link=0 synced=0 alive=9 actions=22 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9428,-399,-5167:1000:82 4:1:-9417,-399,-5342:1000:88 5:1:-8024,-399,-6060:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=97611 qt=-1 online probe t=8300652 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=98945 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=82 views=1
+wall=98946 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=99919 qt=-1 online probe t=8302959 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=100754 qt=-1 perf frames=8 in 5519 ms
+wall=100847 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=85 views=1
+wall=100853 qt=-1 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=102132 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=102132 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=102132 qt=-1 online world t=8305173 role=host link=0 synced=0 alive=9 actions=22 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9428,-399,-5167:1000:82 4:1:-9233,-399,-5462:1000:88 5:1:-7913,-399,-6240:1000:88 6:1:-8860,-399,-5830:1000:52 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=102132 qt=-1 online probe t=8305173 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=102132 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=87 views=1
+wall=102133 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=103121 qt=-1 dialog stream RAMIREZ_BLUSL1_79 id=0001807f
+wall=103121 qt=-1 online world action AE5A8E9A:FE730400 if 12: Activate or Deactivate an object.
+wall=103142 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=89 views=1
+wall=103143 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=103625 qt=-1 online probe t=8306665 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=104216 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 00000089
+wall=104216 qt=-1 online world action AE5A8C1A:FEE47800 if 0: Create an object from a template.
+wall=104341 qt=-1 online world action AE5A8C1A:FEE47800 if 1: Change an exposed property on an object.
+wall=104343 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 0000008A
+wall=104343 qt=-1 online world action A91CA6D7:94690C00 if 0: Create an object from a template.
+wall=104343 qt=-1 online world action A91CA6D7:94690C00 if 2: Change an exposed property on an object.
+wall=104343 qt=-1 online world action A91CA6D7:94690C00 if 3: Change an exposed property on an object.
+wall=104345 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 0000008B
+wall=104345 qt=-1 online world action A91CA817:9463D400 if 0: Create an object from a template.
+wall=104345 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 0000008C
+wall=104345 qt=-1 online world action A91CA6D7:94696C00 if 0: Create an object from a template.
+wall=104345 qt=-1 online world action A91CA6D7:94696C00 if 2: Change an exposed property on an object.
+wall=104345 qt=-1 online world action A91CA6D7:94696C00 if 3: Change an exposed property on an object.
+wall=104352 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_Unarmed_BL1-3.bpx -> NPC - Grunt 0000008D
+wall=104352 qt=-1 online world action A91CA6D7:9469E000 if 0: Create an object from a template.
+wall=104352 qt=-1 online world action A91CA6D7:9469E000 if 2: Change an exposed property on an object.
+wall=104352 qt=-1 online world action A91CA6D7:9469E000 if 3: Change an exposed property on an object.
+wall=104353 qt=-1 template actor: single C:\GameData\A51\Source\Themes\AI_01_LevelBlue_SL1-3\Blueprint\NPC_Grunt_Spec4_SMP_BL1-3.bpx -> NPC - Grunt 0000008E
+wall=104353 qt=-1 online world action A91CA6D7:946A3000 if 0: Create an object from a template.
+wall=104353 qt=-1 online world action A91CA6D7:946A3000 if 1: Change an exposed property on an object.
+wall=104361 qt=-1 dialog voice Mutant1_Vox_Walk id=00018084
+wall=104362 qt=-1 dialog voice Mutant1_Vox_Walk id=00018085
+wall=104364 qt=-1 dialog voice Mutant1_Vox_ReactSight id=00018086
+wall=104365 qt=-1 dialog voice Mutant1_Vox_Walk id=00018087
+wall=104366 qt=-1 dialog voice Mutant1_Vox_Walk id=00018088
+wall=104374 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=91 views=1
+wall=104374 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=104880 qt=-1 dialog voice Mutant1_Vox_ReactSound id=00018089
+wall=105367 qt=-1 dialog voice Mutant1_Vox_Run id=00018090
+wall=105384 qt=-1 audio voices=14 top=SPEC41_FOOTFALL_HEEL_CONCRETE x4
+wall=105384 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=105384 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=105384 qt=-1 online world t=8308425 role=host link=0 synced=0 alive=15 actions=37 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9428,-399,-5168:1000:10 4:1:-9040,-399,-5576:1000:88 5:1:-7869,-399,-6442:1000:88 6:1:-8860,-399,-5830:1000:52 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6732,50,-12155:100:50 11:1:-6699,25,-12257:100:52 12:1:-9020,1,-12267:100:52 13:1:-8626,1,-11886:100:50 14:1:-8903,1,-12090:100:52 15:1:-8914,1,-12227:100:52
+wall=105384 qt=-1 online probe t=8308425 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=105384 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=93 views=1
+wall=105385 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=105914 qt=-1 perf frames=9 in 5160 ms
+wall=105934 qt=-1 dialog voice Mutant1_Vox_Run id=00018096
+wall=113502 qt=-1 perf frames=1 in 7588 ms
+wall=113561 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=95 views=1
+wall=113564 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=114086 qt=-1 dialog voice Mutant1_Vox_Walk id=0001809f
+wall=114090 qt=-1 dialog voice Mutant1_Vox_Run id=000180a0
+wall=114100 qt=-1 online probe t=8317140 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=115514 qt=-1 dialog voice Mutant1_Vox_Run id=000180a5
+wall=115548 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=97 views=1
+wall=115550 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=116629 qt=-1 dialog voice Mutant1_Vox_Run id=000180a9
+wall=116632 qt=-1 dialog voice Mutant1_Vox_Run id=000180ad
+wall=116645 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=98 views=1
+wall=116647 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=117237 qt=-1 player 0 guid=6E89E001 slot=0 pad=0 pos=-9620,-400,-5100 yaw=1267 pitch=67 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=1
+wall=117237 qt=-1 platform 0: on=00000000 support=0 nearest=055B443A at -8208,0,-7015 top=147 dist=2413 collidable=1 rideable=1
+wall=117237 qt=-1 online world t=8320277 role=host link=0 synced=0 alive=15 actions=37 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:51 3:1:-9426,-399,-5166:1000:10 4:1:-8850,-399,-5673:1000:88 5:1:-7827,-399,-6639:1000:88 6:1:-8860,-399,-5830:1000:52 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6546,1,-12165:100:53 11:1:-6401,1,-12206:100:52 12:1:-8983,1,-12141:100:46 13:1:-8791,1,-11691:100:59 14:1:-8847,1,-11774:100:52 15:1:-8908,1,-11893:100:52
+wall=117237 qt=-1 online probe t=8320277 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=118613 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=100 views=1
+wall=118616 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=119043 qt=-1 perf frames=6 in 5541 ms
+wall=119084 qt=-1 dialog voice Mutant1_Vox_Run id=000180b6
+wall=119098 qt=-1 dialog voice Mutant1_Vox_Run id=000180b7
+wall=119100 qt=-1 dialog voice Mutant1_Vox_Walk id=000180ba
+wall=119975 qt=-1 online probe t=8323015 role=host me=0 dead=0 hp=100 weapon=4 pos=-9620,-400,-5100 other=-1 dead=-1 weapon=-1 pos=0,0,0 all 0:-9620,-400,-5100:0:0
+wall=119975 qt=-1 view 0 viewport=0,0,1024,768 eye=-9634,-227,-5089 frames=102 views=1
+wall=119982 qt=-1 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=120768 qt=-1 dialog voice Mutant1_Vox_Run id=000180bf
+wall=120776 qt=-1 dialog voice Mutant1_Vox_Run id=000180c2
