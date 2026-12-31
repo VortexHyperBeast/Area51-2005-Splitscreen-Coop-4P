@@ -1,0 +1,149 @@
+wall=354 qt=-1 QA bot starting (wall limit 3300 s, menu pulses 1)
+wall=354 qt=-1 script '/mnt/pack/work/coop-hd/script.txt' loaded: 54 events, quit at 193700 ms
+wall=354 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=354 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1296 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1312 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=1417 qt=-1 state SM_MAIN_MENU -> SM_PROFILE_SELECT
+wall=1428 qt=-1 state SM_PROFILE_SELECT -> SM_CAMPAIGN_MENU
+wall=1436 qt=-1 state SM_CAMPAIGN_MENU -> SM_LEVEL_SELECT
+wall=1436 qt=-1 level list 0: id=1000
+wall=1436 qt=-1 level list 1: id=1010
+wall=1436 qt=-1 level list 2: id=1020
+wall=1436 qt=-1 level list 3: id=1030
+wall=1436 qt=-1 level list 4: id=1040
+wall=1436 qt=-1 level list 5: id=1050
+wall=1436 qt=-1 level list 6: id=1060
+wall=1436 qt=-1 level list 7: id=1070
+wall=1436 qt=-1 level list 8: id=1075
+wall=1436 qt=-1 level list 9: id=1080
+wall=1436 qt=-1 level list 10: id=1090
+wall=1436 qt=-1 level list 11: id=1095
+wall=1436 qt=-1 level list 12: id=1100
+wall=1436 qt=-1 level list 13: id=1105
+wall=1436 qt=-1 level list 14: id=1110
+wall=1436 qt=-1 level list 15: id=1115
+wall=1436 qt=-1 level list 16: id=1120
+wall=1436 qt=-1 level list 17: id=1125
+wall=1436 qt=-1 level list 18: id=1130
+wall=5012 qt=-1 state SM_LEVEL_SELECT -> SM_START_GAME
+wall=5304 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10027 qt=-1 perf frames=1695 in 5025 ms
+wall=15038 qt=-1 perf frames=260 in 5011 ms
+wall=20040 qt=-1 perf frames=434 in 5002 ms
+wall=24430 qt=-1 COOP-HD: loader asked for /mnt/pack/work/coop-hd/install/COOP_HD_BODY.skingeom
+wall=24432 qt=-1 COOP-HD: suit folder mounted
+wall=24432 qt=-1 COOP-HD: suit file found
+wall=24446 qt=-1 COOP-HD: built the hazmat body on the 18-bone avatar skeleton (14843 faces, 12904 vertices, 30 meshes)
+
+wall=24457 qt=-1 COOP-HD: player body request, suit loaded=1
+wall=24460 qt=-1 COOP-HD: player body request, suit loaded=1
+wall=24460 qt=-1 campaign BeginGame done: players=2 level=1000
+wall=25040 qt=-1 perf frames=1041 in 5000 ms
+wall=25573 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_SERVER_SYNC
+wall=25574 qt=-1 state SM_SERVER_SYNC -> SM_PLAYING_GAME
+wall=25625 qt=-1 dialog stop - id=00000000
+wall=25629 qt=-1 level 1000 start: anim groups 47, anim pool 19 of 256 blocks, 2348 KB
+wall=25629 qt=-1 audio voices=0 top=- x0
+wall=25629 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1705 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=25629 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3126 collidable=1 rideable=1
+wall=25629 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=25629 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=25936 qt=-1 dialog stream RAMIREZ_BLUSL0_45 id=0001800f
+wall=25961 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1684 frames=1 views=1
+wall=25963 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=28027 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1684 frames=2 views=1
+wall=28027 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=28243 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1705 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=28243 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3126 collidable=1 rideable=1
+wall=28243 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=28243 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=28879 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1705 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=28879 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3126 collidable=1 rideable=1
+wall=28879 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=28879 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=29029 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1684 frames=15 views=1
+wall=29029 qt=-1 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=29412 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1699,0,-1717 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=29412 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3116 collidable=1 rideable=1
+wall=29412 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=29412 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=29990 qt=-1 audio voices=3 top=RAMIREZ_BLUSL0_45 x1
+wall=29990 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1744 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=29990 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3094 collidable=1 rideable=1
+wall=29990 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=29990 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=30035 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1727 frames=33 views=1
+wall=30035 qt=-1 bodies view=0 drawn=0 frames=18 others=0 with_body=0
+wall=30073 qt=-1 perf frames=452 in 5033 ms
+wall=30527 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1780 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=30527 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3065 collidable=1 rideable=1
+wall=30527 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=30527 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=31061 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1794 frames=53 views=1
+wall=31061 qt=-1 bodies view=0 drawn=0 frames=20 others=0 with_body=0
+wall=31150 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1822 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=31150 qt=-1 platform 0: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3032 collidable=1 rideable=1
+wall=31150 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=31150 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=31671 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1866 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=31671 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2994 collidable=1 rideable=1
+wall=31671 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=31671 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=32208 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1887 frames=76 views=1
+wall=32209 qt=-1 bodies view=0 drawn=0 frames=23 others=0 with_body=0
+wall=32294 qt=-1 audio voices=2 top=RAMIREZ_BLUSL0_45 x1
+wall=32294 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1915 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=32294 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2951 collidable=1 rideable=1
+wall=32294 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=32294 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=32830 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-1964 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=32830 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2907 collidable=1 rideable=1
+wall=32830 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=32830 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=33346 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-1986 frames=95 views=1
+wall=33347 qt=-1 bodies view=0 drawn=0 frames=19 others=0 with_body=0
+wall=33444 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2017 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=33444 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2862 collidable=1 rideable=1
+wall=33444 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=33444 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=33977 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2069 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=33977 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2816 collidable=1 rideable=1
+wall=33977 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=33977 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=34503 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-2090 frames=114 views=1
+wall=34503 qt=-1 bodies view=0 drawn=0 frames=19 others=0 with_body=0
+wall=34618 qt=-1 audio voices=3 top=RAMIREZ_BLUSL0_45 x1
+wall=34618 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2121 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=34618 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2770 collidable=1 rideable=1
+wall=34618 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=34618 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=35105 qt=-1 perf frames=91 in 5032 ms
+wall=35168 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2172 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=35168 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2726 collidable=1 rideable=1
+wall=35168 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=35168 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=35635 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-2184 frames=132 views=1
+wall=35635 qt=-1 bodies view=0 drawn=0 frames=18 others=0 with_body=0
+wall=35806 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2219 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=35806 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2686 collidable=1 rideable=1
+wall=35806 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=35806 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=36340 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2260 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=36340 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2651 collidable=1 rideable=1
+wall=36340 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=36340 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=36789 qt=-1 view 0 viewport=0,0,640,360 eye=-1699,172,-2264 frames=151 views=1
+wall=36789 qt=-1 bodies view=0 drawn=0 frames=19 others=0 with_body=0
+wall=36928 qt=-1 audio voices=2 top=BIOSCRUBBER x1
+wall=36928 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2293 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=36928 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2622 collidable=1 rideable=1
+wall=36928 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=36928 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=37439 qt=-1 player 0 guid=2B99E001 slot=0 pad=0 pos=-1700,0,-2321 yaw=1799 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=37439 qt=-1 platform 0: on=00000000 support=0 nearest=FF459C00 at -330,0,-4530 top=499 dist=2598 collidable=1 rideable=1
+wall=37439 qt=-1 player 1 guid=00000003 slot=1 pad=1 pos=-1700,0,-1615 yaw=-1800 pitch=0 hp=100 weapon=none ammo=-1 inclip=-1 perclip=-1 cinema=1
+wall=37439 qt=-1 platform 1: on=00000000 support=0 nearest=A5CEF800 at 150,0,-4225 top=140 dist=3199 collidable=1 rideable=1
+wall=37529 qt=-1 view 1 viewport=0,180,640,360 eye=-1699,168,-1604 frames=1 views=2
+wall=37529 qt=-1 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Objects/Actor/Actor.cpp:4360 expr=[!pSkinGeom || nActiveBones <= pSkinGeom->m_nBones] msg=[Skin bones counts are messed up - see Steve!]
+wall=37529 qt=-1 ASSERT #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:413 expr=[FALSE] msg=[[RENDER][RenderSubmission] invalid skin pose bone count 19 (geometry: 18) (/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:2043)]
