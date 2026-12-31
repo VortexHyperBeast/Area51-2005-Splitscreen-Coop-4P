@@ -150,6 +150,24 @@ struct skin_geom_loader : public rsc_loader
             char* pSlash = std::strstr( Real, COOP_HD_BODY_NAME );
             x_strcpy( pSlash, COOP_HD_SOURCE );
             Fp = x_fopen( Real, "rb" );
+            if( Fp == NULL )
+            {
+                // The suit lives in a campaign level's resource folder, which is not searched
+                // outside that level: try the folders it is stored in.
+                static char const* const Dirs[] = { "LEVELS/CAMPAIGN/DREAMLND/RESOURCE/", "LEVELS/CAMPAIGN/DREAMLND/",
+                                                    "LEVELS/CAMPAIGN/DREAMLND/RESOURCE/", "" };
+                static char const* const Names[] = { "NPC_MIL_HAZMAT_01_LEVELBLUE_SL0-1.SKINGEOM", COOP_HD_SOURCE };
+                char Base[512];
+                x_strcpy( Base, pFileName );
+                *std::strstr( Base, COOP_HD_BODY_NAME ) = 0;
+                for( s32 d = 0; d < 3 && Fp == NULL; d++ )
+                    for( s32 n = 0; n < 2 && Fp == NULL; n++ )
+                    {
+                        x_strcpy( Real, xfs( "%s%s%s", Base, Dirs[d], Names[n] ) );
+                        Fp = x_fopen( Real, "rb" );
+                    }
+                x_DebugMsg( "COOP-HD: suit file %s (%s)\n", Fp ? "found" : "NOT found", Real );
+            }
             if( Fp == NULL ) return NULL;
             xstring error;
             void* p = CoopHD_Build( Fp, error );
