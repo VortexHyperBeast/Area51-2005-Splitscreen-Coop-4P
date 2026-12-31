@@ -1947,6 +1947,13 @@ s32 state_mgr::CoopPausingLocalSlot( void )
     return 0;
 }
 
+//  Online nothing stops for a pause menu: the other players of this PC play on.
+xbool state_mgr::CoopPlaysOn( s32 LocalSlot )
+{
+    return OnlineCoop_IsActive() && LocalCoop_IsActive() && m_bIsPaused && !InSystemError() &&
+           IN_RANGE( 0, LocalSlot, LocalCoop_PlayerCount() - 1 ) && (LocalSlot != CoopPausingLocalSlot());
+}
+
 //  The profile slot the pause menu's options should edit.
 s32 state_mgr::CoopPausingProfileIndex( void )
 {

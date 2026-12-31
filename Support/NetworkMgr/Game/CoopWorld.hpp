@@ -60,6 +60,7 @@ public:
     static xbool    IsHost          ( void );
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
+    static void     TellGunner      ( class player& Me, const guid* pParts, xbool bEnter );  // pParts: the turret and its 2 extra parts
     static xbool    PartnerTurret   ( guid Trigger, guid Turret, xbool bEnter );
     static void     PlacePartner    ( s32 Slot, const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 );
     static s32      TakePartnerReady( void );                       // host: the player who has just caught up with the level, or -1

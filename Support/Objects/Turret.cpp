@@ -26,6 +26,9 @@
 #include "AudioMgr/AudioMgr.hpp"
 #ifndef X_EDITOR
 #include "Objects/Player/Player.hpp"
+#ifndef X_EDITOR
+#include "Objects/NetGhost.hpp"
+#endif
 #endif
 #include "Debris/debris_mgr.hpp"
 #include "Render/Pipeline/RenderPipeline.hpp"
@@ -384,12 +387,23 @@ void turret::OnAdvanceSimulation( f32 DeltaTime )
     if( m_CoopGunner != 0 )
     {
         object* pObj = g_ObjMgr.GetObjectByGuid( m_CoopGunner );
-        if( pObj && pObj->IsKindOf( player::GetRTTI() ) && ((player*)pObj)->InTurret() )
+        const xbool bGhost = pObj && pObj->IsKindOf( net_ghost::GetRTTI() );    // Online Co-op: on another PC
+        if( pObj && (bGhost || pObj->IsKindOf( player::GetRTTI() )) && ((actor*)pObj)->InTurret() )
         {
-            player* pGunner = (player*)pObj;
-            radian EyePitch, EyeYaw;
-            pGunner->GetEyesPitchYaw( EyePitch, EyeYaw );
-            const vector3 LookAt = pGunner->GetEyesPosition() + vector3( EyePitch, EyeYaw ) * 5000.0f;
+            radian  EyePitch, EyeYaw;
+            vector3 Eyes;
+            if( bGhost )
+            {
+                EyePitch = ((actor*)pObj)->GetPitch();
+                EyeYaw   = ((actor*)pObj)->GetYaw();
+                Eyes     = pObj->GetPosition() + vector3( 0.0f, 165.0f, 0.0f );
+            }
+            else
+            {
+                ((player*)pObj)->GetEyesPitchYaw( EyePitch, EyeYaw );
+                Eyes = ((player*)pObj)->GetEyesPosition();
+            }
+            const vector3 LookAt = Eyes + vector3( EyePitch, EyeYaw ) * 5000.0f;
 
             vector3 SensorPos;
             radian3 SensorRot;
@@ -1358,6 +1372,8 @@ xbool turret::CoopShownInThisView( void )
     if( m_CoopGunner == 0 )
         return FALSE;
     object* pObj = g_ObjMgr.GetObjectByGuid( m_CoopGunner );
+    if( pObj && pObj->IsKindOf( net_ghost::GetRTTI() ) )
+        return ((net_ghost*)pObj)->InTurret();
     if( !pObj || !pObj->IsKindOf( player::GetRTTI() ) )
         return FALSE;
     player* pGunner = (player*)pObj;

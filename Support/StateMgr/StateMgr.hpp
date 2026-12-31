@@ -435,6 +435,7 @@ public:
     void                    CoopReleaseSecondProfile        ( void );
     void                    CoopSaveProfilesNow             ( void );
     s32                     CoopPausingProfileIndex         ( void );
+    xbool                   CoopPlaysOn                     ( s32 LocalSlot );  // Online Co-op, splitscreen: another player of this PC has the pause menu open, he does not
     s32                     CoopPausingLocalSlot            ( void );
     void                    CoopSetSwapPads                 ( xbool bSwap );
     void                    CoopApplyInputMap                 ( void );

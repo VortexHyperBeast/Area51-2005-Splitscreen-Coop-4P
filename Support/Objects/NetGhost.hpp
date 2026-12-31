@@ -91,6 +91,10 @@ public:
             // Online Co-op: this partner is down; his body lies on the floor until he is revived.
             void            CoopSetDown                 ( xbool bDown );
             xbool           CoopIsDown                  ( void ) const { return m_bCoopDown; }
+            // Online Co-op: he sits in this turret (0: in none); seated: the pod's guns are seen, not his weapon
+            void            CoopSetTurret               ( guid Turret, xbool bSeated ) { m_CoopTurret = Turret; m_bCoopSeated = bSeated; }
+    virtual xbool           InTurret                    ( void ) { return m_CoopTurret != guid( 0 ); }
+    virtual void            OnRenderWeapon              ( void ) { if( !m_bCoopSeated ) actor::OnRenderWeapon(); }
             void            CoopSetHealth               ( f32 Health );     // host: his health is this now
 #endif
 
@@ -114,6 +118,8 @@ protected:
 #ifdef A51_LOCAL_COOP
     xbool                   m_bCoopDown;
     guid                    m_CoopCorpse;
+    guid                    m_CoopTurret;
+    xbool                   m_bCoopSeated;
 #endif
 
 //------------------------------------------------------------------------------

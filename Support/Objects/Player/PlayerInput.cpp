@@ -74,7 +74,7 @@ void player::UpdateUserInput(  f32 DeltaTime )
     }
 
 #ifndef X_EDITOR
-    if ( g_StateMgr.IsPaused() )
+    if ( g_StateMgr.IsPaused() && !g_StateMgr.CoopPlaysOn( m_LocalSlot ) )
     {
         ClearMoveLookInput();
         m_Input.Clear();

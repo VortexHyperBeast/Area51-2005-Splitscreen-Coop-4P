@@ -10,6 +10,9 @@
 
 #include "GamePad.hpp"
 #include "StringMgr/StringMgr.hpp"
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+#include "StateMgr/StateMgr.hpp"
+#endif
 
 //=========================================================================
 //  GLOBAL STATE
@@ -1212,7 +1215,12 @@ xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
     // All action maps consume the same captured snapshot for this frame.
     for( s32 i = 0; i < MAX_LOCAL_PLAYERS; i++ )
     {
-        m_Players[i].SetActiveContext( Context );
+        u32 PlayerContext = Context;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( (Context == FRONTEND_CONTEXT) && g_StateMgr.CoopPlaysOn( i ) )
+            PlayerContext = INGAME_CONTEXT;
+#endif
+        m_Players[i].SetActiveContext( PlayerContext );
         m_Players[i].Sample( Snapshot, DeltaTime );
     }
 

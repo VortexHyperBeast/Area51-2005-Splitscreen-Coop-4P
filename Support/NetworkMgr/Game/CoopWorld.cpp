@@ -55,6 +55,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/TriggerEx_Actions.hpp"
+#include "TriggerEx/Actions/action_man_turret.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #include <time.h>
@@ -145,6 +146,7 @@ enum
     EV_SURFACE,             // a lift, train or other animated surface: where it is in its animation
     EV_PLACE,               // the client's player stands here now
     EV_RULES,               // the host's co-op settings
+    EV_GUNNER,              // both ways: a player got into a turret, or out of it
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
     // client to host
     EV_DAMAGE = 100,
@@ -860,6 +862,175 @@ static coop_puppet* PuppetByID( u16 ID )
 //  LIFE
 //==============================================================================
 
+//  Who sits in which turret.  His own PC does it all (player::ManTurret); the others show the turret
+//  as splitscreen does: its arm lifted, turned to where he looks, its guns flashing.
+struct coop_gunner
+{
+    s32     Slot;
+    guid    Part[3];                    // the turret, its glass, its arm
+    xbool   bMine;                      // of this PC
+    u32     Bits[3];                    // their collision before
+    s32     ArmAnim;
+    f32     ArmFrame;
+    xbool   bArmLoop;
+};
+static std::vector<coop_gunner>         s_Gunners;
+
+static const u32 GUNNER_COLLISION = object::ATTR_COLLIDABLE | object::ATTR_BLOCKS_PLAYER |
+    object::ATTR_BLOCKS_CHARACTER | object::ATTR_BLOCKS_RAGDOLL | object::ATTR_BLOCKS_SMALL_PROJECTILES |
+    object::ATTR_BLOCKS_LARGE_PROJECTILES | object::ATTR_BLOCKS_CHARACTER_LOS;
+
+static turret* TurretByGuid( guid Guid )
+{
+    object* p = g_ObjMgr.GetObjectByGuid( Guid );
+    return (p && p->IsKindOf( turret::GetRTTI() )) ? (turret*)p : NULL;
+}
+
+static void GunnerEvent( coop_writer& W, const coop_gunner& G, xbool bEnter )
+{
+    W.U8( (u8)G.Slot );
+    W.U8( (u8)(bEnter ? 1 : 0) );
+    for( s32 i = 0; i < 3; i++ )
+        W.G( G.Part[i] );
+}
+
+static void GunnerOut( size_t Index )
+{
+    coop_gunner G = s_Gunners[ Index ];
+    s_Gunners.erase( s_Gunners.begin() + Index );
+    if( G.bMine )
+        return;
+    actor* pWho = ActorOfSlot( G.Slot );
+    if( pWho && (pWho->GetType() == object::TYPE_NET_GHOST) )
+        ((net_ghost*)pWho)->CoopSetTurret( guid( 0 ), FALSE );
+    if( turret* pTurret = TurretByGuid( G.Part[0] ) )
+    {
+        pTurret->Unhide();
+        pTurret->SetCoopGunner( guid( 0 ) );
+    }
+    for( s32 i = 0; i < 3; i++ )
+        if( object* p = g_ObjMgr.GetObjectByGuid( G.Part[i] ) )
+            p->SetAttrBits( p->GetAttrBits() | G.Bits[i] );
+    object*             pArm = g_ObjMgr.GetObjectByGuid( G.Part[2] );
+    simple_anim_player* pAP  = pArm ? pArm->GetSimpleAnimPlayer() : NULL;
+    if( pAP && pAP->GetAnimGroup() && (G.ArmAnim >= 0) )
+    {
+        pAP->SetAnim( G.ArmAnim, G.bArmLoop );
+        pAP->SetFrame( G.ArmFrame );
+    }
+    COOP_LOG( "online turret: player %d is out of %08X", (int)G.Slot, (unsigned)G.Part[0].GetLow() );
+}
+
+static void GunnerIn( coop_gunner G )
+{
+    for( size_t i = 0; i < s_Gunners.size(); i++ )
+        if( s_Gunners[i].Slot == G.Slot )
+        {
+            GunnerOut( i );
+            break;
+        }
+    G.ArmAnim = -1;
+    G.Bits[0] = G.Bits[1] = G.Bits[2] = 0;
+    if( !G.bMine )
+    {
+        actor*  pWho    = ActorOfSlot( G.Slot );
+        turret* pTurret = TurretByGuid( G.Part[0] );
+        if( !pTurret || !pWho || (pWho->GetType() != object::TYPE_NET_GHOST) )
+        {
+            COOP_LOG( "online turret: player %d is in %08X, not shown", (int)G.Slot, (unsigned)G.Part[0].GetLow() );
+            return;
+        }
+        object*             pArm = g_ObjMgr.GetObjectByGuid( G.Part[2] );
+        simple_anim_player* pAP  = pArm ? pArm->GetSimpleAnimPlayer() : NULL;
+        const s32           Lift = (pAP && pAP->GetAnimGroup()) ? pAP->GetAnimIndex( "ACTIVATE" ) : -1;
+        if( Lift >= 0 )
+        {
+            G.ArmAnim  = pAP->GetAnimIndex();
+            G.ArmFrame = pAP->GetFrame();
+            G.bArmLoop = pAP->IsLooping();
+            pAP->SetAnim( Lift, FALSE );
+            pAP->SetFrame( (f32)( pAP->GetNFrames() - 1 ) );
+        }
+        for( s32 i = 0; i < 3; i++ )
+            if( object* p = g_ObjMgr.GetObjectByGuid( G.Part[i] ) )
+            {
+                G.Bits[i] = p->GetAttrBits() & GUNNER_COLLISION;
+                p->SetAttrBits( p->GetAttrBits() & ~GUNNER_COLLISION );
+            }
+        pTurret->Hide();
+        pTurret->SetCoopGunner( pWho->GetGuid() );
+        ((net_ghost*)pWho)->CoopSetTurret( G.Part[0], Lift >= 0 );
+        COOP_LOG( "online turret: player %d is in %08X, arm lifted=%d", (int)G.Slot, (unsigned)G.Part[0].GetLow(), (int)(Lift >= 0) );
+    }
+    s_Gunners.push_back( G );
+}
+
+static void ReadGunner( coop_reader& R )
+{
+    coop_gunner G;
+    G.Slot = R.U8();
+    const xbool bEnter = R.U8() != 0;
+    for( s32 i = 0; i < 3; i++ )
+        G.Part[i] = R.G();
+    G.bMine    = FALSE;
+    G.ArmAnim  = -1;
+    G.ArmFrame = 0.0f;
+    G.bArmLoop = FALSE;
+    if( R.Bad || !IN_RANGE( 0, G.Slot, 31 ) || g_NetworkMgr.IsLocal( G.Slot ) )
+        return;
+    if( bEnter )
+    {
+        GunnerIn( G );
+        return;
+    }
+    for( size_t i = 0; i < s_Gunners.size(); i++ )
+        if( s_Gunners[i].Slot == G.Slot )
+        {
+            GunnerOut( i );
+            break;
+        }
+}
+
+//  He left the game, or died in there.
+static void UpdateGunners( void )
+{
+    for( size_t i = 0; i < s_Gunners.size(); i++ )
+    {
+        actor* p = ActorOfSlot( s_Gunners[i].Slot );
+        if( !p || p->IsDead() )
+        {
+            GunnerOut( i );
+            break;
+        }
+    }
+}
+
+void coop_world::TellGunner( player& Me, const guid* pParts, xbool bEnter )
+{
+    if( !OnlineCoop_IsActive() )
+        return;
+    coop_gunner G;
+    G.Slot     = Me.net_GetSlot();
+    G.bMine    = TRUE;
+    G.ArmFrame = 0.0f;
+    G.bArmLoop = FALSE;
+    for( s32 i = 0; i < 3; i++ )
+        G.Part[i] = pParts[i];
+    if( bEnter )
+        GunnerIn( G );
+    else
+        for( size_t i = 0; i < s_Gunners.size(); i++ )
+            if( s_Gunners[i].Slot == G.Slot )
+            {
+                GunnerOut( i );
+                break;
+            }
+    coop_writer W;
+    GunnerEvent( W, G, bEnter );
+    Tell( EV_GUNNER, W );
+    COOP_LOG( "online turret: my player %d %s %08X", (int)G.Slot, bEnter ? "gets into" : "leaves", (unsigned)G.Part[0].GetLow() );
+}
+
 static void ResetAll( void )
 {
     s_History.clear();
@@ -871,6 +1042,7 @@ static void ResetAll( void )
     s_CatchTime      = 0.0f;
     s_pTurretPartner = NULL;
     s_pShareWith     = NULL;
+    s_Gunners.clear();
     for( s32 i = 0; i < 4; i++ )
     {
         s_MyReviveTime[i]   = 0.0f;
@@ -1457,6 +1629,12 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 nAlive++;
             }
             coop_things::PushAll( s_Link );
+            for( size_t i = 0; i < s_Gunners.size(); i++ )
+            {
+                coop_writer W;
+                GunnerEvent( W, s_Gunners[i], TRUE );
+                s_Link.Push( EV_GUNNER, W );
+            }
             SendSurfaces( &s_Link );
             s_Link.Push( EV_SYNC_DONE, coop_writer() );
             COOP_LOG( "online world: partner in the level, %d past actions, %d characters, player %d, %d on his PC", (int)s_History.size(), (int)nAlive,
@@ -1688,6 +1866,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
+    UpdateGunners();
 
     s_ScanTimer -= DeltaTime;
     if( s_ScanTimer <= 0.0f )
@@ -1723,14 +1902,14 @@ void coop_world::HostEvents( s32 iPartner )
                 P.ReadyMask |= IN_RANGE( 0, P.Slots[k], 31 ) ? (1u << P.Slots[k]) : 0u;
             continue;
         }
-        if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING)) )
+        if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING) && (E.Type != EV_GUNNER)) )
             continue;
-        if( E.Type == EV_THING )
+        if( (E.Type == EV_THING) || (E.Type == EV_GUNNER) )
         {
             ApplyEvent( E.Type, &E.Data[0], (s32)E.Data.size() );
             coop_writer W;                          // the other partners have not seen it
             W.B = E.Data;
-            Tell( EV_THING, W, &P );
+            Tell( E.Type, W, &P );
             continue;
         }
         coop_reader R( &E.Data[0], (s32)E.Data.size() );
@@ -2261,6 +2440,10 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         }
         break;
 
+    case EV_GUNNER:
+        ReadGunner( R );
+        break;
+
     case EV_SYNC_DONE:
         s_bSynced = TRUE;
         s_Link.Push( EV_READY, coop_writer() );
@@ -2642,6 +2825,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     ApplySnapshots();
     ScanThings( DeltaTime );
     UpdateTeam( DeltaTime );
+    UpdateGunners();
 
     // Splitscreen on this PC: everyone here watches the same scene as player 1 (as SyncCoopCinema).
     for( s32 i = 1; pMe && !pMe->IsDead() && (i < LocalCount()); i++ )
@@ -2819,6 +3003,41 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );
         s_bQaMedic = TRUE;
+        return TRUE;
+    }
+    if( x_strcmp( pName, "leaveturret" ) == 0 )
+    {
+        if( player* pMe = LocalPlayer() )
+            pMe->ExitTurret();
+        return TRUE;
+    }
+    if( x_strcmp( pName, "manturret" ) == 0 )
+    {
+        // this PC's player gets into the level's first turret, as its trigger does it
+        player* pMe = LocalPlayer();
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_TRIGGER_EX ); pMe && (Slot != SLOT_NULL); Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            object* pObj = g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pObj || !pObj->IsKindOf( trigger_ex_object::GetRTTI() ) )
+                continue;
+            trigger_ex_object& T = trigger_ex_object::GetSafeType( *pObj );
+            for( s32 a = 0; a < T.GetActionCount(); a++ )
+            {
+                actions_ex_base* pA = T.GetAction( a );
+                if( !pA || (pA->GetType() != action_man_turret::GetTypeStatic()) )
+                    continue;
+                guid G[4], B[4];
+                for( s32 k = 0; k < 4; k++ )
+                    B[k] = guid( 0 );
+                ((action_man_turret*)pA)->CoopGetGuids( G[0], G[1], G[2], G[3] );
+                if( turret* pTurret = TurretByGuid( G[0] ) )
+                    pTurret->GetMannedBoundaryGuids( B[0], B[1], B[2], B[3] );
+                pMe->ManTurret( G[0], G[1], G[2], G[3], B[0], B[1], B[2], B[3] );
+                qa_bot_Log( "manturret: in turret=%d", (int)pMe->InTurret() );
+                return TRUE;
+            }
+        }
+        qa_bot_Log( "manturret: no turret" );
         return TRUE;
     }
     if( x_strcmp( pName, "nextbody" ) == 0 )

@@ -12,6 +12,7 @@
 #include "Objects/Coupler.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #include "PerceptionMgr/PerceptionMgr.hpp"
 
 //=========================================================================
@@ -659,7 +660,7 @@ void player::ManTurret( guid TurretGuid,
         pTurret->Hide();
     #ifdef A51_LOCAL_COOP
         // the other players see the turret, turned with this player's look
-        if( LocalCoop_IsActive() )
+        if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
             pTurret->SetCoopGunner( GetGuid() );
     #endif
     }
@@ -670,7 +671,7 @@ void player::ManTurret( guid TurretGuid,
     // pod's seat (CoopTurretSeatUpdate).  Single player, or no such arm: moved away as before.
 #ifdef A51_LOCAL_COOP
     m_bCoopSeated = FALSE;
-    if( LocalCoop_IsActive() && pTurret )
+    if( (LocalCoop_IsActive() || OnlineCoop_IsActive()) && pTurret )
         m_bCoopSeated = CoopTurretLift( TRUE );
     if( m_bCoopSeated )
         CoopTurretPartsManned( TRUE );
@@ -700,6 +701,10 @@ void player::ManTurret( guid TurretGuid,
 
     SetIsCrouching( FALSE );
     m_bInTurret  = TRUE;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    const guid Parts[3] = { TurretGuid, Turret2Guid, Turret3Guid };
+    coop_world::TellGunner( *this, Parts, TRUE );
+#endif
 }
 
 //=========================================================================
@@ -709,6 +714,10 @@ void player::ExitTurret( void )
     if ( m_bInTurret )
     {
         LOG_MESSAGE( "Turret", "Exit Turret" );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        const guid Parts[3] = { m_Turret.TurretGuid, m_Turret.Turret2Guid, m_Turret.Turret3Guid };
+        coop_world::TellGunner( *this, Parts, FALSE );
+#endif
 
         const radian3 Rotation( m_Turret.PreviousL2W.GetRotation() );
         Teleport( m_Turret.PreviousL2W.GetTranslation(),

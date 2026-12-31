@@ -9,10 +9,11 @@ Written, in test:
 - Splitscreen Yes/No page with the controllers page; several players per PC (modes `online2-1+3`, `online2-2+2`, `online2-3+1`).
 - The host gets the splitscreen campaign menu (New, Continue, settings, difficulty, level select) with its own save, profile "Online Co-op" (mode `online2-resume`). A partner's save keeps only what he found.
 - Pause menu page "Online Co-op": body per player, seen by all at once (`nextbody` in `join`).
+- A manned turret is shown on the other PCs as in splitscreen: arm lifted, turning, flashing (mode `online2-turret`).
+- With splitscreen online, one player's pause menu no longer stops the others on his PC.
 
 To do:
-- The partner's turret turning, flying orbs.
-- With splitscreen online, one player's pause menu blocks the input of the others on his PC (`PlayerInput.cpp`, front-end input context in main.cpp).
+- Flying orbs.
 - Drop-in and drop-out of a local player during an online game (off now).
 - Level movies are skipped online.
 - Level sweep over all 19 levels, then the splitscreen checklist.

@@ -29,6 +29,7 @@
 #include "Characters/ActorEffects.hpp"
 #include "Sound/EventSoundEmitter.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "Objects/Turret.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -163,6 +164,8 @@ net_ghost::net_ghost( void )
 #ifdef A51_LOCAL_COOP
     m_bCoopDown    = FALSE;
     m_CoopCorpse   = NULL_GUID;
+    m_CoopTurret   = NULL_GUID;
+    m_bCoopSeated  = FALSE;
 #endif
 
 #ifndef X_EDITOR
@@ -560,6 +563,10 @@ void net_ghost::OnRenderTransparent( void )
 
    // render weapon
    new_weapon* pWeapon = GetCurrentWeaponPtr();
+#ifdef A51_LOCAL_COOP
+   if( m_bCoopSeated )
+       pWeapon = NULL;      // not drawn, so its flash has no place (OnRenderWeapon)
+#endif
    if( pWeapon )
    {
        pWeapon->SetRenderState( new_weapon::RENDER_STATE_NPC );
@@ -646,6 +653,14 @@ void net_ghost::OnRenderTransparent( void )
                  pWeapon->FireGhostPrimary( iFirePoint, (m_TargetNetSlot != -1) ? TRUE : FALSE, TargetPos );
                  // Flag that primary has been fired so it can now be stopped 
                  m_bPrimaryFired = TRUE;
+#ifdef A51_LOCAL_COOP
+                 if( InTurret() )
+                 {
+                     object* pTurret = g_ObjMgr.GetObjectByGuid( m_CoopTurret );
+                     if( pTurret && pTurret->IsKindOf( turret::GetRTTI() ) )
+                         ((turret*)pTurret)->CoopGunnerFired();
+                 }
+#endif
                  break;
 
              case new_weapon::EVENT_ALT_FIRE:

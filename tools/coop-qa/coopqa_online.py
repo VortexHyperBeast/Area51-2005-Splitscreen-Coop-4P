@@ -35,6 +35,10 @@ SCRIPTS = {
     "host-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
     "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
                      "cmd 60000 killenemy", "quit 80000"],
+    # The Last Stand: the client sits in a turret, turns and fires; the host shows it
+    "host-turret": ["1000 1500 0 rx 0", "8000 10000 0 ly 100", "22000 23000 0 rt 100", "cmd 1000 medic", "cmd 42000 breakthing", "quit 400000"],
+    "join-turret": ["1000 1500 0 rx 0", "5000 7000 0 ly 100", "cmd 12000 manturret", "14000 17000 0 rx 60", "18000 24000 0 rt 100",
+                    "25000 27000 0 rx -60", "28000 31000 0 rt 100", "cmd 34000 leaveturret", "40000 42000 0 ly 100", "cmd 52000 killenemy", "quit 60000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -283,7 +287,23 @@ def score_restart(host_text, client_text):
     return res
 
 
+def score_turret(host_text, client_text):
+    res = []
+    me = re.search(r"manturret: in turret=1", client_text)
+    res.append(("client gets into a turret", bool(me), "" if me else "no"))
+    got = re.search(r"online turret: player \d+ is in (\w+), arm lifted=(\d)", host_text)
+    res.append(("host shows him in it", bool(got), got.group(0) if got else "never"))
+    out = re.search(r"online turret: player \d+ is out of \w+", host_text)
+    res.append(("host sees him leave", bool(out), out.group(0) if out else "never"))
+    r = seen(parse(client_text), parse(host_text))
+    res.append(("host sees the client move", bool(r and r["own"] > 100 and r["median"] < 100), str(r)))
+    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    return res
+
+
 def score(host_text, client_text, *more):
+    if "manturret:" in client_text:
+        return score_turret(host_text, client_text)
     if "online qa endlevel" in host_text:
         return score_next(host_text, client_text)
     if "online qa medic" not in host_text:
