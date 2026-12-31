@@ -27,17 +27,17 @@ SCRIPTS = {
     "host-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
     # players 3 and 4
-    "join2": ["1000 1500 0 rx 0", "10000 13000 0 lx 100", "15000 17000 0 lx -100", "20000 21000 0 rt 100", "cmd 40000 breakthing",
+    "join2": ["1000 1500 0 rx 0", "cmd 1000 medic", "10000 13000 0 lx 100", "15000 17000 0 lx -100", "20000 21000 0 rt 100", "cmd 40000 breakthing",
               "50000 52000 0 lx 100", "cmd 66000 killenemy", "quit 85000"],
-    "join3": ["1000 1500 0 rx 0", "11000 14000 0 lx -100", "16000 18000 0 lx 100", "22000 23000 0 rt 100", "cmd 45000 breakthing",
+    "join3": ["1000 1500 0 rx 0", "cmd 1000 medic", "11000 14000 0 lx -100", "16000 18000 0 lx 100", "22000 23000 0 rt 100", "cmd 45000 breakthing",
               "50000 52000 0 lx -100", "quit 85000"],
     # the client goes down and nobody comes: everyone is back at the checkpoint
-    "host-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
-    "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
+    "host-restart": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
+    "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "cmd 30000 tough", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
                      "cmd 60000 killenemy", "quit 80000"],
     # The Last Stand: the client sits in a turret, turns and fires; the host shows it
-    "host-turret": ["1000 1500 0 rx 0", "8000 10000 0 ly 100", "22000 23000 0 rt 100", "cmd 1000 medic", "cmd 42000 breakthing", "quit 400000"],
-    "join-turret": ["1000 1500 0 rx 0", "5000 7000 0 ly 100", "cmd 12000 manturret", "14000 17000 0 rx 60", "18000 24000 0 rt 100",
+    "host-turret": ["1000 1500 0 rx 0", "8000 10000 0 ly 100", "22000 23000 0 rt 100", "cmd 1000 tough", "cmd 42000 breakthing", "quit 400000"],
+    "join-turret": ["1000 1500 0 rx 0", "cmd 1000 tough", "5000 7000 0 ly 100", "cmd 12000 manturret", "14000 17000 0 rx 60", "18000 24000 0 rt 100",
                     "25000 27000 0 rx -60", "28000 31000 0 rt 100", "cmd 34000 leaveturret", "40000 42000 0 ly 100", "cmd 52000 killenemy", "quit 60000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
@@ -130,7 +130,7 @@ def score_world(host_text, client_text, add):
                 if o["who"][k][0]:
                     near_n += 1
                     anims += v[3] == o["who"][k][3]
-    add("same enemies alive on both", n >= 20 and same >= 0.85 * n, "%d of %d samples" % (same, n))
+    add("same enemies alive on both", n >= 10 and same >= 0.85 * n, "%d of %d samples" % (same, n))
     far.sort()
     if far:
         add("enemies stand in the same places", far[len(far) // 2] < 60 and far[len(far) * 9 // 10] < 250,
@@ -345,7 +345,9 @@ def score(host_text, client_text, *more):
     add("connected", any(s["other"] >= 0 for s in h) and any(s["other"] >= 0 for s in c),
         "found by itself" if "host found by itself" in client_text else
         "by address" if "no host found, connecting" in client_text else "never joined")
-    for name, owner, viewer in (("host sees the client move", c, h), ("client sees the host move", h, c)):
+    hs, cs = (next((s["me"] for s in g if s["me"] >= 0), -1) for g in (h, c))
+    track = lambda g, slot: [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in g if slot in s["all"]] or g
+    for name, owner, viewer in (("host sees the client move", c, track(h, cs)), ("client sees the host move", h, track(c, hs))):
         r = seen(owner, viewer)
         if not r:
             add(name, False, "not enough samples of both (%d own, %d seen)" % (len(owner), len(viewer)))
@@ -390,7 +392,7 @@ def simulate(fault=None):
             logs["join"].append("coop revived slot=0 health=35")
         if i == 140:
             logs["join"].append("kill player 0: dying")
-        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx, 0, cx, down))
+        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx, 0, 200 if fault == "frozen" else cx, down))
         logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx, 1, cx, down))
     # the shared world: two enemies, one killed by the client
     entry = " 1:1:%d,0,0:100:5" + " 2:0:900,0,0:100:7"

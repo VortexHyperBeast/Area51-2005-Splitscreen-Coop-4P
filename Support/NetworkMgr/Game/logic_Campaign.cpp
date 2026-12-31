@@ -1201,17 +1201,27 @@ static xbool OnlineCoop_QaAllIn( void )
 //  TEST ONLY.  Both PCs, every frame: once a second where this PC's player is and where he sees
 //  his partner, with the machine's clock, so the two logs can be compared.  The client has no
 //  campaign logic, so its input script is started here too.
+static xbool s_bOnlineQaKill = FALSE;
+
+static void OnlineCoop_QaKill( void )
+{
+    object* pObj = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( 0 ) );
+    if( !pObj || (pObj->GetType() != object::TYPE_PLAYER) || ((player*)pObj)->IsDead() || ((player*)pObj)->CoopIsDowned() )
+        return;
+    if( coop_world::QaKill( *(player*)pObj ) )
+    {
+        s_bOnlineQaKill = FALSE;
+        qa_bot_Log( "kill player 0: dying" );
+    }
+}
+
 static void OnlineCoop_QaClientCommand( const char* pName )
 {
     if( pName && coop_world::QaCommand( pName ) )
         return;
     if( pName && (x_strcmp( pName, "kill0" ) == 0) )
     {
-        object* pObj = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( 0 ) );
-        const xbool bPlayer = pObj && (pObj->GetType() == object::TYPE_PLAYER);
-        qa_bot_Log( "kill player 0: %s", bPlayer ? "dying" : "no player" );
-        if( bPlayer )
-            ((player*)pObj)->DebugSuicide();
+        s_bOnlineQaKill = TRUE;     // done as soon as nobody else is down
     }
 }
 
@@ -1260,6 +1270,8 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
             qa_bot_Arm( "online client in the level" );
         }
         qa_bot_Tick( DeltaTime );
+        if( s_bOnlineQaKill )
+            OnlineCoop_QaKill();
     }
 
     s_Log -= DeltaTime;

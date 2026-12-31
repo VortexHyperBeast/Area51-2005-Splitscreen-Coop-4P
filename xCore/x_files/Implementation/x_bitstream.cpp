@@ -339,8 +339,8 @@ void    bitstream::WriteRangedS32  ( s32 Value, s32 Min, s32 Max )
 {
     ASSERT( ( *(u32*)&Value ) != 0xFEEDC0DE );
     ASSERT( Max > Min );
-    ASSERT( Value >= Min );
-    ASSERT( Value <= Max );
+    ASSERTS( Value >= Min, xfs( "%d in %d..%d", (int)Value, (int)Min, (int)Max ) );
+    ASSERTS( Value <= Max, xfs( "%d in %d..%d", (int)Value, (int)Min, (int)Max ) );
     
     u32 Range = (u32)Max - (u32)Min;
     s32 NBits = GetHighestBit(Range);

@@ -639,6 +639,8 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         {
             for( s32 i = 0; (i < 4) && (m_Setup.m_Players != nLocal); i++ )
                 SetupAccept( coop_setup_page::ROW_PLAYERS );
+            for( s32 i = 0; i < nLocal; i++ )
+                m_Setup.m_Assign[i] = 2 + i;        // each on his own controller
             qa_bot_Log( "online: controllers page, players=%d inputs %d %d %d %d", (int)m_Setup.m_Players, (int)m_Setup.m_Assign[0],
                         (int)m_Setup.m_Assign[1], (int)m_Setup.m_Assign[2], (int)m_Setup.m_Assign[3] );
             m_QaTime = 0.0f;

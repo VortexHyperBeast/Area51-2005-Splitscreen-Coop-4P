@@ -404,15 +404,23 @@ void update_mgr::ProvideUpdates( conn_packet& Packet,
     // Write updates for locally controlled player on a client.
     if( g_NetworkMgr.IsClient() )
     {   
-        s32 Slot = g_NetworkMgr.GetLocalPlayerSlot( 0 );
-        if( Slot != -1 )
+        // Online Co-op: with splitscreen on this PC there are several of them.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        const s32 nLocal = MAX( 1, g_NetworkMgr.GetLocalPlayerCount() );
+#else
+        const s32 nLocal = 1;
+#endif
+        for( s32 iLocal = 0; iLocal < nLocal; iLocal++ )
         {
+            s32 Slot = g_NetworkMgr.GetLocalPlayerSlot( iLocal );
+            if( Slot == -1 )
+                continue;
 #if !defined(X_RETAIL) || defined(X_QA)
             s32 BSStartCursor = BS.GetCursor();
 #endif
             ProvideObjUpdate( Slot, Packet, BS, NUpdatesAllowed );
 #if !defined(X_RETAIL) || defined(X_QA)
-            Packet.BitsPlayerUpdates = BS.GetCursor() - BSStartCursor;
+            Packet.BitsPlayerUpdates += BS.GetCursor() - BSStartCursor;
 #endif
         }
     }

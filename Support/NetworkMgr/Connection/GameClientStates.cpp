@@ -357,7 +357,12 @@ void game_client::UpdateState(f32 DeltaTime)
         }
 
         // Online Co-op: the host is so quick back at the checkpoint that he is in the game again
-        // before this PC has put the old level away (run 94): follow him all the same.
+        // before this PC has put the old level away (run 94): follow him all the same.  On a very slow
+        // frame the news why the level ended has not even been read (run 100).
+        if( OnlineCoop_IsActive() && (ServerState == STATE_SERVER_INGAME) && (GetExitReason() == GAME_EXIT_CONTINUE) )
+        {
+            SetExitReason( GAME_EXIT_RELOAD_LEVEL );
+        }
         if( OnlineCoop_IsActive() && (ServerState == STATE_SERVER_INGAME) &&
             ((GetExitReason() == GAME_EXIT_ADVANCE_LEVEL) || (GetExitReason() == GAME_EXIT_RELOAD_LEVEL)) )
         {

@@ -95,6 +95,8 @@ public:
     static void     QaLog           ( void );
     static xbool    QaCommand       ( const char* pName );
     static xbool    QaHoldsUse      ( class player& Me );
+    static xbool    QaShield        ( class player& Me );
+    static xbool    QaKill          ( class player& Me );
 #endif
 
 private:

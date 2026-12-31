@@ -3240,11 +3240,31 @@ void coop_world::QaLog( void )
 }
 
 //  medic: from now on this PC's player goes to whoever is down and holds Use beside him.
+//  He takes no fatal hit while somebody else is down, else the two dying together restarts the
+//  level in the middle of the test.   tough: he never takes one.
 static xbool s_bQaMedic = FALSE;
+static xbool s_bQaTough = FALSE;
+static xbool s_bQaKill  = FALSE;
+
+xbool coop_world::QaShield( player& Me )
+{
+    return !s_bQaKill && (s_bQaTough || (s_bQaMedic && NearestOther( Me, TRUE )));
+}
+
+//  kill0: waits until nobody else is down.
+xbool coop_world::QaKill( player& Me )
+{
+    if( s_bQaMedic && NearestOther( Me, TRUE ) )
+        return FALSE;
+    s_bQaKill = TRUE;
+    Me.DebugSuicide();
+    s_bQaKill = FALSE;
+    return TRUE;
+}
 
 xbool coop_world::QaHoldsUse( player& Me )
 {
-    actor* pDown = s_bQaMedic ? NearestOther( Me, TRUE ) : NULL;
+    actor* pDown = (s_bQaMedic && !Me.InTurret()) ? NearestOther( Me, TRUE ) : NULL;
     if( pDown && ((pDown->GetPosition() - Me.GetPosition()).LengthSquared() > 150.0f * 150.0f) )
         Me.CoopJoinActor( *pDown );
     return pDown != NULL;
@@ -3258,6 +3278,12 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );
         s_bQaMedic = TRUE;
+        return TRUE;
+    }
+    if( x_strcmp( pName, "tough" ) == 0 )
+    {
+        qa_bot_Log( "online qa tough: takes no fatal hit" );
+        s_bQaTough = TRUE;
         return TRUE;
     }
     if( x_strcmp( pName, "leaveturret" ) == 0 )

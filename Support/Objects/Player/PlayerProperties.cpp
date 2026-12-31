@@ -392,6 +392,14 @@ xbool player::CoopTryGoDown( void )
     if( !Rules.bEnabled )
         return FALSE;
 
+#if defined( A51_LOCAL_COOP_QA ) && !defined( X_EDITOR )
+    if( OnlineCoop_IsActive() && coop_world::QaShield( *this ) )
+    {
+        CoopSetHealth( 35.0f );
+        return TRUE;
+    }
+#endif
+
     // Only while the partner is up: with both players down the checkpoint restarts.
     xbool bPartnerUp = FALSE;
     for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
