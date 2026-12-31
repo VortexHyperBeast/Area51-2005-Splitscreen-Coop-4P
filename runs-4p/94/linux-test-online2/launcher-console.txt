@@ -1,0 +1,27 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+one copy ended, the others did not finish in time
+host ended: exit code 1 after 601s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 63:  4618 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$NP" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 601s
+join crashed: 0
+PASS connected: found by itself
+PASS host sees the client move: moved 1320, seen moving 1350, median error 2, 90% 110 (cm, 87 samples)
+PASS client sees the host move: moved 1896, seen moving 1899, median error 2, 90% 108 (cm, 133 samples)
+PASS host sees the client fire: 23 weapon events
+PASS client sees the host fire: 3 weapon events
+FAIL client goes down, the host revives him: down: never, seen by the host: False, revived: False, health after: [], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS same enemies alive on both: 50 of 50 samples
+PASS enemies stand in the same places: median 0, 90% 81, worst 553 cm (734 samples, 590 awake, 84% of those in the same animation)
+PASS host's enemies act: 12 shots on the host, 394 shown to the client
+FAIL client kills an enemy: no enemy to kill
+PASS scripted events reach the client: 64 on the host since he joined, 0 missed, 43 past ones replayed, 0 not found here
+FAIL broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner did not get it
+FAIL both scripts finished: host True, client False
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
