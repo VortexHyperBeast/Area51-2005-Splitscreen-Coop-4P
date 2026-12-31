@@ -1486,6 +1486,26 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "hdface" ) == 0 )
+    {
+        // HD body check: players 1 and 2 turn to face each other, so a clear front view of a
+        // standing body (head, helmet, face) is on screen.
+        player* pP[2] = { (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] ),
+                          (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] ) };
+        if( pP[0] && pP[1] )
+        {
+            for( s32 k = 0; k < 2; k++ )
+            {
+                const vector3 D = pP[1 - k]->GetPosition() - pP[k]->GetPosition();
+                pP[k]->SetYaw( D.GetYaw() );
+                pP[k]->SetPitch( 0.0f );
+            }
+            qa_bot_Log( "hdface: players 1 and 2 face each other at %.1f m",
+                        (pP[0]->GetPosition() - pP[1]->GetPosition()).Length() * 0.01f );
+        }
+        return;
+    }
+
     if( x_strcmp( pName, "dmgtest" ) == 0 )
     {
         // Enemy health rule: player 1 hits the nearest living enemy with a small generic pain

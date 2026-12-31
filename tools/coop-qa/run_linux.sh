@@ -115,6 +115,11 @@ elif [ "$MODE" = sweep ]; then
 else
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --cycles "$CYCLES" | tee -a "$OUT/run.txt"
 fi
+if [ "$MODE" = coop4-hd ]; then
+  # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
+  sed -i '/^quit /d' "$WORK/script.txt"
+  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\nquit 102000\n' >> "$WORK/script.txt"
+fi
 cp "$WORK/script.txt" "$OUT/script.txt"
 
 #------------------------------------------------------------------------------
@@ -270,6 +275,11 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
     idx=$(( NSHOTS * k / (KEEP_SHOTS + 1) ))
     f="$SHOTS/$(printf '%03d' "$idx").ppm"
     [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/shot-$k.jpg" 2>/dev/null
+  done
+  for k in 1 2 3; do
+    idx=$(( NSHOTS - k ))
+    f="$SHOTS/$(printf '%03d' "$idx").ppm"
+    [ "$idx" -ge 0 ] && [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/last-$k.jpg" 2>/dev/null
   done
   say "kept $(ls "$KEEP" | wc -l) screenshots in $KEEP"
 fi
