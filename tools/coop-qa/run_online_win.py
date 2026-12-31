@@ -52,14 +52,14 @@ def main(a):
                    A51_QA_ONLINE=role.rstrip("23"), A51_QA_ONLINE_PLAYERS=str(sum(local)), A51_QA_ONLINE_ADDR="127.0.0.1",
                    A51_QA_LEVEL_ID=level, A51_QA_ONLINE_LOCAL=str(local[i]), A51_QA_PADS=str(local[i]))
         o = open(os.path.join(work, role, "output.txt"), "w")
-        p = subprocess.Popen([os.path.join(inst, "A51.exe")], cwd=run, env=env, stdout=o, stderr=subprocess.STDOUT)
-        runs[role] = (p, run)
+        p = subprocess.Popen([os.path.join(inst, "A51.exe")], cwd=inst, env=env, stdout=o, stderr=subprocess.STDOUT)
+        runs[role] = (p, inst)
         say("%s started" % role)
         if role == "host":
             t = time.time()
-            while time.time() - t < 900 and p.poll() is None and "online probe" not in read(os.path.join(run, "a51_qa_bot.log")):
+            while time.time() - t < 900 and p.poll() is None and "online probe" not in read(os.path.join(inst, "a51_qa_bot.log")):
                 time.sleep(5)
-            if "online probe" not in read(os.path.join(run, "a51_qa_bot.log")):
+            if "online probe" not in read(os.path.join(inst, "a51_qa_bot.log")):
                 say("the host never got into a level, exit code %s" % p.poll())
                 break
             say("host in the level after %d s" % (time.time() - t))

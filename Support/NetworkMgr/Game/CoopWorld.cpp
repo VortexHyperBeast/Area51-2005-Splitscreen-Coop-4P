@@ -984,6 +984,7 @@ static f32                          s_SurfaceTimer  = 0.0f;
 
 static f32                          s_CatchTime      = 0.0f;        // client: seconds left in which a fall past the partner is caught
 static f32                          s_CatchCheck     = 0.0f;
+static f32                          s_SettleTime[4];                // client: seconds left in which he stays at the host's side until he walks
 static f32                          s_CatchY[4];
 
 static coop_partner*                s_pTurretPartner = NULL;        // host: the partner who sits in a turret
@@ -1282,6 +1283,8 @@ static void ResetAll( void )
     s_SurfaceCursor = 0;
     s_SurfaceTimer  = 0.0f;
     s_CatchTime      = 0.0f;
+    for( s32 i = 0; i < 4; i++ )
+        s_SettleTime[i] = 0.0f;
     s_pTurretPartner = NULL;
     s_pShareWith     = NULL;
     s_Gunners.clear();
@@ -2643,6 +2646,9 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             if( R.Bad || !pMe || pMe->IsDead() || pMe->IsCinemaRunning() || pMe->InTurret() )
                 break;
             s_CatchTime = 20.0f;
+            for( s32 i = 0; i < MIN( LocalCount(), 4 ); i++ )
+                if( LocalPlayer( i ) == pMe )
+                    s_SettleTime[i] = 4.0f;
             COOP_LOG( "online: placed at (%.0f, %.0f, %.0f) by the host", Pos.GetX(), Pos.GetY(), Pos.GetZ() );
             pMe->Teleport( Pos, R_0, Yaw, static_cast<zone_mgr::zone_id>( Zone1 ), static_cast<zone_mgr::zone_id>( Zone2 ),
                            PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
@@ -2704,6 +2710,8 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         s_bSynced = TRUE;
         s_Link.Push( EV_READY, coop_writer() );
         s_CatchTime = 20.0f;
+        for( s32 i = 0; i < 4; i++ )
+            s_SettleTime[i] = 4.0f;
         if( s_bFaded )
         {
             s_bFaded = FALSE;
@@ -3136,7 +3144,9 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     }
 
     // New in the level on a moving lift: this PC's lift can still be above him.  He goes back up to
-    // his partner until the lift carries him.
+    // his partner until the lift carries him.  On a platform that drives off (1115, over acid) the
+    // spot he was given is already empty: for the first seconds he stays at the host's side until he
+    // walks himself.
     if( s_CatchTime > 0.0f )
     {
         s_CatchTime  -= DeltaTime;
@@ -3154,9 +3164,15 @@ void coop_world::ClientAdvance( f32 DeltaTime )
             const vector3 His   = pGhost->GetPosition();
             const f32     dX    = Mine.GetX() - His.GetX();
             const f32     dZ    = Mine.GetZ() - His.GetZ();
-            const xbool   bFall = Mine.GetY() < s_CatchY[i] - 10.0f;
+            const xbool   bFall = (Mine.GetY() < s_CatchY[i] - 10.0f) && pMe->CoopIsFalling();       // not on stairs
+            const f32     Dist2 = dX*dX + dZ*dZ;
             s_CatchY[i] = Mine.GetY();
-            if( bFall && (Mine.GetY() < His.GetY() - 120.0f) && (dX*dX + dZ*dZ < 600.0f * 600.0f) )
+            if( pMe->CoopIsWalking() || pMe->CoopIsDowned() )
+                s_SettleTime[i] = 0.0f;
+            const xbool   bLeft = (i < 4) && (s_SettleTime[i] > 0.0f) && ((Mine.GetY() < His.GetY() - 60.0f) || (Dist2 > 300.0f * 300.0f));
+            if( i < 4 )
+                s_SettleTime[i] -= 0.25f;
+            if( bLeft || (bFall && (Mine.GetY() < His.GetY() - 120.0f) && (Dist2 < 1000.0f * 1000.0f)) )
             {
                 COOP_LOG( "online: caught at %.0f, back to %.0f", Mine.GetY(), His.GetY() + 40.0f );
                 pMe->Teleport( vector3( His.GetX(), His.GetY() + 40.0f, His.GetZ() ), R_0, pGhost->GetYaw(),

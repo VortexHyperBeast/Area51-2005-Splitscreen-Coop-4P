@@ -753,6 +753,8 @@ public:
             void        CoopUpdate                  ( f32 DeltaTime );
             // Downed / revive (local co-op).
             xbool       CoopIsDowned                ( void ) const { return m_CoopDowned; }
+            xbool       CoopIsFalling               ( void ) const { return m_Physics.IsFalling(); }
+            xbool       CoopIsWalking               ( void ) const { return (x_abs( m_fMoveValue ) > 0.2f) || (x_abs( m_fStrafeValue ) > 0.2f); }
             f32         CoopBleedoutLeft            ( void ) const { return m_CoopBleedLeft; }
             f32         CoopReviveProgress          ( void ) const;     // 0..1
             vector3     CoopDownSpot                ( void ) const;     // where the downed body lies
