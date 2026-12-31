@@ -1,0 +1,25 @@
+selftest: good run True, faults missed: none
+tools/coop-qa/run_online.sh: line 22:  4515 Aborted                 ( cd "$R" && exec env HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/first.txt" A51_QA_MAX_SECONDS=600 A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 A51_QA_ONLINE=host A51_QA_ONLINE_PLAYERS=1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 720 "$I/A51" > "$WORK/first-output.txt" 2>&1 )
+first game alone: exit code 134
+wall=77718 qt=9000 unload: resources at 158 ms
+wall=77727 qt=9000 unload: the rest at 167 ms
+wall=77728 qt=9000 unload: done at 167 ms
+wall=78512 qt=9000 QA bot shutting down (armed=1 finished=1)
+wall=78693 qt=9000 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/x_files/Implementation/x_threads_posix.cpp:425 expr=[Joined] msg=[POSIX thread did not terminate before native join timeout.]
+host started on display :120
+host in the level: 0 probe lines
+the host never got into a level:
+wall=719938 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719943 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719947 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719951 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719954 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719957 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719961 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719964 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719968 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719974 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719979 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+wall=719984 qt=-1 continue: level=0 checkpoint=-1 NOT chosen
+tools/coop-qa/run_online.sh: line 22:  4600 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+RESULT: FAIL
