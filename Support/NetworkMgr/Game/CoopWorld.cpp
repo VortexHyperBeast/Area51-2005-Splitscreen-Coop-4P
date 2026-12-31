@@ -1899,7 +1899,8 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
         guid Focus[3];
         for( s32 i = 0; i < 3; i++ )
             Focus[i] = R.G();
-        const s32 nMembers = MIN( (s32)R.U8(), 4 );
+        s32 nMembers = R.U8();              // not inside MIN: the macro would read twice
+        nMembers     = MIN( nMembers, 4 );
         for( s32 i = 0; i < nMembers; i++ )
         {
             const s32         Slot = R.U8();

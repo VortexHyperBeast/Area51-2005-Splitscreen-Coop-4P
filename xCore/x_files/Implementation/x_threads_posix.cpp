@@ -54,7 +54,11 @@ struct linux_thread_state
 // DEFINES
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+static const s32 THREAD_DESTROY_GRACE_MS = 5000;    // several copies of the game share the slow test machine
+#else
 static const s32 THREAD_DESTROY_GRACE_MS = 100;
+#endif
 
 //==============================================================================
 // DATA

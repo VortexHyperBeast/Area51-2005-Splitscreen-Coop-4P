@@ -119,9 +119,21 @@ void update::Read( const bitstream& BS )
         DirtyBits |= POSITION_BIT;
         
         bbox BBox( g_ObjMgr.GetSafeBBox() );
-        BS.ReadRangedF32( Position.GetX(), 16, BBox.Min.GetX(), BBox.Max.GetX() );
-        BS.ReadRangedF32( Position.GetY(), 16, BBox.Min.GetY(), BBox.Max.GetY() );
-        BS.ReadRangedF32( Position.GetZ(), 16, BBox.Min.GetZ(), BBox.Max.GetZ() );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        // Online Co-op: the exact position.  After a checkpoint restart the two PCs' level boxes differ.
+        if( OnlineCoop_IsActive() )
+        {
+            BS.ReadF32( Position.GetX() );
+            BS.ReadF32( Position.GetY() );
+            BS.ReadF32( Position.GetZ() );
+        }
+        else
+#endif
+        {
+            BS.ReadRangedF32( Position.GetX(), 16, BBox.Min.GetX(), BBox.Max.GetX() );
+            BS.ReadRangedF32( Position.GetY(), 16, BBox.Min.GetY(), BBox.Max.GetY() );
+            BS.ReadRangedF32( Position.GetZ(), 16, BBox.Min.GetZ(), BBox.Max.GetZ() );
+        }
 
         LOG('P');
     }
@@ -558,9 +570,21 @@ void update::Write( bitstream& BS )
         DirtyBits &= ~POSITION_BIT;
         
         bbox BBox( g_ObjMgr.GetSafeBBox() );
-        BS.WriteRangedF32( Position.GetX(), 16, BBox.Min.GetX(), BBox.Max.GetX() );
-        BS.WriteRangedF32( Position.GetY(), 16, BBox.Min.GetY(), BBox.Max.GetY() );
-        BS.WriteRangedF32( Position.GetZ(), 16, BBox.Min.GetZ(), BBox.Max.GetZ() );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        // Online Co-op: the exact position.  After a checkpoint restart the two PCs' level boxes differ.
+        if( OnlineCoop_IsActive() )
+        {
+            BS.WriteF32( Position.GetX() );
+            BS.WriteF32( Position.GetY() );
+            BS.WriteF32( Position.GetZ() );
+        }
+        else
+#endif
+        {
+            BS.WriteRangedF32( Position.GetX(), 16, BBox.Min.GetX(), BBox.Max.GetX() );
+            BS.WriteRangedF32( Position.GetY(), 16, BBox.Min.GetY(), BBox.Max.GetY() );
+            BS.WriteRangedF32( Position.GetZ(), 16, BBox.Min.GetZ(), BBox.Max.GetZ() );
+        }
 
         LOG('P');
     }

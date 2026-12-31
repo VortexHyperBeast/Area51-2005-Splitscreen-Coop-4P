@@ -146,7 +146,17 @@ def score_world(host_text, client_text, add):
     else:
         # as long as both played: the host may have gone back to a checkpoint after that
         last = min(h, key=lambda s: abs(s["t"] - c[-1]["t"]))["who"], c[-1]["who"]
-        gone = [k for k in kills if k not in last[0] and k not in last[1]]
+        def killed(k, side, t0):
+            """He was there and then not any more (a checkpoint restart may bring him back later)."""
+            there = False
+            for s in side:
+                if s["t"] >= t0 - 5000:
+                    if there and k not in s["who"] and s["alive"] > 0:
+                        return True
+                    there = there or k in s["who"]
+            return False
+        gone = [k for k in kills if (k not in last[0] and k not in last[1]) or
+                (killed(k, h, c[0]["t"]) and killed(k, c, c[0]["t"]))]
         # an enemy that a script protects ignores the hit on the host as well: the hit did arrive
         spared = len(re.findall("partner's hit ignored", host_text))
         add("client kills an enemy", len(gone) + spared >= len(kills) and re.search("partner hit|hit ignored", host_text),
@@ -156,7 +166,18 @@ def score_world(host_text, client_text, add):
     k = host_text.find("online world: partner in the level")
     # only what happened while the client was still playing
     stop = next((m.start() for m in WORLD.finditer(host_text) if int(m.group(1)) > c[-1]["t"] - 2000), len(host_text))
-    live = [m.group(1) for m in ACTION.finditer(host_text[max(k, 0):max(stop, k, 0)])]
+    # and not between a checkpoint restart and his return
+    live_text, at = "", max(k, 0)
+    while at < max(stop, k, 0):
+        away = host_text.find("-> SM_RELOAD_CHECKPOINT", at)
+        if away < 0 or away > stop:
+            live_text += host_text[at:max(stop, k, 0)]
+            break
+        live_text += host_text[at:away]
+        at = host_text.find("online world: partner in the level", away)
+        if at < 0:
+            break
+    live = [m.group(1) for m in ACTION.finditer(live_text)]
     got = [m.group(1) for m in ACTION.finditer(client_text)]
     lost = list(live)
     for a in got:

@@ -32,7 +32,7 @@ for ROLE in $ROLES; do
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
-  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}" A51_QA_PADS="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
   if [ "$KIND$ROLE" = resumehost ]; then
     # a first game alone, to have one to continue
     python3 -I "$HERE/coopqa_online.py" gen host-first "$WORK/first.txt"

@@ -1842,6 +1842,8 @@ xbool state_mgr::CoopPrepareSplitscreenProfile( void )
     s_Profile = player_profile();
     s_Profile.SetProfileName( pName );
     s_Profile.SetHash();
+    if( OnlineCoop_IsActive() )
+        s_Profile.SetAutosaveOn( TRUE );        // a new one: Continue needs the checkpoints (the game's own default is off)
 
     xbool bCreated = FALSE;
     if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( pName, 0, s_Profile, bCreated ) )
@@ -4382,7 +4384,9 @@ void state_mgr::UpdateResumeCampaign( void )
     if( CONFIG_IS_AUTOCAMPAIGN && m_CurrentDialog && (m_CurrentDialog->GetState() == DIALOG_STATE_ACTIVE) )
     {
         m_CurrentDialog->OnNotify( ui_notification( ui_notification_type::ListAccepted, NULL, 0, NULL ) );
-        qa_bot_Log( "continue: level=%d checkpoint=%d %s", (int)g_PendingConfig.GetLevelID(), (int)g_CheckPointMgr.GetCheckPointIndex(),
+        static s32 s_nTold = 0;
+        if( s_nTold++ < 5 )
+            qa_bot_Log( "continue: level=%d checkpoint=%d %s", (int)g_PendingConfig.GetLevelID(), (int)g_CheckPointMgr.GetCheckPointIndex(),
                     (m_CurrentDialog->GetState() == DIALOG_STATE_SELECT) ? "chosen" : "NOT chosen" );
     }
 #endif

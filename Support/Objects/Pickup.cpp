@@ -1097,6 +1097,11 @@ void pickup::net_ProvideUpdate( bitstream& BS, u32& DirtyBits )
     }
 
     // DIRTY_ASSIGN
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: a new pickup belongs to nobody yet, that has no place in the 5 bits below.
+    if( OnlineCoop_IsActive() && !IN_RANGE( 0, m_PlayerIndex, 31 ) )
+        DirtyBits &= ~DIRTY_ASSIGN;
+#endif
     if( BS.WriteFlag( DirtyBits & DIRTY_ASSIGN ) )
     {
         ASSERT( g_NetworkMgr.IsServer() );

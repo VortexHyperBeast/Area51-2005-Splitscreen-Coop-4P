@@ -463,7 +463,7 @@ FrameGraphBuilder::FrameGraphBuilder( FrameResourcePool& Resources )
       m_isExecuted( FALSE )
 {
     // Keep pass payload storage stable through execution.
-    m_PayloadBlocks.SetCapacity( 256 );
+    m_PayloadBlocks.SetCapacity( 1024 );    // one per pass, never grows; 256 were used up once (level 1030, many effects)
 }
 
 //=========================================================================
