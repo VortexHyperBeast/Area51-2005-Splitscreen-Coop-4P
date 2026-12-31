@@ -1251,7 +1251,11 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
         static f32   s_Alone       = 0.0f;
         s_Alone = pOther ? 0.0f : (s_Alone + DeltaTime);
         s_bHadPartner |= (pOther != NULL);
-        if( s_bHadPartner && (s_Alone > 5.0f) )
+        // A51_QA_ONLINE_ALONE=<seconds>: he waits that long for the partner to come back
+        static const char* pAlone = getenv( "A51_QA_ONLINE_ALONE" );
+        if( pAlone && s_bHadPartner && (s_Alone > 0.0f) && (s_Alone <= DeltaTime) )
+            qa_bot_Log( "online qa: alone" );
+        if( s_bHadPartner && (s_Alone > (pAlone ? (f32)atoi( pAlone ) : 5.0f)) )
         {
             s_bHadPartner = FALSE;
             qa_bot_Quit( "the partner has left" );

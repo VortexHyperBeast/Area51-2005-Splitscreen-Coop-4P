@@ -15,5 +15,6 @@ Written, in test:
 
 To do:
 - Alien orbs: written, follow the host (which turret or tube they power); first test after run 95.
-- Drop-in and drop-out of a local player during an online game (off now).
-- Level sweep over all 19 levels, then the splitscreen checklist.
+- Leaving, a lost connection and coming back into the running game: mode `online2-rejoin` (written after run 100).
+- Not planned: adding or removing a splitscreen player on a PC in the middle of an online game. He leaves and joins again with the new number of players.
+- Level sweep: 17 of 19 levels pass (run 100); 1050, 1070 and 1130 are repeated in run 103 (the test bots both died).

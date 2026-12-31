@@ -39,6 +39,9 @@ SCRIPTS = {
     "host-turret": ["1000 1500 0 rx 0", "8000 10000 0 ly 100", "22000 23000 0 rt 100", "cmd 1000 tough", "cmd 42000 breakthing", "quit 400000"],
     "join-turret": ["1000 1500 0 rx 0", "cmd 1000 tough", "5000 7000 0 ly 100", "cmd 12000 manturret", "14000 17000 0 rx 60", "18000 24000 0 rt 100",
                     "25000 27000 0 rx -60", "28000 31000 0 rt 100", "cmd 34000 leaveturret", "40000 42000 0 ly 100", "cmd 52000 killenemy", "quit 60000"],
+    # he leaves and comes back (run_online.sh starts the copies)
+    "join-leave": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
+    "host-rejoin": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1100 tough", "8000 11000 0 ly 100", "cmd 30000 wake", "quit 900000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -323,11 +326,42 @@ def score_turret(host_text, client_text):
     return res
 
 
+def score_rejoin(host_text, client_text):
+    """The client left, came back, was cut off and came back: only the last visit is compared."""
+    res = []
+
+    def add(name, ok, note):
+        res.append((name, bool(ok), note))
+
+    visits = [m.start() for m in re.finditer(r"online: player \d+ in at .* local=0", host_text)]
+    slots = re.findall(r"online: player (\d+) in at .* local=0", host_text)
+    add("three visits", len(visits) == 3, "%d" % len(visits))
+    # cut off, he may come back before the host has given up waiting for the old connection (40 s)
+    add("same place after leaving by himself", len(slots) > 1 and slots[0] == slots[1], ", ".join(slots))
+    if not visits:
+        return res
+    ht = host_text[visits[-1]:]
+    ht = ht[:ht.find("online qa: alone")] if "online qa: alone" in ht else ht
+    h, c = parse(ht), parse(client_text)
+    late = h[len(h) * 3 // 4:]
+    add("nobody left over", late and max(len(s["all"]) for s in late) == 2, "%d players" % (max(len(s["all"]) for s in late) if late else 0))
+    for name, owner, viewer in (("host sees the client move", c, h), ("client sees the host move", h, c)):
+        r = seen(owner, viewer)
+        add(name, r and r["median"] < 100 and (r["own"] < 100 or r["view"] > 0.5 * r["own"]), str(r))
+    score_down(ht, client_text, add)
+    score_world(ht, client_text, add)
+    add("client's script finished", "script finished" in client_text, "")
+    return res
+
+
 def score(host_text, client_text, *more):
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
     if "online qa endlevel" in host_text:
         return score_next(host_text, client_text)
+    left = host_text.count("online qa: alone")
+    if left:
+        return score_rejoin(host_text, client_text)
     if "online qa medic" not in host_text:
         return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)

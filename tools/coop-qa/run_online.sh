@@ -2,7 +2,7 @@
 # Online Co-op test: 2 to 4 copies of the game on one machine, one hosts and the others join, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) restart (one bleeds out) or resume (the host continues a saved game), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) rejoin (the partner leaves, returns, is cut off, returns) restart (one bleeds out) or resume (the host continues a saved game), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -43,11 +43,29 @@ for ROLE in $ROLES; do
     mv "$R/a51_qa_bot.log" "$WORK/first-bot.log" 2>/dev/null; tail -n 5 "$WORK/first-bot.log"
     EXTRA+=(A51_QA_ONLINE_RESUME=1)
   fi
-  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
-      A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
-      A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
-      timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 ) &
-  PIDS[$ROLE]=$!
+  [ "$KIND$ROLE" = rejoinhost ] && EXTRA+=(A51_QA_ONLINE_ALONE=600)      # stays when the partner is gone
+  launch() {
+    ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
+        A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
+        A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
+        timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 ) &
+    PIDS[$ROLE]=$!
+  }
+  if [ "$KIND$ROLE" = rejoinjoin ]; then
+    # he leaves by himself, comes back, his game is cut off, and he comes back again
+    python3 -I "$HERE/coopqa_online.py" gen join-leave "$WORK/$ROLE/script.txt"
+    launch; say "join, first time"
+    for _ in $(seq 1 120); do kill -0 "${PIDS[join]}" 2>/dev/null || break; sleep 5; done
+    say "left by himself: $(grep -c 'script finished' "$R/a51_qa_bot.log")"
+    pkill -KILL -f "$WORK/join/install/A51"; wait "${PIDS[join]}"; mv "$R/a51_qa_bot.log" "$OUT/join-first-bot.log"
+    python3 -I "$HERE/coopqa_online.py" gen join "$WORK/$ROLE/script.txt"
+    launch; say "join, second time"
+    for _ in $(seq 1 120); do grep -q "online world: in step" "$R/a51_qa_bot.log" 2>/dev/null && break; sleep 5; done
+    say "back in the game: $(grep -c 'online world: in step' "$R/a51_qa_bot.log")"
+    sleep 15; pkill -KILL -f "$WORK/join/install/A51"; wait "${PIDS[join]}"; mv "$R/a51_qa_bot.log" "$OUT/join-second-bot.log"
+    say "cut off, join again"
+  fi
+  launch
   say "$ROLE started on display :$N"
   if [ "$ROLE" = host ]; then
     # the partner joins once the host is in the level
@@ -80,6 +98,7 @@ while [ "$(running)" -gt 0 ]; do
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"
+    [ "$KIND" = rejoin ] && [ $(( $(date +%s) - GONE )) -gt 15 ] && { say "the host would go on waiting, stopped"; break; }
     [ $(( $(date +%s) - GONE )) -gt 400 ] && { say "one copy ended, the others did not finish in time"; break; }
   fi
 done
