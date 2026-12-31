@@ -1,0 +1,58 @@
+== level 1040, players on each PC [1, 1]
+host started
+the host never got into a level, exit code 3768916671
+host ended: exit code 3768916671 after 0 s
+host crash report:
+Area 51 co-op build: crash report
+exe timestamp: 6b36c8bc
+exception: e0a51abf at #00 KERNELBASE.dll+0x3f22c
+call stack:
+#00 KERNELBASE.dll+0x3f22c
+#01 A51.exe+0x995ea1 raise
+#02 A51.exe+0x9b1c04 abort
+#03 A51.exe+0x9c7a86 terminate
+#04 A51.exe+0xa53d7a __C_specific_handler_noexcept
+#05 ntdll.dll+0xa52df
+#06 ntdll.dll+0x3194e
+#07 ntdll.dll+0x4fb31
+#08 KERNELBASE.dll+0x3f22c
+#09 A51.exe+0x96004b _CxxThrowException
+#10 A51.exe+0x3300ed render::Init(void)
+#11 A51.exe+0xc452 DoStartup(void)
+#12 A51.exe+0xb594 AppMain(int, char **const)
+#13 A51.exe+0x41efb9 x_thread_Root(void *)
+#14 A51.exe+0x9c077f thread_start<unsigned int (__cdecl*)(void *),1>
+#15 KERNEL32.DLL+0x14f80
+#16 ntdll.dll+0x7eddb
+
+Please send this file (and a51_crash.dmp) with a note of what you were doing.
+RESULT: FAIL
+== level 1040, players on each PC [1, 2]
+host started
+the host never got into a level, exit code 3768916671
+host ended: exit code 3768916671 after 0 s
+host crash report:
+Area 51 co-op build: crash report
+exe timestamp: 6b36c8bc
+exception: e0a51abf at #00 KERNELBASE.dll+0x3f22c
+call stack:
+#00 KERNELBASE.dll+0x3f22c
+#01 A51.exe+0x995ea1 raise
+#02 A51.exe+0x9b1c04 abort
+#03 A51.exe+0x9c7a86 terminate
+#04 A51.exe+0xa53d7a __C_specific_handler_noexcept
+#05 ntdll.dll+0xa52df
+#06 ntdll.dll+0x3194e
+#07 ntdll.dll+0x4fb31
+#08 KERNELBASE.dll+0x3f22c
+#09 A51.exe+0x96004b _CxxThrowException
+#10 A51.exe+0x3300ed render::Init(void)
+#11 A51.exe+0xc452 DoStartup(void)
+#12 A51.exe+0xb594 AppMain(int, char **const)
+#13 A51.exe+0x41efb9 x_thread_Root(void *)
+#14 A51.exe+0x9c077f thread_start<unsigned int (__cdecl*)(void *),1>
+#15 KERNEL32.DLL+0x14f80
+#16 ntdll.dll+0x7eddb
+
+Please send this file (and a51_crash.dmp) with a note of what you were doing.
+RESULT: FAIL
