@@ -4124,7 +4124,7 @@ void state_mgr::EnterCampaignMenu( void )
 
 void state_mgr::UpdateCampaignMenu( void )
 {
-#ifndef CONFIG_RETAIL
+#if !defined(CONFIG_RETAIL) || defined(A51_LOCAL_COOP_QA)
     // check for auto campaign
     if( CONFIG_IS_AUTOCAMPAIGN )
     {

@@ -60,7 +60,11 @@ extern config_options   g_Config;
 //=============================================================================
 
 #define CONFIG_IS_DEMO              0
+#ifdef A51_LOCAL_COOP_QA
+#define CONFIG_IS_AUTOCAMPAIGN      1       // the Windows test build has the settings of the play build, but starts by itself
+#else
 #define CONFIG_IS_AUTOCAMPAIGN      0
+#endif
 #define CONFIG_IS_AUTOSPLITSCREEN   0
 #define CONFIG_IS_AUTOSERVER        0
 #define CONFIG_IS_AUTOCLIENT        0
