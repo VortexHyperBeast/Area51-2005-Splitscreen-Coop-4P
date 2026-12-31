@@ -1,0 +1,33 @@
+selftest: good run True, faults missed: none
+first game alone: exit code 0
+wall=122757 qt=9000 unload: done at 251 ms
+wall=123503 qt=9000 QA bot shutting down (armed=1 finished=1)
+wall=124031 qt=9000 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/NetworkMgr/Voice/VoiceMgr.cpp:38 expr=[!m_Initialized] msg=[]
+wall=124031 qt=9000 ASSERT #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+wall=124031 qt=9000 ASSERT #3 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+host started on display :120
+host in the level: 4 probe lines
+join started on display :121
+host ended: exit code 1 after 381s
+host crashed: 0
+join ended: exit code 1 after 381s
+join crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS host continues his saved game: continue: level=1040 checkpoint=1 chosen
+PASS connected: found by itself
+PASS host sees the client move: moved 1315, seen moving 1194, median error 0, 90% 72 (cm, 184 samples)
+PASS client sees the host move: moved 360, seen moving 359, median error 0, 90% 0 (cm, 252 samples)
+PASS host sees the client fire: 13 weapon events
+PASS client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 7.0 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS same enemies alive on both: 60 of 60 samples
+PASS enemies stand in the same places: median 0, 90% 63, worst 225 cm (841 samples, 715 awake, 85% of those in the same animation)
+PASS host's enemies act: 1070 shots on the host, 586 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 79 on the host since he joined, 0 missed, 44 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke A91CA599:644D7001 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
