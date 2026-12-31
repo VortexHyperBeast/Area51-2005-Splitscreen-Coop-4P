@@ -1,0 +1,29 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+machine guard: 229 MB left
+tools/coop-qa/run_online.sh: line 86:  5106 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 737s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 86:  5197 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 737s
+join crashed: 0
+FAIL host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+PASS host sees the client move: moved 27312, seen moving 27313, median error 0, 90% 16 (cm, 272 samples)
+PASS client sees the host move: moved 27200, seen moving 27205, median error 1, 90% 6 (cm, 315 samples)
+PASS host sees the client fire: 18 weapon events
+PASS client sees the host fire: 8 weapon events
+FAIL client goes down, the host revives him: down: 51.5 s, seen by the host: False, revived: False, health after: [0, 0, 0], died: True
+PASS client gets the host's world: 21 characters, 0 of them unknown here
+PASS same enemies alive on both: 88 of 89 samples
+PASS enemies stand in the same places: median 0, 90% 10, worst 329 cm (1688 samples, 795 awake, 90% of those in the same animation)
+PASS host's enemies act: 233 shots on the host, 635 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 1 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 248 on the host since he joined, 2 missed, 81 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C709B:9D53E400 (1), partner too
+FAIL both scripts finished: host False, client False
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
