@@ -17,7 +17,7 @@ ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && R
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x180
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
-declare -A PIDS XPIDS DISP
+declare -A PIDS XPIDS
 N=120; IDX=0
 for ROLE in $ROLES; do
   I="$WORK/$ROLE/install"; R="$WORK/$ROLE/run"; mkdir -p "$R" "$WORK/$ROLE/home"
@@ -28,7 +28,7 @@ for ROLE in $ROLES; do
   python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt" "${LOCAL[$IDX]:-1}"
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
   Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
-  XPIDS[$ROLE]=$!; DISP[$ROLE]=$N
+  XPIDS[$ROLE]=$!
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
@@ -66,12 +66,6 @@ while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
   [ "$FREE" -lt 300 ] && { say "machine guard: ${FREE} MB left"; break; }
-  # a small picture of every screen, a few times
-  SHOT=$(( ($(date +%s) - START) / 60 ))
-  if [ "$SHOT" != "${LASTSHOT:-}" ] && [ "$SHOT" -le 6 ] && command -v import > /dev/null; then
-    LASTSHOT=$SHOT
-    for r in $ROLES; do timeout 20 env DISPLAY=":${DISP[$r]}" import -window root -quality 70 "$OUT/shot-$r-$SHOT.jpg" 2>/dev/null; done
-  fi
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"

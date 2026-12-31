@@ -356,6 +356,15 @@ void game_client::UpdateState(f32 DeltaTime)
             return;
         }
 
+        // Online Co-op: the host is so quick back at the checkpoint that he is in the game again
+        // before this PC has put the old level away (run 94): follow him all the same.
+        if( OnlineCoop_IsActive() && (ServerState == STATE_SERVER_INGAME) &&
+            ((GetExitReason() == GAME_EXIT_ADVANCE_LEVEL) || (GetExitReason() == GAME_EXIT_RELOAD_LEVEL)) )
+        {
+            SetState( STATE_CLIENT_REQUEST_MISSION );
+            return;
+        }
+
         // The server *may* actually still be in-game. This can only happen if the local player
         // quit the game. In that case, we just advance to the disconnect phase.
 

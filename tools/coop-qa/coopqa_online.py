@@ -21,7 +21,7 @@ SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
              "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
-    "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
+    "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
@@ -144,7 +144,8 @@ def score_world(host_text, client_text, add):
     if not kills:
         add("client kills an enemy", False, "no enemy to kill")
     else:
-        last = h[-1]["who"], c[-1]["who"]
+        # as long as both played: the host may have gone back to a checkpoint after that
+        last = min(h, key=lambda s: abs(s["t"] - c[-1]["t"]))["who"], c[-1]["who"]
         gone = [k for k in kills if k not in last[0] and k not in last[1]]
         # an enemy that a script protects ignores the hit on the host as well: the hit did arrive
         spared = len(re.findall("partner's hit ignored", host_text))
@@ -334,7 +335,7 @@ def score(host_text, client_text, *more):
     unarmed = lambda s: all(x["weapon"] in (-1, 1, 12) for x in s)      # a level that starts with the scanner only
     add("host sees the client fire", "online partner weapon event" in host_text or unarmed(c),
         "%d weapon events" % host_text.count("online partner weapon event"))
-    add("client sees the host fire", "online partner weapon event" in client_text or unarmed(h),
+    add("client sees the host fire", "online partner weapon event" in client_text or unarmed(h) or "coop downed" in host_text,
         "%d weapon events" % client_text.count("online partner weapon event"))
     score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)

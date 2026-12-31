@@ -400,7 +400,7 @@ jobs:
           # Loading 3 or 4 views with software Vulkan takes about 9.5 GB (run 11); the test's own
           # files need well under 1 GB of disk.
           MB=$(( FREE - 1536 )); MAX=10240
-          case "${{ matrix.mode }}" in online3*) MAX=24576 ;; online4*) MAX=36864 ;; esac     # each copy of the game takes about 9 GB (run 94)
+          case "${{ matrix.mode }}" in online3*|online2-*+*) MAX=24576 ;; online4*) MAX=36864 ;; esac     # each copy of the game takes about 9 GB (run 94)
           [ "$MB" -gt $MAX ] && MB=$MAX
           if [ "$MB" -ge 1024 ]; then
             sudo fallocate -l ${MB}M "$SW" || sudo dd if=/dev/zero of="$SW" bs=1M count="$MB"

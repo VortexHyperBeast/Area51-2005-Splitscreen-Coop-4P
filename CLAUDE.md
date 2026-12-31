@@ -64,6 +64,8 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - RESUMED 2026-12-31 09:03 (Max plan): full scale, still saving tokens. No Windows version until Vortex asks (`linux_only=true`).
 - Requirements from Vortex: up to 4 players online; splitscreen and online mixed (e.g. 1 + 3); the Online Co-op page has SPLITSCREEN: YES/NO, HOST, JOIN, where YES first shows a controller-assign page.
 - Run 93: coop, online2, 1070, 1110 pass; 1060, 1080, 1090, 1120 failed only by the scorer (fixed).
-- Test modes: `online<2-4>`, `-next`, `-restart` (one bleeds out, all return to the checkpoint), `-<level id>`.
-- Goal since 2026-12-30: online gets everything splitscreen has, see `docs/coop/ONLINE-PARITY.md`. The commit after `f3200428` holds the first big batch; it compiles, run 94 is its first test. Past splitscreen fixes to reuse: project files `knowledge/claude/area51-coop-notes.md`.
+- Test modes: `online<2-4>`, `-next`, `-restart` (one bleeds out, all return to the checkpoint), `-resume` (host continues a saved game), `-turret`, `-1+3` (players on each PC), `-<level id>`. No screenshots: results go to a public branch, text only.
+- Run 94: going down and reviving work; after a checkpoint restart the client dropped out because the host was back too quickly (fixed after 94); 3 and 4 copies ran the test machine out of memory (more swap now).
+- Vortex 2026-12-31: test everything the way splitscreen was tested, on our own in the cloud, until it is as good; then report it is ready for ROG Ally 1 (one big batch).
+- Goal: online gets everything splitscreen has, list and state in `docs/coop/ONLINE-PARITY.md`. Past splitscreen fixes to reuse: project files `knowledge/claude/area51-coop-notes.md`.
 - Ask Vortex before each use of the ROG Allies.
