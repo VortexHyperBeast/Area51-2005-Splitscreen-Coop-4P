@@ -53,7 +53,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-thread-qyeh35`.
 - Stage 1 (works): page `Support/Dialogs/dlg_OnlineCoop.cpp`, host logic `Online*` in `logic_Campaign.cpp`, UDP 3658.
 - Stage 2 (in test): `Support/NetworkMgr/Game/CoopWorld.cpp`: own packet type `CONN_PACKET_COOP`; the host runs enemies and scripts, the joining PC shows enemies as puppets and repeats the host's script actions; its hits, use button and focus go to the host. Pickups use the engine's own sync and are shared.
-- Not synced yet: checkpoints (a dead player returns beside his partner), flying orbs; the partner does not see a manned turret turn.
+- Alien orbs follow the host (`HostOrbs`/`ReadOrb` in CoopWorld.cpp, written after run 95, log lines `online orb`). `AlienOrbSpawner.cpp` and `AlienSpotter.cpp` are not part of the game build.
 - Turrets, alien shields and breakable objects run on both PCs; `coop_things` (CoopWorld.cpp) shares their health both ways, the worse value wins.
 - Test: modes `online2`, `online2-next` (host ends the level, both go on) and `online2-<level id>` (`tools/coop-qa/run_online.sh`, `coopqa_online.py`).
 - Work goes on until Vortex says pause (2026-12-30); weekly token limit nearly used, resets Monday 2027-01-04. Run 87: everything passed; the one FAIL (scripted events) was the scorer counting events after the client had quit, fixed. Run 88 was cancelled by the next dispatch (one run per branch at a time: never dispatch while one runs). Run 90 = that code plus shared turrets/breakables and the level change test, with a Windows draft in any case (`release_anyway`).

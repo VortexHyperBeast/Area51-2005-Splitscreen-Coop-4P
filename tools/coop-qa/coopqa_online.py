@@ -24,7 +24,7 @@ SCRIPTS = {
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
-    "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
+    "host-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
     # players 3 and 4
     "join2": ["1000 1500 0 rx 0", "10000 13000 0 lx 100", "15000 17000 0 lx -100", "20000 21000 0 rt 100", "cmd 40000 breakthing",
@@ -41,7 +41,7 @@ SCRIPTS = {
                     "25000 27000 0 rx -60", "28000 31000 0 rt 100", "cmd 34000 leaveturret", "40000 42000 0 ly 100", "cmd 52000 killenemy", "quit 60000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
-    "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
+    "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
 

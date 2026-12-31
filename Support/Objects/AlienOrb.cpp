@@ -16,6 +16,12 @@
 #include "Dictionary/Global_Dictionary.hpp"
 #include "GameLib/RenderContext.hpp"
 #include "Objects/Group.hpp"
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#define COOP_HOST_DECIDES   coop_world::IsClient()      // Online Co-op, joining PC
+#else
+#define COOP_HOST_DECIDES   FALSE
+#endif
 
 
 //
@@ -794,6 +800,8 @@ void alien_orb::OnAdvanceSimulation  ( f32 DeltaTime )
             break;
         case STATE_LOOK_FOR_TARGET:
             {
+                if (COOP_HOST_DECIDES)
+                    break;
                 if (m_TargetGuid == NULL_GUID)
                 {
                     // Look for something
@@ -836,7 +844,7 @@ void alien_orb::OnAdvanceSimulation  ( f32 DeltaTime )
                 {
                     f32 Dist = GetDistToTarget();
 
-                    if (Dist <= k_ORB_ARRIVE_AT_DISTANCE)
+                    if ((Dist <= k_ORB_ARRIVE_AT_DISTANCE) && !COOP_HOST_DECIDES)
                     {
 #ifdef ORB_LOGGING_ENABLED
                         LOG_MESSAGE( xfs("alien_orb %s",(const char*)guid_ToString(GetGuid())), "Logic for MOVE_TO_TARGET decided we're close enough" );
@@ -1107,6 +1115,8 @@ xbool alien_orb::IsTargetValid   ( void )
     object* pObj = g_ObjMgr.GetObjectByGuid( m_TargetGuid );
     if (NULL == pObj)
         return FALSE;
+    if (COOP_HOST_DECIDES)
+        return TRUE;
 
     if (pObj->IsKindOf( alien_spawn_tube::GetRTTI() ))
     {
@@ -1301,6 +1311,8 @@ guid alien_orb::SelectTargetInVolume( object::type Type, const bbox& Volume, gui
 
 xbool alien_orb::FindTarget      ( void )
 {
+    if (COOP_HOST_DECIDES)
+        return FALSE;
     if (IsTargetValid())
         return TRUE;
 

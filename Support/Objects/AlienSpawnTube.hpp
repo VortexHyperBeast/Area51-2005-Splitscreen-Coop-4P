@@ -23,6 +23,8 @@
 
 class alien_spawn_tube : public anim_surface
 {
+    friend class coop_things;           // Online Co-op: orbs shared between the PCs (CoopWorld.cpp)
+
 public:
     CREATE_RTTI( alien_spawn_tube, anim_surface, object )
 

@@ -505,7 +505,7 @@ guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, 
 
                 object* pObject   = g_ObjMgr.GetObjectByGuid(CreatedObjectGuid);
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-                if( pObject && (pObject->GetAttrBits() & object::ATTR_CHARACTER_OBJECT) )
+                if( pObject && ((pObject->GetAttrBits() & object::ATTR_CHARACTER_OBJECT) || (pObject->GetType() == object::TYPE_ALIEN_ORB)) )
                     coop_world::OnHostSpawn( CreatedObjectGuid, pName );
 #endif
 

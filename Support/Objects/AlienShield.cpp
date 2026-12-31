@@ -13,6 +13,9 @@
 #include "CollisionMgr/PolyCache.hpp"
 #include "../MiscUtils/SimpleUtils.hpp"
 #include "AlienOrb.hpp"
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#endif
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "Player/Player.hpp"
 #include "Characters/Character.hpp"
@@ -1014,6 +1017,12 @@ void alien_shield::PlayGrayAnim( gray_anim Anim )
 
 void alien_shield::CreateOrb( s32 iSlot )
 {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op, joining PC: the host's orbs come over the network.
+    if( coop_world::IsClient() )
+        return;
+#endif
+
     // Don't create if there are no valid targets
     if (!ValidHostsExist())
         return;

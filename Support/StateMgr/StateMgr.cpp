@@ -1775,6 +1775,7 @@ void state_mgr::SetPaused( xbool bPause, s32 PausingController )
 
 //  Players 2 to 4 have their own profiles in slots 1 to 3 ("Splitscreen P2".."P4").
 static xbool s_CoopOtherProfileReady[SM_PROFILE_COUNT] = { FALSE };
+static s32   s_OnlineMovieMap = -1;             // Online Co-op: the joining PC's last level with its movie seen
 
 //  Loads the profiles of players 2 to N (LocalCoop_ProfileName) into profile slots 1 to N-1,
 //  creating and saving each the first time.  Called when the campaign server starts, before
@@ -3097,6 +3098,7 @@ void state_mgr::EnterMainMenu( void )
         CoopReleaseSecondProfile();
         LocalCoop_SetPlayerCount( 1 );
         OnlineCoop_ActiveRef() = FALSE;
+        s_OnlineMovieMap       = -1;
         LocalCoop_ReloadRules();        // a joined game used the host's
         g_PendingConfig.SetCheatsAllowed( FALSE );
         g_PendingConfig.SetLanOnly( FALSE );
@@ -7008,7 +7010,17 @@ void state_mgr::EnterSinglePlayerLoadMission( void )
         // iCheckpoint == 0 when using Resume Campaign and selecting the level itself instead of a checkpoint
         // In BOTH cases, we want to play the intro cine.
         // If the player has died since the level was initially loaded, don't play the cine.
-        if ( ((iCheckpoint == -1) || (iCheckpoint == 0)) && (!player::s_bPlayerDied) && !OnlineCoop_IsActive() )
+        xbool bLevelMovie = ((iCheckpoint == -1) || (iCheckpoint == 0)) && (!player::s_bPlayerDied);
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: each PC plays it (the network goes on meanwhile).  The joining PC has no
+        // checkpoints: once per level.
+        if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() )
+        {
+            bLevelMovie       = (s_OnlineMovieMap != pEntry->GetMapID());
+            s_OnlineMovieMap  = pEntry->GetMapID();
+        }
+#endif
+        if ( bLevelMovie )
         {
             switch( pEntry->GetMapID() )
             {

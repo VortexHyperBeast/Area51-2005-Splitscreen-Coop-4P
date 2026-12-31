@@ -45,6 +45,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/AnimSurface.hpp"
 #include "CollisionMgr/PolyCache.hpp"
 #include "Objects/AlienShield.hpp"
+#include "Objects/AlienOrb.hpp"
+#include "Objects/AlienSpawnTube.hpp"
 #include "Objects/DestructibleObj.hpp"
 #include "Objects/SuperDestructible.hpp"
 #include "Characters/Character.hpp"
@@ -147,6 +149,8 @@ enum
     EV_PLACE,               // the client's player stands here now
     EV_RULES,               // the host's co-op settings
     EV_GUNNER,              // both ways: a player got into a turret, or out of it
+    EV_ORB,                 // an alien orb exists or does something else now
+    EV_ORB_GONE,
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
     // client to host
     EV_DAMAGE = 100,
@@ -717,6 +721,10 @@ public:
         }
     }
 
+    static void HostOrbs    ( coop_link* pLink );
+    static void ReadOrb     ( coop_reader& R );
+    static void ReadOrbGone ( coop_reader& R );
+
     //  The partner is new in the level: everything that is not as the level began.
     static void PushAll( coop_link& Link )
     {
@@ -725,6 +733,237 @@ public:
                 Push( s_Things[i], &Link );
     }
 };
+
+//------------------------------------------------------------------------------
+//  Alien orbs.  The host decides where an orb goes and what
+//  it powers; the client flies the same way with the engine's own movement.
+//------------------------------------------------------------------------------
+
+struct coop_orb
+{
+    guid        Guid;                                       // on the host
+    guid        Local;                                      // client: his copy
+    std::string Template;                                   // empty: placed in the level
+    s32         State;
+    xbool       bActive;                                    // FALSE: inside its target
+    guid        Target;
+    guid        Scripted;
+    xbool       bSeen;
+};
+
+static std::vector<coop_orb>                            s_Orbs;
+static std::vector<std::pair<guid,std::string> >        s_OrbTemplates;     // host: orbs made while playing
+
+//  pLink: everything, to him.  NULL: what changed, to everyone.
+void coop_things::HostOrbs( coop_link* pLink )
+{
+    for( size_t i = 0; i < s_Orbs.size(); i++ )
+        s_Orbs[i].bSeen = FALSE;
+
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_ALIEN_ORB ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        alien_orb* p = (alien_orb*)g_ObjMgr.GetObjectBySlot( Slot );
+        if( !p || p->m_bDestroyed )
+            continue;
+        coop_orb* pOrb = NULL;
+        for( size_t i = 0; (i < s_Orbs.size()) && !pOrb; i++ )
+            if( s_Orbs[i].Guid == p->GetGuid() )
+                pOrb = &s_Orbs[i];
+        xbool bTell = (pLink != NULL);
+        if( !pOrb )
+        {
+            coop_orb O;
+            O.Guid    = p->GetGuid();
+            O.State   = -1;
+            O.bActive = TRUE;
+            for( size_t i = 0; i < s_OrbTemplates.size(); i++ )
+                if( s_OrbTemplates[i].first == O.Guid )
+                    O.Template = s_OrbTemplates[i].second;
+            s_Orbs.push_back( O );
+            pOrb = &s_Orbs.back();
+        }
+        pOrb->bSeen = TRUE;
+        const xbool bActive = p->m_bOrbActive ? TRUE : FALSE;
+        guid        Target  = bActive ? p->m_TargetGuid : pOrb->Target;     // it forgets its target when it enters
+        if( (pOrb->State != p->m_State) || (pOrb->bActive != bActive) || (pOrb->Target != Target) || (pOrb->Scripted != p->m_ScriptedPosition) )
+            bTell = TRUE;
+        pOrb->State    = p->m_State;
+        pOrb->bActive  = bActive;
+        pOrb->Target   = Target;
+        pOrb->Scripted = p->m_ScriptedPosition;
+        if( !bTell )
+            continue;
+
+        coop_writer W;
+        W.G ( pOrb->Guid );
+        W.S ( pOrb->Template.c_str() );
+        W.V ( p->m_CurrentGeometryPosition );
+        W.V ( p->m_TargetPos );
+        W.G ( Target );
+        W.G ( pOrb->Scripted );
+        W.U8( (u8)pOrb->State );
+        W.U8( (u8)(bActive ? 1 : 0) );
+        if( pLink )
+            pLink->Push( EV_ORB, W );
+        else
+        {
+            Tell( EV_ORB, W );
+            COOP_LOG( "online orb %08X:%08X state=%d active=%d target=%08X:%08X", pOrb->Guid.GetHigh(), pOrb->Guid.GetLow(),
+                      (int)pOrb->State, (int)bActive, Target.GetHigh(), Target.GetLow() );
+        }
+    }
+
+    for( size_t i = 0; i < s_Orbs.size(); i++ )
+    {
+        //  gone ones stay in the list: who joins later still has those that were placed in the level
+        coop_orb& O = s_Orbs[i];
+        if( O.bSeen || (!pLink && (O.State == -2)) || (pLink && !O.Template.empty()) )
+            continue;
+        coop_writer W;
+        W.G( O.Guid );
+        if( pLink )
+            pLink->Push( EV_ORB_GONE, W );
+        else
+        {
+            Tell( EV_ORB_GONE, W );
+            COOP_LOG( "online orb %08X:%08X gone", O.Guid.GetHigh(), O.Guid.GetLow() );
+            O.State = -2;
+        }
+    }
+}
+
+static alien_orb* LocalOrb( guid Guid )
+{
+    object* p = g_ObjMgr.GetObjectByGuid( Guid );
+    return ( p && (p->GetType() == object::TYPE_ALIEN_ORB) ) ? (alien_orb*)p : NULL;
+}
+
+void coop_things::ReadOrb( coop_reader& R )
+{
+    guid              HostGuid  = R.G();
+    const std::string Template  = R.S();
+    const vector3     Pos       = R.V();
+    const vector3     TargetPos = R.V();
+    const guid        Target    = R.G();
+    const guid        Scripted  = R.G();
+    const s32         State     = R.U8();
+    const xbool       bActive   = R.U8() != 0;
+    if( R.Bad )
+        return;
+
+    coop_orb* pOrb = NULL;
+    for( size_t i = 0; (i < s_Orbs.size()) && !pOrb; i++ )
+        if( s_Orbs[i].Guid == HostGuid )
+            pOrb = &s_Orbs[i];
+    if( !pOrb )
+    {
+        coop_orb O;
+        O.Guid  = HostGuid;
+        O.Local = HostGuid;
+        if( !Template.empty() )
+        {
+            s_bCreating = TRUE;
+            O.Local = g_TemplateMgr.CreateSingleTemplate( Template.c_str(), Pos, radian3( 0, 0, 0 ), 0, 0 );
+            s_bCreating = FALSE;
+        }
+        s_Orbs.push_back( O );
+        pOrb = &s_Orbs.back();
+        alien_orb* pNew = Template.empty() ? NULL : LocalOrb( O.Local );
+        if( pNew )
+        {
+            pNew->Launch( Pos, Pos );
+            object* pFrom = g_ObjMgr.GetObjectByGuid( Scripted );
+            if( pFrom && (pFrom->GetType() == object::TYPE_ALIEN_SHIELD) )
+            {
+                //  the shield here lets it circle and go, and its gray does his gesture
+                alien_shield& Shield = *(alien_shield*)pFrom;
+                for( s32 i = 0; i < Shield.m_nDeployedOrbsMax; i++ )
+                {
+                    if( g_ObjMgr.GetObjectByGuid( Shield.m_Orb[i].m_gOrb ) )
+                        continue;
+                    Shield.m_Orb[i].m_gOrb        = O.Local;
+                    Shield.m_Orb[i].m_OrbitRadius = 0;
+                    pNew->SetOrbitRadius( 0 );
+                    break;
+                }
+                if( !s_bReplay )
+                    Shield.PlayGrayAnim( alien_shield::GRAY_ANIM_RELEASE_ORB );
+            }
+        }
+        COOP_LOG( "online orb %08X:%08X %s here", HostGuid.GetHigh(), HostGuid.GetLow(), LocalOrb( O.Local ) ? "is" : "is NOT" );
+    }
+    alien_orb* p = LocalOrb( pOrb->Local );
+    if( !p || p->m_bDestroyed )
+        return;
+
+    if( p->m_ScriptedPosition != Scripted )
+        p->SetScriptedPosition( Scripted );
+    if( !bActive )
+    {
+        object* pTarget = g_ObjMgr.GetObjectByGuid( Target );
+        if( pTarget && (pTarget->GetType() == object::TYPE_TURRET) )
+        {
+            ((turret*)pTarget)->m_ReservedBy = pOrb->Local;
+            ((turret*)pTarget)->m_bOrbInside = TRUE;
+        }
+        else if( pTarget && (pTarget->GetType() == object::TYPE_ALIEN_SPAWN_TUBE) && !s_bReplay )
+        {
+            ((alien_spawn_tube*)pTarget)->m_ReservedBy = pOrb->Local;
+            ((alien_spawn_tube*)pTarget)->OrbEnter( pOrb->Local );
+        }
+        p->m_State = alien_orb::STATE_AT_TARGET;
+        p->DeactivateOrb();
+        p->HandleRenderableStates();
+        return;
+    }
+
+    p->ActivateOrb();
+    if( (p->m_CurrentGeometryPosition - Pos).LengthSquared() > SQR( 200.0f ) )
+    {
+        p->OnMove( Pos );
+        p->m_LastGeometryPosition = p->m_CurrentGeometryPosition = Pos;
+        p->MoveGeomAndParticles();
+    }
+    p->m_TargetGuid = Target;
+    if( Scripted )
+        return;
+    switch( State )
+    {
+    case alien_orb::STATE_LAUNCH:
+        p->Launch( Pos, TargetPos );
+        break;
+    case alien_orb::STATE_LOOK_FOR_TARGET:
+    case alien_orb::STATE_MOVE_TO_TARGET:
+        if( p->m_State != State )
+            p->SwitchState( (alien_orb::state)State );
+        break;
+    default:
+        break;
+    }
+}
+
+void coop_things::ReadOrbGone( coop_reader& R )
+{
+    const guid HostGuid = R.G();
+    guid       Local    = HostGuid;
+    for( size_t i = 0; i < s_Orbs.size(); i++ )
+    {
+        if( s_Orbs[i].Guid == HostGuid )
+        {
+            Local = s_Orbs[i].Local;
+            s_Orbs.erase( s_Orbs.begin() + i );
+            break;
+        }
+    }
+    alien_orb* p = R.Bad ? NULL : LocalOrb( Local );
+    if( p && !p->m_bDestroyed )
+    {
+        if( p->m_bOrbActive )
+            p->SetDeath();                                  // seen: with its effect
+        else
+            p->HandleCommonDeath();
+    }
+}
 
 //------------------------------------------------------------------------------
 //  Lifts, trains and other animated surfaces run on both PCs.  The host tells where they are, so
@@ -1037,6 +1276,8 @@ static void ResetAll( void )
     s_Enemies.clear();
     s_Things.clear();
     s_Surfaces.clear();
+    s_Orbs.clear();
+    s_OrbTemplates.clear();
     s_SurfaceCursor = 0;
     s_SurfaceTimer  = 0.0f;
     s_CatchTime      = 0.0f;
@@ -1636,6 +1877,7 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 s_Link.Push( EV_GUNNER, W );
             }
             SendSurfaces( &s_Link );
+            coop_things::HostOrbs    ( &s_Link );
             s_Link.Push( EV_SYNC_DONE, coop_writer() );
             COOP_LOG( "online world: partner in the level, %d past actions, %d characters, player %d, %d on his PC", (int)s_History.size(), (int)nAlive,
                       (int)pPartner->Slots[0], (int)pPartner->nSlots );
@@ -1875,6 +2117,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostScan();
         HostTriggers();
     }
+    coop_things::HostOrbs( NULL );
     ScanThings( DeltaTime );
 
     size_t Waiting = 0;
@@ -1969,7 +2212,10 @@ void coop_world::ScanThings( f32 DeltaTime )
 
 void coop_world::OnHostSpawn( guid Guid, const char* pTemplate )
 {
-    if( IsHost() && Guid && pTemplate )
+    object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
+    if( IsHost() && pObj && pTemplate && (pObj->GetType() == object::TYPE_ALIEN_ORB) )
+        s_OrbTemplates.push_back( std::make_pair( Guid, std::string( pTemplate ) ) );
+    else if( IsHost() && Guid && pTemplate )
         s_Templates.push_back( std::make_pair( Guid, std::string( pTemplate ) ) );
 }
 
@@ -2177,7 +2423,7 @@ xbool coop_world::BlockSpawn( u32 AttrBits, s32 ObjectType )
 {
     if( !IsClient() || s_bCreating )
         return FALSE;
-    return (ObjectType == object::TYPE_PICKUP) || (AttrBits & object::ATTR_CHARACTER_OBJECT);
+    return (ObjectType == object::TYPE_PICKUP) || (ObjectType == object::TYPE_ALIEN_ORB) || (AttrBits & object::ATTR_CHARACTER_OBJECT);
 }
 
 xbool coop_world::IsPuppet( character& Char )
@@ -2442,6 +2688,14 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
 
     case EV_GUNNER:
         ReadGunner( R );
+        break;
+
+    case EV_ORB:
+        coop_things::ReadOrb( R );
+        break;
+
+    case EV_ORB_GONE:
+        coop_things::ReadOrbGone( R );
         break;
 
     case EV_SYNC_DONE:
