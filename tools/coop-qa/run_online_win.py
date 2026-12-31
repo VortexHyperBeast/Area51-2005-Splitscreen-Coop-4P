@@ -1,7 +1,7 @@
 """Online Co-op test on Windows: 2 copies of the test build on one PC, scored like run_online.sh.
   python run_online_win.py <package-dir> <data-dir> <work-dir> <out-dir> [level id] [players on each PC, e.g. 1+2]
 Text results only (public branch)."""
-import os, shutil, subprocess, sys, time
+import os, re, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BOT = os.path.join(HERE, "coopqa_online.py")
@@ -82,8 +82,19 @@ def main(a):
             f.write(log[:2000000])
         with open(os.path.join(out, tag + "-output-tail.txt"), "w") as f:
             f.write("\n".join(read(os.path.join(work, role, "output.txt")).splitlines()[-60:]))
+        probe = read(os.path.join(run, "a51_local_coop_probe.log")) or read(os.path.join(work, role, "install", "a51_local_coop_probe.log"))
+        with open(os.path.join(out, tag + "-probe-tail.txt"), "w") as f:
+            f.write("\n".join(probe.splitlines()[-60:]))
         crash = read(os.path.join(run, "a51_crash.txt")) or read(os.path.join(work, role, "install", "a51_crash.txt"))
         if crash:
+            where = sorted(set(re.findall(r"A51\.exe\+(0x[0-9a-f]+)", crash)))
+            exe = os.environ.get("QA_SYMBOL_EXE", "")
+            tool = r"C:\Program Files\LLVM\bin\llvm-symbolizer.exe"
+            if where and os.path.exists(tool) and os.path.exists(exe):
+                r = subprocess.run([tool, "--relative-address", "--no-inlines", "-f=linkage", "-e", exe] + where, capture_output=True, text=True)
+                names = [b.splitlines()[0] for b in r.stdout.split("\n\n") if b.strip()]
+                for w, n in zip(where, names):
+                    crash = crash.replace("A51.exe+%s\n" % w, "A51.exe+%s %s\n" % (w, n))
             atquit = "QA bot shutting down" in log
             say("%s crash report%s:\n%s" % (role, " (after the test, at quit)" if atquit else "", "\n".join(crash.splitlines()[:25])))
             crashed += not atquit

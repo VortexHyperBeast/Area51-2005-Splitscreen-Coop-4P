@@ -12,6 +12,7 @@
 #include "A51Resources.hpp"
 
 #include <windows.h>
+#include <csignal>
 #include <cstdlib>
 #include <cstring>
 
@@ -231,9 +232,19 @@ namespace
         return EXCEPTION_CONTINUE_SEARCH;
     }
 
+    // abort() (an uncaught C++ exception, such as a renderer failure) ends the game without the filter.
+    void CoopCrash_Abort( int )
+    {
+        RaiseException( 0xE0A51ABF, 0, 0, NULL );
+    }
+
     struct coop_crash_install
     {
-        coop_crash_install( void ) { SetUnhandledExceptionFilter( CoopCrash_Filter ); }
+        coop_crash_install( void )
+        {
+            SetUnhandledExceptionFilter( CoopCrash_Filter );
+            signal( SIGABRT, CoopCrash_Abort );
+        }
     };
 
     coop_crash_install s_CoopCrashInstall;

@@ -54,7 +54,29 @@ xbool RTFHandler( const char* pFileName,
 typedef void x_debug_msg_fn     ( const char* pBuffer );
 typedef void x_debug_crash_fn   ( char *pBuffer, s32 Length );
 #ifdef X_RETAIL
+#if defined( A51_LOCAL_COOP_QA ) && defined( TARGET_WINDOWS )
+    // Test build on Windows: the messages go to the log of the test, it shows why the game stopped.
+    #include <stdio.h>
+    #include <stdarg.h>
+    inline void         x_DebugMsg( const char* pFormatStr, ... )
+    {
+        va_list Args;
+        va_start( Args, pFormatStr );
+        vprintf( pFormatStr, Args );
+        va_end( Args );
+        fflush( stdout );
+    }
+    inline void         x_DebugMsg( s32, const char* pFormatStr, ... )
+    {
+        va_list Args;
+        va_start( Args, pFormatStr );
+        vprintf( pFormatStr, Args );
+        va_end( Args );
+        fflush( stdout );
+    }
+#else
     inline void         x_DebugMsg( ... ){ }
+#endif
     inline void         x_DebugLog( ... ){ }
     inline void         x_DebugMsgSetFunction( x_debug_msg_fn* CallBack ){ }
     inline const char*  x_DebugGetVersionString( void ){ return ""; }

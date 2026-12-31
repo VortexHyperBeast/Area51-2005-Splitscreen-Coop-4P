@@ -720,6 +720,7 @@ jobs:
         id: play
         env:
           PYTHONUTF8: '1'
+          QA_SYMBOL_EXE: ${{ github.workspace }}\build\windows-msvc-x64\Apps\GameApp\Release\A51.exe
         run: |
           $ErrorActionPreference = 'Continue'
           python tools/coop-qa/run_online_win.py build/packages/windows-x64-qa "$env:DATA_DIR" C:\pack\work report 1040
