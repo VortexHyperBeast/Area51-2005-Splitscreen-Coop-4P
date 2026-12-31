@@ -1,0 +1,36 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 21002 MB, load 3.59, MB per copy: swapped: 
+66s free 11514 MB, load 7.25, MB per copy: swapped: 
+126s free 11460 MB, load 7.16, MB per copy: swapped: 
+186s free 11423 MB, load 6.00, MB per copy: swapped: 
+246s free 11383 MB, load 6.34, MB per copy: swapped: 
+306s free 11368 MB, load 5.73, MB per copy: swapped: 
+366s free 21317 MB, load 4.78, MB per copy: swapped: 
+427s free 20994 MB, load 3.12, MB per copy: swapped: 
+487s free 20663 MB, load 1.99, MB per copy: swapped: 
+547s free 19979 MB, load 1.50, MB per copy: swapped: 
+host ended: exit code 1 after 557s
+host crashed: 0
+join ended: exit code 1 after 557s
+join crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+FAIL host sees the client move: moved 698, seen moving 281, median error 0, 90% 6 (cm, 243 samples)
+PASS client sees the host move: moved 242, seen moving 339, median error 0, 90% 0 (cm, 247 samples)
+PASS host sees the client fire: 19 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 11.9 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 48 characters, 0 of them unknown here
+PASS same enemies alive on both: 78 of 78 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 135 cm (2262 samples, 457 awake, 94% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 524 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 15 on the host since he joined, 0 missed, 17 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 8E897298:B099E800 (1), partner too; client broke 8E897398:BA407C03 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
