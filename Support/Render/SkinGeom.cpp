@@ -12,6 +12,14 @@
 #include "GeomFile.hpp"
 #include "ResourceMgr/ResourceMgr.hpp"
 #include "FrameGraph/RenderFailure.hpp"
+#ifdef A51_LOCAL_COOP
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#define COOP_HD_LOG( ... ) do { x_DebugMsg( __VA_ARGS__ ); qa_bot_Log( __VA_ARGS__ ); } while( 0 )
+#else
+#define COOP_HD_LOG( ... ) x_DebugMsg( __VA_ARGS__ )
+#endif
+#endif
 
 
 #ifdef A51_LOCAL_COOP
@@ -73,7 +81,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
     if( !geom_file::LoadSkin( pFile, pGeom, error ) || !pGeom ) return NULL;
     if( pGeom->m_nBones != 59 )
     {
-        x_DebugMsg( "COOP-HD: hazmat suit has %d bones, expected 59; not usable\n", pGeom->m_nBones );
+        COOP_HD_LOG( "COOP-HD: hazmat suit has %d bones, expected 59; not usable\n", pGeom->m_nBones );
         delete pGeom;
         error = "unexpected bone count";
         return NULL;
@@ -121,7 +129,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
     pGeom->m_pBone      = pNewBone;
     pGeom->m_pBoneMasks = pNewMasks;
     pGeom->m_nBones     = 18;
-    x_DebugMsg( "COOP-HD: built the hazmat body on the 18-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
+    COOP_HD_LOG( "COOP-HD: built the hazmat body on the 18-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
     return pGeom;
 }
 #endif // A51_LOCAL_COOP
@@ -145,6 +153,7 @@ struct skin_geom_loader : public rsc_loader
         // Virtual resource: the hazmat suit refitted onto the multiplayer skeleton.
         if( std::strstr( pFileName, COOP_HD_BODY_NAME ) )
         {
+            COOP_HD_LOG( "COOP-HD: loader asked for %s", pFileName );
             char Real[512];
             x_strcpy( Real, pFileName );
             char* pSlash = std::strstr( Real, COOP_HD_BODY_NAME );
@@ -166,12 +175,12 @@ struct skin_geom_loader : public rsc_loader
                         x_strcpy( Real, xfs( "%s%s%s", Base, Dirs[d], Names[n] ) );
                         Fp = x_fopen( Real, "rb" );
                     }
-                x_DebugMsg( "COOP-HD: suit file %s (%s)\n", Fp ? "found" : "NOT found", Real );
+                COOP_HD_LOG( "COOP-HD: suit file %s (%s)\n", Fp ? "found" : "NOT found", Real );
             }
             if( Fp == NULL ) return NULL;
             xstring error;
             void* p = CoopHD_Build( Fp, error );
-            if( !p ) x_DebugMsg( "COOP-HD: build failed: %s\n", (char const*)error );
+            if( !p ) COOP_HD_LOG( "COOP-HD: build failed: %s\n", (char const*)error );
             return p;
         }
 #endif

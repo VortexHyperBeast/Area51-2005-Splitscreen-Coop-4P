@@ -247,7 +247,7 @@ if [ -f "$RUN/a51_local_coop_probe.log" ]; then tail -n 120 "$RUN/a51_local_coop
   echo "=== last 300 lines"
   tail -n 300 "$WORK/game-output.txt"
 } > "$OUT/game-output.txt" 2>&1
-grep -a "COOP-HD" "$WORK/game-output.txt" | head -40 > "$OUT/coop-hd.txt" || true
+{ grep -a "COOP-HD" "$WORK/game-output.txt"; grep -a "COOP-HD" "$RUN/a51_qa_bot.log"; } 2>/dev/null | head -60 > "$OUT/coop-hd.txt" || true
 grep -n -i -E "error|assert|fail|fatal|vulkan|segmentation|abort|cannot|unable" "$WORK/game-output.txt" | head -150 > "$OUT/game-output-notable.txt" || true
 {
   echo "--- run directory:"

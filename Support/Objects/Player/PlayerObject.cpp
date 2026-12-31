@@ -85,6 +85,15 @@ player* player::GetActivePlayer( void )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#define COOP_HD_LOG( ... ) do { x_DebugMsg( __VA_ARGS__ ); qa_bot_Log( __VA_ARGS__ ); } while( 0 )
+#else
+#define COOP_HD_LOG( ... ) x_DebugMsg( __VA_ARGS__ )
+#endif
+#endif
+
 player::player( void ) : 
     m_RespawnPosition(0,0,0),
     m_RespawnZone(0),
@@ -445,8 +454,9 @@ void player::PrepLocalCoopAvatar( void )
     {
         m_SkinInst.SetUpSkinGeom( "COOP_HD_BODY.skingeom" );
         m_CoopHDBody = (m_SkinInst.GetGeom() != NULL);
+        COOP_HD_LOG( "COOP-HD: player body request, suit loaded=%d", (int)m_CoopHDBody );
         if( !m_CoopHDBody )
-            x_DebugMsg( "COOP-HD: suit not available, using the normal body\n" );
+            COOP_HD_LOG( "COOP-HD: suit not available, using the normal body\n" );
     }
     if( !m_CoopHDBody )
         m_SkinInst.SetUpSkinGeom( PRELOAD_MP_FILE( "MP_AVATAR_BIND.skingeom" ) );
