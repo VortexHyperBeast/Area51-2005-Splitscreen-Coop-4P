@@ -1,0 +1,22 @@
+6419:Thread 33 "AudioMgr Servic" received signal SIGABRT, Aborted.
+6423:#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+6424:#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+6425:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+6426:#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+6427:#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+6428:#5  0x0000555555dbbde2 in sys_thread_Destroy(xthread_private&) ()
+6429:#6  0x0000555555db533a in xthread::~xthread() ()
+6430:#7  0x0000555555dba476 in x_WorkerServiceRelease(x_worker_service) ()
+6431:#8  0x0000555555c9ea3b in audio_mp3_stream_decoder::~audio_mp3_stream_decoder() ()
+6432:#9  0x0000555555c9ea78 in audio_mp3_stream_decoder::~audio_mp3_stream_decoder() ()
+6433:#10 0x0000555555c97bd7 in audio_stream_decoder_factory::Close(audio_stream_decoder*) ()
+6434:#11 0x0000555555c44846 in audio_stream_runtime::CloseFile(audio_stream*) ()
+6435:#12 0x0000555555c42667 in audio_stream_mgr::Update() ()
+6436:#13 0x0000555555c34998 in audio_mgr::PeriodicUpdateNow() ()
+6437:#14 0x0000555555c34384 in audio_mgr::ServiceLoop() ()
+6438:#15 0x0000555555c3424d in audio_mgr::ServiceEntry(void*) ()
+6439:#16 0x0000555555db8426 in s_ServiceThread(int, char**) ()
+6440:#17 0x0000555555db50f1 in x_thread_Root(void*) ()
+6441:#18 0x0000555555dbb712 in ThreadEntry(void*) ()
+6442:#19 0x00007ffff789c8a4 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+6443:#20 0x00007ffff7929b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78

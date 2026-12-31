@@ -1,0 +1,60 @@
+A51 pipeline begin: request=3134 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=516ed2c1769644d4
+A51 pipeline ready: request=3134 ms=6.92
+A51 pipeline begin: request=3135 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=470d29f61c17d05c
+A51 pipeline begin: request=3136 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=62144b2ad9aec252
+A51 pipeline ready: request=3130 ms=41.01
+A51 pipeline ready: request=3136 ms=15.15
+A51 pipeline begin: request=3137 name='GeomRigidForward' vs=e1f1e9412a80eb51 ps=5544987229c7dbe9
+A51 pipeline begin: request=3138 name='GeomRigidForward' vs=e1f1e9412a80eb51 ps=b3d344b1d3e2e0bb
+A51 pipeline begin: request=3139 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=aed7a20554814dd5
+A51 pipeline ready: request=3138 ms=15.10
+A51 pipeline ready: request=3135 ms=42.25
+A51 pipeline begin: request=3140 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=02c03a9edb220714
+A51 pipeline begin: request=3141 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=84a1998d0911e950
+A51 pipeline ready: request=3137 ms=37.11
+A51 pipeline begin: request=3142 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=fc04f600b1ca550c
+A51 pipeline ready: request=3140 ms=17.42
+A51 pipeline ready: request=3139 ms=39.44
+A51 pipeline begin: request=3143 name='GeomRigidForward' vs=539a6f2cfe415c4a ps=999dd83304c00987
+A51 pipeline ready: request=3141 ms=42.55
+A51 pipeline ready: request=3142 ms=37.12
+A51 pipeline ready: request=3143 ms=34.90
+[New Thread 0x7fffec1ca6c0 (LWP 4563)]
+[New Thread 0x7fffee0476c0 (LWP 4564)]
+[New Thread 0x7fffc85166c0 (LWP 4666)]
+[New Thread 0x7fffc85056c0 (LWP 4667)]
+[Thread 0x7fffec1ca6c0 (LWP 4563) exited]
+[New Thread 0x7fffec1ca6c0 (LWP 4680)]
+[Thread 0x7fffc85056c0 (LWP 4667) exited]
+[New Thread 0x7fffc85056c0 (LWP 4681)]
+[Thread 0x7fffc85166c0 (LWP 4666) exited]
+[Thread 0x7fffc85056c0 (LWP 4681) exited]
+[New Thread 0x7fffc85056c0 (LWP 4692)]
+[New Thread 0x7fffc85166c0 (LWP 4708)]
+[Thread 0x7fffec1ca6c0 (LWP 4680) exited]
+
+Thread 33 "AudioMgr Servic" received signal SIGABRT, Aborted.
+[Switching to Thread 0x7fffee0626c0 (LWP 4542)]
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x0000555555dbbde2 in sys_thread_Destroy(xthread_private&) ()
+#6  0x0000555555db533a in xthread::~xthread() ()
+#7  0x0000555555dba476 in x_WorkerServiceRelease(x_worker_service) ()
+#8  0x0000555555c9ea3b in audio_mp3_stream_decoder::~audio_mp3_stream_decoder() ()
+#9  0x0000555555c9ea78 in audio_mp3_stream_decoder::~audio_mp3_stream_decoder() ()
+#10 0x0000555555c97bd7 in audio_stream_decoder_factory::Close(audio_stream_decoder*) ()
+#11 0x0000555555c44846 in audio_stream_runtime::CloseFile(audio_stream*) ()
+#12 0x0000555555c42667 in audio_stream_mgr::Update() ()
+#13 0x0000555555c34998 in audio_mgr::PeriodicUpdateNow() ()
+#14 0x0000555555c34384 in audio_mgr::ServiceLoop() ()
+#15 0x0000555555c3424d in audio_mgr::ServiceEntry(void*) ()
+#16 0x0000555555db8426 in s_ServiceThread(int, char**) ()
+#17 0x0000555555db50f1 in x_thread_Root(void*) ()
+#18 0x0000555555dbb712 in ThreadEntry(void*) ()
+#19 0x00007ffff789c8a4 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#20 0x00007ffff7929b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
