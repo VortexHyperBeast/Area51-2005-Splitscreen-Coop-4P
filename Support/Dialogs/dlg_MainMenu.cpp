@@ -70,6 +70,8 @@ ui_manager::control_tem MainMenuControls[] =
     { IDC_MAIN_MENU_SETUP_PLAYERS,      "IDS_NULL",                 "button",   10, 222, 220, 30, 0, 15, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_SETUP_START,        "IDS_NULL",                 "button",   10, 252, 220, 30, 0, 16, 1, 1,  ui_win::WF_VISIBLE },
     { IDC_MAIN_MENU_SETUP_BACK,         "IDS_NULL",                 "button",   10, 282, 220, 30, 0, 17, 1, 1,  ui_win::WF_VISIBLE },
+    // Under Quit for a controller; it lies over the Kofi line of the thank-you text (OnUpdate).
+    { IDC_MAIN_MENU_KOFI,               "IDS_NULL",                 "button",    0,   0,  10, 10, 0, 7, 1, 1,  0 },
 #endif
 }; 
 
@@ -190,6 +192,8 @@ xbool dlg_main_menu::Create( s32                        UserID,
     m_pButtonExit         ->SetFlag(ui_win::WF_VISIBLE, FALSE);
 #endif    
 #ifdef A51_LOCAL_COOP
+    m_pButtonKofi = (ui_button*)FindChildByID( IDC_MAIN_MENU_KOFI );
+    m_pButtonKofi->SetFlag( ui_win::WF_VISIBLE, FALSE );
     // Co-op build: the first button is the single-player campaign, the second
     // the splitscreen co-op campaign (enabled; the versus split screen of the
     // original menu stays unavailable in this port).
@@ -255,6 +259,38 @@ void dlg_main_menu::Destroy( void )
 // up to 0.95 (build 90 = 0.90), then stays at 0.95 with a patch number (build 96 = 0.95.1,
 // build 97 = 0.95.2, ...), as the owner asked.  On the Splitscreen Co-op page the owner's thank-you lines
 // follow underneath (both pages, owner request).  Not shown anywhere else.
+static const char* const s_KofiText[3] = { "Consider supporting me on my ", "Kofi", " page!" };
+static const char* const s_KofiURL     = "https://ko-fi.com/vortexhyperbeast";
+static irect             s_KofiRect( 0, 0, 0, 0 );      // where the line was drawn last (logical screen coordinates)
+static xbool             s_bKofiFocused = FALSE;
+
+//  "Kofi" stands out; on the main menu the line is a button (mouse, or down from Quit on a controller).
+static void RenderKofiLine( s32 iFont, ui_font* pFont, const irect& Row )
+{
+    if( !pFont )
+        return;
+    irect Before, Word, All;
+    xfs Two( "%s%s", s_KofiText[0], s_KofiText[1] );
+    pFont->TextSize( Word,   s_KofiText[1] );
+    pFont->TextSize( Before, Two );                     // measured together: the space before the word counts
+    pFont->TextSize( All,    xfs( "%s%s", (const char*)Two, s_KofiText[2] ) );
+    const s32 xWord = Row.l + Before.GetWidth() - Word.GetWidth();
+    const s32 xLast = Row.l + All.GetWidth();
+    irect Last;
+    pFont->TextSize( Last, "page!" );
+
+    s_KofiRect.Set( Row.l - 4, Row.t - 2, xLast + 4, Row.b );
+    if( s_bKofiFocused )
+        g_UiMgr->RenderRect( s_KofiRect, xcolor( 79, 214, 60, 96 ), FALSE );
+    const xcolor Text( 200, 235, 200, 255 );
+    const xcolor Gold = s_bKofiFocused ? xcolor( 255, 240, 130, 255 ) : xcolor( 255, 190, 40, 255 );
+    const u32    Flags = ui_font::h_left | ui_font::v_top;
+    g_UiMgr->RenderText( iFont, irect( Row.l, Row.t, Row.r, Row.b ), Flags, Text, s_KofiText[0] );
+    g_UiMgr->RenderText( iFont, irect( xWord, Row.t, Row.r, Row.b ), Flags, Gold, s_KofiText[1] );
+    g_UiMgr->RenderText( iFont, irect( xLast - Last.GetWidth(), Row.t, Row.r, Row.b ), Flags, Text, "page!" );
+    g_UiMgr->RenderRect( irect( xWord, Row.t + Before.GetHeight(), xWord + Word.GetWidth(), Row.t + Before.GetHeight() + 1 ), Gold, FALSE );
+}
+
 void LocalCoop_RenderMenuBanner( xbool bThanks )
 {
 #if defined(A51_COOP_BUILD)
@@ -271,7 +307,6 @@ void LocalCoop_RenderMenuBanner( xbool bThanks )
         "by VortexHyperBeast.",
         "",
         "",
-        "Consider supporting me on my Kofi page!",
     };
     const s32   iFont  = g_UiMgr->FindFont( "small" );
     const irect Screen = g_UIRenderer.GetViewport().GetLogicalClipBounds();
@@ -292,6 +327,7 @@ void LocalCoop_RenderMenuBanner( xbool bThanks )
         g_UiMgr->RenderText( iFont, irect( Screen.l + 24, y, Screen.l + 524, y + Line + 6 ),
                              ui_font::h_left | ui_font::v_top, xcolor( 200, 235, 200, 255 ), s_Thanks[i] );
     }
+    RenderKofiLine( iFont, pFont, irect( Screen.l + 24, y, Screen.l + 524, y + Line + 6 ) );
 }
 
 // Drawn by the main menu and the campaign menu dialogs: on the main menu, and on the campaign menu
@@ -377,7 +413,9 @@ void dlg_main_menu::Render( s32 ox, s32 oy )
     g_UiMgr->RenderGlowBar();
 
 #if defined(A51_LOCAL_COOP)
+    s_bKofiFocused = m_pButtonKofi->IsFocused();
     LocalCoop_RenderFrontEndBanner( NULL );
+    s_bKofiFocused = FALSE;                 // the campaign menu shows the text too
     m_Setup.SetDialogRect( m_CurrPos );
     m_Setup.Render();
 #endif
@@ -413,6 +451,11 @@ void dlg_main_menu::OnAccept( ui_win* pWin )
             m_State = DIALOG_STATE_SELECT;
         }
 #ifdef A51_LOCAL_COOP
+        else if( pWin == (ui_win*)m_pButtonKofi )
+        {
+            g_AudioMgr.Play("Select_Norm");
+            eng_OpenURL( s_KofiURL );
+        }
         else if( m_Setup.FocusedRow() >= 0 )
         {
             g_AudioMgr.Play("Select_Norm");
@@ -486,6 +529,14 @@ void dlg_main_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     s32 highLight = -1;
 
 #ifdef A51_LOCAL_COOP
+    {
+        // the Kofi line is there while the main buttons are
+        const xbool bKofi = !m_Setup.IsShown() && (m_pButtonCredits->GetFlags() & ui_win::WF_VISIBLE) && (s_KofiRect.GetWidth() > 0);
+        m_pButtonKofi->SetFlag( ui_win::WF_VISIBLE, bKofi );
+        irect Local = s_KofiRect;
+        Local.Translate( -m_Position.l, -m_Position.t );
+        m_pButtonKofi->SetPosition( Local );
+    }
     if( m_Setup.IsShown() && (m_State == DIALOG_STATE_ACTIVE) )
     {
         m_Setup.SetDialogRect( m_CurrPos );
@@ -599,6 +650,11 @@ void dlg_main_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     }
 #endif
 #ifdef A51_LOCAL_COOP
+    else if( m_pButtonKofi->IsFocused() )
+    {
+        g_UiMgr->DisableScreenHighlight();      // the line itself lights up
+        highLight = 7;
+    }
     else if( m_Setup.FocusedRow() >= 0 )
     {
         g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
@@ -695,6 +751,17 @@ void dlg_main_menu::SetupShowPage( xbool bShow, xbool bFromSettings )
         g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
     }
     m_CurrentControl = IDC_MAIN_MENU_MULTI;
+}
+
+ui_win* dlg_main_menu::GetWindowAtXY( s32 x, s32 y ) const
+{
+    if( (m_State == DIALOG_STATE_ACTIVE) && !(m_Flags & WF_DISABLED) && (m_pButtonKofi->GetFlags() & WF_VISIBLE) )
+    {
+        const irect& r = m_pButtonKofi->GetPosition();
+        if( (x >= r.l) && (x < r.r) && (y >= r.t) && (y < r.b) )
+            return m_pButtonKofi;
+    }
+    return ui_dialog::GetWindowAtXY( x, y );
 }
 
 void dlg_main_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )

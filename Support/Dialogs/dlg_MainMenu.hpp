@@ -43,6 +43,7 @@ enum menu_menu_controls
     IDC_MAIN_MENU_SETUP_PLAYERS,    // "Players: N"
     IDC_MAIN_MENU_SETUP_START,      // "Start" (or "Done" from Co-op Settings)
     IDC_MAIN_MENU_SETUP_BACK,       // "Back"
+    IDC_MAIN_MENU_KOFI,             // the thank-you text's Kofi line: opens the owner's page
 #endif
 };
 
@@ -78,6 +79,7 @@ public:
 #ifdef A51_LOCAL_COOP
     virtual void        OnCancel            ( ui_win* pWin );
     virtual void        OnNavigate          ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
+    virtual ui_win*     GetWindowAtXY       ( s32 x, s32 y ) const;         // the Kofi line is outside the dialog
     virtual void        OnPointerDown       ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerUp         ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerMove       ( ui_win* pWin, s32 x, s32 y );
@@ -105,6 +107,7 @@ protected:
     xbool               m_bCheckKeySequence;
 
 #ifdef A51_LOCAL_COOP
+    ui_button*          m_pButtonKofi;
     // Players and controllers page (CoopSetupPage.cpp, shared with the pause menu).
     coop_setup_page     m_Setup;
     void                SetupShowPage       ( xbool bShow, xbool bFromSettings );
