@@ -1,0 +1,24 @@
+137:Thread 1 "Idle" received signal SIGABRT, Aborted.
+140:#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+141:#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+142:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+143:#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+144:#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+145:#5  0x00007ffff7ca5ff5 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+146:#6  0x00007ffff7cbb0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+147:#7  0x00007ffff7ca5a55 in std::terminate() () from /lib/x86_64-linux-gnu/libstdc++.so.6
+148:#8  0x00007ffff7cbb391 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+149:#9  0x0000555555bed5ba in render::render_ReportFailure(char const*, int, char const*, char const*, ...) ()
+150:#10 0x0000555555b934fc in render::FrameCompiler::GetSurfaceProgram(render::ShaderProgramKey const&, int) ()
+151:#11 0x0000555555ba2b72 in render::FrameCompiler::BuildGeometryPipelineDesc(render_pipeline_desc&, render::FrameCompiler::RenderStateSelection const&, render::VertexContract, int) ()
+152:#12 0x0000555555ba2fbe in render::FrameCompiler::GetRigidPipeline(render::FrameCompiler::RenderStateSelection const&, int) ()
+153:#13 0x0000555555b9629a in render::FrameCompiler::BuildPackets(xarray<geom_draw_item> const&, xarray<dynamic_geom_draw> const&, dynamic_geom_storage const&, cubemap const*, render::RenderFrameContext const&) ()
+154:#14 0x0000555555b703bc in render::RenderBackend::SealAndPrepare(xarray<geom_draw_item> const&, xarray<dynamic_geom_draw> const&, dynamic_geom_storage const&, cubemap const*, int, render::RenderFrameContext const&) ()
+155:#15 0x0000555555b5e1ed in render::RenderPipeline::DeclareFrame() ()
+156:#16 0x0000555555b5ee3c in render::RenderPipeline::FinishRenderScope() ()
+157:#17 0x0000555555c1a271 in render::platform::platform_EndRenderFrame() ()
+158:#18 0x0000555555bf179e in render::EndRenderScope() ()
+159:#19 0x000055555565d734 in RenderGame() ()
+160:#20 0x000055555565f043 in RunGame() ()
+161:#21 0x000055555565fc48 in AppMain(int, char**) ()
+162:#22 0x000055555565fed4 in main ()

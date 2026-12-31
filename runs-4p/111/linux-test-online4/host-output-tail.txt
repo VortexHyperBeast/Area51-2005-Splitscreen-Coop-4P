@@ -1,0 +1,60 @@
+7.77: audiopkg_loader::PreLoad [DX_BLUSL1.audiopkg]
+7.77: audiopkg_loader::PreLoad [DX_BLUSL2.audiopkg]
+7.77: audiopkg_loader::PreLoad [DX_Crispy.audiopkg]
+7.77: audiopkg_loader::PreLoad [DX_Ramirez.audiopkg]
+7.78: audiopkg_loader::PreLoad [DX_Security1.audiopkg]
+7.78: audiopkg_loader::PreLoad [Explosion_Main.audiopkg]
+7.78: audiopkg_loader::PreLoad [Explosion_Powder.audiopkg]
+7.78: audiopkg_loader::PreLoad [Footfalls_MRB.audiopkg]
+7.79: audiopkg_loader::PreLoad [MUSIC_Blue.audiopkg]
+7.79: audiopkg_loader::PreLoad [SFX_LevelBlue_SL1_C.audiopkg]
+7.80: audiopkg_loader::PreLoad [SFX_Menu_InGame.audiopkg]
+7.80: audiopkg_loader::PreLoad [SFX_Pickups.audiopkg]
+7.81: audiopkg_loader::PreLoad [SFX_Player_Stage0.audiopkg]
+7.81: audiopkg_loader::PreLoad [Weapon_Bullets.audiopkg]
+7.81: audiopkg_loader::PreLoad [Weapon_DEagle.audiopkg]
+7.82: audiopkg_loader::PreLoad [Weapon_JBG.audiopkg]
+7.82: audiopkg_loader::PreLoad [Weapon_SCN.audiopkg]
+7.82: audiopkg_loader::PreLoad [Weapon_Shotgun.audiopkg]
+7.82: audiopkg_loader::PreLoad [Weapon_SMP.audiopkg]
+7.82: StringMgr: failed to load 'ENG_01_Blue_Datapad' from '/mnt/pack/work/online2/host/install/ENG_01_Blue_Datapad.string'
+7.87: Initializing HUD
+7.87: WARNING: AllocCell1: 00000000 AllocCell2: 6390BB80
+7.99: audiopkg_loader::PreLoad [DX_FrontEnd.audiopkg]
+7.99: audiopkg_loader::PreLoad [MUSIC_FrontEnd.audiopkg]
+7.99: DisplayTemplates: 21
+7.99:   0] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_SMP.bpx
+7.99:   1] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_DesertEagle.bpx
+7.99:   2] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Shotgun.bpx
+7.99:   3] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Dual_SMP.bpx
+7.99:   4] C:\GameData\A51\Source\Them[Thread 0x7fffec1a66c0 (LWP 4474) exited]
+[New Thread 0x7fffec1a66c0 (LWP 4475)]
+[New Thread 0x7fffedc186c0 (LWP 4476)]
+terminate called after throwing an instance of 'int'
+
+Thread 1 "Idle" received signal SIGABRT, Aborted.
+__pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+warning: 44	./nptl/pthread_kill.c: No such file or directory
+#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+#5  0x00007ffff7ca5ff5 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#6  0x00007ffff7cbb0da in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#7  0x00007ffff7ca5a55 in std::terminate() () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x00007ffff7cbb391 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#9  0x0000555555bed5ba in render::render_ReportFailure(char const*, int, char const*, char const*, ...) ()
+#10 0x0000555555b934fc in render::FrameCompiler::GetSurfaceProgram(render::ShaderProgramKey const&, int) ()
+#11 0x0000555555ba2b72 in render::FrameCompiler::BuildGeometryPipelineDesc(render_pipeline_desc&, render::FrameCompiler::RenderStateSelection const&, render::VertexContract, int) ()
+#12 0x0000555555ba2fbe in render::FrameCompiler::GetRigidPipeline(render::FrameCompiler::RenderStateSelection const&, int) ()
+#13 0x0000555555b9629a in render::FrameCompiler::BuildPackets(xarray<geom_draw_item> const&, xarray<dynamic_geom_draw> const&, dynamic_geom_storage const&, cubemap const*, render::RenderFrameContext const&) ()
+#14 0x0000555555b703bc in render::RenderBackend::SealAndPrepare(xarray<geom_draw_item> const&, xarray<dynamic_geom_draw> const&, dynamic_geom_storage const&, cubemap const*, int, render::RenderFrameContext const&) ()
+#15 0x0000555555b5e1ed in render::RenderPipeline::DeclareFrame() ()
+#16 0x0000555555b5ee3c in render::RenderPipeline::FinishRenderScope() ()
+#17 0x0000555555c1a271 in render::platform::platform_EndRenderFrame() ()
+#18 0x0000555555bf179e in render::EndRenderScope() ()
+#19 0x000055555565d734 in RenderGame() ()
+#20 0x000055555565f043 in RunGame() ()
+#21 0x000055555565fc48 in AppMain(int, char**) ()
+#22 0x000055555565fed4 in main ()
