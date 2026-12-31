@@ -1183,6 +1183,18 @@ void OnlineCoop_ClientAdvance( f32 DeltaTime )
 
 #ifdef A51_LOCAL_COOP_QA
 //------------------------------------------------------------------------------
+//  TEST ONLY.  How many players the test waits for (A51_QA_ONLINE_PLAYERS, default 2).
+static xbool OnlineCoop_QaAllIn( void )
+{
+    const char* p    = getenv( "A51_QA_ONLINE_PLAYERS" );
+    const s32   Want = p ? atoi( p ) : 2;
+    s32         nIn  = 0;
+    for( s32 i = 0; i < 32; i++ )
+        if( GameMgr.GetScore().Player[i].IsInGame && NetObjMgr.GetObjFromSlot( i ) )
+            nIn++;
+    return nIn >= Want;
+}
+
 //  TEST ONLY.  Both PCs, every frame: once a second where this PC's player is and where he sees
 //  his partner, with the machine's clock, so the two logs can be compared.  The client has no
 //  campaign logic, so its input script is started here too.
@@ -1237,7 +1249,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     if( bClient )
     {
         const xbool bCinema = pMe && (pMe->GetType() == object::TYPE_PLAYER) && ((player*)pMe)->IsCinemaRunning();
-        s_Free = (pMe && pOther && !bCinema) ? (s_Free + DeltaTime) : 0.0f;
+        s_Free = (pMe && pOther && !bCinema && (s_Armed || OnlineCoop_QaAllIn())) ? (s_Free + DeltaTime) : 0.0f;
         if( !s_Armed && (s_Free >= 5.0f) )
         {
             s_Armed = TRUE;
@@ -1261,12 +1273,22 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     const s32 Ms = (s32)( (Now.tv_sec % 100000) * 1000 + Now.tv_nsec / 1000000 );
     const vector3 A = pMe    ? pMe->GetPosition()    : vector3( 0, 0, 0 );
     const vector3 B = pOther ? pOther->GetPosition() : vector3( 0, 0, 0 );
-    qa_bot_Log( "online probe t=%d role=%s me=%d dead=%d hp=%d weapon=%d pos=%.0f,%.0f,%.0f other=%d dead=%d weapon=%d pos=%.0f,%.0f,%.0f",
+    char All[400];
+    All[0] = 0;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p = GameMgr.GetScore().Player[i].IsInGame ? (actor*)NetObjMgr.GetObjFromSlot( i ) : NULL;
+        if( !p || (x_strlen( All ) > 330) )
+            continue;
+        const vector3 P = p->GetPosition();
+        x_strcat( All, xfs( " %d:%.0f,%.0f,%.0f:%d:%d", (int)i, P.GetX(), P.GetY(), P.GetZ(), (int)p->IsDead(), (int)coop_world::IsDown( p ) ) );
+    }
+    qa_bot_Log( "online probe t=%d role=%s me=%d dead=%d hp=%d weapon=%d pos=%.0f,%.0f,%.0f other=%d dead=%d weapon=%d pos=%.0f,%.0f,%.0f all%s",
                 (int)Ms, bClient ? "client" : "host",
                 pMe ? (int)Me : -1, pMe ? (int)pMe->IsDead() : -1, pMe ? (int)pMe->GetHealth() : -1,
                 pMe ? (pMe->GetCurrentWeaponPtr() ? (int)pMe->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, A.GetX(), A.GetY(), A.GetZ(),
                 pOther ? (int)Other : -1, pOther ? (int)pOther->IsDead() : -1,
-                pOther ? (pOther->GetCurrentWeaponPtr() ? (int)pOther->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, B.GetX(), B.GetY(), B.GetZ() );
+                pOther ? (pOther->GetCurrentWeaponPtr() ? (int)pOther->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, B.GetX(), B.GetY(), B.GetZ(), All );
 }
 #endif
 
@@ -2552,11 +2574,7 @@ void logic_campaign::ArmQaBot( f32 DeltaTime )
     // Online Co-op: only with the partner in the game.
     if( OnlineCoop_IsActive() )
     {
-        s32 nIn = 0;
-        for( s32 i = 0; i < 32; i++ )
-            if( GameMgr.GetScore().Player[i].IsInGame && NetObjMgr.GetObjFromSlot( i ) )
-                nIn++;
-        if( nIn < 2 )
+        if( !OnlineCoop_QaAllIn() )
             Free = FALSE;
     }
 

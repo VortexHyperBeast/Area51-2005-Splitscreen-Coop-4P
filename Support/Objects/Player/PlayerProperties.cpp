@@ -752,9 +752,12 @@ void player::CoopOnlineUpdate( f32 DeltaTime )
         return;
     }
 
+    xbool bUse = m_Input.GetState().IsHeld( PlayerAction::Use );
+#ifdef A51_LOCAL_COOP_QA
+    bUse |= coop_world::QaHoldsUse( *this );
+#endif
     actor* pDown = coop_world::NearestOther( GetPosition(), TRUE );
-    if( pDown && ((pDown->GetPosition() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange )) &&
-        m_Input.GetState().IsHeld( PlayerAction::Use ) )
+    if( bUse && pDown && ((pDown->GetPosition() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange )) )
         coop_world::Revive( pDown->net_GetSlot() );
 
     actor* pUp = coop_world::NearestOther( GetPosition(), FALSE );

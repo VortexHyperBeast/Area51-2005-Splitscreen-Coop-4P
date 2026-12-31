@@ -60,7 +60,9 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - Run 91: online2 (1040), online2-1050, online2-next (level change), coop and single all pass; breakables shared. Lifts kept in step with `EV_SURFACE`. The "lost hits" in 1090/1110 were only the slow test machine: above 0.5 s per frame the client stopped sending; fixed after 91 (`CoopDelta` in ConnMgr.cpp).
 - Run 92: online2-next and coop pass. The remaining "lost hits" were the test: the host's script ended before the slower client's (fixed: the host now quits when the partner leaves). Real: 1070 client still fell once below his own lift (fixed after 92: the client catches himself for 20 s, `s_CatchTime`); 1060 (scanner-only level) left the client empty-handed (fixed: scanner).
 - Not bot-tested, needs a person: a turret the partner uses is manned on his PC (`PartnerTurret`); how cutscenes look for both.
-- PAUSED by Vortex 2026-12-30 12:59 (tokens at 99%); continue only when Vortex says so.
-- Run 93 (commit `f3200428`, last tested code) was left running, results in `runs-4p/93/`, not read except 1120: its one FAIL is the scorer (enemy ignored the hit).
-- Goal since 2026-12-30: online gets everything splitscreen has, see `docs/coop/ONLINE-PARITY.md`. The commit after `f3200428` holds the first big batch, written but NEVER COMPILED: compile-check first, then the tests listed there, then one `linux_only` build. Past splitscreen fixes to reuse: project files `knowledge/claude/area51-coop-notes.md`.
+- RESUMED 2026-12-31 09:03 (Max plan): full scale, still saving tokens. No Windows version until Vortex asks (`linux_only=true`).
+- Requirements from Vortex: up to 4 players online; splitscreen and online mixed (e.g. 1 + 3); the Online Co-op page has SPLITSCREEN: YES/NO, HOST, JOIN, where YES first shows a controller-assign page.
+- Run 93: coop, online2, 1070, 1110 pass; 1060, 1080, 1090, 1120 failed only by the scorer (fixed).
+- Test modes: `online<2-4>`, `-next`, `-restart` (one bleeds out, all return to the checkpoint), `-<level id>`.
+- Goal since 2026-12-30: online gets everything splitscreen has, see `docs/coop/ONLINE-PARITY.md`. The commit after `f3200428` holds the first big batch; it compiles, run 94 is its first test. Past splitscreen fixes to reuse: project files `knowledge/claude/area51-coop-notes.md`.
 - Ask Vortex before each use of the ROG Allies.

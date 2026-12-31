@@ -14,6 +14,7 @@
 
 #include "Render/PrimitiveDebug.hpp"
 #include "NetGhost.hpp"
+#include "Objects/Corpse.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "GameLib/RenderContext.hpp"
 #include "Objects/Player/PlayerLoco.hpp"

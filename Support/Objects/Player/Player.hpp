@@ -767,6 +767,7 @@ public:
             void        CoopSetMutationBits         ( u8 Bits );
             void        CoopOnlineUpdate            ( f32 DeltaTime );
             void        CoopJoinActor               ( actor& Other );
+            void        CoopEndCinema               ( void ) { SetCinemaActive( FALSE ); }
             // Mutate / turn back this player only (no property mirroring; tests).
             void        CoopForceMutation           ( xbool bMutate ) { ForceMutationChange( bMutate ); }
 protected:

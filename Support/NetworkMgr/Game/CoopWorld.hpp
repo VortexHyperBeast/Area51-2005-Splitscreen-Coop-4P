@@ -93,6 +93,7 @@ public:
 #ifdef A51_LOCAL_COOP_QA
     static void     QaLog           ( void );
     static xbool    QaCommand       ( const char* pName );
+    static xbool    QaHoldsUse      ( class player& Me );
 #endif
 
 private:

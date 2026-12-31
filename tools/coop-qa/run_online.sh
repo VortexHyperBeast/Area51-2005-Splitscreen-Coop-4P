@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Online Co-op test: two copies of the game on one machine, one hosts and one joins, each on its
+# Online Co-op test: 2 to 4 copies of the game on one machine, one hosts and the others join, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_ONLINE_NEXT=1 (the host ends the level, both go on in the next one), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) or restart (one bleeds out), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -12,24 +12,28 @@ rm -rf "$WORK"; mkdir -p "$WORK"; : > "$OUT/run.txt"
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
 python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
+NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
+ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
+SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x180
 declare -A PIDS XPIDS
 N=120
-for ROLE in host join; do
+for ROLE in $ROLES; do
   I="$WORK/$ROLE/install"; R="$WORK/$ROLE/run"; mkdir -p "$R" "$WORK/$ROLE/home"
   cp -al "$DATA" "$I" 2>/dev/null || { rm -rf "$I"; cp -a "$DATA" "$I"; }
   cp -f "$PKG/A51" "$I/A51"; chmod +x "$I/A51"
   mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
   printf 'AutoCampaign=1\n' > "$I/Config.ini"
-  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${QA_ONLINE_NEXT:+-next}" "$WORK/$ROLE/script.txt"
+  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt"
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
   Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
   XPIDS[$ROLE]=$!
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
-  ( cd "$R" && exec env HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
-      A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=640x360 SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
-      A51_QA_ONLINE="$ROLE" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
+  EXTRA=(); [ "$KIND$ROLE" = restarthost ] && EXTRA=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
+      A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
+      A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$NP" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
       timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 ) &
   PIDS[$ROLE]=$!
   say "$ROLE started on display :$N"
@@ -45,17 +49,18 @@ for ROLE in host join; do
 done
 
 START=$(date +%s)
-while kill -0 "${PIDS[host]}" 2>/dev/null || kill -0 "${PIDS[join]}" 2>/dev/null; do
+running() { local n=0 r; for r in $ROLES; do kill -0 "${PIDS[$r]}" 2>/dev/null && n=$((n + 1)); done; echo $n; }
+while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
   [ "$FREE" -lt 300 ] && { say "machine guard: ${FREE} MB left"; break; }
   # one copy gone: the other gets 5 minutes to finish
-  if ! kill -0 "${PIDS[host]}" 2>/dev/null || ! kill -0 "${PIDS[join]}" 2>/dev/null; then
+  if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"
-    [ $(( $(date +%s) - GONE )) -gt 300 ] && { say "one copy ended, the other did not finish in 5 minutes"; break; }
+    [ $(( $(date +%s) - GONE )) -gt 400 ] && { say "one copy ended, the others did not finish in time"; break; }
   fi
 done
-for ROLE in host join; do
+for ROLE in $ROLES; do
   if kill -0 "${PIDS[$ROLE]}" 2>/dev/null; then kill -TERM "${PIDS[$ROLE]}"; pkill -KILL -f "$WORK/$ROLE/install/A51"; fi
   wait "${PIDS[$ROLE]}"; say "$ROLE ended: exit code $? after $(( $(date +%s) - START ))s"
   kill "${XPIDS[$ROLE]}" 2>/dev/null
@@ -68,7 +73,7 @@ for ROLE in host join; do
   grep -q 'in sys_thread_Destroy' "$WORK/$ROLE/output.txt" && grep -q 'in x_Kill' "$WORK/$ROLE/output.txt" && N_CRASH=$((N_CRASH - 1))
   say "$ROLE crashed: $N_CRASH"
 done
-python3 -I "$HERE/coopqa_online.py" score "$OUT/host-bot.log" "$OUT/join-bot.log" | tee -a "$OUT/run.txt"
+python3 -I "$HERE/coopqa_online.py" score $(for r in $ROLES; do echo "$OUT/$r-bot.log"; done) | tee -a "$OUT/run.txt"
 RC=${PIPESTATUS[0]}
 grep -q "crashed: [1-9]" "$OUT/run.txt" && RC=1
 if [ "$RC" = 0 ]; then say "RESULT: PASS"; else say "RESULT: FAIL"; fi

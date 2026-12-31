@@ -1573,7 +1573,8 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
         }
     }
     else
-        COOP_LOG( "online world: partner's hit ignored by %08X:%08X", Char.GetGuid().GetHigh(), Char.GetGuid().GetLow() );
+        COOP_LOG( "online world: partner's hit ignored by %08X:%08X (state=%d, ignores=%d, candie=%d, neutral=%.1f)", Char.GetGuid().GetHigh(),
+                  Char.GetGuid().GetLow(), (int)Char.GetActiveState(), (int)Char.IgnorePain( Pain ), (int)Char.m_bCanDie, Char.m_SpawnNeutralTime );
     s_bApplyingDamage = FALSE;
 }
 
@@ -2529,7 +2530,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
             if( bMine && (s_CinemaOver > 10.0f) )
             {
                 COOP_LOG( "online cinema: still running here, ended" );
-                pMe->SetCinemaActive( FALSE );
+                pMe->CoopEndCinema();
             }
             else if( !bMine && (s_CinemaOver > 1.5f) )
             {
@@ -2645,18 +2646,25 @@ void coop_world::QaLog( void )
                 (int)s_nShots, (int)s_nHits, (int)s_nNoTemplate, Line.c_str() );
 }
 
+//  medic: from now on this PC's player goes to whoever is down and holds Use beside him.
+static xbool s_bQaMedic = FALSE;
+
+xbool coop_world::QaHoldsUse( player& Me )
+{
+    actor* pDown = s_bQaMedic ? NearestOther( Me.GetPosition(), TRUE ) : NULL;
+    if( pDown && ((pDown->GetPosition() - Me.GetPosition()).LengthSquared() > 150.0f * 150.0f) )
+        Me.CoopJoinActor( *pDown );
+    return pDown != NULL;
+}
+
 //  wake: the host's nearest sleeping enemies start to act.   killenemy: the joining player's
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 xbool coop_world::QaCommand( const char* pName )
 {
-    if( x_strcmp( pName, "gotodown" ) == 0 )
+    if( x_strcmp( pName, "medic" ) == 0 )
     {
-        // beside the partner who is down, to revive him
-        player* pMe   = LocalPlayer();
-        actor*  pDown = pMe ? NearestOther( pMe->GetPosition(), TRUE ) : NULL;
-        qa_bot_Log( "online qa gotodown: %s", pDown ? "there" : "nobody is down" );
-        if( pDown )
-            pMe->CoopJoinActor( *pDown );
+        qa_bot_Log( "online qa medic: revives whoever goes down" );
+        s_bQaMedic = TRUE;
         return TRUE;
     }
     if( x_strcmp( pName, "endlevel" ) == 0 )

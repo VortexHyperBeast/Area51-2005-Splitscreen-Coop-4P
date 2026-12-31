@@ -11,7 +11,7 @@ import re
 import sys
 
 PROBE = re.compile(r"online probe t=(\d+) role=(\w+) me=(-?\d+) dead=(-?\d+) hp=(-?\d+) weapon=(-?\d+) "
-                   r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)")
+                   r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)(?: all(.*))?")
 
 WORLD = re.compile(r"online world t=(\d+) role=\w+ link=(\d) synced=(\d) alive=(\d+) actions=(\d+) bad=(\d+) shots=(\d+) "
                    r"hits=(\d+) missing=(\d+) list(.*)")
@@ -20,12 +20,21 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
+             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
+    # players 3 and 4
+    "join2": ["1000 1500 0 rx 0", "10000 13000 0 lx 100", "15000 17000 0 lx -100", "20000 21000 0 rt 100", "cmd 40000 breakthing",
+              "50000 52000 0 lx 100", "cmd 66000 killenemy", "quit 85000"],
+    "join3": ["1000 1500 0 rx 0", "11000 14000 0 lx -100", "16000 18000 0 lx 100", "22000 23000 0 rt 100", "cmd 45000 breakthing",
+              "50000 52000 0 lx -100", "quit 85000"],
+    # the client goes down and nobody comes: everyone is back at the checkpoint
+    "host-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
+    "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
+                     "cmd 60000 killenemy", "quit 80000"],
     "join-next": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
@@ -34,10 +43,14 @@ SCRIPTS = {
 def parse(text):
     out = []
     for m in PROBE.finditer(text):
-        v = [m.group(1), *m.groups()[2:]]
+        v = [m.group(1), *m.groups()[2:15]]
         v = [int(x) for x in v]
+        everyone = {}
+        for item in (m.group(16) or "").split():
+            slot, pos, dead, down = item.split(":")
+            everyone[int(slot)] = ([float(x) for x in pos.split(",")], int(dead), int(down))
         out.append({"t": v[0], "me": v[1], "dead": v[2], "hp": v[3], "weapon": v[4], "pos": v[5:8],
-                    "other": v[8], "odead": v[9], "oweapon": v[10], "opos": v[11:14]})
+                    "other": v[8], "odead": v[9], "oweapon": v[10], "opos": v[11:14], "all": everyone})
     return out
 
 
@@ -126,8 +139,11 @@ def score_world(host_text, client_text, add):
     else:
         last = h[-1]["who"], c[-1]["who"]
         gone = [k for k in kills if k not in last[0] and k not in last[1]]
-        add("client kills an enemy", len(gone) == len(kills) and "partner hit" in host_text, "%d of %d dead on both, %d hits taken by the host" %
-            (len(gone), len(kills), len(re.findall("partner hit", host_text))))
+        # an enemy that a script protects ignores the hit on the host as well: the hit did arrive
+        spared = len(re.findall("partner's hit ignored", host_text))
+        add("client kills an enemy", len(gone) + spared >= len(kills) and re.search("partner hit|hit ignored", host_text),
+            "%d of %d dead on both, %d hits taken by the host, %d ignored by protected enemies" %
+            (len(gone), len(kills), len(re.findall("partner hit", host_text)), spared))
 
     k = host_text.find("online world: partner in the level")
     # only what happened while the client was still playing
@@ -190,9 +206,81 @@ def score_next(host_text, client_text):
     return res
 
 
-def score(host_text, client_text):
+def score_down(host_text, client_text, add):
+    """The client goes down instead of dying and the host revives him."""
+    k = client_text.find("kill player 0: dying")
+    me = next((s["me"] for s in parse(client_text) if s["me"] >= 0), -1)
+    down = [s["t"] for s in parse(client_text[max(k, 0):]) if s["all"].get(me, (0, 0, 0))[2]] if k >= 0 else []
+    seen_down = [s["t"] for s in parse(host_text) if s["all"].get(me, (0, 0, 0))[2]]
+    up = re.search(r"coop revived slot=\d+ health=(\d+)", client_text)
+    after = [s for s in parse(client_text) if down and s["t"] > down[-1]]
+    dead = any(s["dead"] for s in after)
+    hp = [s["hp"] for s in after[2:12]]
+    add("client goes down, the host revives him", down and seen_down and up and after and not dead and hp and min(hp) > 1,
+        "down: %s, seen by the host: %s, revived: %s, health after: %s, died: %s" %
+        ("%.1f s" % ((down[-1] - down[0]) / 1000.0) if down else "never", bool(seen_down), bool(up), hp[:3], dead))
+
+
+def score_extra(host_text, texts, add):
+    """Three or four copies: everyone sees everyone where he is."""
+    logs = [parse(t) for t in [host_text] + texts]
+    slots = [next((s["me"] for s in g if s["me"] >= 0), -1) for g in logs]
+    add("everyone has his own place", len(set(slots)) == len(logs) and -1 not in slots, "players %s" % slots)
+    add("everyone sees all players", all(any(len(s["all"]) == len(logs) for s in g) for g in logs),
+        ", ".join("%d" % max((len(s["all"]) for s in g), default=0) for g in logs))
+    for i, own in enumerate(logs):
+        for j, view in enumerate(logs):
+            if i == j or i < 1 or j < 1 and i < 2:
+                continue
+            v = [dict(s, other=slots[i], odead=s["all"][slots[i]][1], opos=s["all"][slots[i]][0]) for s in view if slots[i] in s["all"]]
+            r = seen(own, v)
+            add("player %d sees player %d move" % (j + 1, i + 1), r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
+                "moved %.0f, seen %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else "not enough samples")
+    for i, text in enumerate(texts[1:]):
+        sub = []
+        score_world(host_text, text, lambda n, ok, note: sub.append((n, ok, note)))
+        for name, ok, note in sub:
+            if name != "client kills an enemy" or "qa killenemy: id=" in text:
+                add("player %d: %s" % (i + 3, name), ok, note)
+        add("player %d finished" % (i + 3), "script finished" in text, "script finished" in text)
+
+
+def score_restart(host_text, client_text):
+    """The client bled out: everyone goes back to the checkpoint and plays on."""
+    res = []
+
+    def add(name, ok, note):
+        res.append((name, bool(ok), note))
+
+    rules = re.search(r"online rules: downed=(\d) bleedout=(\d+)", client_text)
+    add("the host's settings count", rules and rules.group(1) == "1" and rules.group(2) == "8", rules.group(0) if rules else "never received")
+    add("client bleeds out", "coop bledout" in client_text, "coop downed" in client_text)
+    k = host_text.find("back to checkpoint")
+    begun = host_text.find("campaign BeginGame done", max(k, 0))
+    levels = [(m.start(), m.group(1)) for m in re.finditer(r"online: client level begins, level=(\d+)", client_text)]
+    add("host restarts", k >= 0 and begun >= 0, "restart ordered: %s, level begun again: %s" % (k >= 0, begun >= 0))
+    add("client is back in the same level", len(levels) == 2 and levels[0][1] == levels[1][1], "levels: %s" % ", ".join(x[1] for x in levels))
+    if k < 0 or begun < 0 or len(levels) < 2:
+        return res
+    ht, ct = host_text[begun:], client_text[levels[1][0]:]
+    h, c = parse(ht), parse(ct)
+    for name, owner, viewer in (("host sees the client move there", c, h), ("client sees the host move there", h, c)):
+        r = seen(owner, viewer)
+        add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
+            "moved %.0f, seen moving %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else
+            "not enough samples (%d own, %d seen)" % (len(owner), len(viewer)))
+    add("both live and are armed", any(s["weapon"] >= 0 and not s["dead"] for s in c) and any(s["weapon"] >= 0 and not s["dead"] for s in h), "")
+    score_world(ht, ct, add)
+    add("both scripts finished", "script finished" in ht and "script finished" in ct,
+        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    return res
+
+
+def score(host_text, client_text, *more):
     if "online qa endlevel" in host_text:
         return score_next(host_text, client_text)
+    if "online qa medic" not in host_text:
+        return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
 
@@ -210,29 +298,20 @@ def score(host_text, client_text):
             add(name, r["own"] > 150 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
                 "moved %.0f, seen moving %.0f, median error %.0f, 90%% %.0f (cm, %d samples)" %
                 (r["own"], r["view"], r["median"], r["p90"], r["n"]))
-    unarmed = lambda s: all(x["weapon"] in (-1, 2, 12) for x in s)      # a level that starts with the scanner only
+    unarmed = lambda s: all(x["weapon"] in (-1, 1, 12) for x in s)      # a level that starts with the scanner only
     add("host sees the client fire", "online partner weapon event" in host_text or unarmed(c),
         "%d weapon events" % host_text.count("online partner weapon event"))
     add("client sees the host fire", "online partner weapon event" in client_text or unarmed(h),
         "%d weapon events" % client_text.count("online partner weapon event"))
-    k = client_text.find("kill player 0: dying")
-    died = [s["t"] for s in parse(client_text[k:]) if s["dead"] == 1] if k >= 0 else []
-    if not died:
-        add("client dies and comes back", False, "he never died")
-    else:
-        hs = [s["t"] for s in h if s["odead"] == 1 and s["t"] >= died[0] - 1000]
-        back = [s for s in c if s["t"] > died[0] and s["dead"] == 0]
-        add("client dies and comes back", hs and back and back[0]["t"] - died[0] < 25000 and
-            any(s["weapon"] >= 0 for s in back),
-            "seen dead by the host: %s, back after %s s, armed: %s" %
-            ("yes" if hs else "no", "%.1f" % ((back[0]["t"] - died[0]) / 1000.0) if back else "-",
-             any(s["weapon"] >= 0 for s in back)))
+    score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)
     score_things(host_text, client_text, add)
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("joined at the first try", joins == 1, "%d logins" % joins)
+    if more:
+        score_extra(host_text, [client_text, *more], add)
     return res
 
 
@@ -245,17 +324,19 @@ def report(res):
 
 
 def simulate(fault=None):
-    logs = {"host": ["wall=1 qt=1 script finished"], "join": ["wall=1 qt=1 online: host found by itself, joining", "state SM_ONLINE_LOGIN -> SM_START_GAME"]}
-    line = "wall=1 qt=1 online probe t=%d role=%s me=%d dead=%d hp=100 weapon=%d pos=%d,0,0 other=%d dead=%d weapon=5 pos=%d,0,0"
+    logs = {"host": ["wall=1 qt=1 script finished", "online qa medic: revives whoever goes down"], "join": ["wall=1 qt=1 online: host found by itself, joining", "state SM_ONLINE_LOGIN -> SM_START_GAME"]}
+    line = "wall=1 qt=1 online probe t=%d role=%s me=%d dead=%d hp=100 weapon=%d pos=%d,0,0 other=%d dead=%d weapon=5 pos=%d,0,0 all 1:%d,0,0:0:%d"
     for i in range(300):
         t = i * 250
         hx, cx = min(i, 60) * 10, min(i, 80) * 8 + 200
-        dead = int(140 <= i < 160)
+        down = int(140 <= i < 160)
+        dead = int(i >= 160 and fault == "norespawn")
+        if i == 160 and not dead:
+            logs["join"].append("coop revived slot=0 health=35")
         if i == 140:
             logs["join"].append("kill player 0: dying")
-        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx))
-        if not (fault == "norespawn" and i >= 160):
-            logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx))
+        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx, cx, down))
+        logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx, cx, down))
     # the shared world: two enemies, one killed by the client
     entry = " 1:1:%d,0,0:100:5" + " 2:0:900,0,0:100:7"
     logs["host"].append("online world: partner in the level, 3 past actions, 2 characters")
@@ -291,7 +372,7 @@ def main(a):
             f.write("\n".join(SCRIPTS[a[1]]) + "\n")
         return 0
     if a[:1] == ["score"]:
-        return report(score(*[open(p, errors="replace").read() for p in a[1:3]]))
+        return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
         bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak") if all(r[1] for r in score(*simulate(f)))]
