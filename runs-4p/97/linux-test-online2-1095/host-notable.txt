@@ -1,0 +1,12 @@
+6525:Thread 1 "Idle" received signal SIGABRT, Aborted.
+6528:#0  __pthread_kill_implementation (no_tid=0, signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:44
+6529:#1  __pthread_kill_internal (signo=6, threadid=<optimized out>) at ./nptl/pthread_kill.c:78
+6530:#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:89
+6531:#3  0x00007ffff78452ae in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+6532:#4  0x00007ffff78288ff in __GI_abort () at ./stdlib/abort.c:79
+6533:#5  0x0000555555dbbde2 in sys_thread_Destroy(xthread_private&) ()
+6534:#6  0x0000555555db533a in xthread::~xthread() ()
+6535:#7  0x0000555555db94c1 in x_WorkersKill() ()
+6536:#8  0x0000555555cd0267 in x_Kill ()
+6537:#9  0x0000555555c54ee8 in eng_ExitPoint() ()
+6538:#10 0x000055555565fe99 in main ()
