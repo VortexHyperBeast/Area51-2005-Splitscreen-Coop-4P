@@ -1,0 +1,35 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 22379 MB, load 4.60, MB per copy: swapped: 
+65s free 14750 MB, load 6.33, MB per copy: swapped: 
+125s free 14673 MB, load 5.34, MB per copy: swapped: 
+185s free 14646 MB, load 5.30, MB per copy: swapped: 
+246s free 14579 MB, load 5.85, MB per copy: swapped: 
+306s free 14562 MB, load 5.82, MB per copy: swapped: 
+366s free 14567 MB, load 5.56, MB per copy: swapped: 
+426s free 23030 MB, load 4.64, MB per copy: swapped: 
+486s free 31336 MB, load 3.11, MB per copy: swapped: 
+host ended: exit code 1 after 486s
+host crashed: 0
+join ended: exit code 1 after 486s
+join crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+PASS host sees the client move: moved 560, seen moving 551, median error 0, 90% 10 (cm, 391 samples)
+PASS client sees the host move: moved 431, seen moving 441, median error 0, 90% 0 (cm, 296 samples)
+PASS host sees the client fire: 33 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 12.8 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 7 characters, 0 of them unknown here
+PASS same enemies alive on both: 100 of 100 samples
+PASS enemies stand in the same places: median 0, 90% 6, worst 65 cm (700 samples, 186 awake, 94% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 0 of 2 dead on both, 0 hits taken by the host, 2 ignored by protected enemies
+PASS scripted events reach the client: 1 on the host since he joined, 0 missed, 14 past ones replayed, 1 not found here
+PASS broken objects agree: host broke A91CA31B:BDA67801 (1), partner too; client broke A91CA31B:BDA67802 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
