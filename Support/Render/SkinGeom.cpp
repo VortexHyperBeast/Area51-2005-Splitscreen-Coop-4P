@@ -126,6 +126,9 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
         if( b >= 0 && b < 59 ) pGeom->m_pRigidBodies[i].iBone = (s16)( Fold[b] >= 0 ? Fold[b] : 0 );
     }
 
+    // Meshes count the bones they use: the new skeleton has 18 (the animation player asserts otherwise).
+    for( s32 i = 0; i < pGeom->m_nMeshes; i++ ) pGeom->m_pMesh[i].nBones = 18;
+
     delete[] pGeom->m_pBone;
     delete[] pGeom->m_pBoneMasks;
     pGeom->m_pBone      = pNewBone;
