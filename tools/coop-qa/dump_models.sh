@@ -3,7 +3,7 @@
 # (bone names) found in a few of them.  Text reports only; nothing from the pack is published.
 # usage: dump_models.sh <report-dir> <work-dir>   env: GH_TOKEN, ASSET_REPO, ASSET_TAG
 set -uo pipefail
-OUT="${1:?}"; WORK="${2:?}"; mkdir -p "$OUT" "$WORK/dl" "$WORK/data"
+OUT="$(realpath -m "${1:?}")"; WORK="${2:?}"; mkdir -p "$OUT" "$WORK/dl" "$WORK/data"
 command -v 7z >/dev/null 2>&1 || sudo apt-get install -y p7zip-full >/dev/null 2>&1
 gh release download "$ASSET_TAG" --repo "$ASSET_REPO" --dir "$WORK/dl" --clobber
 for f in "$WORK"/dl/*.zip; do 7z x -y -o"$WORK/data" "$f" >/dev/null 2>&1; done
@@ -17,4 +17,4 @@ find . -type f \( -iname '*cole*' -o -iname '*avatar*' \) -printf '%s\t%p\n' | s
   strings -n 4 "$f" | head -150 >> "$OUT/strings.txt"
 done
 wc -l "$OUT"/*.tsv
-# run 1
+# run 2

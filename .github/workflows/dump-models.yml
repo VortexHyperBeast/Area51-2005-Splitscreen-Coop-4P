@@ -20,7 +20,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo mkdir -p /mnt/dump && sudo chown "$USER" /mnt/dump
-          bash tools/coop-qa/dump_models.sh report /mnt/dump
+          bash tools/coop-qa/dump_models.sh "$PWD/report" /mnt/dump
       - name: Publish report
         if: always()
         env:
