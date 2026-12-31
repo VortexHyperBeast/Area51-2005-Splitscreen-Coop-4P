@@ -689,7 +689,7 @@ static void CoopRenderDownedOnline( player* pSelf, const rect& View )
         return;
     }
 
-    actor* pDown = coop_world::NearestOther( pSelf->GetPosition(), TRUE );
+    actor* pDown = coop_world::NearestOther( *pSelf, TRUE );
     if( !pDown )
         return;
     f32 Left, Progress;

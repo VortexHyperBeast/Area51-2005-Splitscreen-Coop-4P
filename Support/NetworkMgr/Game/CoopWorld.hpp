@@ -67,10 +67,10 @@ public:
 
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC
-    static xbool    AnyoneElseUp    ( void );
+    static xbool    AnyoneElseUp    ( class player& Me );
     static xbool    IsBeingRevived  ( s32 Slot );
-    static void     Revive          ( s32 Slot );                   // every frame while this PC's player does it
-    static actor*   NearestOther    ( const vector3& Position, xbool bDown );
+    static void     Revive          ( class player& Me, s32 Slot );             // every frame while he does it
+    static actor*   NearestOther    ( class player& Me, xbool bDown );          // on any PC
     static void     DownState       ( s32 Slot, f32& Left, f32& Progress );
     static void     TellRestart     ( void );
     static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined

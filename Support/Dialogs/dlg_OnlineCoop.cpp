@@ -24,6 +24,7 @@
 
 enum
 {
+    IDC_OC_SPLIT,
     IDC_OC_HOST,
     IDC_OC_JOIN,
     IDC_OC_BACK,
@@ -36,27 +37,36 @@ enum
     IDC_OC_CONNECT,
     IDC_OC_JOIN_BACK,
     IDC_OC_STATUS,
+    IDC_OC_SETUP0,              // the players and controllers page (CoopSetupPage.cpp)
+    IDC_OC_SETUP1,
+    IDC_OC_SETUP2,
+    IDC_OC_SETUP3,
 };
 
 static ui_manager::control_tem OnlineCoopControls[] =
 {
-    { IDC_OC_HOST,      "IDS_NULL", "button",  60,  40, 200, 40, 0,  0, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_JOIN,      "IDS_NULL", "button",  60,  80, 200, 40, 0,  1, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_BACK,      "IDS_NULL", "button",  60, 120, 200, 40, 0,  2, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_INFO,      "IDS_NULL", "text",    30, 180, 260, 110, 0,  3, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
-    { IDC_OC_FOUND0,    "IDS_NULL", "button",  30,  40, 260, 28, 0,  4, 1, 1, 0 },
-    { IDC_OC_FOUND1,    "IDS_NULL", "button",  30,  68, 260, 28, 0,  5, 1, 1, 0 },
-    { IDC_OC_FOUND2,    "IDS_NULL", "button",  30,  96, 260, 28, 0,  6, 1, 1, 0 },
-    { IDC_OC_FOUND3,    "IDS_NULL", "button",  30, 124, 260, 28, 0,  7, 1, 1, 0 },
-    { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    40, 164, 240, 30, 0,  8, 1, 1, 0 },
-    { IDC_OC_CONNECT,   "IDS_NULL", "button",  60, 198, 200, 32, 0,  9, 1, 1, 0 },
-    { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  60, 230, 200, 32, 0, 10, 1, 1, 0 },
-    { IDC_OC_STATUS,    "IDS_NULL", "text",    30, 266, 260, 50, 0, 11, 1, 1, ui_win::WF_STATIC },
+    { IDC_OC_SPLIT,     "IDS_NULL", "button",  20,  40, 240, 40, 0,  0, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_HOST,      "IDS_NULL", "button",  40,  80, 200, 40, 0,  1, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_JOIN,      "IDS_NULL", "button",  40, 120, 200, 40, 0,  2, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_BACK,      "IDS_NULL", "button",  40, 160, 200, 40, 0,  3, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_INFO,      "IDS_NULL", "text",    10, 210, 260, 104, 0,  4, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
+    { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  40, 260, 28, 0,  5, 1, 1, 0 },
+    { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  68, 260, 28, 0,  6, 1, 1, 0 },
+    { IDC_OC_FOUND2,    "IDS_NULL", "button",  10,  96, 260, 28, 0,  7, 1, 1, 0 },
+    { IDC_OC_FOUND3,    "IDS_NULL", "button",  10, 124, 260, 28, 0,  8, 1, 1, 0 },
+    { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    20, 164, 240, 30, 0,  9, 1, 1, 0 },
+    { IDC_OC_CONNECT,   "IDS_NULL", "button",  40, 198, 200, 32, 0, 10, 1, 1, 0 },
+    { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  40, 230, 200, 32, 0, 11, 1, 1, 0 },
+    { IDC_OC_STATUS,    "IDS_NULL", "text",    10, 266, 260, 50, 0, 12, 1, 1, ui_win::WF_STATIC },
+    { IDC_OC_SETUP0,    "IDS_NULL", "button",  30, 192, 220, 30, 0, 13, 1, 1, 0 },
+    { IDC_OC_SETUP1,    "IDS_NULL", "button",  30, 222, 220, 30, 0, 14, 1, 1, 0 },
+    { IDC_OC_SETUP2,    "IDS_NULL", "button",  30, 252, 220, 30, 0, 15, 1, 1, 0 },
+    { IDC_OC_SETUP3,    "IDS_NULL", "button",  30, 282, 220, 30, 0, 16, 1, 1, 0 },
 };
 
 static ui_manager::dialog_tem OnlineCoopDialog =
 {
-    "IDS_NULL", 1, 12,
+    "IDS_NULL", 1, 17,
     sizeof( OnlineCoopControls )/sizeof( ui_manager::control_tem ),
     OnlineCoopControls, 0
 };
@@ -85,6 +95,9 @@ dlg_online_coop::dlg_online_coop( void ) :
     m_pStatus   ( NULL ),
     m_nFound    ( 0 ),
     m_bJoinPage ( FALSE ),
+    m_bSplit    ( FALSE ),
+    m_nLocal    ( 1 ),
+    m_SetupFor  ( 0 ),
     m_bHosting  ( FALSE ),
     m_bResolving( FALSE ),
     m_SearchTime( 0.0f ),
@@ -158,6 +171,10 @@ xbool dlg_online_coop::Create( s32                       UserID,
     SetNavText( g_StringTableMgr( "ui", "IDS_NAV_SELECT" ) );
     InitScreenScaling( Position );
     g_UiMgr->DisableScreenHighlight();
+    m_Setup.Init( (ui_button*)FindChildByID( IDC_OC_SETUP0 ), (ui_button*)FindChildByID( IDC_OC_SETUP1 ),
+                  (ui_button*)FindChildByID( IDC_OC_SETUP2 ), (ui_button*)FindChildByID( IDC_OC_SETUP3 ) );
+    LocalCoop_SetPlayerCount( 1 );
+    UpdateSplitLabel();
     ShowPage( FALSE );
 
     m_State = DIALOG_STATE_ACTIVE;
@@ -212,6 +229,8 @@ void dlg_online_coop::Render( s32 ox, s32 oy )
 
     // render the normal dialog stuff
     ui_dialog::Render( ox, oy );
+    m_Setup.SetDialogRect( m_CurrPos );
+    m_Setup.Render();
 
     // render the glow bar
     g_UiMgr->RenderGlowBar();
@@ -228,10 +247,109 @@ void dlg_online_coop::ShowControl( s32 ID, xbool bShow )
 
 //==============================================================================
 
+void dlg_online_coop::UpdateSplitLabel( void )
+{
+    FindChildByID( IDC_OC_SPLIT )->SetLabel( xwstring( m_bSplit ? "Splitscreen: Yes" : "Splitscreen: No" ) );
+}
+
+//==============================================================================
+//  Host or Join was chosen.  With splitscreen the players of this PC take their controllers first.
+
+void dlg_online_coop::Choose( s32 What )
+{
+    if( m_bSplit && (m_SetupFor == 0) )
+    {
+        m_SetupFor = What;
+        for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_STATUS; i++ )
+            ShowControl( i, FALSE );
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.SetMaxPlayers( (What == IDC_OC_JOIN) ? LOCAL_COOP_MAX_PLAYERS - 1 : LOCAL_COOP_MAX_PLAYERS );  // the host needs a place too
+        m_Setup.Show( TRUE, FALSE, FALSE );
+        GotoControl( IDC_OC_SETUP2 );
+        return;
+    }
+
+    if( What == IDC_OC_JOIN )
+    {
+        ShowPage( TRUE );
+        return;
+    }
+    if( !g_MatchMgr.PrepareHost( NET_GAME_PORT ) )
+    {
+        ShowPage( FALSE );
+        m_pInfo->SetLabel( xwstring( (const char*)xfs( "Hosting failed: UDP port %d is in use.\nClose other copies of the game\nand try again.", NET_GAME_PORT ) ) );
+        return;
+    }
+    m_bHosting = TRUE;
+    Done();
+}
+
+//==============================================================================
+
+void dlg_online_coop::SetupAccept( s32 Row )
+{
+    const coop_setup_page::result Result = m_Setup.Accept( Row );
+    if( Result == coop_setup_page::RESULT_NONE )
+        return;
+    const s32 What = m_SetupFor;
+    m_Setup.Show( FALSE, FALSE, FALSE );
+    if( Result == coop_setup_page::RESULT_DONE )
+    {
+        m_nLocal = m_Setup.m_Players;
+        Choose( What );             // m_SetupFor is still set: straight on
+    }
+    else
+        ShowPage( FALSE );
+    m_SetupFor = 0;
+}
+
+//==============================================================================
+
+void dlg_online_coop::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
+{
+    const xbool bLeftRight = (Code == ui_navigation::Left) || (Code == ui_navigation::Right);
+    if( bLeftRight && (m_State == DIALOG_STATE_ACTIVE) )
+    {
+        if( m_Setup.IsShown() )
+            return;                 // left/right moves that controller's icon (Update)
+        if( FindChildByID( IDC_OC_SPLIT )->GetFlags() & WF_VISIBLE )
+        {
+            if( ((ui_control*)FindChildByID( IDC_OC_SPLIT ))->IsFocused() )
+            {
+                g_AudioMgr.Play( "Cusor_Norm" );
+                m_bSplit = !m_bSplit;
+                UpdateSplitLabel();
+            }
+            return;
+        }
+    }
+    ui_dialog::OnNavigate( pWin, Code, Presses, Repeats, WrapX, WrapY );
+}
+
+void dlg_online_coop::OnPointerDown( ui_win* pWin, s32 x, s32 y )
+{
+    if( (m_State != DIALOG_STATE_ACTIVE) || !m_Setup.PointerDown( x, y ) )
+        ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_online_coop::OnPointerMove( ui_win* pWin, s32 x, s32 y )
+{
+    if( !m_Setup.PointerMove( x, y ) )
+        ui_dialog::OnPointerMove( pWin, x, y );
+}
+
+void dlg_online_coop::OnPointerUp( ui_win* pWin, s32 x, s32 y )
+{
+    if( !m_Setup.PointerUp( x, y ) )
+        ui_dialog::OnPointerUp( pWin, x, y );
+}
+
+//==============================================================================
+
 void dlg_online_coop::ShowPage( xbool bJoin )
 {
     m_bJoinPage = bJoin;
-    for( s32 i = IDC_OC_HOST; i <= IDC_OC_INFO; i++ )
+    for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_INFO; i++ )
         ShowControl( i, !bJoin );
     for( s32 i = IDC_OC_ADDRESS; i <= IDC_OC_STATUS; i++ )
         ShowControl( i, bJoin );
@@ -280,7 +398,8 @@ void dlg_online_coop::UpdateFound( void )
         {
             xwstring Label( "Join " );
             Label += m_Found[i].Name;
-            Label += xwstring( (const char*)xfs( "  (%s)", m_Found[i].Remote.GetStrIP() ) );
+            Label += xwstring( (const char*)xfs( "  (%s, %d of %d)", m_Found[i].Remote.GetStrIP(), (int)m_Found[i].Players,
+                                                 (int)MIN( m_Found[i].MaxPlayers, (s32)LOCAL_COOP_MAX_PLAYERS ) ) );
             FindChildByID( IDC_OC_FOUND0 + i )->SetLabel( Label );
         }
     }
@@ -303,6 +422,11 @@ void dlg_online_coop::Done( void )
 {
     g_StateMgr.SetActiveControllerID( g_UiMgr->GetActiveController() );
     g_StateMgr.SetControllerRequested( g_UiMgr->GetActiveController(), TRUE );
+    LocalCoop_SetPlayerCount( m_bSplit ? m_nLocal : 1 );    // with the inputs from the controllers page
+    g_PendingConfig.SetPlayerCount( LocalCoop_PlayerCount() );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "online: %s with %d players on this PC", m_bHosting ? "hosting" : "joining", (int)LocalCoop_PlayerCount() );
+#endif
     m_State = DIALOG_STATE_SELECT;
 }
 
@@ -312,8 +436,14 @@ void dlg_online_coop::JoinFound( s32 Index )
 {
     if( (Index < 0) || (Index >= m_nFound) )
         return;
+    const s32 nFree = MAX( 0, MIN( m_Found[Index].MaxPlayers, (s32)LOCAL_COOP_MAX_PLAYERS ) - m_Found[Index].Players );
+    if( nFree < (m_bSplit ? m_nLocal : 1) )
+    {
+        m_pStatus->SetLabel( xwstring( (nFree == 0) ? "This game is full." :
+                                       (const char*)xfs( "Only %d free %s in this game,\nyou are %d players.", (int)nFree, (nFree == 1) ? "place" : "places", (int)m_nLocal ) ) );
+        return;
+    }
     g_PendingConfig.GetConfig() = m_Found[Index];
-    g_PendingConfig.SetPlayerCount( 1 );
     m_bHosting = FALSE;
     Done();
 }
@@ -378,21 +508,24 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
     if( pQa && (x_strcmp( pQa, "join" ) == 0) && ((ID == IDC_OC_HOST) || (ID == IDC_OC_BACK) || (ID == IDC_OC_JOIN_BACK)) )
         return;
 #endif
+    if( m_Setup.IsShown() )
+    {
+        g_AudioMgr.Play( "Select_Norm" );
+        if( IN_RANGE( IDC_OC_SETUP0, ID, IDC_OC_SETUP3 ) )
+            SetupAccept( ID - IDC_OC_SETUP0 );
+        return;
+    }
     switch( ID )
     {
-        case IDC_OC_HOST:
+        case IDC_OC_SPLIT:
             g_AudioMgr.Play( "Select_Norm" );
-            if( !g_MatchMgr.PrepareHost( NET_GAME_PORT ) )
-            {
-                m_pInfo->SetLabel( xwstring( (const char*)xfs( "Hosting failed: UDP port %d is in use.\nClose other copies of the game\nand try again.", NET_GAME_PORT ) ) );
-                break;
-            }
-            m_bHosting = TRUE;
-            Done();
+            m_bSplit = !m_bSplit;
+            UpdateSplitLabel();
             break;
+        case IDC_OC_HOST:
         case IDC_OC_JOIN:
             g_AudioMgr.Play( "Select_Norm" );
-            ShowPage( TRUE );
+            Choose( ID );
             break;
         case IDC_OC_BACK:
         case IDC_OC_JOIN_BACK:
@@ -431,7 +564,9 @@ void dlg_online_coop::OnCancel( ui_win* pWin )
         m_pStatus->SetLabel( xwstring( "Searching for a host..." ) );
         return;
     }
-    if( m_bJoinPage )
+    if( m_Setup.IsShown() )
+        SetupAccept( coop_setup_page::ROW_BACK );
+    else if( m_bJoinPage )
         ShowPage( FALSE );
     else
         m_State = DIALOG_STATE_BACK;
@@ -447,7 +582,7 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         UpdateScreenScaling( DeltaTime );
     g_UiMgr->UpdateGlowBar( DeltaTime );
 
-    for( s32 i = IDC_OC_HOST; i <= IDC_OC_JOIN_BACK; i++ )
+    for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_SETUP3; i++ )
     {
         ui_win* pControl = FindChildByID( i );
         if( (pControl->GetFlags() & WF_VISIBLE) && ((ui_control*)pControl)->IsFocused() )
@@ -463,6 +598,12 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         if( Result != MATCH_RESULT_PENDING )
             ConnectResult( Result );
         return;
+    }
+
+    if( m_Setup.IsShown() )
+    {
+        m_Setup.SetDialogRect( m_CurrPos );
+        m_Setup.Update( DeltaTime );
     }
 
     if( m_bJoinPage )
@@ -484,6 +625,26 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         m_QaTime += DeltaTime;
         if( m_QaTime < 1.0f )
             return;
+        // A51_QA_ONLINE_LOCAL=2 to 4: splitscreen on this PC.
+        const char* pLocal = getenv( "A51_QA_ONLINE_LOCAL" );
+        const s32   nLocal = pLocal ? atoi( pLocal ) : 1;
+        if( (nLocal > 1) && !m_bSplit )
+        {
+            OnAccept( FindChildByID( IDC_OC_SPLIT ) );
+            qa_bot_Log( "online: splitscreen %d", (int)m_bSplit );
+            m_QaTime = 0.0f;
+            return;
+        }
+        if( m_Setup.IsShown() )
+        {
+            for( s32 i = 0; (i < 4) && (m_Setup.m_Players != nLocal); i++ )
+                SetupAccept( coop_setup_page::ROW_PLAYERS );
+            qa_bot_Log( "online: controllers page, players=%d inputs %d %d %d %d", (int)m_Setup.m_Players, (int)m_Setup.m_Assign[0],
+                        (int)m_Setup.m_Assign[1], (int)m_Setup.m_Assign[2], (int)m_Setup.m_Assign[3] );
+            m_QaTime = 0.0f;
+            SetupAccept( coop_setup_page::ROW_DONE );
+            return;
+        }
         if( x_strcmp( pQa, "host" ) == 0 )
         {
             qa_bot_Log( "online: pressing Host" );

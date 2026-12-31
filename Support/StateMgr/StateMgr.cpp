@@ -1782,7 +1782,7 @@ static xbool s_CoopOtherProfileReady[SM_PROFILE_COUNT] = { FALSE };
 //  the game are not overwritten by the file.
 void state_mgr::CoopPrepareSecondProfile( void )
 {
-    if( !LocalCoop_IsActive() || (g_ActiveConfig.GetGameTypeID() != GAME_CAMPAIGN) )
+    if( !LocalCoop_IsActive() || ((g_ActiveConfig.GetGameTypeID() != GAME_CAMPAIGN) && !OnlineCoop_IsActive()) )
         return;
 
     // The co-op campaign server starts: keyboard/mouse layout and input map from a51_coop.cfg
@@ -2440,11 +2440,13 @@ void state_mgr::SetupProfileListIndex( void )
     // Co-op: players 2 to N use their own profiles in slots 1 to N-1 (CoopPrepareSecondProfile).
     // A player whose profile could not be set up uses the profile selected for player 1 (the
     // profile data is not copied or modified).
-    if( (g_ActiveConfig.GetGameTypeID() == GAME_CAMPAIGN) &&
-        (g_ActiveConfig.GetPlayerCount()  >  1)           &&
+    //  (Online Co-op: the config counts the players of all PCs)
+    const s32 nHere = OnlineCoop_IsActive() ? LocalCoop_PlayerCount() : g_ActiveConfig.GetPlayerCount();
+    if( ((g_ActiveConfig.GetGameTypeID() == GAME_CAMPAIGN) || OnlineCoop_IsActive()) &&
+        (nHere  >  1)                                     &&
         (m_ProfileListIndex[0] != -1) )
     {
-        const s32 nPlayers = MIN( g_ActiveConfig.GetPlayerCount(), (s32)SM_PROFILE_COUNT );
+        const s32 nPlayers = MIN( nHere, (s32)SM_PROFILE_COUNT );
         for( s32 Slot = 1; Slot < nPlayers; Slot++ )
         {
             const s32 k = CoopProfileIndexOfSlot( Slot );     // pad N plays profile N
@@ -3083,6 +3085,8 @@ void state_mgr::EnterMainMenu( void )
 #ifdef A51_LOCAL_COOP
     if( OnlineCoop_IsActive() )
     {
+        CoopReleaseSecondProfile();
+        LocalCoop_SetPlayerCount( 1 );
         OnlineCoop_ActiveRef() = FALSE;
         LocalCoop_ReloadRules();        // a joined game used the host's
         g_PendingConfig.SetCheatsAllowed( FALSE );
@@ -5789,7 +5793,7 @@ void state_mgr::ExitOnlineConnect( void )
 void state_mgr::EnterOnlineCoopMenu( void )
 {
     g_UiMgr->EndDialog( g_UiUserID, TRUE );
-    irect mainarea( 96, DIALOG_TOP, 416, DIALOG_BOTTOM );
+    irect mainarea( 116, DIALOG_TOP, 396, DIALOG_BOTTOM );
     m_CurrentDialog = g_UiMgr->OpenDialog( g_UiUserID, "online coop", mainarea, NULL, ui_win::WF_VISIBLE|ui_win::WF_BORDER );
 #ifndef USE_MOVIES
     g_UiMgr->SetUserBackground( g_UiUserID, "background1" );
@@ -5818,7 +5822,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
                 g_PendingConfig.SetGameTypeID( GAME_CAMPAIGN );
                 g_PendingConfig.SetGameType( xwstring( "Online Co-op" ) );
                 g_PendingConfig.SetShortGameType( xwstring( "COOP" ) );
-                g_PendingConfig.SetPlayerCount( 1 );
+                g_PendingConfig.SetPlayerCount( LocalCoop_PlayerCount() );     // on this PC
                 g_PendingConfig.SetMaxPlayerCount( LOCAL_COOP_MAX_PLAYERS );
                 g_PendingConfig.SetVoiceEnabled( FALSE );
                 g_PendingConfig.SetPrivateServer( FALSE );

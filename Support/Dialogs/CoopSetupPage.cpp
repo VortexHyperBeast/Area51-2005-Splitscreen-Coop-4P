@@ -50,6 +50,7 @@ coop_setup_page::coop_setup_page( void )
         m_pRow[Row] = NULL;
     m_bShow = m_bFromSettings = m_bInGame = FALSE;
     m_Players = 2;
+    m_MaxPlayers = LOCAL_COOP_MAX_PLAYERS;
     m_bKbm = FALSE;
     for( s32 i = 0; i < 4; i++ )
         m_Assign[i] = 0;
@@ -155,6 +156,7 @@ void coop_setup_page::Load( void )
     m_Players = m_bInGame ? LocalCoop_PlayerCount() : LocalCoop_ChosenPlayerCount();
     if( (m_Players < 2) || (m_Players > 4) )
         m_Players = 2;
+    m_Players = MIN( m_Players, m_MaxPlayers );
     m_bKbm = LocalCoop_KbmSeparate();
     xbool bAnyMapped = FALSE;
     for( s32 i = 0; i < 4; i++ )
@@ -286,7 +288,7 @@ coop_setup_page::result coop_setup_page::Accept( s32 Row )
         case ROW_PLAYERS:
             if( m_bInGame )
                 break;
-            m_Players = (m_Players >= LOCAL_COOP_MAX_PLAYERS) ? 2 : (m_Players + 1);
+            m_Players = (m_Players >= m_MaxPlayers) ? 2 : (m_Players + 1);
             for( s32 i = m_Players; i < 4; i++ )
                 m_Assign[i] = 0;
             break;

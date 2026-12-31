@@ -924,17 +924,20 @@ void logic_campaign::Connect( s32 PlayerIndex )
     GameMgr.m_PlayerBits |= (1 << PlayerIndex);
     m_OnlineRespawn[PlayerIndex] = 0.0f;
 
-    // Two fresh profiles have the same body: give the later player the next colour.
+    GameMgr.CoopSetPlayerName( PlayerIndex, xfs( "Player %d", (int)PlayerIndex + 1 ) );
+
+    // Two fresh profiles have the same body: give the later player the next free colour.
     s32& Skin = GameMgr.m_Options[PlayerIndex].Skin;
     if( !IN_RANGE( 0, Skin, 15 ) )
         Skin = 0;
-    for( s32 i = 0; i < 32; i++ )
+    for( s32 Try = 0; Try < 4; Try++ )
     {
-        if( (i != PlayerIndex) && GameMgr.m_Score.Player[i].IsConnected && (GameMgr.m_Options[i].Skin == Skin) )
-        {
-            Skin = (Skin & ~3) | ((Skin + 1) & 3);
+        xbool bTaken = FALSE;
+        for( s32 i = 0; i < 32; i++ )
+            bTaken |= (i != PlayerIndex) && GameMgr.m_Score.Player[i].IsConnected && (GameMgr.m_Options[i].Skin == Skin);
+        if( !bTaken )
             break;
-        }
+        Skin = (Skin & ~3) | ((Skin + 1) & 3);
     }
 }
 
@@ -1225,7 +1228,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     actor*      pOther  = NULL;
     for( s32 i = 0; (i < 32) && !pOther; i++ )
     {
-        if( (i == Me) || !GameMgr.GetScore().Player[i].IsInGame )
+        if( g_NetworkMgr.IsLocal( i ) || !GameMgr.GetScore().Player[i].IsInGame )
             continue;
         pOther = (actor*)NetObjMgr.GetObjFromSlot( i );
         Other  = i;
@@ -1283,12 +1286,16 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
         const vector3 P = p->GetPosition();
         x_strcat( All, xfs( " %d:%.0f,%.0f,%.0f:%d:%d", (int)i, P.GetX(), P.GetY(), P.GetZ(), (int)p->IsDead(), (int)coop_world::IsDown( p ) ) );
     }
-    qa_bot_Log( "online probe t=%d role=%s me=%d dead=%d hp=%d weapon=%d pos=%.0f,%.0f,%.0f other=%d dead=%d weapon=%d pos=%.0f,%.0f,%.0f all%s",
+    char Mine[24];
+    Mine[0] = 0;
+    for( s32 i = 0; i < MIN( g_NetworkMgr.GetLocalPlayerCount(), 4 ); i++ )
+        x_strcat( Mine, xfs( "%s%d", i ? "," : "", (int)g_NetworkMgr.GetLocalPlayerSlot( i ) ) );
+    qa_bot_Log( "online probe t=%d role=%s me=%d dead=%d hp=%d weapon=%d pos=%.0f,%.0f,%.0f other=%d dead=%d weapon=%d pos=%.0f,%.0f,%.0f mine=%s all%s",
                 (int)Ms, bClient ? "client" : "host",
                 pMe ? (int)Me : -1, pMe ? (int)pMe->IsDead() : -1, pMe ? (int)pMe->GetHealth() : -1,
                 pMe ? (pMe->GetCurrentWeaponPtr() ? (int)pMe->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, A.GetX(), A.GetY(), A.GetZ(),
                 pOther ? (int)Other : -1, pOther ? (int)pOther->IsDead() : -1,
-                pOther ? (pOther->GetCurrentWeaponPtr() ? (int)pOther->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, B.GetX(), B.GetY(), B.GetZ(), All );
+                pOther ? (pOther->GetCurrentWeaponPtr() ? (int)pOther->GetCurrentWeaponPtr()->GetInvenItem() : -1) : -1, B.GetX(), B.GetY(), B.GetZ(), Mine, All );
 }
 #endif
 
@@ -1363,6 +1370,8 @@ void logic_campaign::CreateExtraPlayer( s32 Index, const vector3& Position,
 
 logic_campaign* logic_campaign::CoopActive( void )
 {
+    if( OnlineCoop_IsActive() )
+        return NULL;                // the players of an online game are chosen in the menu
     return ( s_pCoopCampaign && s_pCoopCampaign->m_bCoopSession ) ? s_pCoopCampaign : NULL;
 }
 
@@ -1572,7 +1581,7 @@ xbool logic_campaign::CoopDropOut( s32 Slot )
 //  team death or the first seconds of a level).
 void logic_campaign::CoopScanDropIn( f32 DeltaTime )
 {
-    if( !m_bCoopSession || !m_Alive )
+    if( !m_bCoopSession || !m_Alive || OnlineCoop_IsActive() )
         return;
     if( m_CoopJoinWait > 0.0f )
     {

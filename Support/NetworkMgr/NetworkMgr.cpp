@@ -277,7 +277,7 @@ void network_mgr::AdvanceSimulation( f32 DeltaTime )
         return;
     }
 
-    xbool const IsSplitScreenPaused = (GetLocalPlayerCount() > 1) && g_StateMgr.IsPaused();
+    xbool const IsSplitScreenPaused = (GetLocalPlayerCount() > 1) && g_StateMgr.IsPaused() && !OnlineCoop_IsActive();
     if( !IsSplitScreenPaused && GameMgr.GameInProgress() )
     {
         GameMgr.Logic( DeltaTime );
@@ -400,7 +400,7 @@ void network_mgr::BeginLogin( void )
     g_ScriptMgr.SetEnabled( FALSE );
 
     m_pClient = new game_client;
-    if( !m_pClient->Init(m_LocalSocket, g_ActiveConfig.GetRemoteAddress(), 1) )
+    if( !m_pClient->Init(m_LocalSocket, g_ActiveConfig.GetRemoteAddress(), OnlineCoop_IsActive() ? LocalCoop_PlayerCount() : 1) )
     {
         delete m_pClient;
         m_pClient = NULL;

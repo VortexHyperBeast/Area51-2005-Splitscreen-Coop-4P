@@ -38,6 +38,7 @@ public:
     s32         FocusedRow          ( void ) const;
     ui_button*  RowButton           ( s32 Row ) const { return m_pRow[Row]; }
 
+    void        SetMaxPlayers       ( s32 Max )              { m_MaxPlayers = Max; }     // before Show
     void        SetDialogRect       ( const irect& Rect ) { m_Dialog = Rect; }
     void        Update              ( f32 DeltaTime );
     void        Render              ( void );
@@ -70,6 +71,7 @@ protected:
     xbool       m_bShow;
     xbool       m_bFromSettings;
     xbool       m_bInGame;
+    s32         m_MaxPlayers;           // Online Co-op, joining: 3
     irect       m_Dialog;               // the host dialog's position (UI coordinates)
     f32         m_Flash[MAX_INPUTS];
     s32         m_StickDir[MAX_INPUTS]; // last left/right of each gamepad (edges)

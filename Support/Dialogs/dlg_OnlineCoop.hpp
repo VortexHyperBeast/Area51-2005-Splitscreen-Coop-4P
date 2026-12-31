@@ -8,6 +8,7 @@
 
 #include "UI/ui_dialog.hpp"
 #include "NetworkMgr/Match/MatchMgr.hpp"
+#include "CoopSetupPage.hpp"
 
 class ui_button;
 class ui_edit;
@@ -32,6 +33,10 @@ public:
     virtual void        OnAccept              ( ui_win* pWin );
     virtual void        OnCancel              ( ui_win* pWin );
     virtual void        OnUpdate              ( ui_win* pWin, f32 DeltaTime );
+    virtual void        OnNavigate            ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
+    virtual void        OnPointerDown         ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerMove         ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnPointerUp           ( ui_win* pWin, s32 x, s32 y );
 
     xbool               IsHosting             ( void ) const { return m_bHosting; }
 
@@ -46,6 +51,9 @@ private:
     void                ConnectResult         ( match_result Result );
     void                Done                  ( void );
     void                SaveAddress           ( void );
+    void                UpdateSplitLabel      ( void );
+    void                Choose                ( s32 What );
+    void                SetupAccept           ( s32 Row );
 
     ui_edit*            m_pAddress;
     ui_text*            m_pInfo;
@@ -53,6 +61,10 @@ private:
     server_info         m_Found[MAX_FOUND];
     s32                 m_nFound;
     xbool               m_bJoinPage;
+    xbool               m_bSplit;               // more than one player on this PC
+    s32                 m_nLocal;               // how many (from the controllers page)
+    s32                 m_SetupFor;             // Host or Join, while the controllers page is shown
+    coop_setup_page     m_Setup;
     xbool               m_bHosting;
     xbool               m_bResolving;
     f32                 m_SearchTime;

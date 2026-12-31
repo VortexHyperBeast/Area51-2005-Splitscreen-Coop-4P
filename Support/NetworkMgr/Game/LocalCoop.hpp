@@ -357,10 +357,11 @@ inline f32 LocalCoop_EnemyHealthPctForPlayers( s32 nPlayers )
 //  Stored as realistic_coop=1 in a51_coop.cfg; it counts only while the campaign profile is on
 //  Medium, so a save on Easy or Hard keeps its own difficulty.
 //------------------------------------------------------------------------------
+inline xbool OnlineCoop_IsActive( void );
 inline xbool LocalCoop_IsRealistic( void )
 {
     extern s32 g_Difficulty;
-    return LocalCoop_ReviveRules().bRealistic && ( g_Difficulty == 1 );
+    return !OnlineCoop_IsActive() && LocalCoop_ReviveRules().bRealistic && ( g_Difficulty == 1 );
 }
 
 //  Health against the players, percent, for an enemy (bBoss: a boss) with nPlayers players.

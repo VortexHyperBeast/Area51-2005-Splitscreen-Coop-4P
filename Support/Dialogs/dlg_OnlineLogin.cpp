@@ -337,7 +337,7 @@ void dlg_online_login::EnterState( dlg_login_state State )
         break;
     case LOGIN_WAIT_FOR_LOGIN:
         LOG_APP_NAME( "CLIENT" );
-        g_NetworkMgr.SetLocalPlayerCount(1);
+        g_NetworkMgr.SetLocalPlayerCount( OnlineCoop_IsActive() ? LocalCoop_PlayerCount() : 1 );
         g_PendingConfig.SetPassword( xstring(m_JoinPassword) );
         g_PendingConfig.SetGameTypeID( GAME_MP );
         game_config::Commit();

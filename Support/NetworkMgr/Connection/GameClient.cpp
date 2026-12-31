@@ -598,6 +598,15 @@ void game_client::SendLoginRequest( void )
     const byte*     pUniqueId;
     s32             IdLength;
 
+#ifdef A51_LOCAL_COOP
+    // Online Co-op with splitscreen on this PC: each player's own profile and input.
+    if( OnlineCoop_IsActive() && (m_LocalPlayerCount > 1) )
+    {
+        g_StateMgr.CoopPrepareSecondProfile();
+        for( i = 0; i < m_LocalPlayerCount; i++ )
+            g_StateMgr.SetControllerRequested( i, TRUE );
+    }
+#endif
     // Prepare the profile list so they map to local players 
     g_StateMgr.SetupProfileListIndex();
 
@@ -615,11 +624,13 @@ void game_client::SendLoginRequest( void )
     BS.WriteBits        ( pUniqueId, NET_MAX_ID_LENGTH * 8 );
     BS.WriteString      ( g_PendingConfig.GetPassword() );
 
-    ASSERTS( m_LocalPlayerCount == 1, "We only should have one local player online!" );
+    ASSERTS( (m_LocalPlayerCount == 1) || OnlineCoop_IsActive(), "We only should have one local player online!" );
     for( i=0; i<m_LocalPlayerCount; i++ )
     {
         BS.WriteU64( g_MatchMgr.GetPlayerIdentifier(i) );
         BS.WriteString( g_StateMgr.GetProfileName( g_StateMgr.GetProfileListIndex(i) ) );
+        if( m_LocalPlayerCount > 1 )
+            BS.WriteRangedS32( g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex(i) ).GetAvatarID(), SKIN_BEGIN_PLAYERS, SKIN_END_PLAYERS );
     }
 
     BS.WriteMarker();
@@ -663,7 +674,7 @@ s32 game_client::GetLocalPlayerCount( void )
 
 s32 game_client::GetLocalPlayerSlot( s32 Player )
 {
-    ASSERT( IN_RANGE( 0, Player, m_LocalPlayerCount ) );
+    ASSERT( IN_RANGE( 0, Player, NET_MAX_PER_CLIENT-1 ) );
     return( m_LocalPlayerSlot[ Player ] );
 }
 

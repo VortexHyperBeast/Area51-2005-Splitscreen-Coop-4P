@@ -402,7 +402,7 @@ xbool player::CoopTryGoDown( void )
             bPartnerUp = TRUE;
     }
 #ifndef X_EDITOR
-    if( OnlineCoop_IsActive() && coop_world::AnyoneElseUp() )
+    if( OnlineCoop_IsActive() && coop_world::AnyoneElseUp( *this ) )
         bPartnerUp = TRUE;
 #endif
     if( !bPartnerUp )
@@ -589,7 +589,7 @@ void player::CoopUpdate( f32 DeltaTime )
 #ifndef X_EDITOR
     if( m_CoopDowned && OnlineCoop_IsActive() )
     {
-        if( !coop_world::AnyoneElseUp() )
+        if( !coop_world::AnyoneElseUp( *this ) )
         {
             CoopBleedOut();             // nobody left to come
             return;
@@ -746,6 +746,25 @@ void player::CoopUpdate( f32 DeltaTime )
 void player::CoopOnlineUpdate( f32 DeltaTime )
 {
 #ifndef X_EDITOR
+    // Splitscreen on this PC: players 2 to 4 follow player 1 here as they do offline, after a scene
+    // and in what the level lets a mutant do.
+    if( m_CoopFollowTimer > 0.0f )
+    {
+        m_CoopFollowTimer -= DeltaTime;
+        player* pLeader = (player*)g_ObjMgr.GetObjectByGuid( m_CoopFollowGuid );
+        if( (m_CoopFollowTimer <= 0.0f) && pLeader && (pLeader != this) && !pLeader->IsDead() && !pLeader->IsCinemaRunning() && !m_bInTurret )
+            CoopMoveNextTo( *pLeader );
+    }
+    if( m_LocalSlot > 0 )
+    {
+        for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+        {
+            player* pLeader = (player*)g_ObjMgr.GetObjectBySlot( ID );
+            if( pLeader && (pLeader->GetLocalSlot() == 0) )
+                CoopSetMutationBits( pLeader->CoopMutationBits() );
+        }
+    }
+
     if( m_CoopDowned || m_bInTurret || IsCinemaRunning() )
     {
         m_CoopFallTime = 0.0f;
@@ -756,11 +775,13 @@ void player::CoopOnlineUpdate( f32 DeltaTime )
 #ifdef A51_LOCAL_COOP_QA
     bUse |= coop_world::QaHoldsUse( *this );
 #endif
-    actor* pDown = coop_world::NearestOther( GetPosition(), TRUE );
-    if( bUse && pDown && ((pDown->GetPosition() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange )) )
-        coop_world::Revive( pDown->net_GetSlot() );
+    actor* pDown = coop_world::NearestOther( *this, TRUE );
+    if( bUse && pDown && ( ((pDown->GetPosition() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange )) ||
+          ((pDown->GetType() == object::TYPE_PLAYER) &&
+           ((((player*)pDown)->CoopDownSpot() - GetPosition()).LengthSquared() < x_sqr( LocalCoop_ReviveRules().ReviveRange ))) ) )
+        coop_world::Revive( *this, pDown->net_GetSlot() );
 
-    actor* pUp = coop_world::NearestOther( GetPosition(), FALSE );
+    actor* pUp = coop_world::NearestOther( *this, FALSE );
     if( !pUp )
         return;
 

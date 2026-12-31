@@ -723,12 +723,17 @@ void CoopShareTake( pickup& Pickup, actor* pTaker )
     if( !OnlineCoop_IsActive() )
         return;
 
-    const s32 LocalSlot = g_NetworkMgr.GetLocalPlayerSlot( 0 );
-    object*   pLocal    = (object*)NetObjMgr.GetObjFromSlot( LocalSlot );
-    if( pLocal && (pLocal != pTaker) && (pLocal->GetType() == object::TYPE_PLAYER) && !((player*)pLocal)->IsDead() )
+    // Somebody on another PC: the first living player here, who shares it with the others beside
+    // him (splitscreen).  One of this PC's players has shared it already.
+    const xbool bTakenHere = pTaker && (pTaker->GetType() == object::TYPE_PLAYER);
+    for( s32 i = 0; !bTakenHere && (i < g_NetworkMgr.GetLocalPlayerCount()); i++ )
     {
+        object* pLocal = (object*)NetObjMgr.GetObjFromSlot( g_NetworkMgr.GetLocalPlayerSlot( i ) );
+        if( !pLocal || (pLocal->GetType() != object::TYPE_PLAYER) || ((player*)pLocal)->IsDead() )
+            continue;
         ((player*)pLocal)->TakePickup( Pickup );
         g_AudioMgr.Play( Pickup.GetSound() );
+        break;
     }
 
     // the partner's health is kept by the host

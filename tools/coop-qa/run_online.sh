@@ -2,7 +2,7 @@
 # Online Co-op test: 2 to 4 copies of the game on one machine, one hosts and the others join, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) or restart (one bleeds out), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) or restart (one bleeds out), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -15,25 +15,27 @@ python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x180
-declare -A PIDS XPIDS
-N=120
+L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
+if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
+declare -A PIDS XPIDS DISP
+N=120; IDX=0
 for ROLE in $ROLES; do
   I="$WORK/$ROLE/install"; R="$WORK/$ROLE/run"; mkdir -p "$R" "$WORK/$ROLE/home"
   cp -al "$DATA" "$I" 2>/dev/null || { rm -rf "$I"; cp -a "$DATA" "$I"; }
   cp -f "$PKG/A51" "$I/A51"; chmod +x "$I/A51"
   mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
   printf 'AutoCampaign=1\n' > "$I/Config.ini"
-  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt"
+  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt" "${LOCAL[$IDX]:-1}"
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
   Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
-  XPIDS[$ROLE]=$!
+  XPIDS[$ROLE]=$!; DISP[$ROLE]=$N
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
-  EXTRA=(); [ "$KIND$ROLE" = restarthost ] && EXTRA=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
   ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
       A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
-      A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$NP" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
+      A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" \
       timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 ) &
   PIDS[$ROLE]=$!
   say "$ROLE started on display :$N"
@@ -54,6 +56,12 @@ while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
   [ "$FREE" -lt 300 ] && { say "machine guard: ${FREE} MB left"; break; }
+  # a small picture of every screen, a few times
+  SHOT=$(( ($(date +%s) - START) / 60 ))
+  if [ "$SHOT" != "${LASTSHOT:-}" ] && [ "$SHOT" -le 6 ] && command -v import > /dev/null; then
+    LASTSHOT=$SHOT
+    for r in $ROLES; do timeout 20 env DISPLAY=":${DISP[$r]}" import -window root -quality 70 "$OUT/shot-$r-$SHOT.jpg" 2>/dev/null; done
+  fi
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"

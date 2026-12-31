@@ -173,6 +173,7 @@ void game_server::ProcessLoginRequest( const net_address& Remote, netstream& Bit
     char    PlayerNames[NET_MAX_PER_CLIENT][NET_NAME_LENGTH];
     byte    UniqueId[NET_MAX_ID_LENGTH];
     s32     Skin = SKIN_HAZMAT_0;
+    s32     PlayerSkins[NET_MAX_PER_CLIENT];
 
     Password[15] = '\0';
 
@@ -232,6 +233,14 @@ void game_server::ProcessLoginRequest( const net_address& Remote, netstream& Bit
 
         if( !PlayerNames[i][0] )
             return;
+
+        PlayerSkins[i] = Skin;
+        if( PlayerCount > 1 )
+        {
+            if( !CanReadConnectionBits(BitStream, 1) )
+                return;
+            BitStream.ReadRangedS32( PlayerSkins[i], SKIN_BEGIN_PLAYERS, SKIN_END_PLAYERS );
+        }
 
         for( s32 j = 0; PlayerNames[i][j]; j++ )
         {
@@ -387,7 +396,7 @@ void game_server::ProcessLoginRequest( const net_address& Remote, netstream& Bit
                                  Index, 
                                  PlayerIdentifier[j], 
                                  Name,
-                                 Skin, 
+                                 PlayerSkins[j], 
                                  FALSE );
                 ASSERT( PlayerIndex != -1 );
                 m_pClients[Index].AddPlayer( PlayerIndex, PlayerNames[j], PlayerIdentifier[j] );

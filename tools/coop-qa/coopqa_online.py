@@ -11,7 +11,7 @@ import re
 import sys
 
 PROBE = re.compile(r"online probe t=(\d+) role=(\w+) me=(-?\d+) dead=(-?\d+) hp=(-?\d+) weapon=(-?\d+) "
-                   r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)(?: all(.*))?")
+                   r"pos=(-?\d+),(-?\d+),(-?\d+) other=(-?\d+) dead=(-?\d+) weapon=(-?\d+) pos=(-?\d+),(-?\d+),(-?\d+)(?: mine=(\S+))?(?: all(.*))?")
 
 WORLD = re.compile(r"online world t=(\d+) role=\w+ link=(\d) synced=(\d) alive=(\d+) actions=(\d+) bad=(\d+) shots=(\d+) "
                    r"hits=(\d+) missing=(\d+) list(.*)")
@@ -46,11 +46,12 @@ def parse(text):
         v = [m.group(1), *m.groups()[2:15]]
         v = [int(x) for x in v]
         everyone = {}
-        for item in (m.group(16) or "").split():
+        for item in (m.group(17) or "").split():
             slot, pos, dead, down = item.split(":")
             everyone[int(slot)] = ([float(x) for x in pos.split(",")], int(dead), int(down))
         out.append({"t": v[0], "me": v[1], "dead": v[2], "hp": v[3], "weapon": v[4], "pos": v[5:8],
-                    "other": v[8], "odead": v[9], "oweapon": v[10], "opos": v[11:14], "all": everyone})
+                    "other": v[8], "odead": v[9], "oweapon": v[10], "opos": v[11:14], "all": everyone,
+                    "mine": [int(x) for x in (m.group(16) or "").split(",") if x]})
     return out
 
 
@@ -225,17 +226,21 @@ def score_extra(host_text, texts, add):
     """Three or four copies: everyone sees everyone where he is."""
     logs = [parse(t) for t in [host_text] + texts]
     slots = [next((s["me"] for s in g if s["me"] >= 0), -1) for g in logs]
-    add("everyone has his own place", len(set(slots)) == len(logs) and -1 not in slots, "players %s" % slots)
-    add("everyone sees all players", all(any(len(s["all"]) == len(logs) for s in g) for g in logs),
+    mine = [max((s["mine"] for s in g), key=len, default=[]) for g in logs]
+    count = sum(len(m) for m in mine)
+    add("everyone has his own place", len(set(sum(mine, []))) == count >= len(logs) and -1 not in slots, "players on each PC: %s" % mine)
+    add("everyone sees all players", all(any(len(s["all"]) == count for s in g) for g in logs),
         ", ".join("%d" % max((len(s["all"]) for s in g), default=0) for g in logs))
     for i, own in enumerate(logs):
         for j, view in enumerate(logs):
-            if i == j or i < 1 or j < 1 and i < 2:
-                continue
-            v = [dict(s, other=slots[i], odead=s["all"][slots[i]][1], opos=s["all"][slots[i]][0]) for s in view if slots[i] in s["all"]]
-            r = seen(own, v)
-            add("player %d sees player %d move" % (j + 1, i + 1), r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
-                "moved %.0f, seen %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else "not enough samples")
+            for slot in mine[i]:
+                if i == j or slot == slots[i] and i + j == 1:
+                    continue
+                o = [dict(s, dead=s["all"][slot][1], pos=s["all"][slot][0]) for s in own if slot in s["all"]]
+                v = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in view if slot in s["all"]]
+                r = seen(o, v)
+                add("PC %d sees player %d move" % (j + 1, slot + 1), r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
+                    "moved %.0f, seen %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else "not enough samples")
     for i, text in enumerate(texts[1:]):
         sub = []
         score_world(host_text, text, lambda n, ok, note: sub.append((n, ok, note)))
@@ -310,7 +315,7 @@ def score(host_text, client_text, *more):
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("joined at the first try", joins == 1, "%d logins" % joins)
-    if more:
+    if more or any(len(s["mine"]) > 1 for s in h + c):
         score_extra(host_text, [client_text, *more], add)
     return res
 
@@ -325,7 +330,7 @@ def report(res):
 
 def simulate(fault=None):
     logs = {"host": ["wall=1 qt=1 script finished", "online qa medic: revives whoever goes down"], "join": ["wall=1 qt=1 online: host found by itself, joining", "state SM_ONLINE_LOGIN -> SM_START_GAME"]}
-    line = "wall=1 qt=1 online probe t=%d role=%s me=%d dead=%d hp=100 weapon=%d pos=%d,0,0 other=%d dead=%d weapon=5 pos=%d,0,0 all 1:%d,0,0:0:%d"
+    line = "wall=1 qt=1 online probe t=%d role=%s me=%d dead=%d hp=100 weapon=%d pos=%d,0,0 other=%d dead=%d weapon=5 pos=%d,0,0 mine=%d all 1:%d,0,0:0:%d"
     for i in range(300):
         t = i * 250
         hx, cx = min(i, 60) * 10, min(i, 80) * 8 + 200
@@ -335,8 +340,8 @@ def simulate(fault=None):
             logs["join"].append("coop revived slot=0 health=35")
         if i == 140:
             logs["join"].append("kill player 0: dying")
-        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx, cx, down))
-        logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx, cx, down))
+        logs["host"].append(line % (t, "host", 0, 0, 5, hx, 1, dead, 200 if fault == "frozen" else cx, 0, cx, down))
+        logs["join"].append(line % (t + 90, "client", 1, dead, 5, cx, 0, 0, hx, 1, cx, down))
     # the shared world: two enemies, one killed by the client
     entry = " 1:1:%d,0,0:100:5" + " 2:0:900,0,0:100:7"
     logs["host"].append("online world: partner in the level, 3 past actions, 2 characters")
@@ -366,10 +371,20 @@ def simulate(fault=None):
     return "\n".join(logs["host"]), "\n".join(logs["join"])
 
 
+def splitscreen(n):
+    """What players 2 to n of one PC do, on their own controllers."""
+    out = []
+    for k in range(1, n):
+        t = 8000 + 5000 * k
+        out += ["%d %d %d lx %d" % (t, t + 2000, k, 100 if k % 2 else -100), "%d %d %d lx %d" % (t + 2200, t + 4200, k, -100 if k % 2 else 100),
+                "%d %d %d rt 100" % (t + 4300, t + 4900, k), "%d %d %d ly 100" % (50000 + 1000 * k, 52000 + 1000 * k, k)]
+    return out
+
+
 def main(a):
     if a[:1] == ["gen"]:
         with open(a[2], "w") as f:
-            f.write("\n".join(SCRIPTS[a[1]]) + "\n")
+            f.write("\n".join(SCRIPTS[a[1]] + splitscreen(int(a[3]) if len(a) > 3 else 1)) + "\n")
         return 0
     if a[:1] == ["score"]:
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
