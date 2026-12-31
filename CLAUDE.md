@@ -66,6 +66,7 @@ Plan and findings: project memory `online-coop-plan.md`. Branch `claude/project-
 - Run 93: coop, online2, 1070, 1110 pass; 1060, 1080, 1090, 1120 failed only by the scorer (fixed).
 - Test modes: `online<2-4>`, `-next`, `-restart` (one bleeds out, all return to the checkpoint), `-resume` (host continues a saved game), `-turret`, `-1+3` (players on each PC), `-<level id>`. No screenshots: results go to a public branch, text only.
 - Run 94: going down and reviving work; after a checkpoint restart the client dropped out because the host was back too quickly (fixed after 94); 3 and 4 copies ran the test machine out of memory (more swap now).
+- Run 95: no online test got past the host's menu (`SetState` sent the new campaign menu back to Host / Join), fixed; the test now stops early when the host never gets into a level.
 - Vortex 2026-12-31: test everything the way splitscreen was tested, on our own in the cloud, until it is as good; then report it is ready for ROG Ally 1 (one big batch).
 - Goal: online gets everything splitscreen has, list and state in `docs/coop/ONLINE-PARITY.md`. Past splitscreen fixes to reuse: project files `knowledge/claude/area51-coop-notes.md`.
 - Ask Vortex before each use of the ROG Allies.

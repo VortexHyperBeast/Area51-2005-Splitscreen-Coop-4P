@@ -430,9 +430,11 @@ void state_mgr::ReInit( void )
 void state_mgr::SetState( sm_states State, xbool ForceStateChange )
 {
 #ifdef A51_LOCAL_COOP
-    // Online Co-op has one menu of its own (Host / Join): the online flows end there.
+    // Online Co-op has one menu of its own (Host / Join): the online flows end there.  The host's
+    // campaign menu stays reachable from that menu and from its own pages.
+    const xbool bGameEnds = (m_State == SM_REPORT_ERROR) || (m_State == SM_GAME_EXIT_REDIRECT) || (m_State == SM_GAME_OVER) || (m_State == SM_POST_GAME);
     if( OnlineCoop_IsActive() &&
-        ((State == SM_ONLINE_MAIN_MENU) || (State == SM_ONLINE_JOIN_MENU) || (State == SM_CAMPAIGN_MENU)) )
+        ((State == SM_ONLINE_MAIN_MENU) || (State == SM_ONLINE_JOIN_MENU) || ((State == SM_CAMPAIGN_MENU) && bGameEnds)) )
         State = SM_ONLINE_COOP_MENU;
 #endif
 

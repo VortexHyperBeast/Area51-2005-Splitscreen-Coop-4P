@@ -51,16 +51,27 @@ for ROLE in $ROLES; do
   say "$ROLE started on display :$N"
   if [ "$ROLE" = host ]; then
     # the partner joins once the host is in the level
-    for _ in $(seq 1 240); do
+    for _ in $(seq 1 144); do
       grep -q "online probe" "$R/a51_qa_bot.log" 2>/dev/null && break
       kill -0 "${PIDS[host]}" 2>/dev/null || break
       sleep 5
     done
     say "host in the level: $(grep -c 'online probe' "$R/a51_qa_bot.log" 2>/dev/null) probe lines"
+    if ! grep -q "online probe" "$R/a51_qa_bot.log" 2>/dev/null; then
+      say "the host never got into a level:"
+      grep -v "perf frames" "$R/a51_qa_bot.log" | tail -n 12 | tee -a "$OUT/run.txt"
+      kill -TERM "${PIDS[host]}" 2>/dev/null; pkill -KILL -f "$WORK/host/install/A51"
+      break
+    fi
   fi
 done
 
 START=$(date +%s)
+STARTED=""; for r in $ROLES; do [ -n "${PIDS[$r]:-}" ] && STARTED="$STARTED $r"; done
+if [ "$(echo $STARTED)" != "$ROLES" ]; then
+  head -c 2000000 "$WORK/host/run/a51_qa_bot.log" > "$OUT/host-bot.log"; tail -n 60 "$WORK/host/output.txt" > "$OUT/host-output-tail.txt"
+  kill "${XPIDS[@]}" 2>/dev/null; say "RESULT: FAIL"; exit 1
+fi
 running() { local n=0 r; for r in $ROLES; do kill -0 "${PIDS[$r]}" 2>/dev/null && n=$((n + 1)); done; echo $n; }
 while [ "$(running)" -gt 0 ]; do
   sleep 5
