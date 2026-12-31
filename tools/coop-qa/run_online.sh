@@ -32,7 +32,7 @@ for ROLE in $ROLES; do
   for _ in $(seq 1 100); do [ -S "/tmp/.X11-unix/X$N" ] && break; sleep 0.1; done
   CMD=("$I/A51")
   [ "${QA_GDB:-0}" = 1 ] && command -v gdb >/dev/null && CMD=(gdb -q -batch -ex "set pagination off" -ex "handle SIGPIPE nostop noprint pass" -ex run -ex "bt 40" --args "$I/A51")
-  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}" A51_QA_PADS="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); [ "$NP" -ge 3 ] && EXTRA+=(A51_QA_LAZY_PIPELINES=1); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
+  EXTRA=(A51_QA_ONLINE_LOCAL="${LOCAL[$IDX]:-1}" A51_QA_PADS="${LOCAL[$IDX]:-1}"); IDX=$((IDX + 1)); EXTRA+=(A51_QA_LAZY_PIPELINES=1); [ "$KIND$ROLE" = restarthost ] && EXTRA+=(A51_COOP_BLEEDOUT=8)    # only the host's setting may count
   if [ "$KIND$ROLE" = resumehost ]; then
     # a first game alone, to have one to continue
     python3 -I "$HERE/coopqa_online.py" gen host-first "$WORK/first.txt"
@@ -94,7 +94,7 @@ running() { local n=0 r; for r in $ROLES; do kill -0 "${PIDS[$r]}" 2>/dev/null &
 while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
-  TICK=$((${TICK:-0} + 1)); [ $((TICK % 12)) = 1 ] && echo "$(( $(date +%s) - START ))s free ${FREE} MB, load $(cut -d' ' -f1 /proc/loadavg), MB per copy: $(ps -C A51 -o rss= | awk '{printf "%d ", $1/1024}')swapped: $(for p in $(pgrep -x A51); do awk '/^VmSwap/{printf "%d ", $2/1024}' /proc/$p/status; done)" | tee -a "$OUT/machine.txt"
+  TICK=$((${TICK:-0} + 1)); [ $((TICK % 12)) = 1 ] && echo "$(( $(date +%s) - START ))s free ${FREE} MB, load $(cut -d' ' -f1 /proc/loadavg), MB per copy: $(for p in $(pgrep -f '^/.*install/A51'); do awk '/^VmRSS/{r=$2} /^VmSwap/{s=$2} END{printf "%d+%d ", r/1024, s/1024}' /proc/$p/status; done)(+ swapped)" | tee -a "$OUT/machine.txt"
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then

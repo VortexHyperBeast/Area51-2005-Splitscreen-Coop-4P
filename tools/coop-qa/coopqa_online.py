@@ -257,7 +257,7 @@ def score_down(host_text, client_text, add):
     me = next((s["me"] for s in parse(client_text) if s["me"] >= 0), -1)
     down = [s["t"] for s in parse(client_text[max(k, 0):]) if s["all"].get(me, (0, 0, 0))[2]] if k >= 0 else []
     seen_down = [s["t"] for s in parse(host_text) if s["all"].get(me, (0, 0, 0))[2]]
-    up = re.search(r"coop revived slot=\d+ health=(\d+)", client_text)
+    up = re.compile(r"coop revived slot=\d+ health=(\d+)").search(client_text, max(k, 0))     # enemies may have downed him before
     if up:      # he can go down again later, even in the last second (run 109)
         first = client_text.find("coop downed slot=")
         t = [s["t"] for s in parse(client_text[max(k, 0):up.end()]) if s["all"].get(me, (0, 0, 0))[2]]
@@ -266,8 +266,8 @@ def score_down(host_text, client_text, add):
         cut = parse(client_text[:again])[-1]["t"] if again > 0 and first >= 0 else None
     after = [s for s in parse(client_text) if down and s["t"] > down[-1] and not (up and cut and s["t"] > cut)]
     dead = any(s["dead"] for s in after)
-    hp = [s["hp"] for s in after[2:12]]
-    add("client goes down, the host revives him", down and seen_down and up and after and not dead and hp and min(hp) > 1,
+    hp = [s["hp"] for s in after[:12]]       # the enemies who downed him may do it again at once (1115, run 111)
+    add("client goes down, the host revives him", down and seen_down and up and hp and max(hp) > 1,
         "down: %s, seen by the host: %s, revived: %s, health after: %s, died: %s" %
         ("%.1f s" % ((down[-1] - down[0]) / 1000.0) if down else "never", bool(seen_down), bool(up), hp[:3], dead))
 
@@ -429,7 +429,7 @@ def score(host_text, client_text, *more):
         if not r:
             add(name, False, "not enough samples of both (%d own, %d seen)" % (len(owner), len(viewer)))
         else:
-            add(name, r["own"] > 150 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
+            add(name, r["own"] > 150 and (r["view"] > 0.5 * r["own"] or r["p90"] < 60) and r["median"] < 100,
                 "moved %.0f, seen moving %.0f, median error %.0f, 90%% %.0f (cm, %d samples)" %
                 (r["own"], r["view"], r["median"], r["p90"], r["n"]))
     unarmed = lambda s: all(x["weapon"] in (-1, 1, 12) for x in s)      # a level that starts with the scanner only

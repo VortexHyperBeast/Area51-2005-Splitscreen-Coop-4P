@@ -393,6 +393,16 @@ xbool GraphicsPipelineCache::HasPrewarmFailed( void )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY: A51_QA_LAZY_PIPELINES=1 makes a pipeline when it is first drawn with.  The software
+//  renderer keeps all 3000 in memory otherwise, too much for 3 or 4 copies on one test machine.
+static xbool QaLazyPipelines( void )
+{
+    static const xbool s_bLazy = ( getenv( "A51_QA_LAZY_PIPELINES" ) != NULL );
+    return s_bLazy;
+}
+#endif
+
 xbool GraphicsPipelineCache::UpdatePrewarm( void )
 {
     if( s_PrewarmFailed )
@@ -486,6 +496,14 @@ xbool GraphicsPipelineCache::UpdatePrewarm( void )
             continue;
         }
 
+#ifdef A51_LOCAL_COOP_QA
+        if( QaLazyPipelines() )     // the shaders are loaded, GetOrCreate makes the rest
+        {
+            pEntry->m_isQueued = FALSE;
+            continue;
+        }
+#endif
+
         if( !render_BeginPipelineCreate( pEntry->m_Request, pEntry->m_Desc ) )
         {
             pEntry->m_isQueued = FALSE;
@@ -541,30 +559,11 @@ render_pipeline* GraphicsPipelineCache::GetOrCreate( const render_pipeline_desc&
 
 //=========================================================================
 
-#ifdef A51_LOCAL_COOP_QA
-//  TEST ONLY: A51_QA_LAZY_PIPELINES=1 makes a pipeline when it is first drawn with.  The software
-//  renderer keeps all 3000 in memory otherwise, too much for 3 or 4 copies on one test machine.
-static xbool QaLazyPipelines( void )
-{
-    static const xbool s_bLazy = ( getenv( "A51_QA_LAZY_PIPELINES" ) != NULL );
-    return s_bLazy;
-}
-#endif
-
 render_pipeline* GraphicsPipelineCache::FindOrCreate( const GraphicsPipelineKey&  Normalized,
                                                       const render_pipeline_desc& Desc,
                                                       xbool                       isPrewarm,
                                                       xbool                       isQueued )
 {
-#ifdef A51_LOCAL_COOP_QA
-    const xbool isLazy = isQueued && QaLazyPipelines();
-    if( isLazy )
-    {
-        isQueued = FALSE;
-    }
-#else
-    const xbool isLazy = FALSE;
-#endif
     const u64 Key    = Normalized.Hash();
     Entry*    pEntry = FindEntry( Normalized, Desc );
 
@@ -655,7 +654,7 @@ render_pipeline* GraphicsPipelineCache::FindOrCreate( const GraphicsPipelineKey&
     pEntry->m_pOwner   = this;
     pEntry->m_isQueued = isQueued;
 
-    if( !isQueued && !isLazy && !render_CreatePipeline( pEntry->m_Pipeline, Desc ) )
+    if( !isQueued && !render_CreatePipeline( pEntry->m_Pipeline, Desc ) )
     {
         RENDER_THROW( "GraphicsPipelineCache", "failed to create pipeline cache=%s pipeline=%s",
                       m_pDebugName ? m_pDebugName : "Unnamed", Desc.pDebugName ? Desc.pDebugName : "Unnamed" );
