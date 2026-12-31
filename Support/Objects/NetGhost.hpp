@@ -74,6 +74,7 @@ protected:
     virtual void            OnAdvanceSimulation              ( f32 DeltaTime );
     virtual void            OnRender                    ( void );
     virtual void            OnRenderTransparent         ( void );
+    virtual void            OnCollectLight              ( void );
     virtual void            OnEvent                     ( const event& Event );
             void            EmitMeleePain               ( void );
 

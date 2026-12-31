@@ -30,6 +30,7 @@
 #include "Sound/EventSoundEmitter.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "Objects/Turret.hpp"
+#include "Objects/Flashlight.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -557,6 +558,18 @@ void net_ghost::OnRender( void )
 
 //==============================================================================
 
+//  Online Co-op: his flashlight lights the level here too, as in splitscreen.
+void net_ghost::OnCollectLight( void )
+{
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( !OnlineCoop_IsActive() || m_bDead || m_bCoopDown || m_bCoopSeated || !IsFlashlightOn() )
+        return;
+    flashlight_Register( GetPositionWithOffset( OFFSET_EYES ), GetPitch(), GetYaw(), GetGuid() );
+#endif
+}
+
+//==============================================================================
+
 void net_ghost::OnRenderTransparent( void )
 {
    actor::OnRenderTransparent(); // needed for the actor effects (mutation)
@@ -809,6 +822,11 @@ void net_ghost::net_Activate( void )
 
 void net_ghost::net_AcceptUpdate( const update& Update )
 {
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() && (Update.DirtyBits & (MELEE_BIT | TOSS_BIT | RELOAD_BIT)) )
+        qa_bot_Log( "online look: player %d%s%s%s", (int)m_NetSlot, (Update.DirtyBits & MELEE_BIT) ? " melee" : "",
+                    (Update.DirtyBits & TOSS_BIT) ? " grenade" : "", (Update.DirtyBits & RELOAD_BIT) ? " reload" : "" );
+#endif
     xbool DoTeleport = FALSE;
 
     m_BlindLogic = 0.0f;

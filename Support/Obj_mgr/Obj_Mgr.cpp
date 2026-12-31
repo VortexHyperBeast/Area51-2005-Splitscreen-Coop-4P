@@ -2471,6 +2471,13 @@ void obj_mgr::CollectVisibleLights( void )
         ASSERT( pObject );
         pObject->OnCollectLight();
     }
+
+    // Online Co-op: and so does the player of another PC.
+    for( slot_id ID = m_ObjectType[object::TYPE_NET_GHOST].FirstType; ID != SLOT_NULL; ID = GetNext( ID ) )
+    {
+        if( object* pObject = GetObjectBySlot( ID ) )
+            pObject->OnCollectLight();
+    }
 }
 
 //==============================================================================

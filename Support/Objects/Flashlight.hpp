@@ -12,6 +12,7 @@
 //==============================================================================
 
 #include "x_math.hpp"
+#include "MiscUtils/Guid.hpp"
 
 //==============================================================================
 //  CLASS
@@ -21,6 +22,7 @@ class player;
 
 xbool flashlight_CalcTransform ( player& Player, matrix4& L2W );
 void  flashlight_Register      ( player& Player );
+void  flashlight_Register      ( const vector3& Eyes, radian Pitch, radian Yaw, guid Owner );
 
 //==============================================================================
 #endif  //FLASHLIGHT_HPP

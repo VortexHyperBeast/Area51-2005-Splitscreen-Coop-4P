@@ -1426,7 +1426,13 @@ void actor::net_AcceptUpdate( const update& Update )
             GameMgr.ChangeTeam( m_NetSlot, FALSE );
     }
 
+    // Online Co-op: these are the rules of a multiplayer match.  In the campaign the powers come with
+    // the story (CoopWorld.cpp), and this would force him back to human.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( (DirtyBits & MUTATION_FLAGS_BIT) && !OnlineCoop_IsActive() )
+#else
     if( DirtyBits & MUTATION_FLAGS_BIT )
+#endif
     {
         xbool CanToggle = TRUE;
 

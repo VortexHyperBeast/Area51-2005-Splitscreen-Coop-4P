@@ -48,15 +48,8 @@ xbool flashlight_CalcTransform( player& Player, matrix4& L2W )
 
 //=========================================================================
 
-void flashlight_Register( player& Player )
+static void AddBeam( const matrix4& L2W, guid Owner )
 {
-    if( !Player.IsFlashlightOn() )
-        return;
-
-    matrix4 L2W;
-    if( !flashlight_CalcTransform( Player, L2W ) )
-        return;
-
     vector3 Direction = L2W.RotateVector( vector3( 0.0f, 0.0f, 1.0f ) );
     if( !Direction.SafeNormalize() )
     {
@@ -92,5 +85,28 @@ void flashlight_Register( player& Player )
                                 TRUE );
     // the light knows its player, so his own body and gun cast no shadow from it
     if( Lights.GetNDynamicLights() > nBefore )
-        Lights.SetDynamicLightOwner( nBefore, Player.GetGuid() );
+        Lights.SetDynamicLightOwner( nBefore, Owner );
+}
+
+//=========================================================================
+
+void flashlight_Register( player& Player )
+{
+    if( !Player.IsFlashlightOn() )
+        return;
+
+    matrix4 L2W;
+    if( flashlight_CalcTransform( Player, L2W ) )
+        AddBeam( L2W, Player.GetGuid() );
+}
+
+//=========================================================================
+//  Online Co-op: the beam of a partner on another PC, from his eyes along his view (his weapon here
+//  is the one in his body's hands, without the lamp's place).
+
+void flashlight_Register( const vector3& Eyes, radian Pitch, radian Yaw, guid Owner )
+{
+    matrix4 L2W;
+    L2W.Setup( vector3( 1.0f, 1.0f, 1.0f ), radian3( Pitch, Yaw, R_0 ), Eyes );
+    AddBeam( L2W, Owner );
 }

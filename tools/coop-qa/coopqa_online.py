@@ -39,6 +39,12 @@ SCRIPTS = {
     "host-turret": ["1000 1500 0 rx 0", "8000 10000 0 ly 100", "22000 23000 0 rt 100", "cmd 1000 tough", "cmd 42000 breakthing", "quit 400000"],
     "join-turret": ["1000 1500 0 rx 0", "cmd 1000 tough", "5000 7000 0 ly 100", "cmd 12000 manturret", "14000 17000 0 rx 60", "18000 24000 0 rt 100",
                     "25000 27000 0 rx -60", "28000 31000 0 rt 100", "cmd 34000 leaveturret", "40000 42000 0 ly 100", "cmd 52000 killenemy", "quit 60000"],
+    # what one does, the other must see: weapon change, reload, melee, grenade, flashlight, mutant; and
+    # his pause menu does not stop the other
+    "host-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "24000 24500 0 y 100", "26000 26400 0 rs 100", "cmd 28000 light", "cmd 34000 light", "30000 30400 0 b 100",
+                   "45000 48000 0 ly 100", "quit 400000"],
+    "join-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 3500 0 rt 100", "5000 5400 0 x 100", "9000 9400 0 y 100", "12000 12400 0 rs 100",
+                   "15000 15400 0 b 100", "cmd 19000 light", "cmd 25000 light", "cmd 28000 mutate", "cmd 36000 unmutate", "cmd 42000 menu", "quit 70000"],
     # he leaves and comes back (run_online.sh starts the copies)
     "join-leave": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "host-rejoin": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1100 tough", "8000 11000 0 ly 100", "cmd 30000 wake", "quit 900000"],
@@ -354,7 +360,31 @@ def score_rejoin(host_text, client_text):
     return res
 
 
+def score_looks(host_text, client_text):
+    """What each player does shows on the other PC."""
+    res = []
+    for who, own, view in (("client", client_text, host_text), ("host", host_text, client_text)):
+        looks = re.findall(r"online look: player \d+ weapon=(-?\d+) mutant=(\d) light=(\d)", view)
+        res.append(("%s changes weapon" % who, len({x[0] for x in looks if x[1] == "0"}) >= 2, "weapons seen: %s" % ", ".join(x[0] for x in looks)))
+        lit = "online qa light: on=1" in own
+        res.append(("%s's flashlight" % who, not lit or any(a[2] == "1" and b[2] == "0" for a, b in zip(looks, looks[1:])),
+                    "switched on: %s, seen: %s" % (lit, "".join(x[2] for x in looks))))
+        acts = [a for a in ("melee", "grenade") + (("reload",) if who == "client" else ()) if not re.search(r"online look: player \d+.* %s" % a, view)]
+        res.append(("%s's melee, grenade and reload" % who, not acts, "not seen: %s" % (", ".join(acts) or "none")))
+        if who == "client":
+            res.append(("client turns mutant and back", "online qa mutate: mutant=1" in own and any(x[1] == "1" for x in looks) and looks[-1][1] == "0",
+                        "seen: %s" % "".join(x[1] for x in looks)))
+    k = client_text.find("online qa menu: paused=1")
+    t0 = next((s["t"] for s in parse(client_text[max(k, 0):])), 0)
+    during = [s["pos"] for s in parse(host_text) if t0 < s["t"] < t0 + 14000]
+    res.append(("the menu of one does not stop the other", k >= 0 and len(during) > 5 and spread(during) > 50, "host moved %.0f meanwhile" % (spread(during) if during else 0)))
+    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    return res
+
+
 def score(host_text, client_text, *more):
+    if "online qa mutate" in client_text:
+        return score_looks(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
     if "online qa endlevel" in host_text:

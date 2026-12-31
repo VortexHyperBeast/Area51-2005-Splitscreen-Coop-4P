@@ -37,6 +37,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "Objects/Player/Player.hpp"
+#include "StateMgr/StateMgr.hpp"
 #include "Objects/NetGhost.hpp"
 #include "Objects/Render/PostEffectMgr.hpp"
 #include "Objects/FocusObject.hpp"
@@ -3216,6 +3217,20 @@ void coop_world::QaLog( void )
     clock_gettime( CLOCK_REALTIME, &Now );
     const s32 Ms = (s32)( (Now.tv_sec % 100000) * 1000 + Now.tv_nsec / 1000000 );
 
+    // how the others look here, on a change
+    static s32 s_Look[32];
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p = ActorOfSlot( i );
+        if( !p || (p->GetType() != object::TYPE_NET_GHOST) )
+            continue;
+        const s32 Weapon = p->GetCurrentWeaponPtr() ? (s32)p->GetCurrentWeaponPtr()->GetInvenItem() : -1;
+        const s32 Look = 1000 + Weapon * 4 + (p->CoopIsMutant() ? 1 : 0) + (p->IsFlashlightOn() ? 2 : 0);
+        if( Look != s_Look[i] )
+            qa_bot_Log( "online look: player %d weapon=%d mutant=%d light=%d", (int)i, (int)Weapon, (int)p->CoopIsMutant(), (int)p->IsFlashlightOn() );
+        s_Look[i] = Look;
+    }
+
     std::string Line;
     s32         nAlive = 0;
     const size_t n = bHost ? s_Enemies.size() : s_Puppets.size();
@@ -3284,6 +3299,38 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa tough: takes no fatal hit" );
         s_bQaTough = TRUE;
+        return TRUE;
+    }
+    if( (x_strcmp( pName, "mutate" ) == 0) || (x_strcmp( pName, "unmutate" ) == 0) )
+    {
+        if( player* pMe = LocalPlayer() )
+        {
+            if( pName[0] == 'm' )
+            {
+                pMe->AddNewWeapon2( INVEN_WEAPON_MUTATION );
+                pMe->SetMutagen( 100.0f );
+            }
+            pMe->CoopForceMutation( pName[0] == 'm' );
+            qa_bot_Log( "online qa %s: mutant=%d", pName, (int)pMe->IsMutated() );
+        }
+        return TRUE;
+    }
+    if( x_strcmp( pName, "light" ) == 0 )
+    {
+        if( player* pMe = LocalPlayer() )
+        {
+            pMe->SetFlashlightActive( !pMe->IsFlashlightActive() );
+            qa_bot_Log( "online qa light: on=%d", (int)pMe->IsFlashlightOn() );
+        }
+        return TRUE;
+    }
+    if( x_strcmp( pName, "menu" ) == 0 )
+    {
+        // this player's pause menu for 15 s: the others play on
+        extern unsigned g_QaUnpauseAtWall;
+        g_StateMgr.SetPaused( TRUE, 0 );
+        g_QaUnpauseAtWall = qa_bot_WallMs() + 15000;
+        qa_bot_Log( "online qa menu: paused=%d", (int)g_StateMgr.IsPaused() );
         return TRUE;
     }
     if( x_strcmp( pName, "leaveturret" ) == 0 )
