@@ -129,7 +129,7 @@ if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE
 # the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
-if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD=1; else unset A51_COOP_HD; fi
+if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD=1; else export A51_COOP_HD=0; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
 # Realistic Co-op: the realistic4 mode, or a sweep started with the workflow's "realistic" input
 if [ -n "${REAL:-}" ]; then export A51_COOP_REALISTIC=1; fi

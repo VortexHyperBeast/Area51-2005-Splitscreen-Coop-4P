@@ -450,7 +450,9 @@ void player::PrepLocalCoopAvatar( void )
     // HD body (experimental): the campaign hazmat suit refitted onto the avatar skeleton.
     // Falls back to the normal body if the suit cannot be loaded.
     m_CoopHDBody = FALSE;
-    if( getenv( "A51_COOP_HD" ) )
+    // On by default in this HD-body branch; A51_COOP_HD=0 switches it off.
+    const char* pHD = getenv( "A51_COOP_HD" );
+    if( !pHD || pHD[0] != '0' )
     {
         m_SkinInst.SetUpSkinGeom( "COOP_HD_BODY.skingeom" );
         m_CoopHDBody = (m_SkinInst.GetGeom() != NULL);
