@@ -29,3 +29,4 @@ done
 find . -type f -iname '*.xbmp' -printf '%s\t%p\n' | grep -i -E 'hazmat|MP_SKIN|HazFace|breather' | sort -k2 > "$OUT/hazmat-textures.tsv"
 find . -type f -iname '*.anim' -printf '%s\t%p\n' | sort -k2 | grep -i -E 'MP_|avatar|PLR|player' > "$OUT/mp-anims.tsv"
 # run 5
+# push
