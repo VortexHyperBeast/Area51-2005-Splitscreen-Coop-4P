@@ -18,3 +18,10 @@ Own branch and build, separate from coop/4player. Players use the campaign hazma
 3. Three more colours: look for team-colour textures (`MIL_Hazmat_Team_*`, see qa-results models/5 hazmat-textures.tsv); a material texture swap per slot, otherwise hue shift at runtime. No game textures in repo.
 4. Review all MP animations on the HD body (run, strafe, crouch, jump, aim and reload per weapon, melee, grenade, death, mutant), list what the bot could not see.
 5. New Windows test build for Vortex; ROG Allies are in use: never use them.
+
+## Colour variants (run 123, commit a05dc611)
+- Loads and runs: 4 suits (slots 0-3 get colours 0-3), no asserts, PASS.
+- Screenshots (draft release hd-shots-123-coop4-hd): bodies look different, but the test tunnel is dark and at 960 px
+  yellow/red/green cannot be told apart reliably. One suit (slot 2, blue) looks near-black with orange trim.
+- Not confirmed by eye: exact hues. Next: a lit area / closer crop, or brighten the blue (variant 1 uses the pack's own BLUE0 texture).
+- Still to do: hands curl, animation review, new Windows build.
