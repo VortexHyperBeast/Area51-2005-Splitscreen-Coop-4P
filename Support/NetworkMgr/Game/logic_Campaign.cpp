@@ -1494,11 +1494,11 @@ void logic_campaign::QaCommand( const char* pName )
                           (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] ) };
         if( pP[0] && pP[1] )
         {
-            // player 2 stands 2.5 m in front of player 1 (in player 1's view direction), then both turn to each other
+            // player 2 stands 1.6 m in front of player 1 (in player 1's view direction), then both turn to each other
             {
                 radian Pitch, Yaw;
                 pP[0]->GetEyesPitchYaw( Pitch, Yaw );
-                vector3 Ahead( 0.0f, 0.0f, 250.0f );
+                vector3 Ahead( 0.0f, 0.0f, 160.0f );
                 Ahead.RotateY( Yaw );
                 pP[1]->Teleport( pP[0]->GetPosition() + Ahead, (zone_mgr::zone_id)pP[0]->GetZone1(), (zone_mgr::zone_id)pP[0]->GetZone2(),
                                  PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
