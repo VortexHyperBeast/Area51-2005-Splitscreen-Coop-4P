@@ -1,0 +1,71 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+5s free 48770 MB, load 1.59, MB per copy: 929+0 513+0 513+0 513+0 (+ swapped)
+65s free 46339 MB, load 8.88, MB per copy: 1230+0 1212+0 1191+0 1204+0 (+ swapped)
+125s free 46179 MB, load 10.39, MB per copy: 1240+0 1220+0 1268+0 1223+0 (+ swapped)
+186s free 46072 MB, load 11.19, MB per copy: 1276+0 1266+0 1282+0 1252+0 (+ swapped)
+246s free 45940 MB, load 11.35, MB per copy: 1308+0 1292+0 1328+0 1286+0 (+ swapped)
+306s free 45897 MB, load 11.66, MB per copy: 1310+0 1313+0 1328+0 1302+0 (+ swapped)
+366s free 45791 MB, load 12.48, MB per copy: 1314+0 1337+0 1362+0 1397+0 (+ swapped)
+426s free 45773 MB, load 12.89, MB per copy: 1313+0 1384+0 1363+0 1397+0 (+ swapped)
+487s free 45736 MB, load 12.88, MB per copy: 1356+0 1382+0 1364+0 1396+0 (+ swapped)
+547s free 45728 MB, load 12.58, MB per copy: 1348+0 1353+0 1375+0 1382+0 (+ swapped)
+607s free 45725 MB, load 13.27, MB per copy: 1349+0 1336+0 1339+0 1313+0 (+ swapped)
+667s free 45700 MB, load 12.75, MB per copy: 1357+0 1307+0 1339+0 1330+0 (+ swapped)
+728s free 45697 MB, load 11.67, MB per copy: 1361+0 1308+0 1324+0 1325+0 (+ swapped)
+788s free 45698 MB, load 11.04, MB per copy: 1361+0 1309+0 1308+0 1321+0 (+ swapped)
+848s free 45695 MB, load 10.94, MB per copy: 1357+0 1292+0 1164+0 1305+0 (+ swapped)
+908s free 45692 MB, load 11.79, MB per copy: 1358+0 1294+0 1165+0 1319+0 (+ swapped)
+968s free 45677 MB, load 11.96, MB per copy: 1358+0 1326+0 1309+0 1368+0 (+ swapped)
+1029s free 45675 MB, load 11.57, MB per copy: 1362+0 1150+0 1325+0 1163+0 (+ swapped)
+1089s free 45669 MB, load 11.46, MB per copy: 1367+0 1343+0 1359+0 1355+0 (+ swapped)
+1149s free 45667 MB, load 11.98, MB per copy: 1362+0 1344+0 1312+0 1324+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1179s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 127:  4737 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1179s
+join crashed: 0
+tools/coop-qa/run_online.sh: line 125:  4762 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join2 ended: exit code 137 after 1179s
+join2 crashed: 0
+tools/coop-qa/run_online.sh: line 125:  4786 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join3 ended: exit code 137 after 1179s
+join3 crashed: 0
+PASS host still sees client 1 move: {'n': 186, 'median': 0.0, 'p90': 0.0, 'own': 907.7092045363427, 'view': 902.3580220732789}
+PASS client 1 still sees the host move: {'n': 335, 'median': 0.0, 'p90': 60.0, 'own': 1144.6650165004608, 'view': 1144.6650165004608}
+PASS client 1 is still connected: 
+PASS client 1: client gets the host's world: 4 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 90 of 91 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 69, worst 237 cm (681 samples, 681 awake, 86% of those in the same animation)
+PASS client 1: host's enemies act: 3242 shots on the host, 3177 shown to the client
+PASS client 1: client kills an enemy: no enemy to kill
+PASS client 1: scripted events reach the client: 40 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS host still sees client 2 move: {'n': 186, 'median': 0.0, 'p90': 0.0, 'own': 882.0300448397436, 'view': 882.0300448397436}
+PASS client 2 still sees the host move: {'n': 352, 'median': 0.0, 'p90': 60.0, 'own': 1144.6650165004608, 'view': 1144.6650165004608}
+PASS client 2 is still connected: 
+PASS client 2: client gets the host's world: 4 characters, 0 of them unknown here
+PASS client 2: every packet is understood: broken ones at: none
+PASS client 2: same enemies alive on both: 99 of 100 samples
+PASS client 2: enemies stand in the same places: median 0, 90% 72, worst 198 cm (711 samples, 711 awake, 87% of those in the same animation)
+PASS client 2: host's enemies act: 3242 shots on the host, 3179 shown to the client
+PASS client 2: client kills an enemy: no enemy to kill
+PASS client 2: scripted events reach the client: 40 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS host still sees client 3 move: {'n': 186, 'median': 0.0, 'p90': 0.0, 'own': 908.9295902323788, 'view': 812.8406978000056}
+PASS client 3 still sees the host move: {'n': 363, 'median': 0.0, 'p90': 63.00793600809346, 'own': 1144.6650165004608, 'view': 1144.6650165004608}
+PASS client 3 is still connected: 
+PASS client 3: client gets the host's world: 4 characters, 0 of them unknown here
+PASS client 3: every packet is understood: broken ones at: none
+PASS client 3: same enemies alive on both: 116 of 117 samples
+PASS client 3: enemies stand in the same places: median 0, 90% 81, worst 336 cm (839 samples, 839 awake, 86% of those in the same animation)
+PASS client 3: host's enemies act: 3242 shots on the host, 3184 shown to the client
+PASS client 3: client kills an enemy: no enemy to kill
+PASS client 3: scripted events reach the client: 40 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS the host's script finished: 1162 s played
+ONLINE: PASS
+RESULT: PASS
