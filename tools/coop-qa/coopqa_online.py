@@ -752,8 +752,16 @@ def main(a):
             a[1] = a[1] if a[1] in SCRIPTS else a[1].split("-")[0]
             if extra:
                 SCRIPTS[a[1]] = [x for x in SCRIPTS[a[1]] if "medic" not in x]
+        mine, n = SCRIPTS[a[1]], int(a[3]) if len(a) > 3 else 1
+        if a[1].endswith("-monkey"):                    # players 2 to 4 of this PC: the same presses, a little later
+            more = []
+            for k in range(1, n):
+                for x in (x.split() for x in mine if x[0].isdigit()):
+                    more.append("%d %d %d %s %s" % (int(x[0]) + 1700 * k, int(x[1]) + 1700 * k, k, x[3], x[4]))
+        else:
+            more = splitscreen(n)
         with open(a[2], "w") as f:
-            f.write("\n".join(SCRIPTS[a[1]] + splitscreen(int(a[3]) if len(a) > 3 else 1)) + "\n")
+            f.write("\n".join(mine + more) + "\n")
         return 0
     if a[:1] == ["score"]:
         if a[1].startswith("kind="):

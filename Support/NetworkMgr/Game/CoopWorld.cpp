@@ -390,6 +390,7 @@ static std::vector<coop_enemy>          s_Enemies;
 static std::vector<std::pair<guid, std::string> > s_Templates;      // who came from which template
 static u16                              s_NextID            = 1;
 static f32                              s_ScanTimer         = 0.0f;
+static xbool                            s_bScanned          = FALSE;    // host: the level runs, the list of enemies is real
 static xbool                            s_bApplyingDamage   = FALSE;
 
 //  Who is down, and who is reviving whom: each PC tells about its own player, the host passes it on.
@@ -1317,6 +1318,7 @@ static void ResetAll( void )
     s_Templates.clear();
     s_NextID        = 1;
     s_ScanTimer     = 0.0f;
+    s_bScanned      = FALSE;
     s_StatePackets.clear();
     s_Puppets.clear();
     s_Pending.clear();
@@ -1839,7 +1841,9 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
         if( !pPartner )
         {
             //  A partner is in the level: first what the scripts did so far, then who is here.
-            if( !pFree )
+            //  (Not before this PC's own level runs, e.g. during its movie: he would be told that
+            //  there are no enemies and clear his.  He asks again with every packet.)
+            if( !pFree || !s_bScanned )
                 return;
             pPartner = pFree;
             if( pPartner->Link.Nonce )
@@ -2164,6 +2168,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         s_ScanTimer = 0.1f;
         HostScan();
         HostTriggers();
+        s_bScanned = TRUE;
     }
     coop_things::HostOrbs( NULL );
     ScanThings( DeltaTime );

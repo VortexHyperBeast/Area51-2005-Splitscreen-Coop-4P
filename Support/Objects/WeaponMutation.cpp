@@ -23,6 +23,7 @@
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "Objects/ParticleEmiter.hpp"
 #include "Objects/Corpse.hpp"
+#include "Objects/NetGhost.hpp"
 #if !defined(X_EDITOR)
 #include "NetworkMgr/NetworkMgr.hpp"
 #endif
@@ -1085,6 +1086,14 @@ void weapon_mutation::TendrilLogic( player *pPlayer, f32 DeltaTime )
             {
                 return;
             }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            // Online Co-op: a partner is not a victim.
+            if( pActor->IsKindOf( net_ghost::GetRTTI() ) || !pActor->GetLocoPointer() )
+            {
+                return;
+            }
+#endif
 
             // create the corpse object and pin it
             CreateCorpse( pActor );

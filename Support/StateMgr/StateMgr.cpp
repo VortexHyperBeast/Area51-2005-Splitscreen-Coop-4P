@@ -2857,7 +2857,13 @@ void state_mgr::ProcessPendingSimpleMovie( void )
         DisableBackgoundMovie();
     }
 
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "movie begins: %s", (const char*)m_PendingSimpleMovieName );
+#endif
     const xbool bPlayed = PlaySimpleMovie( m_PendingSimpleMovieName );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "movie over: played=%d", (int)bPlayed );
+#endif
     if( !bPlayed && (m_PendingSimpleMovieFallback.GetLength() > 0) )
     {
         DummyScreen( m_PendingSimpleMovieFallback, TRUE, 5 );
@@ -7036,6 +7042,11 @@ void state_mgr::EnterSinglePlayerLoadMission( void )
         {
             bLevelMovie       = (s_OnlineMovieMap != pEntry->GetMapID());
             s_OnlineMovieMap  = pEntry->GetMapID();
+        }
+        // Back to the checkpoint (everyone was down, which is no player's death): not again.
+        else if( (LocalCoop_IsActive() || OnlineCoop_IsActive()) && (m_PrevState == SM_RELOAD_CHECKPOINT) )
+        {
+            bLevelMovie = FALSE;
         }
 #endif
         if ( bLevelMovie )

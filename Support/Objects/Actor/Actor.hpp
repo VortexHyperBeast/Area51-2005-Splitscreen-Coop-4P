@@ -541,7 +541,7 @@ virtual xbool           IsRunning               ( void );
         xbool           IsMoving                ( void );
 virtual xbool           IsStaggering            ( void );
         loco*           GetLocoPointer          ( void )  { return m_pLoco; }
-virtual xbool           UsingLoco               ( void )  { return TRUE;    }
+virtual xbool           UsingLoco               ( void )  { return m_pLoco != NULL; }
 virtual f32             GetPitch                ( void );
 virtual f32             GetYaw                  ( void );
 virtual void            SetPitch                ( radian Pitch );

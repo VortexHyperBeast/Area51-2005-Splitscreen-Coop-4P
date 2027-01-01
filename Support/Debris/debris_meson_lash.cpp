@@ -20,8 +20,16 @@
 #include "Characters/Gray/Gray.hpp"
 #include "Objects/AlienShield.hpp"
 #include "Objects/Turret.hpp"
+#include "Objects/NetGhost.hpp"
 
 #define ENABLE_LOGGING 0
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+static xbool IsCoopPlayer( object* pObj )
+{
+    return pObj && ( pObj->IsKindOf( player::GetRTTI() ) || pObj->IsKindOf( net_ghost::GetRTTI() ) );
+}
+#endif
 //#define DEEP_LOGGING 
 
 
@@ -256,6 +264,10 @@ xbool debris_meson_explosion::lash::AcquireCorpse( void )
     if (!pActor.IsValid())
         return FALSE;
 
+    // An online partner who died has no body to hang up any more.
+    if (!pActor->GetLocoPointer())
+        return FALSE;
+
     // If the actor doesn't have any rigid bodies, just treat it like
     // a normal object that can be harmed instead.
     const geom* pActorGeom = pActor->GetGeomPtr();
@@ -424,7 +436,7 @@ xbool debris_meson_explosion::lash::HarmTarget( void )
             // Co-op: never OnKill a player (it frees his local slot: his view goes black and both
             // views stop drawing - the "blue gun" freeze).  A player gets the pain instead, which
             // goes through the downed/revive rules and the friendly-fire filter.
-            if (GameMgr.IsGameMultiplayer() || Actor.IsPlayer())
+            if (GameMgr.IsGameMultiplayer() || Actor.IsPlayer() || Actor.IsKindOf( net_ghost::GetRTTI() ))
             {
                 CLOG_MESSAGE( ENABLE_LOGGING, "debris_meson_explosion::lash::HarmTarget","%08X Doing multiplayer harm via pain",this);
 
@@ -809,6 +821,13 @@ void debris_meson_explosion::GatherTargets( u32 Attribute, const bbox& WorldBBox
                     {
                         bSkip = TRUE;
                     }                
+            #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                    // Online Co-op: a player's cannon leaves his partners alone.
+                    if( OnlineCoop_IsActive() && IsCoopPlayer( pObj ) && IsCoopPlayer( g_ObjMgr.GetObjectByGuid( m_GuidOfOwner ) ) )
+                    {
+                        bSkip = TRUE;
+                    }
+            #endif
                     T.TargetType = TARGET_ACTOR;
             #ifndef X_EDITOR
                     T.NetActorLifeSeq = Actor.net_GetLifeSeq();
@@ -2624,7 +2643,7 @@ void debris_meson_explosion::net_ProvideUpdate( bitstream& BS,
             BS.WriteRangedS32( T.TargetType, 0, TARGET_TYPE_MAX );
             BS.WriteRangedS32( ThetaBoneIndex, S8_MIN, S8_MAX );
             BS.WriteFlag( T.bIsValidTarget );
-            BS.WriteRangedS32( T.NetActorLifeSeq, 0, 7 );
+            BS.WriteRangedS32( MAX( T.NetActorLifeSeq, 0 ), 0, 7 );   // enemies have none (-1)
 
             CLOG_MESSAGE( ENABLE_LOGGING, "debris_meson_explosion::net_ProvideUpdate", 
                 "Target %d: Slot %d, Type %d, iBone %d, Valid %s",
