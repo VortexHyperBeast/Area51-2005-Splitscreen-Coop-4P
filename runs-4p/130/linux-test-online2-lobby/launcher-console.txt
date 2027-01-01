@@ -1,0 +1,42 @@
+selftest: good run True, faults missed: none
+host started on display :120
+join started on display :121
+5s free 30189 MB, load 1.70, MB per copy: 508+0 509+0 (+ swapped)
+65s free 29292 MB, load 4.32, MB per copy: 1008+0 959+0 (+ swapped)
+125s free 28994 MB, load 5.70, MB per copy: 1289+0 995+0 (+ swapped)
+185s free 30041 MB, load 5.42, MB per copy: 1212+0 (+ swapped)
+host ended: exit code 1 after 236s
+host crashed: 0
+join ended: exit code 1 after 236s
+join crashed: 0
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS another version of the mod is named: 
+PASS everyone sees the same lobby: ['Tester_host=1', 'Tester_join=3'] | ['Tester_host=1', 'Tester_join=3']
+PASS no two alike: [1, 3]
+PASS the bodies chosen there are worn in the game: [1, 3] in the lobby, {0: 1, 1: 3} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS texts fit beside the menu: 18 checks, e.g. screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=240 of 241 info=0 rows chat=7 of 12 rows line=18
+PASS names: Tester_host, Tester_join
+PASS host sees the client's new body: online qa nextbody: player 1 body 7
+PASS connected: found by itself
+PASS host sees the client move: moved 1074, seen moving 1060, median error 0, 90% 60 (cm, 224 samples)
+PASS client sees the host move: moved 1917, seen moving 1917, median error 0, 90% 61 (cm, 318 samples)
+PASS host sees the client fire: 13 weapon events
+PASS client sees the host fire: 6 weapon events
+PASS client goes down, the host revives him: down: 4.8 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 108 of 108 samples
+PASS enemies stand in the same places: median 0, 90% 81, worst 643 cm (1448 samples, 1212 awake, 87% of those in the same animation)
+PASS host's enemies act: 4 shots on the host, 637 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 112 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke A91CA599:645B9801 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
