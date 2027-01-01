@@ -1,0 +1,41 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 37475 MB, load 0.98, MB per copy: 923+0 515+0 (+ swapped)
+65s free 36311 MB, load 4.27, MB per copy: 1326+0 1539+0 (+ swapped)
+125s free 36091 MB, load 5.55, MB per copy: 1349+0 1681+0 (+ swapped)
+185s free 35996 MB, load 5.49, MB per copy: 1407+0 1667+0 (+ swapped)
+245s free 36000 MB, load 5.94, MB per copy: 1382+0 1697+0 (+ swapped)
+305s free 35970 MB, load 6.44, MB per copy: 1439+0 1670+0 (+ swapped)
+365s free 35965 MB, load 6.19, MB per copy: 1437+0 1442+0 (+ swapped)
+426s free 35940 MB, load 6.13, MB per copy: 1398+0 1461+0 (+ swapped)
+486s free 35940 MB, load 6.76, MB per copy: 1441+0 1316+0 (+ swapped)
+546s free 35882 MB, load 6.50, MB per copy: 1254+0 1635+0 (+ swapped)
+606s free 35880 MB, load 6.11, MB per copy: 1256+0 1460+0 (+ swapped)
+666s free 37428 MB, load 5.55, MB per copy: 1316+0 (+ swapped)
+726s free 37301 MB, load 3.93, MB per copy: 1366+0 (+ swapped)
+786s free 37296 MB, load 3.13, MB per copy: 1369+0 (+ swapped)
+846s free 37256 MB, load 2.94, MB per copy: 1369+0 (+ swapped)
+906s free 37291 MB, load 2.75, MB per copy: 1369+0 (+ swapped)
+967s free 37228 MB, load 2.41, MB per copy: 1369+0 (+ swapped)
+1027s free 37277 MB, load 2.97, MB per copy: 1369+0 (+ swapped)
+one copy ended, the others did not finish in time
+host ended: exit code 1 after 1062s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 136:  4620 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1062s
+join crashed: 0
+PASS host sees client 1 move: {'n': 1275, 'median': 22.737634001804146, 'p90': 96.7212489580237, 'own': 2583.4027947650748, 'view': 2593.0223678171387}
+PASS client 1 sees the host move: {'n': 875, 'median': 2.0, 'p90': 98.84331034521254, 'own': 2488.3106719218163, 'view': 2510.589771348557}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 9 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 381 of 384 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 128, worst 1044 cm (2843 samples, 2777 awake, 82% of those in the same animation)
+PASS client 1: host's enemies act: 2412 shots on the host, 2277 shown to the client
+FAIL client 1: client kills an enemy: 7 of 8 dead on both, 7 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 339 on the host since he joined, 0 missed, 16 past ones replayed, 0 not found here
+FAIL client 1: script finished: 
+ONLINE: FAIL
+RESULT: FAIL
