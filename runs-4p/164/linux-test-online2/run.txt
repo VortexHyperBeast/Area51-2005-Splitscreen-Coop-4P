@@ -1,0 +1,43 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 1 after 513s
+host crashed: 0
+join ended: exit code 1 after 513s
+join crashed: 0
+PASS names: Tester_host, Tester_join
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 3183, seen moving 3172, median error 0, 90% 0 (cm, 380 samples)
+PASS client sees the host move: moved 2119, seen moving 2128, median error 0, 90% 0 (cm, 511 samples)
+PASS host sees the client fire: 0 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 7.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 35 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 131 of 131 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 88 cm (4456 samples, 2174 awake, 98% of those in the same animation)
+PASS host's enemies act: 31 shots on the host, 22 shown to the client
+PASS client kills an enemy: no enemy to kill
+PASS scripted events reach the client: 318 on the host since he joined, 0 missed, 83 past ones replayed, 2 not found here
+PASS broken objects agree: host broke 4F0C6FDD:7DD3FC05 (1), partner too; client broke 8E8975DB:EC984805 (1), partner too
+PASS players scan each other across PCs: ['4 scans', '4 scans']
+FAIL the blue box is seen on the other PCs: [[('1', 'Player')], []]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [0, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('720', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-223,-38,735,486 width=300
+PASS everyone is on the soldiers' side: 209 checks, up to 34 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 0 times 3 hits, arrived [], the host's own [], cries of pain 0, without the fix: {}
+PASS the same music everywhere:  | 
+PASS the dead leave a body: 1 died on joining PCs (1 of 1 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
