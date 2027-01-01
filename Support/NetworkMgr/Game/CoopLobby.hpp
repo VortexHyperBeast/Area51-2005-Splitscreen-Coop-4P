@@ -65,6 +65,12 @@ namespace coop_lobby
     s32             LineCount       ( void );
     const line&     Line            ( s32 Index );      // oldest first
 
+    // This PC's name for the others, 1 to 15 characters (online_name in a51_coop.cfg, else the
+    // computer's name), and that of each player of a PC with several.
+    const char*     MyName          ( void );
+    void            SetMyName       ( const char* pText );
+    const char*     PlayerName      ( s32 Local, s32 nLocal );
+
     void            Say             ( const char* pText );
     s32             LocalCount      ( void );
     s32             Skin            ( s32 Local );

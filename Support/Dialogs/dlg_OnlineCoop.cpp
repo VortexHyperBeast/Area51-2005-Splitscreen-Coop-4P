@@ -3,6 +3,7 @@
 //==============================================================================
 
 #include "Entropy.hpp"
+#include "UI/ui_dlg_vkeyboard.hpp"
 #include "UI/ui_manager.hpp"
 #include "UI/ui_button.hpp"
 #include "UI/ui_edit.hpp"
@@ -45,6 +46,7 @@ enum
     IDC_OC_SPLIT,
     IDC_OC_HOST,
     IDC_OC_JOIN,
+    IDC_OC_NAME,
     IDC_OC_BACK,
     IDC_OC_INFO,
     IDC_OC_FOUND0,
@@ -73,31 +75,32 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_SPLIT,     "IDS_NULL", "button",  20,  40, 240, 40, 0,  0, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_HOST,      "IDS_NULL", "button",  40,  80, 200, 40, 0,  1, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_JOIN,      "IDS_NULL", "button",  40, 120, 200, 40, 0,  2, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_BACK,      "IDS_NULL", "button",  40, 160, 200, 40, 0,  3, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_INFO,      "IDS_NULL", "text",    10, 210, 260, 104, 0,  4, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
-    { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  40, 260, 28, 0,  5, 1, 1, 0 },
-    { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  68, 260, 28, 0,  6, 1, 1, 0 },
-    { IDC_OC_FOUND2,    "IDS_NULL", "button",  10,  96, 260, 28, 0,  7, 1, 1, 0 },
-    { IDC_OC_FOUND3,    "IDS_NULL", "button",  10, 124, 260, 28, 0,  8, 1, 1, 0 },
-    { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    20, 164, 240, 30, 0,  9, 1, 1, 0 },
-    { IDC_OC_CONNECT,   "IDS_NULL", "button",  40, 198, 200, 32, 0, 10, 1, 1, 0 },
-    { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  40, 230, 200, 32, 0, 11, 1, 1, 0 },
-    { IDC_OC_STATUS,    "IDS_NULL", "text",    10, 266, 260, 50, 0, 12, 1, 1, ui_win::WF_STATIC },
-    { IDC_OC_SETUP0,    "IDS_NULL", "button",  30, 192, 220, 30, 0, 13, 1, 1, 0 },
-    { IDC_OC_SETUP1,    "IDS_NULL", "button",  30, 222, 220, 30, 0, 14, 1, 1, 0 },
-    { IDC_OC_SETUP2,    "IDS_NULL", "button",  30, 252, 220, 30, 0, 15, 1, 1, 0 },
-    { IDC_OC_SETUP3,    "IDS_NULL", "button",  30, 282, 220, 30, 0, 16, 1, 1, 0 },
-    { IDC_OC_LOBBY_TEXT,  "IDS_NULL", "text",   10,  44, 260, 90, 0, 17, 1, 1, ui_win::WF_STATIC },
-    { IDC_OC_LOBBY_SKIN0, "IDS_NULL", "button", 20, 140, 240, 32, 0, 18, 1, 1, 0 },
-    { IDC_OC_LOBBY_SKIN1, "IDS_NULL", "button", 20, 172, 240, 32, 0, 19, 1, 1, 0 },
-    { IDC_OC_LOBBY_SKIN2, "IDS_NULL", "button", 20, 204, 240, 32, 0, 20, 1, 1, 0 },
-    { IDC_OC_LOBBY_CHAT,  "IDS_NULL", "button", 20, 236, 240, 32, 0, 21, 1, 1, 0 },
-    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 268, 240, 32, 0, 22, 1, 1, 0 },
+    { IDC_OC_NAME,      "IDS_NULL", "button",  10, 160, 260, 40, 0,  3, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_BACK,      "IDS_NULL", "button",  40, 200, 200, 40, 0,  4, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_INFO,      "IDS_NULL", "text",    10, 246, 260, 70, 0,  5, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
+    { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  40, 260, 28, 0,  6, 1, 1, 0 },
+    { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  68, 260, 28, 0,  7, 1, 1, 0 },
+    { IDC_OC_FOUND2,    "IDS_NULL", "button",  10,  96, 260, 28, 0,  8, 1, 1, 0 },
+    { IDC_OC_FOUND3,    "IDS_NULL", "button",  10, 124, 260, 28, 0,  9, 1, 1, 0 },
+    { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    20, 164, 240, 30, 0, 10, 1, 1, 0 },
+    { IDC_OC_CONNECT,   "IDS_NULL", "button",  40, 198, 200, 32, 0, 11, 1, 1, 0 },
+    { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  40, 230, 200, 32, 0, 12, 1, 1, 0 },
+    { IDC_OC_STATUS,    "IDS_NULL", "text",    10, 266, 260, 50, 0, 13, 1, 1, ui_win::WF_STATIC },
+    { IDC_OC_SETUP0,    "IDS_NULL", "button",  30, 192, 220, 30, 0, 14, 1, 1, 0 },
+    { IDC_OC_SETUP1,    "IDS_NULL", "button",  30, 222, 220, 30, 0, 15, 1, 1, 0 },
+    { IDC_OC_SETUP2,    "IDS_NULL", "button",  30, 252, 220, 30, 0, 16, 1, 1, 0 },
+    { IDC_OC_SETUP3,    "IDS_NULL", "button",  30, 282, 220, 30, 0, 17, 1, 1, 0 },
+    { IDC_OC_LOBBY_TEXT,  "IDS_NULL", "text",   10,  44, 260, 90, 0, 18, 1, 1, ui_win::WF_STATIC },
+    { IDC_OC_LOBBY_SKIN0, "IDS_NULL", "button", 20, 140, 240, 32, 0, 19, 1, 1, 0 },
+    { IDC_OC_LOBBY_SKIN1, "IDS_NULL", "button", 20, 172, 240, 32, 0, 20, 1, 1, 0 },
+    { IDC_OC_LOBBY_SKIN2, "IDS_NULL", "button", 20, 204, 240, 32, 0, 21, 1, 1, 0 },
+    { IDC_OC_LOBBY_CHAT,  "IDS_NULL", "button", 20, 236, 240, 32, 0, 22, 1, 1, 0 },
+    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 268, 240, 32, 0, 23, 1, 1, 0 },
 };
 
 static ui_manager::dialog_tem OnlineCoopDialog =
 {
-    "IDS_NULL", 1, 23,
+    "IDS_NULL", 1, 24,
     sizeof( OnlineCoopControls )/sizeof( ui_manager::control_tem ),
     OnlineCoopControls, 0
 };
@@ -131,6 +134,9 @@ dlg_online_coop::dlg_online_coop( void ) :
     m_SetupFor  ( 0 ),
     m_bLobbyPage( FALSE ),
     m_QaStep    ( 0 ),
+    m_bNaming   ( FALSE ),
+    m_bNameDone ( FALSE ),
+    m_bNameOk   ( FALSE ),
     m_bHosting  ( FALSE ),
     m_bResolving( FALSE ),
     m_SearchTime( 0.0f ),
@@ -167,6 +173,7 @@ xbool dlg_online_coop::Create( s32                       UserID,
     m_Label = xwstring( "Online Co-op" );
     FindChildByID( IDC_OC_HOST      )->SetLabel( xwstring( "Host" ) );
     FindChildByID( IDC_OC_JOIN      )->SetLabel( xwstring( "Join" ) );
+    ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSmallText( TRUE );
     FindChildByID( IDC_OC_BACK      )->SetLabel( xwstring( "Back" ) );
     FindChildByID( IDC_OC_CONNECT   )->SetLabel( xwstring( "Connect to IP" ) );
     FindChildByID( IDC_OC_JOIN_BACK )->SetLabel( xwstring( "Back" ) );
@@ -202,6 +209,7 @@ xbool dlg_online_coop::Create( s32                       UserID,
                   (ui_button*)FindChildByID( IDC_OC_SETUP2 ), (ui_button*)FindChildByID( IDC_OC_SETUP3 ) );
     LocalCoop_SetPlayerCount( 1 );
     UpdateSplitLabel();
+    UpdateNameLabel();
     ShowPage( FALSE );
 
     m_State = DIALOG_STATE_ACTIVE;
@@ -278,6 +286,28 @@ void dlg_online_coop::ShowControl( s32 ID, xbool bShow )
 void dlg_online_coop::UpdateSplitLabel( void )
 {
     FindChildByID( IDC_OC_SPLIT )->SetLabel( xwstring( m_bSplit ? "Splitscreen: Yes" : "Splitscreen: No" ) );
+}
+
+void dlg_online_coop::UpdateNameLabel( void )
+{
+    FindChildByID( IDC_OC_NAME )->SetLabel( xwstring( (const char*)xfs( "Name: %s", coop_lobby::MyName() ) ) );
+}
+
+//  How the others see this PC's players, in the lobby and in the game.
+void dlg_online_coop::EditName( void )
+{
+    irect r = g_UiMgr->GetUserBounds( m_UserID );
+    ui_dlg_vkeyboard* pKeyboard = (ui_dlg_vkeyboard*)g_UiMgr->OpenDialog( m_UserID, "ui_vkeyboard", r, NULL, ui_win::WF_VISIBLE | ui_win::WF_INPUTMODAL );
+    if( !pKeyboard )
+        return;
+    m_Name = xwstring( coop_lobby::MyName() );
+    pKeyboard->Configure( FALSE );
+    pKeyboard->ConnectString( &m_Name, 16 );
+    pKeyboard->SetReturn( &m_bNameDone, &m_bNameOk );
+    pKeyboard->SetLabel( xwstring( "Your name" ) );
+    m_bNaming   = TRUE;
+    m_bNameDone = FALSE;
+    m_bNameOk   = FALSE;
 }
 
 //==============================================================================
@@ -695,7 +725,7 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
     const char* pQa = getenv( "A51_QA_ONLINE" );
     if( pQa && (x_strcmp( pQa, "join" ) == 0) && ((ID == IDC_OC_HOST) || (ID == IDC_OC_BACK) || (ID == IDC_OC_JOIN_BACK)) )
         return;
-    if( pQa && (m_bLobbyPage || (ID == IDC_OC_SPLIT)) && !s_bQaCall )
+    if( pQa && (m_bLobbyPage || (ID == IDC_OC_SPLIT) || (ID == IDC_OC_NAME)) && !s_bQaCall )
         return;                     // nor leave the lobby
 #endif
     if( m_bLobbyPage )
@@ -727,6 +757,10 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
             g_AudioMgr.Play( "Select_Norm" );
             m_bSplit = !m_bSplit;
             UpdateSplitLabel();
+            break;
+        case IDC_OC_NAME:
+            g_AudioMgr.Play( "Select_Norm" );
+            EditName();
             break;
         case IDC_OC_HOST:
         case IDC_OC_JOIN:
@@ -808,6 +842,16 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
 
     if( m_State != DIALOG_STATE_ACTIVE )
         return;
+
+    if( m_bNaming )
+    {
+        if( !m_bNameDone )
+            return;
+        m_bNaming = FALSE;
+        if( m_bNameOk )
+            coop_lobby::SetMyName( xstring( m_Name ) );
+        UpdateNameLabel();
+    }
 
     if( s_Last.bReturn )
     {

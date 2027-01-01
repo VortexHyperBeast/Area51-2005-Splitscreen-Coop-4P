@@ -23,6 +23,10 @@
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Match/MatchMgr.hpp"
 #include "x_log.hpp"
+
+#ifdef A51_LOCAL_COOP
+namespace coop_lobby { const char* PlayerName( s32 Local, s32 nLocal ); }       // CoopLobby.hpp (its names clash with Messages.hpp)
+#endif
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "StateMgr/MapList.hpp"
@@ -628,6 +632,11 @@ void game_client::SendLoginRequest( void )
     for( i=0; i<m_LocalPlayerCount; i++ )
     {
         BS.WriteU64( g_MatchMgr.GetPlayerIdentifier(i) );
+#ifdef A51_LOCAL_COOP
+        if( OnlineCoop_IsActive() )
+            BS.WriteString( coop_lobby::PlayerName( i, m_LocalPlayerCount ) );      // the profiles are called the same on every PC
+        else
+#endif
         BS.WriteString( g_StateMgr.GetProfileName( g_StateMgr.GetProfileListIndex(i) ) );
         if( m_LocalPlayerCount > 1 )
             BS.WriteRangedS32( g_StateMgr.GetActiveProfile( g_StateMgr.GetProfileListIndex(i) ).GetAvatarID(), SKIN_BEGIN_PLAYERS, SKIN_END_PLAYERS );

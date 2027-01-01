@@ -252,6 +252,9 @@ def score_next(host_text, client_text):
     score_things(ht, ct, add)
     add("both scripts finished", "script finished" in ht and "script finished" in ct,
         "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    names = sorted(set(re.findall(r"online: player \d+ is called '(.*?)'", host_text)))
+    if any("Tester" in x for x in names):       # Linux: run_online.sh gives each PC its name
+        add("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("no second login needed", joins == 1, "%d logins" % joins)
     return res

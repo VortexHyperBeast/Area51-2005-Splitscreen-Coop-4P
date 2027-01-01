@@ -45,6 +45,9 @@
 //==============================================================================
 
 #include "GameMgr.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 #include "NetworkMgr/Game/CoopWorld.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "NetworkMgr/Connection/GameServer.hpp"
@@ -1337,6 +1340,10 @@ void game_mgr::RegisterName( s32 PlayerIndex, const xwchar* pName )
     // Ship it!
     x_wstrcpy( m_Score.Player[PlayerIndex].Name,  (const xwchar*)Name );
     x_mstrcpy( m_Score.Player[PlayerIndex].NName, (const xwchar*)Name );
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() )
+        qa_bot_Log( "online: player %d is called '%s'", (int)PlayerIndex, m_Score.Player[PlayerIndex].NName );
+#endif
 }
 
 //==============================================================================

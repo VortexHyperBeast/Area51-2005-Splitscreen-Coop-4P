@@ -5862,7 +5862,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
             {
                 // A campaign for up to four.  The engine refuses unsigned builds unless the host allows
                 // cheats; "LAN only" keeps the game off the public server list.
-                const char* pName = x_getenv( "COMPUTERNAME" );
+                const char* pName = coop_lobby::MyName();
                 char        Name[NET_SERVER_NAME_LENGTH];
                 x_strncpy( Name, (pName && pName[0]) ? pName : "Online Co-op", NET_SERVER_NAME_LENGTH - 1 );
                 Name[NET_SERVER_NAME_LENGTH - 1] = 0;

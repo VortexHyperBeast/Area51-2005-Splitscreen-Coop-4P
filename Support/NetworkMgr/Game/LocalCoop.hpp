@@ -211,7 +211,7 @@ inline f32 LocalCoop_ConfigF32( const char* pKey, const char* pEnv, f32 Default 
 }
 
 //  Write one "key=value" line to a51_coop.cfg, keeping every other line (Co-op Settings menu).
-inline void LocalCoop_SetConfigValue( const char* pKey, s32 Value )
+inline void LocalCoop_SetConfigText( const char* pKey, const char* pValue )
 {
     char Keep[2048];
     s32  nKeep = 0;
@@ -245,9 +245,16 @@ inline void LocalCoop_SetConfigValue( const char* pKey, s32 Value )
     {
         if( nKeep > 0 )
             fputs( Keep, pFile );
-        fprintf( pFile, "%s=%d\n", pKey, (int)Value );
+        fprintf( pFile, "%s=%s\n", pKey, pValue );
         fclose( pFile );
     }
+}
+
+inline void LocalCoop_SetConfigValue( const char* pKey, s32 Value )
+{
+    char Text[16];
+    snprintf( Text, sizeof(Text), "%d", (int)Value );
+    LocalCoop_SetConfigText( pKey, Text );
 }
 
 //  Difficulty of Splitscreen Co-op = how long enemies and bosses last against the players.

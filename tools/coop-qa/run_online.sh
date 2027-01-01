@@ -36,6 +36,7 @@ for ROLE in $ROLES; do
   cp -f "$PKG/A51" "$I/A51"; chmod +x "$I/A51"
   mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
   printf 'AutoCampaign=1\n' > "$I/Config.ini"
+  printf 'online_name=Tester_%s\n' "$ROLE" > "$R/a51_coop.cfg"
   python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt" "${LOCAL[$IDX]:-1}"
   [ "${QA_LEVEL_ID:-}" = 1115 ] && sed -i 's/^18000 20000 0 ly/18000 18600 0 ly/' "$WORK/$ROLE/script.txt"      # a ferry over acid: not off its end
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done

@@ -59,6 +59,8 @@ private:
     void                Done                  ( void );
     void                SaveAddress           ( void );
     void                UpdateSplitLabel      ( void );
+    void                UpdateNameLabel       ( void );
+    void                EditName              ( void );
     void                Choose                ( s32 What );
     void                SetupAccept           ( s32 Row );
     void                SetText               ( ui_text* pText, const char* pString );      // broken to fit the menu
@@ -81,6 +83,10 @@ private:
     xbool               m_bLobbyPage;           // joined, waiting for the host
     server_info         m_Target;               // that host
     s32                 m_QaStep;
+    xbool               m_bNaming;              // the keyboard for the name is open
+    xbool               m_bNameDone;
+    xbool               m_bNameOk;
+    xwstring            m_Name;
     xbool               m_bHosting;
     xbool               m_bResolving;
     f32                 m_SearchTime;

@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Match/MatchPacket.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
@@ -161,7 +162,7 @@ static void AddPlayers( const char* pName, s32 nLocal, const s32* pSkin, xbool b
     {
         player& P = s_Players[s_nPlayers++];
         if( nLocal > 1 )
-            x_sprintf( P.Name, "%.15s (%d)", pName, (int)(i + 1) );
+            x_sprintf( P.Name, "%.11s (%d)", pName, (int)(i + 1) );
         else
             x_strcpy( P.Name, pName );
         P.Skin  = pSkin[i];
@@ -191,11 +192,53 @@ static void Reset( s32 nLocal )
     s_nLocal   = MAX( 1, MIN( nLocal, (s32)MAX_PLAYERS ) );
     x_memset( s_Members, 0, sizeof(s_Members) );
     s_Host.Clear();
+    x_strcpy( s_Name, MyName() );
+    s_Revision++;
+}
+
+const char* coop_lobby::MyName( void )
+{
+    static char s_Mine[16];
+    char        Line[128] = "";
+    s_Mine[0] = 0;
+    FILE* pFile = fopen( LOCAL_COOP_CONFIG_FILE, "r" );
+    while( pFile && fgets( Line, sizeof(Line), pFile ) )
+    {
+        if( x_strncmp( Line, "online_name=", 12 ) != 0 )
+            continue;
+        s32 n = x_strlen( Line );
+        while( (n > 12) && ((u8)Line[n - 1] <= 32) )
+            Line[--n] = 0;
+        Clean( s_Mine, Line + 12, sizeof(s_Mine) );
+    }
+    if( pFile )
+        fclose( pFile );
+    if( s_Mine[0] )
+        return s_Mine;
     const char* pName = getenv( "COMPUTERNAME" );
     if( !pName || !pName[0] )
         pName = getenv( "HOSTNAME" );
-    Clean( s_Name, (pName && pName[0]) ? pName : "Player", 16 );
-    s_Revision++;
+    Clean( s_Mine, (pName && pName[0]) ? pName : "Player", sizeof(s_Mine) );
+    return s_Mine;
+}
+
+void coop_lobby::SetMyName( const char* pText )
+{
+    while( pText && (*pText == ' ') )
+        pText++;
+    char Name[16];
+    Clean( Name, pText, sizeof(Name) );
+    LocalCoop_SetConfigText( "online_name", Name );     // empty: the computer's name again
+}
+
+const char* coop_lobby::PlayerName( s32 Local, s32 nLocal )
+{
+    static char s_Text[24];
+    if( nLocal > 1 )
+        x_sprintf( s_Text, "%.11s (%d)", MyName(), (int)(Local + 1) );
+    else
+        x_strcpy( s_Text, MyName() );
+    return s_Text;
 }
 
 //==============================================================================

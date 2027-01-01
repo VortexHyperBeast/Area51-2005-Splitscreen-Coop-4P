@@ -18,11 +18,16 @@
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
 #include "ClientProxy.hpp"
 #include "StateMgr/StateMgr.hpp"
 
 #include "x_log.hpp"
+
+#ifdef A51_LOCAL_COOP
+namespace coop_lobby { const char* PlayerName( s32 Local, s32 nLocal ); }       // CoopLobby.hpp (its names clash with Messages.hpp)
+#endif
 
 void game_server::SetState( server_state State )
 {
@@ -99,6 +104,10 @@ void game_server::EnterState( server_state NewState )
             xwstring PlayerName;
 
             PlayerName = xwstring(g_StateMgr.GetProfileName(g_StateMgr.GetProfileListIndex(i)));
+#ifdef A51_LOCAL_COOP
+            if( OnlineCoop_IsActive() )
+                PlayerName = xwstring( coop_lobby::PlayerName( i, m_LocalPlayerCount ) );
+#endif
 
             // Create the server player.
             GameMgr.Connect( PlayerIndex, 
