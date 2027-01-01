@@ -25,3 +25,8 @@ Own branch and build, separate from coop/4player. Players use the campaign hazma
   yellow/red/green cannot be told apart reliably. One suit (slot 2, blue) looks near-black with orange trim.
 - Not confirmed by eye: exact hues. Next: a lit area / closer crop, or brighten the blue (variant 1 uses the pack's own BLUE0 texture).
 - Still to do: hands curl, animation review, new Windows build.
+
+## Vortex feedback 2027-01-01 (build 117)
+- Player 1's body (Ramirez mask, slot 0) loses torso/arms/helmet when others see it; also visible in run 123 face-4 top-right. Test: run coop4-hdswap (masks moved between slots).
+- Hands: flat open fingers, and the gun sits above the hands (hands at the grip area but not wrapped). Check hand bone offset vs weapon Attach_R/L as well as finger curl. Compare with the MP body in the same pose.
+- Vortex wants a second suit person without glasses (other story hazmat face).
