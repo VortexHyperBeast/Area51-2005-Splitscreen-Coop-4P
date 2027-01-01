@@ -1,0 +1,93 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+5s free 49108 MB, load 1.64, MB per copy: 940+0 514+0 511+0 506+0 (+ swapped)
+66s free 49270 MB, load 9.43, MB per copy: 958+0 466+0 462+0 462+0 (+ swapped)
+126s free 47398 MB, load 7.89, MB per copy: 1274+0 992+0 968+0 992+0 (+ swapped)
+187s free 46793 MB, load 8.10, MB per copy: 1308+0 1261+0 972+0 1255+0 (+ swapped)
+247s free 46762 MB, load 9.52, MB per copy: 1288+0 1060+0 980+0 1070+0 (+ swapped)
+308s free 46734 MB, load 10.58, MB per copy: 1300+0 1069+0 979+0 1067+0 (+ swapped)
+368s free 47680 MB, load 10.23, MB per copy: 1305+0 1271+0 1264+0 (+ swapped)
+428s free 50428 MB, load 5.60, MB per copy: 1309+0 (+ swapped)
+host ended: exit code 1 after 454s
+host crashed: 0
+join ended: exit code 1 after 454s
+join crashed: 0
+join2 ended: exit code 1 after 454s
+join2 crashed: 0
+join3 ended: exit code 1 after 454s
+join3 crashed: 0
+PASS names: Tester_host, Tester_join, Tester_join2, Tester_join3
+PASS host sees the client's new body: online qa nextbody: player 2 body 6
+PASS connected: by address
+PASS host sees the client move: moved 2350, seen moving 2445, median error 0, 90% 187 (cm, 212 samples)
+PASS client sees the host move: moved 2405, seen moving 2405, median error 0, 90% 47 (cm, 308 samples)
+PASS host sees the client fire: 47 weapon events
+PASS client sees the host fire: 46 weapon events
+PASS client goes down, the host revives him: down: 22.0 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 76 of 76 samples
+PASS enemies stand in the same places: median 0, 90% 69, worst 496 cm (977 samples, 851 awake, 85% of those in the same animation)
+PASS host's enemies act: 985 shots on the host, 585 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 106 on the host since he joined, 0 missed, 35 past ones replayed, 0 not found here
+PASS broken objects agree: host broke A91CA599:645B9C01 (1), partner too
+PASS the host's message in the level reaches the others: [True, True, True]
+PASS the client's message in the level reaches the others: [True, True, True]
+PASS writing moves nobody: moved [2, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('881', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-99,-38,611,486 width=300
+PASS everyone is on the soldiers' side: 599 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['400.0', '10.0'], the host's own ['10.00', '34.00'], cries of pain 22, without the fix: {('refused', 'none'): 113, ('refused', 'yes'): 7}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 61 died on joining PCs (60 of 61 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [2], [1], [3]]
+PASS everyone sees all players: 4, 4, 4, 4
+PASS PC 3 sees player 1 move: moved 2245, seen 2405, median error 0 (301 samples)
+PASS PC 4 sees player 1 move: moved 2405, seen 2405, median error 0 (310 samples)
+PASS PC 3 sees player 3 move: moved 2292, seen 2283, median error 2 (382 samples)
+PASS PC 4 sees player 3 move: moved 2248, seen 2349, median error 2 (414 samples)
+PASS PC 1 sees player 2 move: moved 2219, seen 2382, median error 0 (188 samples)
+PASS PC 2 sees player 2 move: moved 2323, seen 2268, median error 57 (371 samples)
+PASS PC 4 sees player 2 move: moved 2323, seen 2279, median error 16 (379 samples)
+PASS PC 1 sees player 4 move: moved 2332, seen 2391, median error 2 (206 samples)
+PASS PC 2 sees player 4 move: moved 2404, seen 2314, median error 7 (399 samples)
+PASS PC 3 sees player 4 move: moved 2332, seen 2400, median error 7 (383 samples)
+PASS player 3: client gets the host's world: 13 characters, 0 of them unknown here
+PASS player 3: every packet is understood: broken ones at: none
+PASS player 3: same enemies alive on both: 75 of 75 samples
+PASS player 3: enemies stand in the same places: median 0, 90% 68, worst 817 cm (968 samples, 817 awake, 85% of those in the same animation)
+PASS player 3: host's enemies act: 985 shots on the host, 468 shown to the client
+PASS player 3: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS player 3: scripted events reach the client: 100 on the host since he joined, 0 missed, 35 past ones replayed, 0 not found here
+PASS player 3 finished: True
+PASS player 4: client gets the host's world: 13 characters, 0 of them unknown here
+PASS player 4: every packet is understood: broken ones at: none
+PASS player 4: same enemies alive on both: 80 of 80 samples
+PASS player 4: enemies stand in the same places: median 0, 90% 75, worst 1592 cm (1029 samples, 895 awake, 84% of those in the same animation)
+PASS player 4: host's enemies act: 985 shots on the host, 526 shown to the client
+PASS player 4: scripted events reach the client: 103 on the host since he joined, 0 missed, 35 past ones replayed, 0 not found here
+PASS player 4 finished: True
+PASS host sends its voice: sent 4055
+PASS host hears the 3 others: slots {'1': 3430, '2': 3378, '3': 3358}
+PASS host plays what it hears: mixed 5491
+PASS client 1 sends its voice: sent 3902
+PASS client 1 hears the 3 others: slots {'0': 1596, '1': 1446, '3': 1528}
+PASS client 1 plays what it hears: mixed 5230
+PASS client 2 sends its voice: sent 3916
+PASS client 2 hears the 3 others: slots {'0': 1304, '2': 1304, '3': 1328}
+PASS client 2 plays what it hears: mixed 5226
+PASS client 3 sends its voice: sent 3954
+PASS client 3 hears the 3 others: slots {'0': 1446, '1': 1436, '2': 1495}
+PASS client 3 plays what it hears: mixed 5272
+ONLINE: PASS
+RESULT: PASS
