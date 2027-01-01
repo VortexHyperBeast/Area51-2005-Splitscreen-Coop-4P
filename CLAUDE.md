@@ -59,7 +59,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 
 ### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
 1. Runs 128 and 129 are good: all levels, 2 to 4 PCs, bad connections, both Windows games, the whole campaign in one game, long sessions. Joining later is good too (run 130). Newest good draft: build 130. Run 131 (random buttons, `-monkey-<level>[-1+2]`) found 3 bugs, fixed; run 132 checks them. Never push workflow changes while a build runs (no release then).
-2. Stutter and waiting, then messages and prompts. Batch into one build.
+2. Waiting: joining PCs keep the level loaded when everyone goes back to a checkpoint (built after run 132, test with `online3-restart`, `online4-monkey-1115`, next run). Stutter cannot be measured in the cloud (software renderer).
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.
 
