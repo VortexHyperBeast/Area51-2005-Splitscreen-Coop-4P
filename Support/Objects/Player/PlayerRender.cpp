@@ -398,6 +398,28 @@ void player::OnRender( void )
                 Ambient.A  = (u8)(Alpha*255.0f);
             }
 
+#ifdef A51_LOCAL_COOP_QA
+            // QA: where the arms are in the view, once per weapon (x and y divided by the depth:
+            // 0.58 is the edge at 60 degrees, 1.73 at 120).  What lies between them shows up with a
+            // wide field of view only.
+            {
+                static u32 s_Seen = 0;
+                const u32  Bit    = 1u << (m_CurrentWeaponItem & 31);
+                const anim_group* pGroup = m_AnimGroup.GetPointer();
+                if( pGroup && (m_CurrentAnimState == ANIM_STATE_IDLE) && !(s_Seen & Bit) )
+                {
+                    s_Seen |= Bit;
+                    const view& View = GetRenderView();
+                    for( s32 i = 0; i < nBones; i++ )
+                    {
+                        const vector3 P = View.ConvertW2V( pBone[i] * pGroup->GetBone( i ).BindTranslation );
+                        qa_bot_Log( "rig weapon=%d bone=%d parent=%d %s x=%.1f y=%.1f z=%.1f", (int)m_CurrentWeaponItem, (int)i,
+                                    (int)pGroup->GetBone( i ).iParent, pGroup->GetBone( i ).Name, P.GetX(), P.GetY(), P.GetZ() );
+                    }
+                }
+            }
+#endif
+
             skin_inst& SkinInst = m_Skin;
             SkinInst.Render( &GetL2W(),
                             pBone, 
