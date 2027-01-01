@@ -8,6 +8,7 @@
 
 #ifndef X_EDITOR
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #endif
 
 
@@ -33,6 +34,9 @@ void character_death_state::OnEnter( void )
     LOG_MESSAGE("character_death_state::OnEnter","----------------");
 
     m_TimeInState = 0.0f;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    coop_world::OnHostDeath( m_CharacterBase );     // Online Co-op: the body can take his place at once
+#endif
     // Get a reference to the pain info 
     //const pain& Pain = m_CharacterBase.GetPainThatKilledUs();
 

@@ -132,6 +132,9 @@ protected:
     audio_status                m_AudioStatus;
     anim_status                 m_AnimStatus;
     s32                         m_VoiceID;
+#ifdef A51_LOCAL_COOP
+    f32                         m_SilentTime;       // co-op: the scene is skipped, its clock without the voice; or -1
+#endif
     char                        m_Descriptor[64];
     anim_audio_timer            m_Timer;
     guid                        m_BoundPlayerGuid;

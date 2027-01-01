@@ -57,6 +57,7 @@ enum
     IDC_OC_ADDRESS,
     IDC_OC_CONNECT,
     IDC_OC_JOIN_BACK,
+    IDC_OC_FOUND_TITLE,
     IDC_OC_STATUS,
     IDC_OC_SETUP0,              // the players and controllers page (CoopSetupPage.cpp)
     IDC_OC_SETUP1,
@@ -66,7 +67,6 @@ enum
     IDC_OC_LOBBY_SKIN0,
     IDC_OC_LOBBY_SKIN1,
     IDC_OC_LOBBY_SKIN2,
-    IDC_OC_LOBBY_CHAT,
     IDC_OC_LOBBY_LEAVE,
     IDC_OC_VOICE,               // main page: opens the voice page
     IDC_OC_V_MIC,               // voice page
@@ -88,13 +88,14 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_NAME,      "IDS_NULL", "button",  10, 160, 260, 40, 0,  3, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_BACK,      "IDS_NULL", "button",  40, 240, 200, 40, 0,  4, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_INFO,      "IDS_NULL", "text",    10, 284, 260, 40, 0,  5, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
-    { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  40, 260, 28, 0,  6, 1, 1, 0 },
-    { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  68, 260, 28, 0,  7, 1, 1, 0 },
-    { IDC_OC_FOUND2,    "IDS_NULL", "button",  10,  96, 260, 28, 0,  8, 1, 1, 0 },
-    { IDC_OC_FOUND3,    "IDS_NULL", "button",  10, 124, 260, 28, 0,  9, 1, 1, 0 },
+    { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  58, 260, 25, 0,  6, 1, 1, 0 },
+    { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  83, 260, 25, 0,  7, 1, 1, 0 },
+    { IDC_OC_FOUND2,    "IDS_NULL", "button",  10, 108, 260, 25, 0,  8, 1, 1, 0 },
+    { IDC_OC_FOUND3,    "IDS_NULL", "button",  10, 133, 260, 25, 0,  9, 1, 1, 0 },
     { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    20, 164, 240, 30, 0, 10, 1, 1, 0 },
     { IDC_OC_CONNECT,   "IDS_NULL", "button",  40, 198, 200, 32, 0, 11, 1, 1, 0 },
     { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  40, 230, 200, 32, 0, 12, 1, 1, 0 },
+    { IDC_OC_FOUND_TITLE, "IDS_NULL", "text",  10,  38, 260, 20, 0, 23, 1, 1, ui_win::WF_STATIC },
     { IDC_OC_STATUS,    "IDS_NULL", "text",    10, 266, 260, 50, 0, 13, 1, 1, ui_win::WF_STATIC },
     { IDC_OC_SETUP0,    "IDS_NULL", "button",  30, 192, 220, 30, 0, 14, 1, 1, 0 },
     { IDC_OC_SETUP1,    "IDS_NULL", "button",  30, 222, 220, 30, 0, 15, 1, 1, 0 },
@@ -104,8 +105,7 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_LOBBY_SKIN0, "IDS_NULL", "button", 20, 140, 240, 32, 0, 19, 1, 1, 0 },
     { IDC_OC_LOBBY_SKIN1, "IDS_NULL", "button", 20, 172, 240, 32, 0, 20, 1, 1, 0 },
     { IDC_OC_LOBBY_SKIN2, "IDS_NULL", "button", 20, 204, 240, 32, 0, 21, 1, 1, 0 },
-    { IDC_OC_LOBBY_CHAT,  "IDS_NULL", "button", 20, 236, 240, 32, 0, 22, 1, 1, 0 },
-    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 268, 240, 32, 0, 23, 1, 1, 0 },
+    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 244, 240, 32, 0, 22, 1, 1, 0 },
     { IDC_OC_VOICE,     "IDS_NULL", "button",  40, 200, 200, 40, 0, 24, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_V_MIC,     "IDS_NULL", "button",  10,  40, 260, 30, 0, 25, 1, 1, 0 },
     { IDC_OC_V_MODE,    "IDS_NULL", "button",  10,  70, 260, 30, 0, 26, 1, 1, 0 },
@@ -194,6 +194,7 @@ xbool dlg_online_coop::Create( s32                       UserID,
     FindChildByID( IDC_OC_HOST      )->SetLabel( xwstring( "Host" ) );
     FindChildByID( IDC_OC_JOIN      )->SetLabel( xwstring( "Join" ) );
     ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSmallText( TRUE );
+    ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSoftHighlight( TRUE );
     FindChildByID( IDC_OC_BACK      )->SetLabel( xwstring( "Back" ) );
     FindChildByID( IDC_OC_VOICE     )->SetLabel( xwstring( "Voice chat" ) );
     FindChildByID( IDC_OC_V_BACK    )->SetLabel( xwstring( "Back" ) );
@@ -202,7 +203,10 @@ xbool dlg_online_coop::Create( s32                       UserID,
     FindChildByID( IDC_OC_CONNECT   )->SetLabel( xwstring( "Connect to IP" ) );
     FindChildByID( IDC_OC_JOIN_BACK )->SetLabel( xwstring( "Back" ) );
     for( s32 i = 0; i < MAX_FOUND; i++ )
+    {
         ((ui_button*)FindChildByID( IDC_OC_FOUND0 + i ))->UseSmallText( TRUE );
+        ((ui_button*)FindChildByID( IDC_OC_FOUND0 + i ))->UseSoftHighlight( TRUE );
+    }
 
     // only for a problem; the host's addresses are in his lobby (CoopLobbyPanel.cpp)
     m_pInfo = (ui_text*)FindChildByID( IDC_OC_INFO );
@@ -212,15 +216,17 @@ xbool dlg_online_coop::Create( s32                       UserID,
     ui_text* pWait = (ui_text*)FindChildByID( IDC_OC_LOBBY_TEXT );
     pWait->UseSmallText( TRUE );
     pWait->SetLabelFlags( ui_font::h_center | ui_font::v_top );
-    FindChildByID( IDC_OC_LOBBY_CHAT  )->SetLabel( xwstring( "Write a message" ) );
     FindChildByID( IDC_OC_LOBBY_LEAVE )->SetLabel( xwstring( "Leave" ) );
 
     m_pStatus = (ui_text*)FindChildByID( IDC_OC_STATUS );
     m_pStatus->UseSmallText( TRUE );
     m_pStatus->SetLabelFlags( ui_font::h_center | ui_font::v_top );
+    ((ui_text*)FindChildByID( IDC_OC_FOUND_TITLE ))->UseSmallText( TRUE );
+    ((ui_text*)FindChildByID( IDC_OC_FOUND_TITLE ))->SetLabelFlags( ui_font::h_center | ui_font::v_center );
 
     m_pAddress = (ui_edit*)FindChildByID( IDC_OC_ADDRESS );
     m_pAddress->Configure( FALSE );
+    m_pAddress->UseSoftHighlight( TRUE );
     m_pAddress->SetBufferSize( MATCH_ENDPOINT_LENGTH );
     m_pAddress->SetVirtualKeyboardTitle( xwstring( "IP address of the host" ) );
     m_pAddress->SetPlaceholder( xwstring( "Type the host's IP" ) );
@@ -359,7 +365,6 @@ void dlg_online_coop::EnterLobby( const server_info& Host )
     ShowControl( IDC_OC_LOBBY_TEXT, TRUE );
     for( s32 i = 0; i < 3; i++ )
         ShowControl( IDC_OC_LOBBY_SKIN0 + i, i < coop_lobby::LocalCount() );
-    ShowControl( IDC_OC_LOBBY_CHAT,  TRUE );
     ShowControl( IDC_OC_LOBBY_LEAVE, TRUE );
     GotoControl( IDC_OC_LOBBY_SKIN0 );
     UpdateLobby();
@@ -511,6 +516,12 @@ void dlg_online_coop::OnPointerDown( ui_win* pWin, s32 x, s32 y )
         ui_dialog::OnPointerDown( pWin, x, y );
 }
 
+void dlg_online_coop::OnDelete( ui_win* pWin )
+{
+    if( !m_Lobby.Delete() )
+        ui_dialog::OnDelete( pWin );
+}
+
 ui_win* dlg_online_coop::GetWindowAtXY( s32 x, s32 y ) const
 {
     if( (m_State == DIALOG_STATE_ACTIVE) && m_Lobby.Hit( x + m_Position.l, y + m_Position.t ) )
@@ -552,7 +563,8 @@ void dlg_online_coop::ShowPage( xbool bJoin )
     {
         g_MatchMgr.StartAcquisition( ACQUIRE_SERVERS );
         m_SearchTime = 0.0f;
-        m_pStatus->SetLabel( xwstring( "Searching for a host..." ) );
+        m_pStatus->SetLabel( xwstring( "" ) );
+        FindChildByID( IDC_OC_FOUND_TITLE )->SetLabel( xwstring( "Searching for games..." ) );
     }
     GotoControl( bJoin ? IDC_OC_ADDRESS : IDC_OC_HOST );
 #ifdef A51_LOCAL_COOP_QA
@@ -651,21 +663,32 @@ void dlg_online_coop::UpdateFound( void )
     for( s32 i = 0; (i < g_MatchMgr.GetServerCount()) && (m_nFound < MAX_FOUND); i++ )
     {
         const server_info& Info = *g_MatchMgr.GetServerInfo( i );
-        if( Info.GameTypeID == GAME_CAMPAIGN )
-            m_Found[m_nFound++] = Info;
+        if( Info.GameTypeID != GAME_CAMPAIGN )
+            continue;
+        m_FoundBuild[m_nFound] = coop_lobby::TakeBuild( m_Found[m_nFound] = Info );
+        m_nFound++;
     }
     g_MatchMgr.UnlockLists();
 
+    // one row for each game: who hosts it, and how many are there
     for( s32 i = 0; i < MAX_FOUND; i++ )
     {
         ShowControl( IDC_OC_FOUND0 + i, i < m_nFound );
         if( i < m_nFound )
         {
-            xwstring Label( "Join " );
-            Label += m_Found[i].Name;
-            Label += xwstring( (const char*)xfs( " (%d of %d)", (int)m_Found[i].Players,
-                                                 (int)MIN( m_Found[i].MaxPlayers, (s32)LOCAL_COOP_MAX_PLAYERS ) ) );
+            const s32 nMax = MIN( m_Found[i].MaxPlayers, (s32)LOCAL_COOP_MAX_PLAYERS );
+            xwstring  Label( m_Found[i].Name );
+            Label += xwstring( (m_FoundBuild[i] != coop_lobby::Build()) ? "  (other version)" :
+                               (m_Found[i].Players >= nMax)             ? "  (full)" :
+                                                                          (const char*)xfs( "  %d of %d", (int)m_Found[i].Players, (int)nMax ) );
             FindChildByID( IDC_OC_FOUND0 + i )->SetLabel( Label );
+#ifdef A51_LOCAL_COOP_QA
+            static xstring s_Logged[MAX_FOUND];
+            const xstring  Row( Label );
+            if( x_strcmp( s_Logged[i], Row ) != 0 )
+                qa_bot_Log( "online join row %d: %s", (int)i, (const char*)Row );
+            s_Logged[i] = Row;
+#endif
         }
     }
 
@@ -677,12 +700,12 @@ void dlg_online_coop::UpdateFound( void )
     }
     if( (m_nFound > 0) && (nBefore == 0) )
     {
-        m_pStatus->SetLabel( xwstring( "Host found." ) );
+        FindChildByID( IDC_OC_FOUND_TITLE )->SetLabel( xwstring( "Choose a game to join:" ) );
         GotoControl( IDC_OC_FOUND0 );
     }
     else if( (m_nFound == 0) && (nBefore > 0) )
     {
-        m_pStatus->SetLabel( xwstring( "Searching for a host..." ) );
+        FindChildByID( IDC_OC_FOUND_TITLE )->SetLabel( xwstring( "Searching for games..." ) );
         GotoControl( IDC_OC_ADDRESS );
     }
 }
@@ -761,6 +784,11 @@ void dlg_online_coop::JoinFound( s32 Index )
 {
     if( (Index < 0) || (Index >= m_nFound) )
         return;
+    if( m_FoundBuild[Index] != coop_lobby::Build() )
+    {
+        SetText( m_pStatus, coop_lobby::VersionText( m_FoundBuild[Index] ) );
+        return;
+    }
     const s32 nFree = MAX( 0, MIN( m_Found[Index].MaxPlayers, (s32)LOCAL_COOP_MAX_PLAYERS ) - m_Found[Index].Players );
     if( nFree < (m_bSplit ? m_nLocal : 1) )
     {
@@ -846,8 +874,6 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
         g_AudioMgr.Play( "Select_Norm" );
         if( IN_RANGE( IDC_OC_LOBBY_SKIN0, ID, IDC_OC_LOBBY_SKIN2 ) )
             coop_lobby_panel::NextSkin( ID - IDC_OC_LOBBY_SKIN0 );
-        else if( ID == IDC_OC_LOBBY_CHAT )
-            m_Lobby.OpenChat();
         return;
     }
     if( m_bVoicePage )
@@ -925,7 +951,7 @@ void dlg_online_coop::OnCancel( ui_win* pWin )
     {
         g_MatchMgr.CancelDirectConnection();
         m_bResolving = FALSE;
-        m_pStatus->SetLabel( xwstring( "Searching for a host..." ) );
+        m_pStatus->SetLabel( xwstring( "" ) );
         return;
     }
     if( m_bVoicePage )
@@ -948,12 +974,18 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         UpdateScreenScaling( DeltaTime );
     g_UiMgr->UpdateGlowBar( DeltaTime );
 
+    // the light band: on the row under the mouse, otherwise on the chosen one
+    ui_win* pLit = NULL;
     for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_LAST; i++ )
     {
         ui_win* pControl = FindChildByID( i );
-        if( (pControl->GetFlags() & WF_VISIBLE) && ((ui_control*)pControl)->IsFocused() )
-            g_UiMgr->SetScreenHighlight( pControl->GetPosition() );
+        if( !(pControl->GetFlags() & WF_VISIBLE) || (pControl->GetFlags() & WF_STATIC) )
+            continue;
+        if( pControl->IsHovered() || (!pLit && pControl->IsFocused()) )
+            pLit = pControl;
     }
+    if( pLit )
+        g_UiMgr->SetScreenHighlight( pLit->GetPosition() );
 
     if( m_Lobby.IsFocused() )
         g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
@@ -1033,9 +1065,8 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
             OnNavigate( this, ui_navigation::Right, 1, 0 );
             const xbool bIn = m_Lobby.IsFocused();
             OnCancel( this );
-            coop_lobby::Say( "hello" );
-            coop_lobby::Say( "a second line, 100% plain: <b>? {x}" );
             qa_bot_Log( "online lobby join: focus in=%d out=%d still here=%d body %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)m_bLobbyPage, (int)coop_lobby::Skin( 0 ) );
+            m_Lobby.QaType( "hello\nA Second LINE, 100% plain: <b>? {x}\n" );
         }
         return;
     }

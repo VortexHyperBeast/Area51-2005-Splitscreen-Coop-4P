@@ -13,6 +13,10 @@
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
+#ifndef X_EDITOR
+#include "Dialogs/CoopChat.hpp"
+#include "Dialogs/CoopSkip.hpp"
+#endif
 
 void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 Max )
 {
@@ -34,6 +38,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Connection/ConnMgr.hpp"
+#include "NetworkMgr/Connection/GameServer.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Voice/CoopVoice.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
@@ -46,12 +51,15 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/Turret.hpp"
 #include "Objects/AnimSurface.hpp"
 #include "CollisionMgr/PolyCache.hpp"
+#include "CollisionMgr/CollisionMgr.hpp"
 #include "Objects/AlienShield.hpp"
 #include "Objects/AlienOrb.hpp"
 #include "Objects/AlienSpawnTube.hpp"
 #include "Objects/DestructibleObj.hpp"
 #include "Objects/SuperDestructible.hpp"
 #include "Characters/Character.hpp"
+#include "Characters/MutantTank/Mutant_Tank.hpp"
+#include "CoopLobby.hpp"
 #include "Characters/ActorEffects.hpp"
 #include "ConversationMgr/ConversationMgr.hpp"
 #include "InputMgr/GamePad.hpp"
@@ -154,15 +162,19 @@ enum
     EV_ORB,                 // an alien orb exists or does something else now
     EV_ORB_GONE,
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
+    EV_CHAT,                // both ways: somebody wrote (CoopChat.cpp)
+    EV_SKIP,                // to the host: he wants to skip the cutscene; from the host: how many want it
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
+    EV_PRESS,               // both ways: a player used a console, lift call or scanned thing (focus or lore object)
 };
 
 static const s32 PACKET_BYTES   = 780;      // netstream holds 896 with the headers
 static const s32 EVENT_BYTES    = 520;      // of them for events while there are also enemy states to send
 static const f32 SEND_INTERVAL  = 0.05f;
 static const f32 RESEND_AFTER   = 0.25f;
+static const f32 PIN_DAMAGE     = 100000.0f;    // he is dead already on that PC
 
 struct coop_event
 {
@@ -354,6 +366,7 @@ struct coop_partner
     f32         NoPlayer;               // seconds without his players
     f32         Silence;                // seconds since his last packet
     u32         ReadyMask;              // his players who have caught up, not yet reported
+    xbool       bReady;                 // he has the level, with everything that happened
 
     void Reset( u32 Nonce, conn_mgr* pNewConn )
     {
@@ -364,6 +377,7 @@ struct coop_partner
         FocusTime = LastUse = -100.0f;
         NoPlayer  = Silence = 0.0f;
         ReadyMask = 0;
+        bReady    = FALSE;
         for( s32 i = 0; i < 64; i++ )
             ButtonTime[i] = -1.0f;
     }
@@ -393,6 +407,9 @@ static u16                              s_NextID            = 1;
 static f32                              s_ScanTimer         = 0.0f;
 static xbool                            s_bScanned          = FALSE;    // host: the level runs, the list of enemies is real
 static xbool                            s_bApplyingDamage   = FALSE;
+static xbool                            s_bHold             = FALSE;    // host: the level waits for the other PCs
+static f64                              s_HoldFrom          = 0.0;
+static s32                              s_nHoldFor          = 0;        // that many players; 0: whoever is connected
 
 //  Who is down, and who is reviving whom: each PC tells about its own player, the host passes it on.
 struct coop_member
@@ -1109,6 +1126,100 @@ static coop_puppet* PuppetByID( u16 ID )
     return NULL;
 }
 
+static s32 OtherPlayers( void );
+static const f32 SILENCE_NOTICE = 3.0f;
+
+//==============================================================================
+//  ROOMS
+//
+//  The level is drawn from the room (zone) a player is in, through its doorways.  The room follows
+//  him while he walks.  Put somewhere else with the wrong one, he sees an empty world until he walks
+//  through a doorway.  The floor below him knows better.
+//==============================================================================
+
+static xbool GroundZones( guid Self, const vector3& Position, s32& Zone1, s32& Zone2 )
+{
+    const vector3 Start = Position + vector3( 5.0f, 10.0f, 0.0f );      // as in actor::Teleport: not straight down, for seams
+    g_CollisionMgr.RaySetup( Self, Start, Start + vector3( 10.0f, -500.0f, 11.0f ) );
+    g_CollisionMgr.SetMaxCollisions( 5 );
+    g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_COLLIDABLE,
+                                    (object::object_attr)(object::ATTR_COLLISION_PERMEABLE | object::ATTR_LIVING) );
+    for( s32 i = 0; i < g_CollisionMgr.m_nCollisions; i++ )
+    {
+        object* p = g_ObjMgr.GetObjectByGuid( g_CollisionMgr.m_Collisions[i].ObjectHitGuid );
+        if( !p || (p->GetType() == object::TYPE_INVISIBLE_WALL_OBJ) )
+            continue;
+        if( p->GetType() != object::TYPE_PLAY_SURFACE )                 // a lift or a crate can be anywhere
+            return FALSE;
+        Zone1 = p->GetZone1();
+        Zone2 = p->GetZone2();
+        return TRUE;
+    }
+    return FALSE;
+}
+
+//  Only when the floor all around him agrees: in a doorway both rooms are right.
+xbool coop_world::ZoneIsWrong( actor& Actor, s32& Zone1, s32& Zone2 )
+{
+    const s32 Mine1 = Actor.GetZone1();
+    const s32 Mine2 = Actor.GetZone2();
+    if( !GroundZones( Actor.GetGuid(), Actor.GetPosition(), Zone1, Zone2 ) || (Zone1 == 0) )
+        return FALSE;
+    for( s32 i = 0; i < 5; i++ )
+    {
+        static const f32 X[5] = { 0.0f, 150.0f, -150.0f, 0.0f, 0.0f };
+        static const f32 Z[5] = { 0.0f, 0.0f, 0.0f, 150.0f, -150.0f };
+        s32 A = 0, B = 0;
+        if( !GroundZones( Actor.GetGuid(), Actor.GetPosition() + vector3( X[i], 20.0f, Z[i] ), A, B ) )
+            continue;
+        if( (A == Mine1) || (B == Mine1) || (Mine2 && ((A == Mine2) || (B == Mine2))) )
+            return FALSE;
+    }
+    return TRUE;
+}
+
+xbool coop_world::FixZone( actor& Actor )
+{
+    s32 Zone1 = 0, Zone2 = 0;
+    if( !ZoneIsWrong( Actor, Zone1, Zone2 ) )
+        return FALSE;
+    LocalCoop_Probe( "zone: player %d was in %d/%d, the floor says %d/%d", (int)Actor.net_GetSlot(), (int)Actor.GetZone1(), (int)Actor.GetZone2(),
+                     (int)Zone1, (int)Zone2 );
+    COOP_LOG( "zone: player %d was in %d/%d, the floor says %d/%d", (int)Actor.net_GetSlot(), (int)Actor.GetZone1(), (int)Actor.GetZone2(),
+              (int)Zone1, (int)Zone2 );
+    Actor.SetZone1( (u8)Zone1 );
+    Actor.SetZone2( (u8)Zone2 );
+    Actor.InitZoneTracking();
+    return TRUE;
+}
+
+//  Everyone in the level, the other PCs' players too (their room is used to put somebody beside them).
+void coop_world::WatchZones( f32 DeltaTime )
+{
+    static f32 s_Timer = 0.0f;
+    static s32 s_Wrong[32];
+    s_Timer -= DeltaTime;
+    if( s_Timer > 0.0f )
+        return;
+    s_Timer = 0.25f;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor*  p     = ActorOfSlot( i );
+        player* pMe   = ( p && (p->GetType() == object::TYPE_PLAYER) ) ? (player*)p : NULL;
+        s32     Zone1 = 0, Zone2 = 0;
+        if( !p || p->IsDead() || (pMe && (pMe->IsCinemaRunning() || pMe->InTurret())) || !ZoneIsWrong( *p, Zone1, Zone2 ) )
+        {
+            s_Wrong[i] = 0;
+            continue;
+        }
+        if( ++s_Wrong[i] >= 2 )
+        {
+            FixZone( *p );
+            s_Wrong[i] = 0;
+        }
+    }
+}
+
 //==============================================================================
 //  LIFE
 //==============================================================================
@@ -1282,8 +1393,18 @@ void coop_world::TellGunner( player& Me, const guid* pParts, xbool bEnter )
     COOP_LOG( "online turret: my player %d %s %08X", (int)G.Slot, bEnter ? "gets into" : "leaves", (unsigned)G.Part[0].GetLow() );
 }
 
+static void ApplyPress( coop_reader& R );
+static std::vector<guid> s_PressedOnce;             // scanned things whose script has run
+#ifdef A51_LOCAL_COOP_QA
+static std::vector<guid> s_QaPressed;
+#endif
+
 static void ResetAll( void )
 {
+    s_PressedOnce.clear();
+#ifdef A51_LOCAL_COOP_QA
+    s_QaPressed.clear();
+#endif
     s_History.clear();
     s_Enemies.clear();
     s_Things.clear();
@@ -1352,6 +1473,109 @@ void coop_world::HostReset( void )
     }
     while( s_DeadNonces.size() > 16 )
         s_DeadNonces.erase( s_DeadNonces.begin() );
+
+    const s32 nOthers = OtherPlayers();
+    s_bHold    = (nOthers > 0);
+    s_nHoldFor = nOthers;
+    s_HoldFrom = x_GetTimeSec();
+    COOP_LOG( "online: level begins, %d players on other PCs", (int)nOthers );
+}
+
+//------------------------------------------------------------------------------
+//  The level's start and its cutscenes, together
+
+//  Their players: connected, or still on the way in from the lobby.
+static s32 ConnectedPlayers( void )
+{
+    s32 n = 0;
+    if( g_NetworkMgr.IsServer() )
+    {
+        game_server& Server = g_NetworkMgr.GetServerObject();
+        for( s32 i = 0; i < Server.GetMaxClients(); i++ )
+            if( Server.IsClientConnected( i ) )
+                n += MAX( 0, Server.GetClientPlayerCount( i ) );
+    }
+    return n;
+}
+
+static s32 OtherPlayers( void )
+{
+    const s32 n      = ConnectedPlayers();
+    s32       nLobby = 0;
+    for( s32 i = 0; (coop_lobby::Link() == coop_lobby::LINK_HOST) && (i < coop_lobby::PlayerCount()); i++ )
+        nLobby += coop_lobby::Player( i ).bMine ? 0 : 1;
+    return MAX( n, nLobby );
+}
+
+//  The PCs load at different speeds.  The host's world stands still until they are all in it.
+xbool coop_world::HoldStart( void )
+{
+    if( !s_bHold )
+        return FALSE;
+    if( !IsHost() )
+    {
+        s_bHold = FALSE;
+        return FALSE;
+    }
+    //  From the lobby they connect only now: count them until they are there (or stay away for 45 s).
+    s32 nOthers = ConnectedPlayers();
+    if( nOthers >= s_nHoldFor )
+        s_nHoldFor = 0;
+    else if( x_GetTimeSec() - s_HoldFrom < 45.0 )
+        nOthers = s_nHoldFor;
+    s32 nReady = 0;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        nReady += (s_Partners[i].Link.Nonce && s_Partners[i].bReady) ? s_Partners[i].nSlots : 0;
+    const f64 Waited = x_GetTimeSec() - s_HoldFrom;
+    if( (nReady < nOthers) && (Waited < 90.0) )
+        return TRUE;
+    s_bHold = FALSE;
+    COOP_LOG( "online: all in, %d of %d after %.1f s", (int)nReady, (int)nOthers, Waited );
+    LocalCoop_Probe( "online: all in, %d of %d after %.1f s", (int)nReady, (int)nOthers, Waited );
+    return FALSE;
+}
+
+xbool coop_world::HostInCinema( void )
+{
+    return s_bHostCinema;
+}
+
+//  Who is dead, down, gone or still loading holds nobody up.
+s32 coop_world::SkipVoters( s32* pSlots )
+{
+    s32 n = 0;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p = ActorOfSlot( i );
+        if( !p || p->IsDead() || IsDown( p ) )
+            continue;
+        if( p->GetType() == object::TYPE_NET_GHOST )
+        {
+            xbool bHere = FALSE;
+            for( s32 k = 0; k < MAX_PARTNERS; k++ )
+                bHere |= s_Partners[k].Link.Nonce && s_Partners[k].bReady && s_Partners[k].Has( i ) && (s_Partners[k].Silence < SILENCE_NOTICE);
+            if( !bHere )
+                continue;
+        }
+        pSlots[n++] = i;
+    }
+    return n;
+}
+
+void coop_world::TellSkipVote( s32 Slot )
+{
+    coop_writer W;
+    W.U8( (u8)Slot );
+    Tell( EV_SKIP, W );
+}
+
+void coop_world::TellSkip( s32 nVotes, s32 nNeeded, xbool bGo )
+{
+    coop_writer W;
+    W.U8( (u8)nVotes );
+    W.U8( (u8)nNeeded );
+    W.U8( (u8)(bGo ? 1 : 0) );
+    Tell( EV_SKIP, W );
 }
 
 void coop_world::ClientReset( void )
@@ -1490,7 +1714,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 32, CLIENT_BYTES = 56 };
+enum { TEAM_BYTES = 33, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1526,8 +1750,18 @@ static coop_member ReadMember( coop_reader& R )
 
 //  Host: everyone's state, and what his player may do as a mutant (the others follow it, as in
 //  splitscreen).
+static s32 s_Awareness = 0;             // the host's enemies: they choose the music, on every PC
+
+s32 coop_world::MusicAwareness( s32 Mine )
+{
+    if( IsHost() )
+        s_Awareness = Mine;
+    return IsClient() ? s_Awareness : Mine;
+}
+
 static void WriteTeam( coop_writer& W )
 {
+    W.U8( (u8)MINMAX( 0, s_Awareness, 255 ) );
     std::vector<s32> Slots;
     for( s32 i = 0; (i < 32) && (Slots.size() < 5); i++ )
         if( ActorOfSlot( i ) )
@@ -1544,6 +1778,9 @@ static void WriteTeam( coop_writer& W )
 
 static void ReadTeam( coop_reader& R )
 {
+    const s32 Awareness = R.U8();
+    if( !R.Bad )
+        s_Awareness = Awareness;
     const u8  Bits = R.U8();
     const s32 n    = R.U8();
     for( s32 i = 0; (i < n) && !R.Bad; i++ )
@@ -1870,6 +2107,8 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 W.F ( Rules.ReviveRange );
                 W.F ( Rules.MutantDamagePct );
                 W.F ( Rules.EnemyHealthPct );
+                W.F ( Rules.BossHealthPct );
+                W.F ( Rules.BossDamagePct );
                 W.U8( (u8)g_Difficulty );
                 s_Link.Push( EV_RULES, W );
             }
@@ -1965,6 +2204,56 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
 //  HOST
 //==============================================================================
 
+//  He can be gone in the same frame: some deaths make the body at once and take the enemy away.
+//  Without this the scan below would only find him missing, and the other PCs show no body.
+void coop_world::OnHostDeath( character& Char )
+{
+    coop_enemy* pEnemy = IsHost() ? EnemyByGuid( Char.GetGuid() ) : NULL;
+    if( !pEnemy || pEnemy->bDead )
+        return;
+    pEnemy->bDead = TRUE;
+
+    const pain& Pain  = Char.GetPainThatKilledUs();
+    vector3     Dir   = Pain.GetForceDirection();
+    const f32   Len2  = Dir.LengthSquared();
+    const f32   Force = Pain.GetForce();
+    const xbool bPain = x_isvalid( Len2 ) && (Len2 > 0.25f) && (Len2 < 4.0f);
+    coop_writer W;
+    W.U16( pEnemy->ID );
+    W.V  ( Char.GetPosition() );
+    W.V  ( bPain ? Dir : pEnemy->DeathDir );
+    W.F  ( (bPain && x_isvalid( Force ) && (Force > 0.0f)) ? MIN( Force, 5000.0f ) : 300.0f );
+    W.U8 ( (u8)(s8)(bPain ? Pain.GetHitType() : 0) );
+    Tell( EV_DEATH, W );
+}
+
+//  Tendrils and the meson cannon take the enemy away themselves and leave their own body.
+void coop_world::OnPinned( character& Char, guid Killer )
+{
+    if( IsHost() )
+    {
+        OnHostDeath( Char );
+        return;
+    }
+    coop_puppet* p = IsClient() ? PuppetByGuid( Char.GetGuid() ) : NULL;
+    for( s32 i = 0; p && !p->bDying && (i < LocalCount()); i++ )
+    {
+        player* pMe = LocalPlayer( i );
+        if( !pMe || (pMe->GetGuid() != Killer) )
+            continue;
+        coop_writer W;
+        W.U16( p->ID );
+        W.F  ( PIN_DAMAGE );
+        W.F  ( 300.0f );
+        W.V  ( vector3( 0.0f, 0.0f, 1.0f ) );
+        W.U8 ( 0 );
+        W.U8 ( (u8)g_NetworkMgr.GetLocalPlayerSlot( i ) );
+        s_Link.Push( EV_DAMAGE, W );
+        s_nHits++;
+        return;
+    }
+}
+
 void coop_world::HostScan( void )
 {
     std::vector<character*> List;
@@ -2006,16 +2295,7 @@ void coop_world::HostScan( void )
         pEnemy->bSeen = TRUE;
 
         if( !pEnemy->bDead && (Char.GetHealth() <= 0.0f) )
-        {
-            pEnemy->bDead = TRUE;
-            {
-                coop_writer W;
-                W.U16( pEnemy->ID );
-                W.V  ( Char.GetPosition() );
-                W.V  ( pEnemy->DeathDir );
-                Tell( EV_DEATH, W );
-            }
-        }
+            OnHostDeath( Char );
     }
 
     for( size_t i = 0; i < s_Enemies.size(); )
@@ -2085,8 +2365,9 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
     Pain.SetupResolved( Origin, Char.GetGuid(), Char.GetBBox().GetCenter(), Dir, Damage, Force, HitType );
 
     s_bApplyingDamage = TRUE;
-    if( (!Char.m_pActiveState || Char.m_pActiveState->OnPain( Pain )) && !Char.IgnorePain( Pain ) &&
-        Char.m_bCanDie && (Char.m_SpawnNeutralTime <= 0.0f) )
+    if( (Damage >= PIN_DAMAGE) ||
+        ((!Char.m_pActiveState || Char.m_pActiveState->OnPain( Pain )) && !Char.IgnorePain( Pain ) &&
+         Char.m_bCanDie && (Char.m_SpawnNeutralTime <= 0.0f)) )
     {
         if( coop_enemy* pEnemy = EnemyByGuid( Char.GetGuid() ) )
             pEnemy->DeathDir = Dir;
@@ -2109,10 +2390,11 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
 }
 
 //  A long frame here is not the other PC's fault: it counts little.
-static const f32 SILENCE_NOTICE = 3.0f;
 
 static void TickSilence( f32& Silence, f32 DeltaTime, s32 Slot )
 {
+    if( coop_skip::InStep() )                   // a cutscene wound forward: no real seconds
+        return;
     const f32 Before = Silence;
     Silence += MIN( DeltaTime, 0.1f );
     (void)Before; (void)Slot;
@@ -2153,7 +2435,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
             bHere |= (ActorOfSlot( P.Slots[k] ) != NULL);
         if( bHere )
             P.NoPlayer = 0.0f;
-        else if( (P.NoPlayer += DeltaTime) > 20.0f )
+        else if( (P.NoPlayer += (coop_skip::InStep() ? 0.0f : DeltaTime)) > 20.0f )
         {
             if( s_pTurretPartner == &P )
                 s_pTurretPartner = NULL;
@@ -2193,6 +2475,17 @@ void coop_world::HostAdvance( f32 DeltaTime )
 }
 
 //  What one of the partners did.
+xbool coop_world::TellChat( const char* pName, const char* pText )
+{
+    if( !IsHost() && !s_Link.Nonce )
+        return FALSE;
+    coop_writer W;
+    W.S( pName );
+    W.S( pText );
+    Tell( EV_CHAT, W );
+    return TRUE;
+}
+
 void coop_world::HostEvents( s32 iPartner )
 {
     coop_partner& P = s_Partners[ iPartner ];
@@ -2202,8 +2495,39 @@ void coop_world::HostEvents( s32 iPartner )
         P.Link.In.pop_front();
         if( E.Type == EV_READY )
         {
+            P.bReady = TRUE;
             for( s32 k = 0; k < P.nSlots; k++ )
                 P.ReadyMask |= IN_RANGE( 0, P.Slots[k], 31 ) ? (1u << P.Slots[k]) : 0u;
+            continue;
+        }
+        if( (E.Type == EV_CHAT) && !E.Data.empty() )
+        {
+            ApplyEvent( E.Type, &E.Data[0], (s32)E.Data.size() );
+            coop_writer W;
+            W.B = E.Data;
+            Tell( E.Type, W, &P );
+            continue;
+        }
+        if( (E.Type == EV_PRESS) && !E.Data.empty() )
+        {
+            P.LastUse = s_Clock;                    // a turret's script puts him in, not the host
+            coop_reader Press( &E.Data[0], (s32)E.Data.size() );
+            ApplyPress( Press );
+            coop_writer W;
+            W.B = E.Data;
+            Tell( E.Type, W, &P );
+            continue;
+        }
+        if( (E.Type == EV_SKIP) && !E.Data.empty() )
+        {
+            if( P.Has( E.Data[0] ) && !coop_skip::Voted( E.Data[0] ) )
+            {
+                coop_writer W;                      // the host's own scene is over: nobody else is waiting
+                W.U8( 1 );
+                W.U8( 1 );
+                W.U8( 1 );
+                P.Link.Push( EV_SKIP, W );
+            }
             continue;
         }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING) && (E.Type != EV_GUNNER)) )
@@ -2351,6 +2675,15 @@ void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Acti
     coop_partner* pFor        = s_pShareWith;
     const xbool   bForPartner = (pFor != NULL);
     s_pShareWith = NULL;
+#ifdef A51_LOCAL_COOP_QA
+    for( size_t i = 0; i < s_QaPressed.size(); i++ )
+        if( s_QaPressed[i] == Trigger.GetGuid() )
+        {
+            qa_bot_Log( "online world: partner's script %08X:%08X runs: %s", Trigger.GetGuid().GetHigh(), Trigger.GetGuid().GetLow(), Action.GetTypeInfo() );
+            s_QaPressed.erase( s_QaPressed.begin() + i );
+            break;
+        }
+#endif
     if( !IsHost() || !(bForPartner || ActionIsShared( Action.GetType() )) || !IN_RANGE( 0, Index, 255 ) )
         return;
 
@@ -2465,6 +2798,88 @@ xbool coop_world::RemoteButton( s32 LogicalID )
     return b;
 }
 
+//  A player used a console, a lift's panel or a scanned thing that sets off a script by itself.
+//  Scripts run on the host only, so a joining PC tells the host.  bOnce: only the first one counts.
+static xbool PressedBefore( guid Trigger )
+{
+    for( size_t i = 0; i < s_PressedOnce.size(); i++ )
+        if( s_PressedOnce[i] == Trigger )
+            return TRUE;
+    s_PressedOnce.push_back( Trigger );
+    return FALSE;
+}
+
+xbool coop_world::OnPress( guid Object, guid Trigger, xbool bOnce )
+{
+    if( !IsHost() && !IsClient() )
+        return FALSE;
+    coop_writer W;
+    W.G ( Object );
+    W.G ( Trigger );
+    W.U8( (u8)(bOnce ? 1 : 0) );
+    Tell( EV_PRESS, W );
+    COOP_LOG( "online world: used %08X:%08X, script %08X:%08X", Object.GetHigh(), Object.GetLow(), Trigger.GetHigh(), Trigger.GetLow() );
+    if( IsHost() )
+        return bOnce && Trigger && PressedBefore( Trigger );
+    return TRUE;
+}
+
+static void ApplyPress( coop_reader& R )
+{
+    guid        Object  = R.G();
+    guid        Trigger = R.G();
+    const xbool bOnce   = (R.U8() != 0);
+    if( R.Bad )
+        return;
+    object*       pObject = g_ObjMgr.GetObjectByGuid( Object );
+    focus_object* pFocus  = (pObject && pObject->IsKindOf( focus_object::GetRTTI() )) ? (focus_object*)pObject : NULL;
+    if( !coop_world::IsHost() )
+    {
+        if( pFocus )
+            pFocus->CoopPressedElsewhere( FALSE );
+        return;
+    }
+    xbool bDone = FALSE;
+    if( pFocus )
+        bDone = pFocus->CoopPressedElsewhere( TRUE );
+    else if( !(bOnce && PressedBefore( Trigger )) )
+    {
+        object* pTrigger = g_ObjMgr.GetObjectByGuid( Trigger );
+        if( pTrigger && pTrigger->IsKindOf( trigger_ex_object::GetRTTI() ) )
+        {
+            pTrigger->OnActivate( TRUE );
+            bDone = TRUE;
+        }
+    }
+    COOP_LOG( "online world: a partner used %08X:%08X, script %08X:%08X %s", Object.GetHigh(), Object.GetLow(), Trigger.GetHigh(), Trigger.GetLow(),
+              bDone ? "starts" : "not now" );
+#ifdef A51_LOCAL_COOP_QA
+    if( bDone && Trigger )
+        s_QaPressed.push_back( Trigger );
+#endif
+}
+
+//  Some scripts wait until a player can see their spot: any partner's eyes count as well.
+xbool coop_world::PartnerSees( const vector3& Position, guid Ignore )
+{
+    if( !IsHost() )
+        return FALSE;
+    for( s32 k = 0; k < MAX_PARTNERS * 4; k++ )
+    {
+        coop_partner& P = s_Partners[k / 4];
+        actor*        p = ( P.Link.Nonce && ((k & 3) < P.nSlots) ) ? ActorOfSlot( P.Slots[k & 3] ) : NULL;
+        if( !p || p->IsDead() )
+            continue;
+        g_CollisionMgr.LineOfSightSetup( Ignore, p->GetPosition() + vector3( 0.0f, 155.0f, 0.0f ), Position );
+        g_CollisionMgr.AddToIgnoreList( p->GetGuid() );
+        g_CollisionMgr.SetMaxCollisions( 1 );
+        g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER_LOS, (object::object_attr)(object::ATTR_COLLISION_PERMEABLE | object::ATTR_LIVING) );
+        if( g_CollisionMgr.m_nCollisions == 0 )
+            return TRUE;
+    }
+    return FALSE;
+}
+
 xbool coop_world::RemoteFocus( guid FocusObject )
 {
     if( !IsHost() || !FocusObject )
@@ -2576,6 +2991,7 @@ void coop_world::Kill( coop_puppet& Puppet )
     character* pChar = FindCharacter( Puppet.Guid );
     if( !pChar || Puppet.bDying )
         return;
+    COOP_LOG( "online world: enemy %d dies here", (int)Puppet.ID );
     Puppet.bDying    = TRUE;
     Puppet.DyingTime = 0.0f;
     pChar->OnActivate( TRUE );
@@ -2656,10 +3072,12 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             {
                 const vector3 Pos = R.V();
                 const vector3 Dir = R.V();
+                const f32     Force   = R.F();
+                const s32     HitType = (s8)R.U8();
                 if( character* pChar = FindCharacter( p->Guid ) )
                 {
                     actor* pGhost = RemoteActor();
-                    pChar->m_PainThatKilledUs.SetupResolved( pGhost ? pGhost->GetGuid() : guid( 0 ), p->Guid, Pos, Dir, 100.0f, 300.0f, 0 );
+                    pChar->m_PainThatKilledUs.SetupResolved( pGhost ? pGhost->GetGuid() : guid( 0 ), p->Guid, Pos, Dir, 100.0f, Force, HitType );
                 }
                 Kill( *p );
             }
@@ -2672,6 +3090,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             if( p )
             {
                 const guid Guid = p->Guid;
+                COOP_LOG( "online world: enemy %d taken away, alive for the host", (int)p->ID );
                 s_Puppets.erase( s_Puppets.begin() + (p - &s_Puppets[0]) );
                 if( FindCharacter( Guid ) )
                     g_ObjMgr.DestroyObject( Guid );
@@ -2708,6 +3127,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             COOP_LOG( "online: placed at (%.0f, %.0f, %.0f) by the host", Pos.GetX(), Pos.GetY(), Pos.GetZ() );
             pMe->Teleport( Pos, R_0, Yaw, static_cast<zone_mgr::zone_id>( Zone1 ), static_cast<zone_mgr::zone_id>( Zone2 ),
                            PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+            FixZone( *pMe );
         }
         break;
 
@@ -2722,15 +3142,40 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             Rules.ReviveRange     = R.F();
             Rules.MutantDamagePct = R.F();
             Rules.EnemyHealthPct  = R.F();
+            Rules.BossHealthPct   = R.F();
+            Rules.BossDamagePct   = R.F();
             const s32 Difficulty  = R.U8();
             if( !R.Bad )
             {
                 const_cast<local_coop_revive_rules&>( LocalCoop_ReviveRules() ) = Rules;
                 g_Difficulty = MINMAX( 0, Difficulty, 2 );
-                COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d", (int)Rules.bEnabled,
-                          Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty );
+                COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d boss=%.0f/%.0f", (int)Rules.bEnabled,
+                          Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty, Rules.BossHealthPct, Rules.BossDamagePct );
             }
         }
+        break;
+
+    case EV_CHAT:
+        {
+            const std::string Name = R.S();
+            const std::string Text = R.S();
+            if( !R.Bad && !Text.empty() )
+                coop_chat::Add( Name.c_str(), Text.c_str() );
+        }
+        break;
+
+    case EV_SKIP:
+        {
+            const s32 nVotes  = R.U8();
+            const s32 nNeeded = R.U8();
+            const s32 bGo     = R.U8();
+            if( !R.Bad && !IsHost() )
+                coop_skip::FromHost( nVotes, nNeeded, bGo != 0 );
+        }
+        break;
+
+    case EV_PRESS:
+        ApplyPress( R );
         break;
 
     case EV_RESTART:
@@ -2788,6 +3233,8 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             character*        pChar  = p ? FindCharacter( p->Guid ) : NULL;
             if( R.Bad || !pChar || s_bReplay )
                 break;
+            if( g_ConverseMgr.IsActive( pChar->GetVoiceID() ) && ((Action == "HIT") || (Action == "HITMELEE")) )
+                break;                              // he cries out already: the hit was seen here first
             if( g_ConverseMgr.IsActive( pChar->GetVoiceID() ) )
                 g_ConverseMgr.Stop( pChar->GetVoiceID() );
             if( Action.empty() )
@@ -2860,6 +3307,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     if( p->bDying )
         return FALSE;
 
+    Char.m_TimeSinceLastDialog += DeltaTime;
     const coop_state& S     = p->State;
     loco*             pLoco = Char.GetLocoPointer();
     p->StateAge += DeltaTime;
@@ -3238,6 +3686,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
                 pMe->Teleport( vector3( His.GetX(), His.GetY() + 40.0f, His.GetZ() ), R_0, pGhost->GetYaw(),
                                static_cast<zone_mgr::zone_id>( pGhost->GetZone1() ), static_cast<zone_mgr::zone_id>( pGhost->GetZone2() ),
                                PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                FixZone( *pMe );
                 s_CatchY[i] = His.GetY() + 40.0f;
             }
         }
@@ -3250,13 +3699,33 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         character*   pChar = FindCharacter( P.Guid );
         if( P.bDying )
             P.DyingTime += DeltaTime;
+        if( pChar && P.bDying && (P.DyingTime > 1.0f) && (P.DyingTime < 2.0f) && (pChar->GetActiveState() != character_state::STATE_DEATH) &&
+            pChar->HasState( character_state::STATE_DEATH ) )
+        {
+            COOP_LOG( "online world: dead enemy %d still in state %d, put into death", (int)P.ID, (int)pChar->GetActiveState() );
+            pChar->m_InitialState = character_state::STATE_NULL;
+            pChar->m_Health.Dead();
+            pChar->SetupState( character_state::STATE_DEATH );
+            pChar->ChangeState();
+            P.DyingTime = 2.0f;
+        }
         if( pChar && P.bDying && (P.DyingTime > 10.0f) && (pChar->GetActiveState() != character_state::STATE_DEATH) )
         {
+            COOP_LOG( "online world: dead enemy %d taken away without a body, state %d", (int)P.ID, (int)pChar->GetActiveState() );
             g_ObjMgr.DestroyObject( P.Guid );
             pChar = NULL;
         }
         if( !pChar )
         {
+#ifdef A51_LOCAL_COOP_QA
+            if( P.bDying )
+            {
+                s32 nNear = 0;
+                for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_CORPSE ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+                    nNear += ((g_ObjMgr.GetObjectBySlot( ID )->GetPosition() - P.State.Pos).LengthSquared() < 800.0f * 800.0f) ? 1 : 0;
+                qa_bot_Log( "online world: enemy %d gone after %.1f s, bodies near: %d", (int)P.ID, P.DyingTime, (int)nNear );
+            }
+#endif
             s_Puppets.erase( s_Puppets.begin() + i );
             continue;
         }
@@ -3305,6 +3774,49 @@ void coop_world::QaLog( void )
         if( Look != s_Look[i] )
             qa_bot_Log( "online look: player %d weapon=%d mutant=%d light=%d", (int)i, (int)Weapon, (int)p->CoopIsMutant(), (int)p->IsFlashlightOn() );
         s_Look[i] = Look;
+    }
+
+    // who is whose friend: no ally may take a player for an enemy, and no reticle is red on one
+    static f32 s_NextFriends = 0.0f;
+    if( s_Clock >= s_NextFriends || s_NextFriends > s_Clock + 10.0f )
+    {
+        s_NextFriends = s_Clock + 3.0f;
+        std::vector<character*> List;
+        AllCharacters( List );
+        for( s32 i = 0; i < 32; i++ )
+        {
+            actor* p = ActorOfSlot( i );
+            if( !p )
+                continue;
+            s32 nAllies = 0, nHostile = 0, nRed = 0;
+            for( size_t k = 0; k < List.size(); k++ )
+            {
+                if( !(List[k]->GetFriendFlags() & FACTION_PLAYER_NORMAL) || !(List[k]->GetFaction() & (FACTION_MILITARY | FACTION_WORKERS)) )
+                    continue;
+                nAllies++;
+                nHostile += List[k]->IsEnemyFaction( p->GetFaction() ) ? 1 : 0;
+                nRed     += p->IsEnemyFaction( List[k]->GetFaction() ) ? 1 : 0;
+            }
+            s32 nPlayers = 0;
+            for( s32 k = 0; k < 32; k++ )
+                if( actor* q = ActorOfSlot( k ) )
+                    nPlayers += ((q != p) && q->IsEnemyFaction( p->GetFaction() )) ? 1 : 0;
+            qa_bot_Log( "online friends: player %d faction=%X mutant=%d allies=%d hostile=%d red=%d playersagainst=%d", (int)i, (unsigned)p->GetFaction(),
+                        (int)p->CoopIsMutant(), (int)nAllies, (int)nHostile, (int)nRed, (int)nPlayers );
+        }
+        static xbool s_bHint = FALSE;
+        if( !s_bHint )
+        {
+            s_bHint = TRUE;
+            xwstring Hint( "Press {Input:RELOAD} to reload, {Input:LEAN} to lean, {Input:FIRE} to fire" );
+            input_ExpandPrompts( Hint, 0 );
+            char Text[200];
+            s32  n = 0;
+            for( ; (n < Hint.GetLength()) && (n < 199); n++ )
+                Text[n] = (char)Hint.GetAt( n );
+            Text[n] = 0;
+            qa_bot_Log( "online hint: %s", Text );
+        }
     }
 
     std::string Line;
@@ -3365,6 +3877,121 @@ xbool coop_world::QaHoldsUse( player& Me )
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 xbool coop_world::QaCommand( const char* pName )
 {
+    if( x_strcmp( pName, "chat" ) == 0 )
+    {
+        coop_chat::QaType( IsHost() ? "All here? GO, 100%!" : "Hello from the LEVEL, a longer line that needs two rows here" );
+        return TRUE;
+    }
+    //  The level's boss: wakes up, and some seconds later dies (the scripts after it follow).
+    if( (x_strcmp( pName, "wakeboss" ) == 0) || (x_strcmp( pName, "killboss" ) == 0) )
+    {
+        std::vector<character*> List;
+        AllCharacters( List );
+        player* pMe = LocalPlayer();
+        s32     n   = 0;
+        for( size_t i = 0; i < List.size(); i++ )
+        {
+            character& Boss = *List[i];
+            if( !Boss.IsKindOf( mutant_tank::GetRTTI() ) || !pMe )
+                continue;
+            n++;
+            qa_bot_Log( "online qa %s: %08X:%08X active=%d state=%d health=%.0f", pName, Boss.GetGuid().GetHigh(), Boss.GetGuid().GetLow(),
+                        (int)Boss.IsActive(), (int)Boss.GetActiveState(), Boss.GetHealth() );
+            Boss.OnActivate( TRUE );
+            Boss.SetIsActive( TRUE );
+            Boss.m_bDoRunLogic = TRUE;
+            if( (pName[0] == 'w') && (x_getenv( "A51_QA_BOSS" ) != NULL) )
+            {
+                Boss.SetTargetGuid( pMe->GetGuid() );
+                Boss.SetupState( character_state::STATE_ATTACK );
+                Boss.ChangeState();
+            }
+            if( pName[0] == 'k' )
+            {
+                pain Pain;
+                Pain.SetupResolved( pMe->GetGuid(), Boss.GetGuid(), Boss.GetBBox().GetCenter(), vector3( 0.0f, 0.0f, 1.0f ), PIN_DAMAGE, 300.0f, 1 );
+                Boss.character::TakeDamage( Pain );
+            }
+        }
+        if( n == 0 )
+        {
+            qa_bot_Log( "online qa %s: no boss", pName );
+            for( s32 i = 0; pMe && (pName[0] == 'w') && (i < g_TemplateStringMgr.GetCount()); i++ )
+            {
+                std::string Name = g_TemplateStringMgr.GetString( i );
+                for( size_t c = 0; c < Name.size(); c++ )
+                    Name[c] = (char)x_toupper( Name[c] );
+                if( (Name.find( "THETA" ) == std::string::npos) && (Name.find( "TANK" ) == std::string::npos) && (Name.find( "BOSS" ) == std::string::npos) )
+                    continue;
+                const guid Made = (n == 0) ? g_TemplateMgr.CreateSingleTemplate( g_TemplateStringMgr.GetString( i ), pMe->GetPosition() + vector3( 0.0f, 10.0f, 300.0f ),
+                                                                                 radian3( R_0, R_0, R_0 ), pMe->GetZone1(), pMe->GetZone2() ) : guid( 0 );
+                object* pMade = g_ObjMgr.GetObjectByGuid( Made );
+                const xbool bBoss = pMade && pMade->IsKindOf( mutant_tank::GetRTTI() );
+                n += bBoss ? 1 : 0;
+                qa_bot_Log( "online qa boss template: %s%s", Name.c_str(), bBoss ? ", made one" : "" );
+            }
+        }
+        else if( (pName[0] == 'w') && (x_getenv( "A51_QA_BOSS" ) != NULL) )
+        {
+            // everybody to him: a real fight until killboss
+            for( size_t i = 0; i < List.size(); i++ )
+            {
+                if( !List[i]->IsKindOf( mutant_tank::GetRTTI() ) )
+                    continue;
+                const vector3 At = List[i]->GetPosition() + vector3( 0.0f, 10.0f, 500.0f );
+                pMe->Teleport( At, R_0, R_0, static_cast<zone_mgr::zone_id>( List[i]->GetZone1() ), static_cast<zone_mgr::zone_id>( List[i]->GetZone2() ),
+                               PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                for( s32 s = 0; s < 32; s++ )
+                    if( IsRemotePlayer( ActorOfSlot( s ) ) )
+                        PlacePartner( s, At + vector3( 150.0f, 0.0f, 0.0f ), R_0, List[i]->GetZone1(), List[i]->GetZone2() );
+                break;
+            }
+        }
+        return TRUE;
+    }
+    //  Uses up to four consoles and panels of the level, as a press of the button beside them does.
+    if( x_strcmp( pName, "press" ) == 0 )
+    {
+        s32 n = 0, nWired = 0, nPressed = 0;
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_FOCUS_OBJECT ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            focus_object* pFocus = (focus_object*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pFocus )
+                continue;
+            n++;
+            nWired   += pFocus->QaPress( FALSE ) ? 1 : 0;
+            nPressed += ((nPressed < 4) && pFocus->QaPress( TRUE )) ? 1 : 0;
+        }
+        qa_bot_Log( "online qa press: %d consoles, %d with a script of their own that are on, %d used", (int)n, (int)nWired, (int)nPressed );
+        return TRUE;
+    }
+    //  hit: three real hits, as a bullet does them, on the nearest living enemy (not straight to his health).
+    if( x_strcmp( pName, "hit" ) == 0 )
+    {
+        std::vector<character*> List;
+        AllCharacters( List );
+        player*    pMe   = LocalPlayer();
+        character* pBest = NULL;
+        f32        Best  = F32_MAX;
+        for( size_t i = 0; pMe && (i < List.size()); i++ )
+        {
+            const f32 D = (List[i]->GetPosition() - pMe->GetPosition()).LengthSquared() * (List[i]->IsActive() ? 0.0001f : 1.0f);
+            if( (List[i]->GetHealth() > 0.0f) && pMe->IsEnemyFaction( List[i]->GetFaction() ) && (D < Best) )
+            {
+                pBest = List[i];
+                Best  = D;
+            }
+        }
+        qa_bot_Log( "online qa hit: %s %08X:%08X", pBest ? "on" : "nobody", pBest ? pBest->GetGuid().GetHigh() : 0, pBest ? pBest->GetGuid().GetLow() : 0 );
+        for( s32 k = 0; pBest && (k < 3); k++ )
+        {
+            pain Pain;
+            Pain.Setup( "GENERIC_1", pMe->GetGuid(), pBest->GetPosition() );
+            Pain.SetDirectHitGuid( pBest->GetGuid() );
+            Pain.ApplyToObject( pBest );
+        }
+        return TRUE;
+    }
     if( x_strcmp( pName, "medic" ) == 0 )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );

@@ -276,6 +276,7 @@ public:
     xbool               CaptureFrameInput       ( void );
 
     input_snapshot const& GetFrameSnapshot       ( void ) const;
+    void                MuteKeyboardAndMouse    ( void );       // this frame's: nobody else sees them
     input_debug_stats const& GetDebugStats       ( void ) const;
 
     static input_gadget LookupGadget            ( const char* pName );
@@ -372,6 +373,16 @@ extern input_system g_Input;
 //  so keyboard and mouse can drive a player of their own.
 void    input_SetPadDeviceOffset    ( s32 Offset );
 s32     input_GetPadDeviceOffset    ( void );
+
+//  Typed text, as the system delivers it: Shift, Caps Lock, the player's keyboard layout and key
+//  repeat are in it.  On while somebody keeps calling input_ReadText.
+s32     input_ReadText              ( char* pOut, s32 Max );        // printable ASCII; returns the count
+void    input_ClearText             ( void );
+xbool   input_IsTextOn              ( void );                       // FALSE: read the keys instead
+//  for the backend
+xbool   input_WantsText             ( void );                       // once per frame
+void    input_SetTextOn             ( xbool bOn );
+void    input_PushText              ( const char* pText );          // UTF-8
 
 //==============================================================================
 #endif // E_INPUT_HPP

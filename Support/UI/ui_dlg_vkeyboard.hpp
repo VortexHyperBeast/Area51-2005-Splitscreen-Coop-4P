@@ -23,6 +23,23 @@ extern ui_win* ui_dlg_vkeyboard_factory( s32 UserID, ui_manager* pManager, ui_ma
 class ui_vkString;
 class ui_control;
 
+//  What is typed on the physical keyboard, as the system delivers it (input_ReadText).  Without
+//  that, every key that goes down counts, also while another one is still held; the last one repeats.
+class ui_typed_keys
+{
+public:
+                    ui_typed_keys       ( void ) { Reset(); }
+    void            Reset               ( void );               // keys that are down now do not count
+    s32             Read                ( char* pOut, s32 Max, f32 DeltaTime );     // number of characters
+
+protected:
+    enum { MAX_KEYS = 64 };
+    xbool           m_bDown[MAX_KEYS];
+    s32             m_Repeat;           // -1=none, >=0=index into s_PCKeyMap
+    f32             m_Timer;
+    xbool           m_bFresh;
+};
+
 class ui_dlg_vkeyboard : public ui_dialog
 {
 public:
@@ -74,8 +91,7 @@ protected:
     ui_input_device m_LayoutDevice;
     s32             m_LayoutCenterX;
     s32             m_LayoutCenterY;
-    s32             m_RepeatKeyIdx;     // -1=none, >=0=index into s_PCKeyMap
-    f32             m_KeyRepeatTimer;
+    ui_typed_keys   m_Keys;
 };
 
 //==============================================================================

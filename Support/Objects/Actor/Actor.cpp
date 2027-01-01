@@ -3618,24 +3618,14 @@ xbool actor::TakeDamage( const pain& Pain )
     {
         Damage *= LocalCoop_ReviveRules().MutantDamagePct / 100.0f;
     }
-#endif
-#ifdef A51_LOCAL_COOP
-    // Realistic Co-op (owner 2026-12-04): a boss hits the players 50% harder
-    // (realistic_boss_damage_percent in a51_coop.cfg).
-    if( bIsPlayer && ( Damage > 0.0f ) && LocalCoop_IsActive() && LocalCoop_IsRealistic() &&
-        LocalCoop_IsBossGuid( Pain.GetOriginGuid() ) )
+    // "Boss damage" of the Difficulty page (boss_damage_percent in a51_coop.cfg).
+    if( bIsPlayer && (Damage > 0.0f) && (LocalCoop_IsActive() || OnlineCoop_IsActive()) && LocalCoop_IsBossGuid( Pain.GetOriginGuid() ) )
     {
-#ifdef A51_LOCAL_COOP_QA
-        const f32 Before = Damage;
-#endif
         Damage *= LocalCoop_ReviveRules().BossDamagePct / 100.0f;
 #ifdef A51_LOCAL_COOP_QA
         static s32 s_nBossLogged = 0;
-        if( s_nBossLogged < 100 )
-        {
-            s_nBossLogged++;
-            qa_bot_Log( "realistic: boss hit player %s %.2f -> %.2f", GetLogicalName(), Before, Damage );
-        }
+        if( s_nBossLogged++ < 50 )
+            qa_bot_Log( "boss hit player: %.2f at %.0f pct", Damage, LocalCoop_ReviveRules().BossDamagePct );
 #endif
     }
 #endif

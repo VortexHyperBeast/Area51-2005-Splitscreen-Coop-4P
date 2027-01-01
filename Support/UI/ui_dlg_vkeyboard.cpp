@@ -474,8 +474,6 @@ ui_dlg_vkeyboard::ui_dlg_vkeyboard( void )
     m_LayoutDevice    = ui_input_device::None;
     m_LayoutCenterX   = 0;
     m_LayoutCenterY   = 0;
-    m_RepeatKeyIdx   = -1;
-    m_KeyRepeatTimer = 0.0f;
 }
 
 //=========================================================================
@@ -796,6 +794,68 @@ static const s32 s_PCKeyMapCount = sizeof(s_PCKeyMap) / sizeof(s_PCKeyMap[0]);
 
 //=========================================================================
 
+static xbool IsKeyDown( input_gadget Key )
+{
+    return g_Input.GetFrameSnapshot().IsPressed( Key ) || g_Input.GetFrameSnapshot().WasPressed( Key );
+}
+
+void ui_typed_keys::Reset( void )
+{
+    for( s32 k = 0; k < MAX_KEYS; k++ )
+        m_bDown[k] = FALSE;
+    m_Repeat = -1;
+    m_Timer  = 0.0f;
+    m_bFresh = TRUE;
+    input_ClearText();
+}
+
+s32 ui_typed_keys::Read( char* pOut, s32 Max, f32 DeltaTime )
+{
+    // The system's text: capitals, signs and repeat are right for every keyboard.  The keys
+    // themselves only where it gives none.
+    const s32 nText = input_ReadText( pOut, Max );
+    if( input_IsTextOn() )
+    {
+        for( s32 k = 0; k < s_PCKeyMapCount; k++ )
+            m_bDown[k] = IsKeyDown( s_PCKeyMap[k].Key );
+        m_Repeat = -1;
+        m_bFresh = FALSE;
+        return nText;
+    }
+
+    const xbool bShift = IsKeyDown( INPUT_KBD_LSHIFT ) || IsKeyDown( INPUT_KBD_RSHIFT );
+    s32         n      = 0;
+    ASSERT( s_PCKeyMapCount <= MAX_KEYS );
+    for( s32 k = 0; k < s_PCKeyMapCount; k++ )
+    {
+        const xbool bDown = IsKeyDown( s_PCKeyMap[k].Key );
+        xbool       bFire = bDown && !m_bDown[k] && !m_bFresh;
+        m_bDown[k] = bDown;
+        if( bFire )
+        {
+            m_Repeat = k;
+            m_Timer  = 0.4f;
+        }
+        else if( m_Repeat == k )
+        {
+            m_Timer -= DeltaTime;
+            if( !bDown )
+                m_Repeat = -1;
+            else if( m_Timer <= 0.0f )
+            {
+                m_Timer = MAX( 0.0f, m_Timer + 0.05f );
+                bFire   = TRUE;
+            }
+        }
+        if( bFire && (n < Max) )
+            pOut[n++] = bShift ? s_PCKeyMap[k].Shifted : s_PCKeyMap[k].Normal;
+    }
+    m_bFresh = FALSE;
+    return n;
+}
+
+//=========================================================================
+
 void ui_dlg_vkeyboard::OnUpdate( ui_win* pWin, f32 DeltaTime )
 {
     (void)pWin;
@@ -820,51 +880,12 @@ void ui_dlg_vkeyboard::OnUpdate( ui_win* pWin, f32 DeltaTime )
     // Physical text entry belongs to the compact keyboard layout.
     if( (m_LayoutDevice == ui_input_device::Keyboard) && !m_pPopUp )
     {
-        // Determine which character key is held or was pressed this frame.
         // Backspace repeat is handled by ui_manager through the Delete action.
-        s32 activeKey = -1;
-        for( s32 k = 0; k < s_PCKeyMapCount; k++ )
+        char      Typed[8];
+        const s32 nTyped = m_Keys.Read( Typed, 8, DeltaTime );
+        for( s32 k = 0; k < nTyped; k++ )
         {
-            if( g_Input.GetFrameSnapshot().IsPressed( s_PCKeyMap[k].Key ) ||
-                g_Input.GetFrameSnapshot().WasPressed( s_PCKeyMap[k].Key ) )
-            {
-                activeKey = k;
-                break;
-            }
-        }
-
-        // Hold-to-repeat for character keys
-        xbool bFire = FALSE;
-        if( activeKey >= 0 )
-        {
-            if( m_RepeatKeyIdx != activeKey )
-            {
-                m_RepeatKeyIdx   = activeKey;
-                m_KeyRepeatTimer = 0.4f;
-                bFire = TRUE;
-            }
-            else
-            {
-                m_KeyRepeatTimer -= DeltaTime;
-                if( m_KeyRepeatTimer <= 0.0f )
-                {
-                    m_KeyRepeatTimer += 0.05f;
-                    bFire = TRUE;
-                }
-            }
-        }
-        else
-        {
-            m_RepeatKeyIdx = -1;
-        }
-
-        if( bFire )
-        {
-            xbool bShift = g_Input.GetFrameSnapshot().IsPressed( INPUT_KBD_LSHIFT ) ||
-                           g_Input.GetFrameSnapshot().WasPressed( INPUT_KBD_LSHIFT ) ||
-                           g_Input.GetFrameSnapshot().IsPressed( INPUT_KBD_RSHIFT ) ||
-                           g_Input.GetFrameSnapshot().WasPressed( INPUT_KBD_RSHIFT );
-            char c = bShift ? s_PCKeyMap[activeKey].Shifted : s_PCKeyMap[activeKey].Normal;
+            const char c = Typed[k];
             if( c && ( (m_MaxCharacters == -1) ||
                         (m_pStringCtrl->GetLabel().GetLength() < m_MaxCharacters) ) )
             {

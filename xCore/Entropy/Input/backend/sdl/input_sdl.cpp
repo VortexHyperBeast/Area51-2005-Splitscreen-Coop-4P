@@ -1036,6 +1036,30 @@ void HandleMouseButtonEvent( SDL_Event const& Event )
 
 //==============================================================================
 
+//  Typed text is asked for only while a text box is open.
+static
+void UpdateTextInput( void )
+{
+    SDL_Window* const pWindow = sdleng_WindowGetSDLWindow();
+    xbool const       bWanted = input_WantsText();
+    if( !pWindow || (bWanted == input_IsTextOn()) )
+    {
+        return;
+    }
+
+    if( bWanted )
+    {
+        input_SetTextOn( SDL_StartTextInput( pWindow ) ? TRUE : FALSE );
+    }
+    else
+    {
+        SDL_StopTextInput( pWindow );
+        input_SetTextOn( FALSE );
+    }
+}
+
+//==============================================================================
+
 static
 void HandleWindowEvent( void* pContext, SDL_Event const& Event, SDL_WindowID WindowID )
 {
@@ -1074,6 +1098,13 @@ void HandleWindowEvent( void* pContext, SDL_Event const& Event, SDL_WindowID Win
         case SDL_EVENT_KEY_UP:
         {
             HandleKeyboardEvent( Event );
+            break;
+        }
+
+        case SDL_EVENT_TEXT_INPUT:
+        {
+            if( input_IsTextOn() )
+                input_PushText( Event.text.text );
             break;
         }
 
@@ -1173,9 +1204,9 @@ namespace qa
 
     // The bot's keyboard: script lines with pad 9 hold keys (DirectInput key codes).
     static s32 const KBD_PAD = 9;
-    static s32 const KEY_COUNT = 5;
-    static char const* const KeyNames[KEY_COUNT] = { "kw", "ka", "ks", "kd", "ktab" };
-    static s32  const        KeyCodes[KEY_COUNT] = { 0x11, 0x1E, 0x1F, 0x20, 0x0F };   // W A S D Tab (Use)
+    static s32 const KEY_COUNT = 7;
+    static char const* const KeyNames[KEY_COUNT] = { "kw", "ka", "ks", "kd", "ktab", "kret", "kesc" };
+    static s32  const        KeyCodes[KEY_COUNT] = { 0x11, 0x1E, 0x1F, 0x20, 0x0F, 0x1C, 0x01 };   // W A S D Tab (Use) Enter Escape
     static xbool             s_KeyHeld[256];
     static xbool             s_KeySent[KEY_COUNT];
 
@@ -1814,6 +1845,7 @@ public:
 
     xbool CaptureFrameInput( input_event_buffer& Events ) override
     {
+        UpdateTextInput();
         u32 const StartTime = (u32)SDL_GetTicks();
         Events.BeginCapture( StartTime );
         ClearRelativeState();

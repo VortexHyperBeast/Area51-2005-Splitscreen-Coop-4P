@@ -13,12 +13,17 @@ say() { echo "$@" | tee -a "$OUT/run.txt"; }
 python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
+# online<n>-skip: all meet in the lobby, the host starts a level that begins with a cutscene, everybody skips it
+[ "$KIND" = monkey ] || export A51_QA_SKIP=-1
+[ "$KIND" = campaign ] && export A51_QA_SKIP=4000      # consoles start cutscenes there: skip them
+[ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
+[ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1040 A51_QA_SKIP=6000; }
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
 [ "$KIND" = late ] && TOTAL=2      # the first two begin without the others
-if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
+if [ "$KIND" = lobby ] || [ "$KIND" = skip ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
 # QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 20 s
 NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=20
 [ "$KIND" = cut ] && { QA_ONLINE_LAG=1; CUT_AT='[1-9][0-9][0-9][0-9][0-9]'; CUT_S=110; }     # much longer than the game waits (40 s, more on a slow machine)
@@ -91,7 +96,7 @@ for ROLE in $ROLES; do
   esac
   launch
   say "$ROLE started on display :$N"
-  if [ "$ROLE" = host ] && [ "$KIND" != lobby ]; then
+  if [ "$ROLE" = host ] && [ "$KIND" != lobby ] && [ "$KIND" != skip ]; then
     # the partner joins once the host is in the level
     for _ in $(seq 1 144); do
       grep -q "online probe" "$R/a51_qa_bot.log" 2>/dev/null && break
@@ -125,6 +130,10 @@ while [ "$(running)" -gt 0 ]; do
     say "connection cut for $(( $(date +%s) - T )) s"
   fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
+  # the host's script clock stands still for 8 minutes: whatever it waits for does not come
+  QT=$(tail -c 4000 "$WORK/host/run/a51_qa_bot.log" 2>/dev/null | grep -a -oE ' qt=-?[0-9]+' | tail -1)
+  if [ "$QT" != "${LASTQT:-}" ]; then LASTQT=$QT; MOVED=$(date +%s); fi
+  [ $(( $(date +%s) - ${MOVED:-$(date +%s)} )) -gt 480 ] && { say "the host's script stands still at$QT, stopped"; break; }
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"

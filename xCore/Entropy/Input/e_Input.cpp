@@ -149,6 +149,54 @@ s32 input_GetPadDeviceOffset( void )
 }
 
 //==============================================================================
+
+static char  s_Text[64];
+static s32   s_nText      = 0;
+static s32   s_TextWanted = 0;      // frames
+static xbool s_bTextOn    = FALSE;
+
+s32 input_ReadText( char* pOut, s32 Max )
+{
+    s_TextWanted = 30;
+    const s32 n = (s_nText < Max) ? s_nText : Max;
+    for( s32 i = 0; i < n; i++ )
+        pOut[i] = s_Text[i];
+    for( s32 i = n; i < s_nText; i++ )
+        s_Text[i - n] = s_Text[i];
+    s_nText -= n;
+    return n;
+}
+
+void input_ClearText( void )
+{
+    s_nText = 0;
+}
+
+xbool input_IsTextOn( void )
+{
+    return s_bTextOn;
+}
+
+xbool input_WantsText( void )
+{
+    if( s_TextWanted > 0 )
+        s_TextWanted--;
+    return s_TextWanted > 0;
+}
+
+void input_SetTextOn( xbool bOn )
+{
+    s_bTextOn = bOn;
+}
+
+void input_PushText( const char* pText )
+{
+    for( ; pText && *pText; pText++ )
+        if( (*pText >= 32) && (*pText < 127) && (s_nText < (s32)sizeof(s_Text)) )
+            s_Text[s_nText++] = *pText;
+}
+
+//==============================================================================
 //  HELPER FUNCTIONS
 //==============================================================================
 
@@ -855,6 +903,29 @@ xbool input_system::CaptureFrameInput( void )
 input_snapshot const& input_system::GetFrameSnapshot( void ) const
 {
     return m_FrameSnapshot;
+}
+
+//==============================================================================
+
+void input_system::MuteKeyboardAndMouse( void )
+{
+    for( s32 GadgetID = 0; GadgetID < INPUT_GADGET_COUNT; GadgetID++ )
+    {
+        input_device const Device = GetGadgetDevice( static_cast<input_gadget>( GadgetID ) );
+        if( (Device != INPUT_DEVICE_KEYBOARD) && (Device != INPUT_DEVICE_MOUSE) )
+        {
+            continue;
+        }
+
+        for( s32 DeviceID = 0; DeviceID < INPUT_MAX_DEVICES; DeviceID++ )
+        {
+            input_gadget_sample& Sample = m_FrameSnapshot.m_Gadgets[GadgetID][DeviceID];
+            Sample.Value       = 0.0f;
+            Sample.IsDown      = FALSE;
+            Sample.WasPressed  = FALSE;
+            Sample.WasReleased = FALSE;
+        }
+    }
 }
 
 //==============================================================================

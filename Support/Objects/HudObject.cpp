@@ -13,6 +13,8 @@
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #ifndef X_EDITOR
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "Dialogs/CoopChat.hpp"
+#include "Dialogs/CoopSkip.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #endif
 #include "HudObject.hpp"
@@ -631,12 +633,34 @@ void hud_object::OnRender( void )
             g_UIRenderer.PopScreenSpace();
         }
 
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+        if( coop_skip::IsSkipping() )
+        {
+            g_UIRenderer.PushScreenSpace( ScreenViewport );
+            coop_skip::Cover( ScreenViewport );
+            g_UIRenderer.PopScreenSpace();
+        }
+#endif
         g_UIRenderer.PushHudSpace( ScreenViewport );
         ((hud_renderable*)PlayerHud.m_HudComponents[ HUD_ELEMENT_TEXT_BOX ])->OnRender( pActivePlayer );
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+        if( g_StateMgr.GetState() == SM_PLAYING_GAME )
+            coop_chat::Render( rect( PlayerHud.m_XPos, PlayerHud.m_YPos, PlayerHud.m_XPos + PlayerHud.m_Width, PlayerHud.m_YPos + PlayerHud.m_Height ),
+                               g_RenderContext.LocalPlayerIndex, TRUE );
+        coop_skip::Render( rect( PlayerHud.m_XPos, PlayerHud.m_YPos, PlayerHud.m_XPos + PlayerHud.m_Width, PlayerHud.m_YPos + PlayerHud.m_Height ) );
+#endif
         g_UIRenderer.PopHudSpace();
     }
     else
     {
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+        if( coop_skip::IsSkipping() )
+        {
+            g_UIRenderer.PushScreenSpace( ScreenViewport );
+            coop_skip::Cover( ScreenViewport );
+            g_UIRenderer.PopScreenSpace();
+        }
+#endif
         g_UIRenderer.PushHudSpace( ScreenViewport );
         PlayerHud.OnRender();
 
@@ -646,6 +670,11 @@ void hud_object::OnRender( void )
 
 #ifdef A51_LOCAL_COOP
         CoopRenderDowned( pActivePlayer, HudViewDimensions );
+#ifndef X_EDITOR
+        coop_chat::Render( rect( PlayerHud.m_XPos, PlayerHud.m_YPos, PlayerHud.m_XPos + PlayerHud.m_Width, PlayerHud.m_YPos + PlayerHud.m_Height ),
+                           g_RenderContext.LocalPlayerIndex, FALSE );
+        coop_skip::Render( rect( PlayerHud.m_XPos, PlayerHud.m_YPos, PlayerHud.m_XPos + PlayerHud.m_Width, PlayerHud.m_YPos + PlayerHud.m_Height ) );
+#endif
 #endif
 
         g_UIRenderer.PopHudSpace();

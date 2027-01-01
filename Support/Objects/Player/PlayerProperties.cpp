@@ -815,6 +815,7 @@ void player::CoopJoinActor( actor& Other )
     Teleport( Other.GetPosition() + vector3( 0.0f, 10.0f, 0.0f ), R_0, Other.GetYaw(),
               static_cast<zone_mgr::zone_id>( Other.GetZone1() ), static_cast<zone_mgr::zone_id>( Other.GetZone2() ),
               PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+    coop_world::FixZone( *this );
     CoopDownLog( "coop join: player %d beside his partner", m_NetSlot, 0.0f );
 }
 

@@ -60,11 +60,6 @@ ui_manager::control_tem CampaignMenuControls[] =
     { IDC_CAMPAIGN_MENU_SET_ROW0 + 4,       "IDS_NULL",                         "button",   20, 200, 240, 40, 0, 19, 1, 1, ui_win::WF_VISIBLE },
     { IDC_CAMPAIGN_MENU_SET_ROW0 + 5,       "IDS_NULL",                         "button",   20, 240, 240, 40, 0, 20, 1, 1, ui_win::WF_VISIBLE },
     { IDC_CAMPAIGN_MENU_SET_ROW0 + 6,       "IDS_NULL",                         "button",   20, 280, 240, 40, 0, 21, 1, 1, ui_win::WF_VISIBLE },
-    // Controllers Swap: the players and controllers page (preview drawn in code, buttons under it).
-    { IDC_CAMPAIGN_MENU_SETUP_KBM,          "IDS_NULL",                         "button",   30, 192, 220, 30, 0, 22, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_PLAYERS,      "IDS_NULL",                         "button",   30, 222, 220, 30, 0, 23, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_DONE,         "IDS_NULL",                         "button",   30, 252, 220, 30, 0, 24, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_CAMPAIGN_MENU_SETUP_BACK,         "IDS_NULL",                         "button",   30, 282, 220, 30, 0, 25, 1, 1, ui_win::WF_VISIBLE },
 #endif
 }; 
 
@@ -72,7 +67,7 @@ ui_manager::dialog_tem CampaignMenuDialog =
 {
     "IDS_CAMPAIGN_MENU",
 #ifdef A51_LOCAL_COOP
-    1, 26,
+    1, 22,
 #else
     1, 9,
 #endif
@@ -181,9 +176,9 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
             m_pCoop[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             m_pCoop[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
-        // Co-op Settings (6 rows) and the Difficulty page (7 rows) share the row buttons
-        ui_button* pRows[coop_difficulty_page::ROWS];
-        for( s32 i = 0; i < coop_difficulty_page::ROWS; i++ )
+        // Co-op Settings and the Difficulty page (5 rows each) share the row buttons
+        ui_button* pRows[MAX( (s32)coop_settings_page::ROWS, (s32)coop_difficulty_page::ROWS )];
+        for( s32 i = 0; i < (s32)(sizeof(pRows) / sizeof(pRows[0])); i++ )
             pRows[i] = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_ROW0 + i );
         m_Settings.Init( pRows );
         m_Difficulty.Init( pRows );
@@ -193,8 +188,6 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
             m_pCoopDifficulty->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             m_pCoopDifficulty->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
-        m_Setup.Init( (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_KBM ),  (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_PLAYERS ),
-                      (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_DONE ), (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SETUP_BACK ) );
     }
 #endif
 
@@ -298,6 +291,11 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 #ifdef A51_LOCAL_COOP
     if( m_bCoopMenu )
     {
+        // the title names the mode (owner 2027-01-01); alone it stays "Campaign Menu"
+        m_Label = xwstring( OnlineCoop_IsActive() ? "Online Co-op" : "Splitscreen Co-op" );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "campaign menu title: %s", (const char*)xstring( m_Label ) );
+#endif
         // the Extras page's buttons take over the originals' locks and "new" pulses
         m_bResumeLocked  = DisableCheckpoints;
         m_bLoreLocked    = ( m_pButtonLore->GetFlags()    & ui_win::WF_DISABLED ) != 0;
@@ -462,8 +460,6 @@ void dlg_campaign_menu::Render( s32 ox, s32 oy )
     {
         m_Settings.RenderHelp( m_CurrPos, "Back to the campaign menu." );
         m_Difficulty.RenderHelp( m_CurrPos, "Back to the campaign menu." );
-        m_Setup.SetDialogRect( m_CurrPos );
-        m_Setup.Render();
         m_Lobby.Render( m_CurrPos );
     }
 #endif
@@ -588,14 +584,6 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     (void)DeltaTime;
 
     s32 highLight = -1;
-
-#ifdef A51_LOCAL_COOP
-    if( m_bCoopMenu && m_Setup.IsShown() && (m_State == DIALOG_STATE_ACTIVE) )
-    {
-        m_Setup.SetDialogRect( m_CurrPos );
-        m_Setup.Update( DeltaTime );
-    }
-#endif
 
     // scale window if necessary
     if( g_UiMgr->IsScreenScaling() )
@@ -761,12 +749,9 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             g_UiMgr->SetScreenHighlight( m_Difficulty.RowButton( m_Difficulty.FocusedRow() )->GetPosition() );
             highLight = 14 + m_Difficulty.FocusedRow();
         }
-        if( m_Setup.FocusedRow() >= 0 )
-        {
-            g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
-            highLight = 21 + m_Setup.FocusedRow();
-        }
-        m_Lobby.Show( m_CoopPage != PAGE_SWAP );    // that page has its help there
+    }
+    if( m_bCoopMenu )                               // whatever is lit: a typed message must not wait
+    {
         m_Lobby.Update( DeltaTime );
         if( m_Lobby.IsFocused() )
             g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
@@ -829,20 +814,16 @@ void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
         m_Difficulty.Show( TRUE );
     }
     {
-        // Co-op Settings has one row less: the 7th button only on the Difficulty page
-        ui_button* pLast = m_Difficulty.RowButton( coop_difficulty_page::ROWS - 1 );
-        if( pLast && (Page != PAGE_DIFFICULTY) )
+        // neither page uses the last row buttons
+        for( s32 i = coop_settings_page::ROWS; i <= IDC_CAMPAIGN_MENU_SET_LAST - IDC_CAMPAIGN_MENU_SET_ROW0; i++ )
         {
+            ui_button* pLast = (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_ROW0 + i );
+            if( !pLast )
+                continue;
             pLast->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             pLast->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
     }
-    if( m_Setup.IsShown() != (Page == PAGE_SWAP) )
-    {
-        m_Setup.SetDialogRect( m_CurrPos );
-        m_Setup.Show( Page == PAGE_SWAP, TRUE, TRUE );  // the player count is chosen: inputs only
-    }
-
     // the focus: the one asked for if it can be used, else the page's first usable button
     if( pFocus && ( pFocus->GetFlags() & ui_win::WF_DISABLED ) )
         pFocus = NULL;
@@ -854,7 +835,7 @@ void dlg_campaign_menu::CoopShowPage( coop_page Page, ui_button* pFocus )
             case PAGE_EXTRAS:   pFocus = m_bCoopLevelSelect ? CoopButton( IDC_CAMPAIGN_MENU_X_LEVEL ) : CoopButton( IDC_CAMPAIGN_MENU_X_BONUS ); break;
             case PAGE_SETTINGS: pFocus = m_Settings.RowButton( 0 ); break;
             case PAGE_DIFFICULTY: pFocus = m_Difficulty.RowButton( 0 ); break;
-            default:            pFocus = m_Setup.RowButton( coop_setup_page::ROW_DONE ); break;
+            default: break;
         }
     }
     m_pCoopFocus = pFocus;
@@ -891,13 +872,10 @@ void dlg_campaign_menu::CoopOpenAt( s32 iControl )
     m_CurrentControl = (Page == PAGE_EXTRAS) ? iControl : IDC_CAMPAIGN_MENU_RESUME_CAMPAIGN;
 }
 
-//  "Campaign Difficulty: Medium": the game's difficulty of player 1's profile (the campaign save).
-//  Realistic Co-op (owner 2026-12-04) comes after Hard: the profile on Medium plus
-//  realistic_coop=1 in a51_coop.cfg (see LocalCoop_IsRealistic).
+//  "Campaign: Medium": the game's difficulty of player 1's profile (the campaign save).
 s32 dlg_campaign_menu::CoopDifficultyIndex( void )
 {
-    const s32 Level = MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
-    return ( (Level == 1) && !OnlineCoop_IsActive() && LocalCoop_ReviveRules().bRealistic ) ? 3 : Level;
+    return MIN( 2, (s32)g_StateMgr.GetPendingProfile().GetDifficultyLevel() );   // the profile this menu shows
 }
 
 void dlg_campaign_menu::CoopDifficultyLabel( void )
@@ -910,21 +888,14 @@ void dlg_campaign_menu::CoopDifficultyLabel( void )
         m_Difficulty.UpdateLabels();
 }
 
-//  Easy -> Medium -> Hard -> Realistic Co-op (A or right; left goes back), as Edit Profile did:
+//  Easy -> Medium -> Hard (A or right; left goes back), as Edit Profile did:
 //  the profile is changed the same way (a started campaign is marked as changed, as in the
 //  original game) and saved at once.
 void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
 {
     // the campaign menu shows the pending profile (player 1's, chosen before this menu)
     player_profile& Profile = g_StateMgr.GetPendingProfile();
-    const s32 Count = OnlineCoop_IsActive() ? 3 : 4;        // no Realistic Co-op online
-    const s32 Index = ( CoopDifficultyIndex() + Direction + Count ) % Count;
-    const s32 Level = (Index == 3) ? 1 : Index;             // Realistic Co-op plays on Medium
-    if( !OnlineCoop_IsActive() && (( Index == 3 ) != ( LocalCoop_ReviveRules().bRealistic != FALSE )) )
-    {
-        LocalCoop_SetConfigValue( "realistic_coop", (Index == 3) ? 1 : 0 );
-        LocalCoop_ReloadRules();
-    }
+    const s32 Level = ( CoopDifficultyIndex() + Direction + 3 ) % 3;
     if( (s32)Profile.GetDifficultyLevel() != Level )
     {
         if( Profile.GetCheckpoint( 0 ).MapID != -1 )
@@ -953,9 +924,7 @@ xbool dlg_campaign_menu::CoopBack( void )
     if( m_CoopPage == PAGE_MAIN )
         return FALSE;
     g_AudioMgr.Play("Backup");
-    if( m_CoopPage == PAGE_SWAP )
-        CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
-    else if( m_CoopPage == PAGE_DIFFICULTY )
+    if( m_CoopPage == PAGE_DIFFICULTY )
         CoopShowPage( PAGE_MAIN, m_pCoopDifficulty );
     else
         CoopShowPage( PAGE_MAIN, (m_CoopPage == PAGE_SETTINGS) ? CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS )
@@ -1026,24 +995,8 @@ xbool dlg_campaign_menu::CoopAccept( ui_win* pWin )
         g_AudioMgr.Play("Select_Norm");
         switch( m_Settings.Change( SetRow, 1 ) )
         {
-            case coop_settings_page::RESULT_SWAP: CoopShowPage( PAGE_SWAP, NULL ); break;
             case coop_settings_page::RESULT_BACK: CoopShowPage( PAGE_MAIN, CoopButton( IDC_CAMPAIGN_MENU_COOP_SETTINGS ) ); break;
             default: break;
-        }
-        return TRUE;
-    }
-    const s32 SetupRow = m_Setup.FocusedRow();
-    if( (SetupRow >= 0) && (pWin == (ui_win*)m_Setup.RowButton( SetupRow )) )
-    {
-        g_AudioMgr.Play("Select_Norm");
-        switch( m_Setup.Accept( SetupRow ) )
-        {
-            case coop_setup_page::RESULT_DONE:
-            case coop_setup_page::RESULT_BACK:
-                CoopShowPage( PAGE_SETTINGS, m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
-                break;
-            default:
-                break;
         }
         return TRUE;
     }
@@ -1057,9 +1010,6 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
         return;
     if( m_bCoopMenu && bLeftRight && (m_State == DIALOG_STATE_ACTIVE) )
     {
-        // Controllers Swap: left/right on a controller moves that controller's icon (Update)
-        if( m_CoopPage == PAGE_SWAP )
-            return;
         // Difficulty page: left/right on a setting changes it (A goes forward)
         const s32 DifRow = m_Difficulty.FocusedRow();
         if( (DifRow >= 0) && (DifRow < coop_difficulty_page::ROW_BACK) )
@@ -1072,7 +1022,7 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
         }
         // Co-op Settings: left/right on a setting changes it (A goes forward)
         const s32 Row = m_Settings.FocusedRow();
-        if( (Row >= 0) && (Row < coop_settings_page::ROW_SWAP) )
+        if( (Row >= 0) && (Row < coop_settings_page::ROW_BACK) )
         {
             g_AudioMgr.Play("Cusor_Norm");
             m_Settings.Change( Row, (Code == ui_navigation::Right) ? 1 : -1 );
@@ -1084,9 +1034,15 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
 
 void dlg_campaign_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
 {
-    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && (m_Setup.PointerDown( x, y ) || m_Lobby.PointerDown( x, y )) )
+    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && m_Lobby.PointerDown( x, y ) )
         return;
     ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_campaign_menu::OnDelete( ui_win* pWin )
+{
+    if( !m_Lobby.Delete() )
+        ui_dialog::OnDelete( pWin );
 }
 
 ui_win* dlg_campaign_menu::GetWindowAtXY( s32 x, s32 y ) const
@@ -1128,16 +1084,17 @@ xbool dlg_campaign_menu::QaLobbyReady( void )
         m_Lobby.NextSkin( 0 );
         const xbool bIn = m_Lobby.IsFocused();
         OnNavigate( this, ui_navigation::Left, 1, 0 );
+        m_Lobby.QaAddress();
         qa_bot_Log( "online lobby host: focus in=%d out=%d body %d -> %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)Before, (int)coop_lobby::Skin( 0 ) );
         s_Step = 2;
     }
     else if( (s_Step == 2) && bThere )
     {
-        coop_lobby::Say( "hello from the host, a longer line that has to be broken in two" );
+        m_Lobby.QaType( "hello from the host, a longer line that has to be broken in two\n" );
         s_Step   = 3;
         s_Frames = 0;
     }
-    else if( (s_Step == 3) && (s_Frames > 200) )
+    else if( (s_Step == 3) && (s_Frames > 300) )
     {
         s_Step = 4;
         qa_bot_Log( "online lobby host: starts" );
@@ -1145,20 +1102,6 @@ xbool dlg_campaign_menu::QaLobbyReady( void )
     return FALSE;
 }
 #endif
-
-void dlg_campaign_menu::OnPointerMove( ui_win* pWin, s32 x, s32 y )
-{
-    if( m_bCoopMenu && m_Setup.PointerMove( x, y ) )
-        return;
-    ui_dialog::OnPointerMove( pWin, x, y );
-}
-
-void dlg_campaign_menu::OnPointerUp( ui_win* pWin, s32 x, s32 y )
-{
-    if( m_bCoopMenu && m_Setup.PointerUp( x, y ) )
-        return;
-    ui_dialog::OnPointerUp( pWin, x, y );
-}
 
 #ifdef A51_LOCAL_COOP_QA
 //  Test only (A51_QA_CAMPAIGN_MENU_SELFTEST): goes through the co-op campaign menu's pages the
@@ -1213,26 +1156,42 @@ void dlg_campaign_menu::CoopSelfTest( void )
     CM_CHECK( CoopAccept( CoopButton( IDC_CAMPAIGN_MENU_X_BACK ) ) && (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == pExtras),
               "Extras page Back returns to the main page" );
 
-    // Co-op Settings: rows, a change both ways, Controllers Swap and back
+    // Co-op Settings: rows, a change both ways and back
     CM_CHECK( CoopAccept( pSettings ) && (m_CoopPage == PAGE_SETTINGS), "Co-op Settings opens its page" );
     xbool bRows = TRUE;
     for( s32 r = 0; r < coop_settings_page::ROWS; r++ )
         bRows &= CM_USABLE( m_Settings.RowButton( r ) );
-    CM_CHECK( bRows && CM_HIDDEN( m_pButtonNewCampaign ) && CM_HIDDEN( m_Difficulty.RowButton( coop_difficulty_page::ROWS - 1 ) ),
-              "Co-op Settings page: all 6 rows usable (no difficulty), main page hidden" );
+    CM_CHECK( bRows && CM_HIDDEN( m_pButtonNewCampaign ) && CM_HIDDEN( (ui_button*)FindChildByID( IDC_CAMPAIGN_MENU_SET_LAST ) ),
+              "Co-op Settings page: all 5 rows usable (no difficulty), main page hidden" );
     const xbool bDownedBefore = LocalCoop_ReviveRules().bEnabled;
     m_Settings.Change( coop_settings_page::ROW_DOWNED, 1 );
     const xbool bDownedNext = LocalCoop_ReviveRules().bEnabled;
     m_Settings.Change( coop_settings_page::ROW_DOWNED, 1 );
     CM_CHECK( (bDownedNext != bDownedBefore) && (LocalCoop_ReviveRules().bEnabled == bDownedBefore), "Co-op Settings: downed and revive toggles and back" );
-    GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
-    CM_CHECK( CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_SWAP ) ) && (m_CoopPage == PAGE_SWAP) && m_Setup.IsShown() &&
-              CM_USABLE( m_Setup.RowButton( coop_setup_page::ROW_DONE ) ) && !CM_USABLE( m_Setup.RowButton( coop_setup_page::ROW_PLAYERS ) ),
-              "Controllers Swap opens the controllers page (player count fixed)" );
-    CM_CHECK( (m_Setup.m_Players == LocalCoop_PlayerCount()), "Controllers Swap shows the chosen player count" );
-    GotoControl( (ui_control*)m_Setup.RowButton( coop_setup_page::ROW_BACK ) );
-    CM_CHECK( CoopAccept( m_Setup.RowButton( coop_setup_page::ROW_BACK ) ) && (m_CoopPage == PAGE_SETTINGS) && !m_Setup.IsShown(),
-              "controllers page Back returns to Co-op Settings" );
+    // every value of every row fits inside the frame
+    s32     Widest = 0;
+    xstring WidestText;
+    auto Fits = [&]( ui_button* pRow )
+    {
+        irect Size;
+        g_UiMgr->TextSize( g_UiMgr->FindFont( "large" ), Size, pRow->GetLabel(), pRow->GetLabel().GetLength() );
+        if( Size.GetWidth() > Widest )
+        {
+            Widest     = Size.GetWidth();
+            WidestText = xstring( pRow->GetLabel() );
+        }
+    };
+    for( s32 r = 0; r < coop_settings_page::ROW_BACK; r++ )
+    {
+        const xstring First( m_Settings.RowButton( r )->GetLabel() );
+        for( s32 n = 0; n < 16; n++ )
+        {
+            m_Settings.Change( r, 1 );
+            Fits( m_Settings.RowButton( r ) );
+            if( x_strcmp( xstring( m_Settings.RowButton( r )->GetLabel() ), First ) == 0 )
+                break;
+        }
+    }
     GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_BACK ) );
     CM_CHECK( CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_BACK ) ) && (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == pSettings),
               "Co-op Settings Back returns to the main page" );
@@ -1248,7 +1207,19 @@ void dlg_campaign_menu::CoopSelfTest( void )
         xbool bDifRows = TRUE;
         for( s32 r = 0; r < coop_difficulty_page::ROWS; r++ )
             bDifRows &= CM_USABLE( m_Difficulty.RowButton( r ) );
-        CM_CHECK( bDifRows, "Difficulty page: all 7 rows usable" );
+        CM_CHECK( bDifRows, "Difficulty page: all 5 rows usable" );
+
+        for( s32 r = coop_difficulty_page::ROW_ENEMY_HEALTH; r < coop_difficulty_page::ROW_BACK; r++ )
+        {
+            const xstring First( m_Difficulty.RowButton( r )->GetLabel() );
+            for( s32 n = 0; n < 16; n++ )
+            {
+                Fits( m_Difficulty.RowButton( r ) );
+                m_Difficulty.Change( r, 1 );
+                if( x_strcmp( xstring( m_Difficulty.RowButton( r )->GetLabel() ), First ) == 0 )
+                    break;
+            }
+        }
 
         const s32   Idx      = g_StateMgr.GetPendingProfileIndex();
         const xbool bSlot    = (Idx >= 0) && (Idx < SM_PROFILE_COUNT);
@@ -1256,12 +1227,9 @@ void dlg_campaign_menu::CoopSelfTest( void )
         const xbool bChanged = g_StateMgr.GetPendingProfile().GetDifficultyChanged();
         extern s32 g_Difficulty;
         const s32   IdxBefore = CoopDifficultyIndex();
-        const xbool bRealBefore = LocalCoop_ReviveRules().bRealistic;
         ui_button* const pCampaign = m_Difficulty.RowButton( coop_difficulty_page::ROW_CAMPAIGN );
 
-        // the co-op enemy health and the extra enemies change and change back (on a non-Realistic difficulty)
-        if( IdxBefore == 3 )
-            CoopChangeDifficulty( 1 );
+        // the co-op enemy health changes and changes back
         const f32 PctBefore = LocalCoop_ReviveRules().EnemyHealthPct;
         m_Difficulty.Change( coop_difficulty_page::ROW_ENEMY_HEALTH, 1 );
         const f32 PctNext = LocalCoop_ReviveRules().EnemyHealthPct;
@@ -1269,55 +1237,38 @@ void dlg_campaign_menu::CoopSelfTest( void )
         const f32 PctBack = LocalCoop_ReviveRules().EnemyHealthPct;
         qa_bot_Log( "campaign menu selftest: enemy health %.0f -> %.0f -> %.0f", PctBefore, PctNext, PctBack );
         CM_CHECK( (PctNext != PctBefore) && (PctBack == PctBefore), "Difficulty page: enemy health changes and changes back" );
-        const f32 ExtraBefore = LocalCoop_ReviveRules().RealisticExtraPct;
-        m_Difficulty.Change( coop_difficulty_page::ROW_EXTRA, -1 );
-        const f32 ExtraNext = LocalCoop_ReviveRules().RealisticExtraPct;
-        m_Difficulty.Change( coop_difficulty_page::ROW_EXTRA, 1 );
-        qa_bot_Log( "campaign menu selftest: extra enemies %.0f -> %.0f -> %.0f, label \"%s\"", ExtraBefore, ExtraNext,
-                    LocalCoop_ReviveRules().RealisticExtraPct, (const char*)xstring( m_Difficulty.RowButton( coop_difficulty_page::ROW_EXTRA )->GetLabel() ) );
-        CM_CHECK( (ExtraNext != ExtraBefore) && (LocalCoop_ReviveRules().RealisticExtraPct == ExtraBefore),
-                  "Difficulty page: extra enemy amount changes and changes back" );
-        while( CoopDifficultyIndex() != IdxBefore )
-            CoopChangeDifficulty( 1 );
 
-        // the campaign row cycles Easy, Medium, Hard, Realistic Co-op with A, as a player does
-        s32 Seen[4];
-        s32 SeenLevel[4];
-        for( s32 k = 0; k < 4; k++ )
+        m_Difficulty.Change( coop_difficulty_page::ROW_BOSS_HEALTH, 1 );
+        m_Difficulty.Change( coop_difficulty_page::ROW_BOSS_DAMAGE, 1 );
+        CM_CHECK( (LocalCoop_ReviveRules().BossHealthPct == 125.0f) && (LocalCoop_ReviveRules().BossDamagePct == 125.0f) &&
+                  (LocalCoop_HealthPctFor( TRUE, 2 ) == LocalCoop_HealthPctFor( FALSE, 2 ) * 1.25f), "Difficulty page: boss health and damage change" );
+        m_Difficulty.Change( coop_difficulty_page::ROW_BOSS_HEALTH, -1 );
+        m_Difficulty.Change( coop_difficulty_page::ROW_BOSS_DAMAGE, -1 );
+        CM_CHECK( (LocalCoop_HealthPctFor( TRUE, 4 ) == LocalCoop_HealthPctFor( FALSE, 4 )) && (LocalCoop_ReviveRules().BossDamagePct == 100.0f),
+                  "Difficulty page: at 100% a boss is as before" );
+
+        // the campaign row cycles Easy, Medium, Hard with A, as a player does
+        s32 Seen[3];
+        for( s32 k = 0; k < 3; k++ )
         {
             GotoControl( (ui_control*)pCampaign );
             CoopAccept( pCampaign );
-            Seen[k]      = CoopDifficultyIndex();
-            SeenLevel[k] = g_StateMgr.GetPendingProfile().GetDifficultyLevel();
+            Fits( pCampaign );
+            Seen[k] = CoopDifficultyIndex();
         }
-        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)IdxBefore,
-                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Seen[3], (int)Idx, (int)g_Difficulty, (const char*)xstring( pCampaign->GetLabel() ) );
-        xbool bCycle = (Seen[3] == IdxBefore) && (!bSlot || (g_Difficulty == Before));
-        for( s32 k = 0; k < 4; k++ )
-            bCycle &= (Seen[k] == (IdxBefore + k + 1) % 4) && (SeenLevel[k] == ((Seen[k] == 3) ? 1 : Seen[k]));
-        CM_CHECK( bCycle, "Difficulty page: campaign cycles Easy, Medium, Hard, Realistic Co-op and back (and the game follows)" );
+        qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)IdxBefore,
+                    (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Idx, (int)g_Difficulty, (const char*)xstring( pCampaign->GetLabel() ) );
+        xbool bCycle = (Seen[2] == IdxBefore) && (!bSlot || (g_Difficulty == Before));
+        for( s32 k = 0; k < 3; k++ )
+            bCycle &= (Seen[k] == (IdxBefore + k + 1) % 3);
+        CM_CHECK( bCycle, "Difficulty page: campaign cycles Easy, Medium, Hard and back (and the game follows)" );
 
-        // Realistic Co-op: enemy health fixed at 100%, bosses +50% per player
-        while( CoopDifficultyIndex() != 3 )
-            CoopChangeDifficulty( 1 );
-        const f32 PctReal = LocalCoop_ReviveRules().EnemyHealthPct;
-        const xbool bLocked = ( m_Difficulty.Change( coop_difficulty_page::ROW_ENEMY_HEALTH, 1 ) == coop_difficulty_page::RESULT_NONE ) &&
-                              ( LocalCoop_ReviveRules().EnemyHealthPct == PctReal );
-        CM_CHECK( LocalCoop_ReviveRules().bRealistic && (g_StateMgr.GetPendingProfile().GetDifficultyLevel() == 1) && bLocked &&
-                  (x_strcmp( xstring( pCampaign->GetLabel() ), "Campaign: Realistic Co-op" ) == 0) &&
-                  (x_strcmp( xstring( m_Difficulty.RowButton( coop_difficulty_page::ROW_ENEMY_HEALTH )->GetLabel() ), "Enemy health: 100%" ) == 0) &&
-                  ( !bSlot || ( LocalCoop_IsRealistic() && (LocalCoop_HealthPctFor( FALSE, 4 ) == 100.0f) &&
-                                (LocalCoop_HealthPctFor( TRUE, 4 ) == 100.0f + 4.0f * LocalCoop_ReviveRules().BossHealthPerPlayerPct) ) ),
-                  "Realistic Co-op: profile on Medium, enemy health 100% and fixed, bosses +50% per player" );
-        while( CoopDifficultyIndex() != IdxBefore )
-            CoopChangeDifficulty( 1 );
         GotoControl( (ui_control*)pCampaign );
         m_Difficulty.Change( coop_difficulty_page::ROW_CAMPAIGN, -1 );
         CoopChangeDifficulty( -1 );
-        CM_CHECK( CoopDifficultyIndex() == (IdxBefore + 3) % 4, "Difficulty page: left goes back one" );
+        CM_CHECK( CoopDifficultyIndex() == (IdxBefore + 2) % 3, "Difficulty page: left goes back one" );
         CoopChangeDifficulty( 1 );
-        CM_CHECK( (CoopDifficultyIndex() == IdxBefore) && ((LocalCoop_ReviveRules().bRealistic != FALSE) == (bRealBefore != FALSE)),
-                  "Difficulty page: back where it was" );
+        CM_CHECK( CoopDifficultyIndex() == IdxBefore, "Difficulty page: back where it was" );
         g_StateMgr.GetPendingProfile().SetDifficultyChanged( bChanged );     // as it was
         if( bSlot )
             g_StateMgr.GetActiveProfile( Idx ).SetDifficultyChanged( bChanged );
@@ -1330,10 +1281,6 @@ void dlg_campaign_menu::CoopSelfTest( void )
 
     // the B button goes back one page at a time
     CoopAccept( pSettings );
-    GotoControl( (ui_control*)m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
-    CoopAccept( m_Settings.RowButton( coop_settings_page::ROW_SWAP ) );
-    CoopBack();
-    CM_CHECK( m_CoopPage == PAGE_SETTINGS, "B on Controllers Swap: back to Co-op Settings" );
     CoopBack();
     CM_CHECK( m_CoopPage == PAGE_MAIN, "B on Co-op Settings: back to the main page" );
     CoopAccept( pExtras );
@@ -1342,6 +1289,10 @@ void dlg_campaign_menu::CoopSelfTest( void )
     CoopAccept( m_pCoopDifficulty );
     CoopBack();
     CM_CHECK( (m_CoopPage == PAGE_MAIN) && (m_pCoopFocus == m_pCoopDifficulty), "B on Difficulty: back to the main page" );
+
+    Fits( m_pButtonEditProfile );
+    qa_bot_Log( "campaign menu selftest: widest row %d \"%s\"", (int)Widest, (const char*)WidestText );
+    CM_CHECK( (Widest > 0) && (Widest <= 236), "every row of the co-op pages fits inside the frame" );
 
     // back to how a player finds the menu
     m_State = DIALOG_STATE_ACTIVE;

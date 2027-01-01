@@ -228,6 +228,35 @@ xbool lan_discovery::ReceivePacket( const net_address& Remote, const void* pData
     Entry.Info.External  = Remote;
     Entry.Info.PingDelay = x_TicksToMs( x_GetTime() - pQuery->Sent );
 
+#ifdef A51_LOCAL_COOP
+    // A host in two networks (home and VPN) answers from both addresses: one entry, the one that is
+    // already there, until it has been silent for a while.
+    for( s32 i = 0; i < m_Servers.GetCount(); i++ )
+    {
+        if( ( m_Servers[i].Session != Entry.Session ) || ( m_Servers[i].Info.Remote == Remote ) )
+            continue;
+
+        if( m_Time - m_Servers[i].LastSeen > LAN_QUERY_INTERVAL * 2.0f )
+        {
+            m_Servers.Delete( i );
+            m_Revision++;
+            break;
+        }
+
+        for( s32 j = 0; j < m_Servers.GetCount(); j++ )
+        {
+            if( m_Servers[j].Info.Remote == Remote )
+            {
+                m_Servers.Delete( j );
+                m_Revision++;
+                break;
+            }
+        }
+
+        return TRUE;
+    }
+#endif
+
     for( s32 i = 0; i < m_Servers.GetCount(); i++ )
     {
         server& Existing = m_Servers[i];

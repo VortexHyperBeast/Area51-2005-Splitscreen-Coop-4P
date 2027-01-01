@@ -17,6 +17,7 @@
 #include "Objects/HudObject.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "Inventory/Inventory2.hpp"
+#include "InputMgr/GamePad.hpp"
 
 //==============================================================================
 //  STORAGE
@@ -434,6 +435,11 @@ ui_text_data msg_client::GetFormattedString( const msg& Msg, s32 TargetPlayer )
     {
         return ui_text_data();
     }
+
+    // "Press {Input:RELOAD} to reload": this player's own key or button.
+    for( s32 i = 0; i < g_NetworkMgr.GetLocalPlayerCount(); i++ )
+        if( g_NetworkMgr.GetLocalPlayerSlot( i ) == TargetPlayer )
+            input_ExpandPrompts( MsgString, i );
 
     pRead = (const xwchar*) MsgString;
 

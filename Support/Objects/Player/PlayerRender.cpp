@@ -215,6 +215,39 @@ void player::UpdateFirstPersonArmsVisibility( void )
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Folds the right arm away behind the camera while no part of it is in the original view.
+static void HideUnseenRightArm( matrix4* pBone, s32 nBones, const anim_group* pGroup, const view& View )
+{
+    if( !pGroup )
+        return;
+    const s32 iArm = pGroup->GetBoneIndex( "B_R_Uparm" );
+    if( (iArm < 0) || (iArm >= nBones) )
+        return;
+
+    s32 iEnd = iArm;                            // the arm's bones follow one another
+    for( ; (iEnd < nBones) && ((iEnd == iArm) || (pGroup->GetBone( iEnd ).iParent >= iArm)); iEnd++ )
+    {
+        const vector3 P = View.ConvertW2V( pBone[iEnd] * pGroup->GetBone( iEnd ).BindTranslation );
+        const f32     Z = P.GetZ();
+        if( (Z > 1.0f) && (x_abs( P.GetX() ) < Z * 0.62f) && (x_abs( P.GetY() ) < Z * 0.48f) )
+            return;
+    }
+    matrix4 Away;
+    Away.Identity();
+    Away.SetScale( vector3( 0.001f, 0.001f, 0.001f ) );
+    Away.SetTranslation( View.ConvertV2W( vector3( -30.0f, -60.0f, -60.0f ) ) );
+    for( s32 i = iArm; i < iEnd; i++ )
+        pBone[i] = Away;
+#ifdef A51_LOCAL_COOP_QA
+    static xbool s_bLogged = FALSE;
+    if( !s_bLogged )
+        qa_bot_Log( "rig: right arm put away, bones %d to %d", (int)iArm, (int)iEnd - 1 );
+    s_bLogged = TRUE;
+#endif
+}
+#endif
+
 void player::OnRender( void )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "player::OnRender" );
@@ -397,6 +430,35 @@ void player::OnRender( void )
                 Alpha = MAX( Alpha, 0.0f );
                 Ambient.A  = (u8)(Alpha*255.0f);
             }
+
+#ifdef A51_LOCAL_COOP_QA
+            // QA: where the arms are in the view, once per weapon (x and y divided by the depth:
+            // 0.58 is the edge at 60 degrees, 1.73 at 120).  What lies between them shows up with a
+            // wide field of view only.
+            {
+                static u32 s_Seen = 0;
+                const u32  Bit    = 1u << (m_CurrentWeaponItem & 31);
+                const anim_group* pGroup = m_AnimGroup.GetPointer();
+                if( pGroup && (m_CurrentAnimState == ANIM_STATE_IDLE) && !(s_Seen & Bit) )
+                {
+                    s_Seen |= Bit;
+                    const view& View = GetRenderView();
+                    for( s32 i = 0; i < nBones; i++ )
+                    {
+                        const vector3 P = View.ConvertW2V( pBone[i] * pGroup->GetBone( i ).BindTranslation );
+                        qa_bot_Log( "rig weapon=%d bone=%d parent=%d %s x=%.1f y=%.1f z=%.1f", (int)m_CurrentWeaponItem, (int)i,
+                                    (int)pGroup->GetBone( i ).iParent, pGroup->GetBone( i ).Name, P.GetX(), P.GetY(), P.GetZ() );
+                    }
+                }
+            }
+#endif
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            // The scanner is held up with the left arm.  The right one hangs beside the camera, which
+            // nobody saw in the original 60 degree view; in a wider one it is black spikes at the edge.
+            if( m_CurrentWeaponItem == INVEN_WEAPON_SCANNER )
+                HideUnseenRightArm( pBone, nBones, m_AnimGroup.GetPointer(), GetRenderView() );
+#endif
 
             skin_inst& SkinInst = m_Skin;
             SkinInst.Render( &GetL2W(),

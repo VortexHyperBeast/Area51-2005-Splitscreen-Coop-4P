@@ -33,7 +33,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 
 ## Current state (2026-12-21)
 - Only official 4P release: v0.79 "Stable build" (commit `14b85ae0`); rollback v0.56 (`a367ba87e`). itch.io package in project files (`itch-release/`).
-- PR #1: removes Realistic Co-op (buggy, enemies stuck; owner request 2026-12-15) into `coop/4player`. Open. Don't re-add extra-enemy copies without asking.
+- PR #1: removes Realistic Co-op (owner request 2026-12-15, again 2027-01-01: no extra enemies) into `coop/4player`. Open; already in the online branch, which also has Boss health and Boss damage on the Difficulty page for every difficulty. Don't re-add extra-enemy copies without asking.
 - PR #2: Monitors page (Nucleus-style multi-monitor: spanning borderless window, per-monitor layouts, P1-P4 slot assignment, portrait, optional refresh matching), based on PR #1. Open; not yet tested on real hardware (owner has 2 landscape + 1 portrait).
 - Note `coop/4player` still contains Realistic Co-op until #1 merges.
 
@@ -43,6 +43,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Test-tool gaps: 4-view screenshot capture, "targeted" list.
 - Nexus: add VERSIONINFO + manifest to A51.exe (file was quarantined for containing an .exe).
 - Later (Vortex 2026-12-31): upgrade the models to HD models, as its own separate build so nothing else can break; details in project memory `todo-later.md`.
+- Later (Vortex 2027-01-01): a custom difficulty (extra enemies and the like), when it can be made to work well.
 - Ideas (not started): copy/reset on controls tracker, respawn instead of checkpoint reload, end-of-level stats, co-op performance setting, online co-op.
 
 ## Known bugs (on hold by owner)
@@ -51,16 +52,16 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 
 ## Online co-op (branch `claude/project-thread-qyeh35`)
 Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
-- Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
+- Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/Dialogs/CoopChat.cpp` (chat during a level: Enter; `coop_chat::IsWriting()` while the keyboard belongs to it), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
 - Design: the host runs enemies and scripts; joining PCs show puppets, repeat the host's script actions, and send their hits, use button and focus. Up to 4 players, splitscreen and online mixed.
-- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
+- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-skip` (first cutscene), `-boss`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
-### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Runs 128 and 129 are good: all levels, 2 to 4 PCs, bad connections, both Windows games, the whole campaign in one game, long sessions. Joining later is good too (run 130). Newest good draft: build 132 (v0.95.37), random buttons on all levels pass. Never push workflow changes while a build runs (no release then).
-2. Waiting: joining PCs keep the level loaded when everyone goes back to a checkpoint (in run 133, the full round). Stutter cannot be measured in the cloud (software renderer).
-3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
+### Next steps (2027-01-01)
+1. The batch after build 145 (chat in levels, cutscenes together and skippable, and the bugs of the owner's first real game online) is in build 157 (v0.95.62). The owner tests it by hand; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
+2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
+3. Never push workflow changes while a build runs (no release then).
 The hourly restart task belongs to that thread; don't create another.
 
 ## Splitscreen stability (thread "Make splitscreen stable and smooth", branch `claude/project-thread-f2k6bf`)

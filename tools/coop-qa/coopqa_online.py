@@ -21,17 +21,20 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
+             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "cmd 57000 hit", "60000 61000 0 rt 100",
+             "54000 54500 9 kret", "cmd 55000 chat", "58000 58500 9 kret", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
+             # writes in the level: S must not walk while the bar is open, and walk again after Escape
+             "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 101000 9 ks", "quit 125000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
     # players 3 and 4
     "join2": ["1000 1500 0 rx 0", "cmd 1000 medic", "10000 13000 0 lx 100", "15000 17000 0 lx -100", "20000 21000 0 rt 100", "cmd 40000 breakthing",
-              "50000 52000 0 lx 100", "cmd 66000 killenemy", "quit 85000"],
+              "50000 52000 0 lx 100", "cmd 66000 killenemy", "quit 125000"],
     "join3": ["1000 1500 0 rx 0", "cmd 1000 medic", "11000 14000 0 lx -100", "16000 18000 0 lx 100", "22000 23000 0 rt 100", "cmd 45000 breakthing",
-              "50000 52000 0 lx -100", "quit 85000"],
+              "50000 52000 0 lx -100", "quit 125000"],
     # the client goes down and nobody comes: everyone is back at the checkpoint
     "host-restart": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "32000 34000 0 ly 100", "44000 46000 0 ly -100", "60000 63000 0 ly 100", "66000 67000 0 rt 100", "cmd 70000 breakthing", "quit 400000"],
     "join-restart": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "cmd 12000 kill0", "cmd 30000 tough", "45000 48000 0 ly 100", "50000 51000 0 rt 100",
@@ -460,6 +463,8 @@ def score_lobby(host_text, texts):
     starts = host_text.find("online lobby host: starts")
     add("host waits in his menu and starts when all are there", starts >= 0, "")
     add("address names", "online lobby address test: ok" in host_text, "")
+    add("the home address is covered until clicked", re.search(r"online lobby address covered \d+: FAILED", host_text) is None and "online lobby address covered" in host_text,
+        ", ".join(re.findall(r"address covered (.*)", host_text)))
     add("another version of the mod is named", "online lobby version test: ok" in host_text, "")
     last = [None] * (1 + len(texts))
     for i, text in enumerate([host_text[:max(starts, 0)]] + list(texts)):
@@ -479,7 +484,9 @@ def score_lobby(host_text, texts):
         add(who + " reads the host", ": hello from the host, a longer line that has to be broken in two" in host_text and
             any(m.group(1) == "3" and int(m.group(3)) >= 3 for m in LOBBY.finditer(text)), "")
     said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
-    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("a second line, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
+    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
+    sent = [len(re.findall(r"online lobby bar: sent \d+ letters", t)) for t in [host_text, *texts]]
+    add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= 2 for n in sent[1:]), "messages sent per PC: %s" % sent)
     layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
     bad = [x[1] for x in layouts if x[0] != "ok"]
     add("texts fit beside the menu", layouts and not bad, bad[0] if bad else "%d checks, e.g. %s" % (len(layouts), layouts[-1][1] if layouts else ""))
@@ -512,7 +519,73 @@ def score_voice(host_text, client_text, *more):
     return res
 
 
+def score_chat(host_text, texts, add):
+    """Written during the level: everybody reads it, and the keys move nobody meanwhile."""
+    for who, line, readers in (("host", "All here? GO, 100%!", texts), ("client", "Hello from the LEVEL, a longer line that needs two rows here", [host_text] + texts[1:])):
+        got = ["online chat line: " in t and re.search(r"online chat line: \S[^:]*: " + re.escape(line), t) is not None for t in readers]
+        add("the %s's message in the level reaches the others" % who, all(got), str(got))
+    client = texts[0]
+    still = [int(x) for x in re.findall(r"online chat: closed, moved (-?\d+)", client)]
+    after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
+    jumped = "coop join: player" in client[client.find("online chat: opened"):] if "online chat: opened" in client else False
+    add("writing moves nobody", len(still) == 2 and (max(still) < 40 or jumped), "moved %s cm while the bar was open" % still)
+    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 60, str(after))
+    layouts = re.findall(r"online chat layout: (\w+) (.*)", host_text + "".join(texts))
+    add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
+
+
+def score_rules(texts, add):
+    """What splitscreen does by itself: one side, one world, bodies, readable hints, one start."""
+    friends = [m.groups() for t in texts for m in re.finditer(r"online friends: player (\d+) faction=(\w+) mutant=(\d) allies=(\d+) hostile=(\d+) red=(\d+) playersagainst=(\d+)", t)]
+    bad = [f for f in friends if f[2] == "0" and (f[1] != "1" or f[4] != "0" or f[5] != "0" or f[6] != "0")]
+    add("everyone is on the soldiers' side", friends and not bad, "%d checks, up to %s allies, bad: %s" % (len(friends), max([int(f[3]) for f in friends] or [0]), bad[:2]))
+    hints = re.findall(r"online hint: (.*)", "".join(texts))
+    add("hints name the key", hints and not any("{" in h for h in hints), str(hints[:1]))
+    nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]
+    dies = len(re.findall(r"online world: enemy \d+ dies here", "".join(texts)))
+    gone = len(re.findall(r"taken away, alive for the host", "".join(texts)))
+    shots = sum(len(re.findall(r"online qa hit: on", t)) for t in texts[1:])
+    own = sorted({m for m in re.findall(r"from player raw=([0-9.]+)", texts[0])})
+    partner = re.findall(r"online world: partner hit \S+ damage=([0-9.]+)", texts[0])
+    cries = sum(len(re.findall(r"online hit: cry of pain here", t)) for t in texts[1:])
+    old = re.findall(r"online hit: on the joining PC, his own rules would have (\w+) it \(state (\w+)", "".join(texts[1:]))
+    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200] or "partner's hit ignored by" in texts[0],     # asleep: he ignores the host's too
+        "%d times 3 hits, arrived %s, the host's own %s, cries of pain %d, without the fix: %s" % (shots, partner[:8], own[:4], cries, {o: old.count(o) for o in set(old)}))
+    music = [re.findall(r"music: (\S+) state", t) for t in texts]
+    add("the same music everywhere", all(set(music[0][:-1]) <= set(m) for m in music[1:]), " | ".join(" ".join(m[:8]) for m in music))
+    near = [int(x) for x in re.findall(r"online world: enemy \d+ gone after \S+ s, bodies near: (\d+)", "".join(texts))]
+    add("the dead leave a body", not nobody and (len(near) < 4 or sum(x > 0 for x in near) > 0.7 * len(near)),
+        "%d died on joining PCs (%d of %d with a body there), %d taken away by the level, %s" % (dies, sum(x > 0 for x in near), len(near), gone, nobody[:1]))
+    zones = [x for t in texts for x in re.findall(r"zone: player \d+ was in .*", t)]
+    add("everyone's room is right", len(zones) < 12 * len(texts), "%d corrected %s" % (len(zones), zones[:1]))
+    late = [m.groups() for t in texts for m in re.finditer(r"online: all in, (\d+) of (\d+) after (\S+) s", t)]
+    add("the level waits for everyone", all(a == b for a, b, c in late), ", ".join("%s of %s after %s s" % x for x in late))
+
+
+def score_skip(host_text, texts):
+    """Level 1040 begins with a cutscene: every PC sees it from the start, all skip it, all end at one place."""
+    res = []
+    add = lambda name, ok, note: res.append((name, bool(ok), note))
+    add("everybody is in the cutscene", all("cutscene: begins" in t for t in [host_text] + texts), "")
+    lines = [re.findall(r"cutscene line: (.*)", t) for t in [host_text] + texts]
+    add("the line names the key, then counts", all(any("press" in x for x in l) for l in lines) and any("1 of" in x for l in lines for x in l), str(lines)[:300])
+    add("all of them skip", all("cutscene: skipping" in t for t in [host_text] + texts), "")
+    ends = [re.findall(r"cutscene: skip ends \((.*?)\) after (\S+) s, (\d+) steps", t) for t in [host_text] + texts]
+    add("and it ends", all(e and "too long" not in e[0][0] for e in ends), str(ends))
+    state = [re.findall(r"cutscene state: scene 1 skipped=1 .*pos=(-?\d+),(-?\d+),(-?\d+) zone=(\d+) hp=(\d+) weapon=(-?\d+) cinema=(\d)", t) for t in [host_text] + texts]
+    add("everybody plays on", all(s and s[0][6] == "0" and int(s[0][4]) > 0 for s in state), str(state))
+    if all(state):
+        p = [[int(x) for x in s[0][:3]] for s in state]
+        add("together", all(max(abs(a - b) for a, b in zip(q, p[0])) < 1200 for q in p), str(p))
+    score_rules([host_text] + texts, add)
+    return res
+
+
 def score_game(host_text, client_text, *more):
+    if KIND == "skip":
+        return score_skip(host_text, [client_text, *more])
+    if KIND == "boss":
+        return score_boss(host_text, client_text, *more)
     if KIND == "monkey":
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
@@ -556,6 +629,9 @@ def score_game(host_text, client_text, *more):
     add("connected", any(s["other"] >= 0 for s in h) and any(s["other"] >= 0 for s in c),
         "found by itself" if "host found by itself" in client_text else
         "by address" if "no host found, connecting" in client_text else "never joined")
+    if "host found by itself" in client_text and "online join row" in client_text + host_text:
+        rows = re.findall(r"online join row (\d+): (.*)", client_text)
+        add("the Join page lists the host once, by name", rows and all(r[0] == "0" and re.match(r"\S.*  (\d of \d|\(full\))$", r[1]) for r in rows), str(rows))
     hs, cs = (next((s["me"] for s in g if s["me"] >= 0), -1) for g in (h, c))
     track = lambda g, slot: [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in g if slot in s["all"]] or g
     for name, owner, viewer in (("host sees the client move", c, track(h, cs)), ("client sees the host move", h, track(c, hs))):
@@ -574,6 +650,9 @@ def score_game(host_text, client_text, *more):
     score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)
     score_things(host_text, client_text, add)
+    if "command chat" in client_text:
+        score_chat(host_text, [client_text, *more], add)
+    score_rules([host_text, client_text, *more], add)
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
@@ -628,6 +707,8 @@ def simulate(fault=None):
     if fault != "nobreak":
         logs["host"].append("online thing 0000000A:0000000B from the partner: stage=255 health=0")
     for k in logs:
+        logs[k].append("online hint: Press R to reload")
+        logs[k].append("online friends: player 1 faction=%s mutant=0 allies=2 hostile=%d red=0 playersagainst=0" % (("8000", 2) if fault == "foe" else ("1", 0)))
         if fault != "nofire":
             logs[k].append("online partner weapon event")
     logs["join"].append("script finished")
@@ -635,15 +716,21 @@ def simulate(fault=None):
 
 
 def long_scripts():
-    """campaign: the host ends every level after 15 s, all go through all 19. soak: one level for a long time."""
+    """campaign: the host ends every level after 24 s, its boss dies before, all go through all 19. soak: one level for a long time."""
     walk = lambda t, s: ["%d %d 0 ly %d" % (t, t + 2000, s), "%d %d 0 ly %d" % (t + 3000, t + 5000, -s), "%d %d 0 rt 100" % (t + 6000, t + 7000)]
     out = {"host-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough"], "join-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "quit 900000"],
            "host-soak": ["1000 1500 0 rx 0", "cmd 1000 medic"], "join-soak": ["1000 1500 0 rx 0", "cmd 1000 medic", "quit 900000"]}
     for k in range(19):
         for r, s in (("host", 100), ("join", -100)):
-            out[r + "-campaign"] += walk(4000 + 15000 * k, s)
+            out[r + "-campaign"] += walk(4000 + 24000 * k, s)
+        out["host-campaign"] += ["cmd %d wakeboss" % (3000 + 24000 * k), "cmd %d killboss" % (9000 + 24000 * k)]
+        out["join-campaign"] += ["cmd %d press" % (15000 + 24000 * k)]
         if k < 18:
-            out["host-campaign"].append("cmd %d endlevel" % (14000 + 15000 * k))
+            out["host-campaign"].append("cmd %d endlevel" % (23000 + 24000 * k))
+    # boss: everybody stands beside the last levels' boss for a minute, then he dies
+    out["host-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 6000 wakeboss", "cmd 20000 wakeboss", "cmd 35000 wakeboss", "cmd 65000 killboss", "quit 95000"]
+    for r in ("join", "join2", "join3"):
+        out[r + "-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 15000 hit", "cmd 25000 hit", "cmd 45000 hit", "quit 85000"]
     for k in range(20):
         for r, s in (("host", 100), ("join", -100)):
             out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)
@@ -667,7 +754,7 @@ def long_scripts():
                 at += hold + rnd.randrange(every)
         mine += ["cmd %d %s" % (20000 + 30000 * k, "wake" if r == "host" else "killenemy") for k in range(9)]
         out[r + "-monkey"] = mine + ["quit %d" % (400000 if r == "host" else 300000)]
-    out["host-campaign"].append("quit 300000")
+    out["host-campaign"].append("quit 470000")
     out["host-soak"].append("quit 505000")
     return out
 
@@ -688,9 +775,27 @@ def score_campaign(host_text, client_text, *more):
         bad = [levels[k + 1][i] for i in range(len(begins) - 1) if "in step with the host" not in text[begins[i]:begins[i + 1]]]
         res.append(("client %d gets the world in every level" % (k + 1), not bad, "not in: %s" % (" ".join(bad) or "none")))
         res.append(("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, ""))
+    used = sum(int(x) for x in re.findall(r"online qa press: .*, (\d+) used", client_text))
+    took = len(re.findall(r"online world: a partner used .* starts", host_text))
+    runs = len(re.findall(r"online world: partner's script \S+ runs", host_text))
+    res.append(("consoles and lifts answer to the joining player", used > 0 and took >= used and runs > 0,
+                "%d used, the host started %d, %d ran; per level %s" % (used, took, runs, re.findall(r"online qa press: (\d+) consoles, (\d+) with.*?(\d+) used", client_text))))
+    died = len(re.findall(r"online qa killboss: \S+ active", host_text))
+    res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
     res.append(("the host's script finished", "script finished" in host_text, ""))
+    return res
+
+
+def score_boss(host_text, *more):
+    res = [("the boss is there and dies on the host", "online qa killboss: " in host_text and re.search(r"killboss: \S+ active", host_text) is not None,
+            str(re.findall(r"online qa killboss: .*", host_text)[:1]))]
+    for k, text in enumerate(more):
+        events = re.findall(r"online world: boss event (\w+) left to the host \(canister (-?\d+)\)", text)
+        res.append(("client %d sees him die and plays on" % (k + 1), "dies here" in text and "script finished" not in text[:200],
+                    "deaths %d, events that wrote over his data before: %s, hits %d" % (text.count("dies here"), events[:6], text.count("online qa hit: on"))))
+        res.append(("client %d stays to the end" % (k + 1), "SM_ONLINE_LOGIN -> SM_START_GAME" in text and "online: broken packet" not in text, ""))
     return res
 
 
@@ -796,7 +901,7 @@ def main(a):
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
-        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak") if all(r[1] for r in score(*simulate(f)))]
+        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe") if all(r[1] for r in score(*simulate(f)))]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

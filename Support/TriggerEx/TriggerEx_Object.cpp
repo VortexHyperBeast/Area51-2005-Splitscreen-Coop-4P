@@ -3045,6 +3045,13 @@ void trigger_ex_object::OnAdvanceSimulation( f32 DeltaTime )
             bViewable = TRUE;
             m_bLOSVerified = TRUE;
         }
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        else if( coop_world::PartnerSees( GetPosition(), GetGuid() ) )
+        {
+            bViewable = TRUE;
+            m_bLOSVerified = TRUE;
+        }
+#endif
 
         if (!bViewable)
         {

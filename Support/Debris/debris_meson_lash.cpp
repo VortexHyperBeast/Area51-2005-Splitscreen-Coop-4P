@@ -21,6 +21,7 @@
 #include "Objects/AlienShield.hpp"
 #include "Objects/Turret.hpp"
 #include "Objects/NetGhost.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 #define ENABLE_LOGGING 0
 
@@ -467,6 +468,10 @@ xbool debris_meson_explosion::lash::HarmTarget( void )
                 // by an animation or some such.  This new position coupled with the
                 // previously constrained bone causes the corpse to whiplash and
                 // explode into a horrific mess.  That's the theory anyway.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                if( Actor.IsKindOf( character::GetRTTI() ) )
+                    coop_world::OnPinned( (character&)Actor, m_pOwner->GetGuidOfOwner() );
+#endif
                 Actor.OnKill();
             }
 

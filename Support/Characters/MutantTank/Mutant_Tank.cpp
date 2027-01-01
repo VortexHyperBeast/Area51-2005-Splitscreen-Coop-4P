@@ -21,6 +21,9 @@
 #include "Objects/ParticleEmiter.hpp"
 #include "TemplateMgr/TemplateMgr.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 
 //=========================================================================
@@ -596,10 +599,27 @@ void mutant_tank::OnEvent( const event& Event )
     {    
         // Get event
         const generic_event& GenericEvent = generic_event::GetSafeType( Event );
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        // Online Co-op, joining PC: the boss only repeats the host's animations.  He has no canister or
+        // target of his own here (canister -1 was written to, over his other data: a crash later on),
+        // and what he launches comes from the host.
+        if( coop_world::IsPuppet( *this ) &&
+            ( (x_strcmp( GenericEvent.GenericType, "SmashCanister" ) == 0) || (x_strcmp( GenericEvent.GenericType, "ShieldLaunch" ) == 0) ) )
+        {
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "online world: boss event %s left to the host (canister %d)", GenericEvent.GenericType, (int)m_Attack.m_iDestCanister );
+#endif
+            return;
+        }
+#endif
     
         // Is this a "SmashCanister" event?
         if( x_strcmp( GenericEvent.GenericType, "SmashCanister" ) == 0 )
         {
+            if( !IN_RANGE( 0, m_Attack.m_iDestCanister, CANISTER_COUNT - 1 ) )
+                return;
+
             // Lookup canister
             canister& Canister = GetCanister( m_Attack.m_iDestCanister );
             
@@ -1923,6 +1943,10 @@ void mutant_tank::InitParasiteShield( void )
         vector3     BonePos = Event.GetPoint ( anim_event::POINT_IDX_OFFSET );
         vector3     BoneRot = Event.GetPoint ( anim_event::POINT_IDX_ROTATION );
             
+        // Online Co-op: a joining PC can be in another animation by now, with more of them
+        if( m_nParasites >= PARASITE_COUNT )
+            break;
+
         // Allocate next available parasite
         parasite& Parasite = m_Parasites[ m_nParasites++ ];
         ASSERT( m_nParasites <= PARASITE_COUNT );
