@@ -1,0 +1,52 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+5s free 36567 MB, load 3.83, MB per copy: 1249+0 1046+0 499+0 (+ swapped)
+66s free 35287 MB, load 6.28, MB per copy: 1377+0 1401+0 1280+0 (+ swapped)
+connection cut for 20 s
+146s free 35160 MB, load 7.67, MB per copy: 1390+0 1452+0 1318+0 (+ swapped)
+206s free 35061 MB, load 8.13, MB per copy: 1424+0 1481+0 1354+0 (+ swapped)
+266s free 36469 MB, load 8.12, MB per copy: 1433+0 1477+0 (+ swapped)
+327s free 36470 MB, load 6.72, MB per copy: 1435+0 1473+0 (+ swapped)
+387s free 36471 MB, load 5.90, MB per copy: 1435+0 1479+0 (+ swapped)
+447s free 36469 MB, load 6.32, MB per copy: 1433+0 1476+0 (+ swapped)
+507s free 36473 MB, load 5.77, MB per copy: 1435+0 1478+0 (+ swapped)
+567s free 38023 MB, load 4.22, MB per copy: 1433+0 (+ swapped)
+host ended: exit code 1 after 577s
+host crashed: 0
+join ended: exit code 1 after 577s
+join crashed: 0
+join2 ended: exit code 1 after 577s
+join2 crashed: 0
+PASS host reaches the next level: 1040 -> 1050
+PASS client follows: levels: 1040, 1050
+PASS host sees the client move there: moved 2262, seen moving 2263, median error 0 (693 samples)
+PASS client sees the host move there: moved 2670, seen moving 2683, median error 0 (691 samples)
+PASS client is armed there: 721 samples
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 222 of 222 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 790 cm (4724 samples, 506 awake, 75% of those in the same animation)
+PASS host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 11 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+FAIL broken objects agree: nothing breakable near (0 tries)
+PASS both scripts finished: host True, client True
+PASS no second login needed: 1 logins
+PASS late client 2: lands in the level the others are in: 1050, host in 1050
+PASS late client 2: host sees him move: {'n': 184, 'median': 0.0, 'p90': 137.48090776540573, 'own': 1969.9873096037954, 'view': 2052.276784451844}
+PASS late client 2: he sees the host move: {'n': 186, 'median': 0.0, 'p90': 108.37435120913067, 'own': 1332.393710582574, 'view': 1342.3833282635776}
+PASS late client 2: he sees everybody: 3 players
+PASS late client 2: client gets the host's world: 23 characters, 0 of them unknown here
+PASS late client 2: every packet is understood: broken ones at: none
+PASS late client 2: same enemies alive on both: 59 of 59 samples
+PASS late client 2: enemies stand in the same places: median 0, 90% 0, worst 848 cm (1316 samples, 195 awake, 71% of those in the same animation)
+PASS late client 2: host's enemies act: 20 shots on the host, 20 shown to the client
+PASS late client 2: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS late client 2: scripted events reach the client: 11 on the host since he joined, 1 missed, 21 past ones replayed, 0 not found here
+PASS late client 2: his script finished: 
+ONLINE: FAIL
+RESULT: FAIL
