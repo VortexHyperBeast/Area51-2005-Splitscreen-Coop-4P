@@ -165,6 +165,19 @@ xbool    net_socket::Bind( s32 StartPort, s32 Flags )
     m_Address.Setup( Info.Address, StartPort );
     m_Socket = sd_dg;
 
+#ifdef A51_LOCAL_COOP
+    // A PC that has left answers every packet with "port closed", and Windows reports each of them as
+    // a receive error in front of the others' packets: not for UDP.  A larger buffer keeps what arrives
+    // during a hitch or while loading.
+    {
+        BOOL  bReport   = FALSE;
+        DWORD nReturned = 0;
+        WSAIoctl( sd_dg, _WSAIOW( IOC_VENDOR, 12 ) /* SIO_UDP_CONNRESET */, &bReport, sizeof(bReport), NULL, 0, &nReturned, NULL, NULL );
+        int nBuffer = 256 * 1024;
+        setsockopt( sd_dg, SOL_SOCKET, SO_RCVBUF, (const char*)&nBuffer, sizeof(nBuffer) );
+    }
+#endif
+
     if(Flags & NET_FLAGS_BROADCAST)
     {
         u_long dwBroadcast;

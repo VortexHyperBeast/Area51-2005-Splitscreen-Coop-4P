@@ -656,12 +656,12 @@ def score_late(host_text, client_text):
     """He joined a game that was already in its second level, or just loading it."""
     res = []
     add = lambda n, ok, note: res.append((n, bool(ok), note))
-    at = [m for m in re.finditer(r"campaign BeginGame done: players=\d+ level=(\d+)", host_text)]
+    at = [m for m in re.finditer(r"campaign BeginGame done: players=\d+ level=(\d+)", host_text) if m.start() > host_text.find("online qa endlevel:")]
     mine = re.findall(r"online: client level begins, level=(\d+)", client_text)
-    add("lands in the level the others are in", at and mine == [at[-1].group(1)], "%s, host in %s" % (" ".join(mine) or "never in", at[-1].group(1) if at else "none"))
+    add("lands in the level the others are in", at and mine[:1] == [at[0].group(1)], "%s, host in %s" % (" ".join(mine) or "never in", at[0].group(1) if at else "none"))
     if not at or not mine:
         return res
-    ht = host_text[at[-1].start():]
+    ht = host_text[at[0].start():]
     h, c = parse(ht), parse(client_text)
     slot = next((s["me"] for s in c if s["me"] > 0), 1)
     hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in h if slot in s["all"]]
