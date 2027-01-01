@@ -6123,6 +6123,17 @@ xbool character::GetIsKungFuTime()
 // Misc virtual functions
 //=============================================================================
 
+#ifdef A51_LOCAL_COOP
+//  The bosses are the Theta fights (the mutant tank).
+xbool LocalCoop_IsBossGuid( guid Guid )
+{
+    if( Guid == NULL_GUID )
+        return FALSE;
+    object* pObject = g_ObjMgr.GetObjectByGuid( Guid );
+    return pObject && pObject->IsKindOf( mutant_tank::GetRTTI() );
+}
+#endif
+
 xbool character::TakeDamage( const pain& Pain )
 {
     // Call base class
