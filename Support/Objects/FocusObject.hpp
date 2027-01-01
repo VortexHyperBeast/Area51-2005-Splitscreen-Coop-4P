@@ -58,6 +58,12 @@ public:
     xbool                   HasFocus                            ( void );
 
     xbool                   TestPress                           ( void );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    xbool                   CoopPressedElsewhere                ( xbool bRunScript );   // on another PC (Online Co-op)
+#ifdef A51_LOCAL_COOP_QA
+    xbool                   QaPress                             ( xbool bPress );
+#endif
+#endif
 
 
 #ifdef X_EDITOR

@@ -1943,6 +1943,10 @@ void mutant_tank::InitParasiteShield( void )
         vector3     BonePos = Event.GetPoint ( anim_event::POINT_IDX_OFFSET );
         vector3     BoneRot = Event.GetPoint ( anim_event::POINT_IDX_ROTATION );
             
+        // Online Co-op: a joining PC can be in another animation by now, with more of them
+        if( m_nParasites >= PARASITE_COUNT )
+            break;
+
         // Allocate next available parasite
         parasite& Parasite = m_Parasites[ m_nParasites++ ];
         ASSERT( m_nParasites <= PARASITE_COUNT );

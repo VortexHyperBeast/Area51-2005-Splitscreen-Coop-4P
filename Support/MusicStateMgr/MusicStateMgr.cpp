@@ -1,6 +1,9 @@
 #include "MusicStateMgr.hpp"
 #include "Characters/Character.hpp"
 #include "Music_mgr/music_mgr.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 music_state_mgr g_MusicStateMgr;
 
@@ -179,6 +182,9 @@ void music_state_mgr::Update( void )
         // Request accepted?
         if( bOk )
         {
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "music: %s state=%d", m_Transitions[i].TrackName, (int)i );
+#endif
             // Clear the flags.
             m_bDirty = m_bOneShot = FALSE;
         }

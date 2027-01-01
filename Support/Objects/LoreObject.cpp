@@ -30,6 +30,7 @@
 #include "GameLib/RenderContext.hpp"
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "StateMgr/LoreList.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #endif
 
 //=========================================================================
@@ -435,6 +436,9 @@ xbool lore_object::TestPress( void )
     {
 
         // Fire the trigger.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( !m_TriggerGuid || !coop_world::OnPress( GetGuid(), m_TriggerGuid, TRUE ) )
+#endif
         if( m_TriggerGuid != 0 )
         {
             object* pObject = g_ObjMgr.GetObjectByGuid( m_TriggerGuid );
@@ -1115,6 +1119,10 @@ void lore_object::OnAcquire( xbool bIsRestoring )
         }
 
         // Fire the trigger.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        // Online Co-op: the host's PC runs the script, and his own list says what was found before.
+        if( bIsRestoring ? !coop_world::IsClient() : (!m_TriggerGuid || !coop_world::OnPress( GetGuid(), m_TriggerGuid, TRUE )) )
+#endif
         if( m_TriggerGuid != 0 && bShouldFireTrigger )
         {
             object* pObject = g_ObjMgr.GetObjectByGuid( m_TriggerGuid );

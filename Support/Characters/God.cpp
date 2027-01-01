@@ -519,6 +519,9 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
         }
     }
     
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    HighestAwareness = coop_world::MusicAwareness( HighestAwareness );      // Online Co-op: the same music for all
+#endif
     g_MusicStateMgr.SetAwarenessLevel( HighestAwareness, DeltaTime );
 
     // update targetting info. 

@@ -6956,8 +6956,25 @@ void character::OnPain( const pain& Pain )
         return;
     }
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op, joining PC: this character has no state of his own here (the host thinks for
+    // him), so none of his rules may refuse the hit.  The host decides what it does to him.
+    const xbool bPuppet = coop_world::IsPuppet( *this );
+#ifdef A51_LOCAL_COOP_QA
+    if( bPuppet )
+    {
+        static s32 s_nLogged = 0;
+        if( s_nLogged++ < 40 )
+            qa_bot_Log( "online hit: on the joining PC, his own rules would have %s it (state %s, neutral %.1f)",
+                        (IgnorePain( Pain ) || (m_SpawnNeutralTime > 0.0f)) ? "refused" : "taken", m_pActiveState ? "yes" : "none", m_SpawnNeutralTime );
+    }
+#endif
+#else
+    const xbool bPuppet = FALSE;
+#endif
+
     // Give our state a chance to ignore the pain.
-    if( m_pActiveState && (m_pActiveState->OnPain(Pain)==FALSE) )
+    if( !bPuppet && m_pActiveState && (m_pActiveState->OnPain(Pain)==FALSE) )
     {
         QA_PAIN_WHY( "its current state ignores pain" );
         return;
@@ -6971,7 +6988,7 @@ void character::OnPain( const pain& Pain )
     }
 
     // if we are neutral, we ignore pain
-    if ( m_SpawnNeutralTime > 0.0f )
+    if ( !bPuppet && (m_SpawnNeutralTime > 0.0f) )
     {
         QA_PAIN_WHY( "neutral just after spawning" );
         return;
@@ -7013,7 +7030,7 @@ void character::OnPain( const pain& Pain )
     factions sourceFaction = GetFactionForGuid(Pain.GetOriginGuid());
 
     // do we apply damage,effects,etc...
-    if( IgnorePain( Pain ) )
+    if( !bPuppet && IgnorePain( Pain ) )
     {
         QA_PAIN_WHY( "IgnorePain (friendly fire or scripted)" );
         bApplyDamage = FALSE;
@@ -7049,7 +7066,7 @@ void character::OnPain( const pain& Pain )
     }
 
     // Apply the damage
-    if( bApplyDamage && m_bCanDie)
+    if( bApplyDamage && (m_bCanDie || bPuppet) )
     {
         // if we are cloaked, damage our cloak shield
         if( m_CloakState == CLOAKING_ON )
@@ -7086,7 +7103,10 @@ void character::OnPain( const pain& Pain )
     // Play flinch.  
     if( bDoFlinches && !m_bIgnoreFlinches )
     {
-        PlayFlinch( Pain );
+        if( bPuppet )
+            PlayImpactAnim( Pain, HITTYPE_LIGHT );      // at once; the big ones come from the host
+        else
+            PlayFlinch( Pain );
 
         // if we flinch, then let's talk about it.
         if( pPainSource && 
@@ -9324,8 +9344,8 @@ void character::OnAlert( alert_package& Package )
 xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbool hotVoice, const char* animName , const char* animPkg, u32 Flags, u8 DialogFlags, f32 BlendOutTime )
 {
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    if( coop_world::IsPuppet( *this ) )
-        return FALSE;       // Online Co-op, joining PC: the host says who speaks
+    if( coop_world::IsPuppet( *this ) && (dialogType != DIALOG_HIT) && (dialogType != DIALOG_HIT_MELEE) )
+        return FALSE;       // Online Co-op, joining PC: the host says who speaks, but a cry of pain comes at once
 #endif
     xtick CurrTime = g_ObjMgr.GetGameTime();
 /*
@@ -9606,8 +9626,8 @@ xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbo
             // next see if we have this dialog and try to play it.
             SetVoiceID(g_ConverseMgr.PlayStream( characterName, actionName, GetGuid(), GetZone1(), GetPosition(), IMMEDIATE_PLAY, FALSE ));
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-            if( m_VoiceID )
-                coop_world::OnHostSpeak( GetGuid(), characterName, actionName, 0 );
+            // also when it is too far away to be heard here: a partner may stand beside him
+            coop_world::OnHostSpeak( GetGuid(), characterName, actionName, 0 );
 #endif
             if( m_VoiceID == 0 )
             {
@@ -9631,6 +9651,10 @@ xbool character::PlayDialog( eDialogType dialogType, const char* dialogName, xbo
                 dialogType );
             g_DialogTweaks[dialogType].m_LastTime = CurrTime;
         }
+#ifdef A51_LOCAL_COOP_QA
+        if( coop_world::IsPuppet( *this ) )
+            qa_bot_Log( "online hit: cry of pain here" );
+#endif
         m_TimeSinceLastDialog = 0.0f;
         m_TimeWaitingForVoiceToStart = 0.0f;
         m_VoiceStarted = FALSE;

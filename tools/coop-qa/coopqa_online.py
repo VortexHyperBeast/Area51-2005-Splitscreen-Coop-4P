@@ -21,10 +21,10 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100",
+             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "cmd 57000 hit", "60000 61000 0 rt 100",
              "54000 54500 9 kret", "cmd 55000 chat", "58000 58500 9 kret", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
              # writes in the level: S must not walk while the bar is open, and walk again after Escape
              "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 101000 9 ks", "quit 125000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
@@ -524,6 +524,15 @@ def score_rules(texts, add):
     nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]
     dies = len(re.findall(r"online world: enemy \d+ dies here", "".join(texts)))
     gone = len(re.findall(r"taken away, alive for the host", "".join(texts)))
+    shots = sum(len(re.findall(r"online qa hit: on", t)) for t in texts[1:])
+    own = sorted({m for m in re.findall(r"from player raw=([0-9.]+)", texts[0])})
+    partner = re.findall(r"online world: partner hit \S+ damage=([0-9.]+)", texts[0])
+    cries = sum(len(re.findall(r"online hit: cry of pain here", t)) for t in texts[1:])
+    old = re.findall(r"online hit: on the joining PC, his own rules would have (\w+) it \(state (\w+)", "".join(texts[1:]))
+    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200],
+        "%d times 3 hits, arrived %s, the host's own %s, cries of pain %d, without the fix: %s" % (shots, partner[:8], own[:4], cries, {o: old.count(o) for o in set(old)}))
+    music = [re.findall(r"music: (\S+) state", t) for t in texts]
+    add("the same music everywhere", all(set(music[0][:-1]) <= set(m) for m in music[1:]), " | ".join(" ".join(m[:8]) for m in music))
     near = [int(x) for x in re.findall(r"online world: enemy \d+ gone after \S+ s, bodies near: (\d+)", "".join(texts))]
     add("the dead leave a body", not nobody and (len(near) < 4 or sum(x > 0 for x in near) > 0.7 * len(near)),
         "%d died on joining PCs (%d of %d with a body there), %d taken away by the level, %s" % (dies, sum(x > 0 for x in near), len(near), gone, nobody[:1]))
@@ -693,6 +702,7 @@ def long_scripts():
         for r, s in (("host", 100), ("join", -100)):
             out[r + "-campaign"] += walk(4000 + 24000 * k, s)
         out["host-campaign"] += ["cmd %d wakeboss" % (3000 + 24000 * k), "cmd %d killboss" % (9000 + 24000 * k)]
+        out["join-campaign"] += ["cmd %d press" % (15000 + 24000 * k)]
         if k < 18:
             out["host-campaign"].append("cmd %d endlevel" % (23000 + 24000 * k))
     for k in range(20):
@@ -739,6 +749,11 @@ def score_campaign(host_text, client_text, *more):
         bad = [levels[k + 1][i] for i in range(len(begins) - 1) if "in step with the host" not in text[begins[i]:begins[i + 1]]]
         res.append(("client %d gets the world in every level" % (k + 1), not bad, "not in: %s" % (" ".join(bad) or "none")))
         res.append(("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, ""))
+    used = sum(int(x) for x in re.findall(r"online qa press: .*, (\d+) used", client_text))
+    took = len(re.findall(r"online world: a partner used .* starts", host_text))
+    runs = len(re.findall(r"online world: partner's script \S+ runs", host_text))
+    res.append(("consoles and lifts answer to the joining player", used > 0 and took >= used and runs > 0,
+                "%d used, the host started %d, %d ran; per level %s" % (used, took, runs, re.findall(r"online qa press: (\d+) consoles, (\d+) with.*?(\d+) used", client_text))))
     died = len(re.findall(r"online qa killboss: \S+ active", host_text))
     res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]

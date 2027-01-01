@@ -166,6 +166,7 @@ enum
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
+    EV_PRESS,               // both ways: a player used a console, lift call or scanned thing (focus or lore object)
 };
 
 static const s32 PACKET_BYTES   = 780;      // netstream holds 896 with the headers
@@ -1390,8 +1391,18 @@ void coop_world::TellGunner( player& Me, const guid* pParts, xbool bEnter )
     COOP_LOG( "online turret: my player %d %s %08X", (int)G.Slot, bEnter ? "gets into" : "leaves", (unsigned)G.Part[0].GetLow() );
 }
 
+static void ApplyPress( coop_reader& R );
+static std::vector<guid> s_PressedOnce;             // scanned things whose script has run
+#ifdef A51_LOCAL_COOP_QA
+static std::vector<guid> s_QaPressed;
+#endif
+
 static void ResetAll( void )
 {
+    s_PressedOnce.clear();
+#ifdef A51_LOCAL_COOP_QA
+    s_QaPressed.clear();
+#endif
     s_History.clear();
     s_Enemies.clear();
     s_Things.clear();
@@ -1689,7 +1700,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 32, CLIENT_BYTES = 56 };
+enum { TEAM_BYTES = 33, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1725,8 +1736,18 @@ static coop_member ReadMember( coop_reader& R )
 
 //  Host: everyone's state, and what his player may do as a mutant (the others follow it, as in
 //  splitscreen).
+static s32 s_Awareness = 0;             // the host's enemies: they choose the music, on every PC
+
+s32 coop_world::MusicAwareness( s32 Mine )
+{
+    if( IsHost() )
+        s_Awareness = Mine;
+    return IsClient() ? s_Awareness : Mine;
+}
+
 static void WriteTeam( coop_writer& W )
 {
+    W.U8( (u8)MINMAX( 0, s_Awareness, 255 ) );
     std::vector<s32> Slots;
     for( s32 i = 0; (i < 32) && (Slots.size() < 5); i++ )
         if( ActorOfSlot( i ) )
@@ -1743,6 +1764,9 @@ static void WriteTeam( coop_writer& W )
 
 static void ReadTeam( coop_reader& R )
 {
+    const s32 Awareness = R.U8();
+    if( !R.Bad )
+        s_Awareness = Awareness;
     const u8  Bits = R.U8();
     const s32 n    = R.U8();
     for( s32 i = 0; (i < n) && !R.Bad; i++ )
@@ -2469,6 +2493,16 @@ void coop_world::HostEvents( s32 iPartner )
             Tell( E.Type, W, &P );
             continue;
         }
+        if( (E.Type == EV_PRESS) && !E.Data.empty() )
+        {
+            P.LastUse = s_Clock;                    // a turret's script puts him in, not the host
+            coop_reader Press( &E.Data[0], (s32)E.Data.size() );
+            ApplyPress( Press );
+            coop_writer W;
+            W.B = E.Data;
+            Tell( E.Type, W, &P );
+            continue;
+        }
         if( (E.Type == EV_SKIP) && !E.Data.empty() )
         {
             if( P.Has( E.Data[0] ) )
@@ -2620,6 +2654,15 @@ void coop_world::OnHostAction( trigger_ex_object& Trigger, actions_ex_base& Acti
     coop_partner* pFor        = s_pShareWith;
     const xbool   bForPartner = (pFor != NULL);
     s_pShareWith = NULL;
+#ifdef A51_LOCAL_COOP_QA
+    for( size_t i = 0; i < s_QaPressed.size(); i++ )
+        if( s_QaPressed[i] == Trigger.GetGuid() )
+        {
+            qa_bot_Log( "online world: partner's script %08X:%08X runs: %s", Trigger.GetGuid().GetHigh(), Trigger.GetGuid().GetLow(), Action.GetTypeInfo() );
+            s_QaPressed.erase( s_QaPressed.begin() + i );
+            break;
+        }
+#endif
     if( !IsHost() || !(bForPartner || ActionIsShared( Action.GetType() )) || !IN_RANGE( 0, Index, 255 ) )
         return;
 
@@ -2732,6 +2775,88 @@ xbool coop_world::RemoteButton( s32 LogicalID )
         }
     }
     return b;
+}
+
+//  A player used a console, a lift's panel or a scanned thing that sets off a script by itself.
+//  Scripts run on the host only, so a joining PC tells the host.  bOnce: only the first one counts.
+static xbool PressedBefore( guid Trigger )
+{
+    for( size_t i = 0; i < s_PressedOnce.size(); i++ )
+        if( s_PressedOnce[i] == Trigger )
+            return TRUE;
+    s_PressedOnce.push_back( Trigger );
+    return FALSE;
+}
+
+xbool coop_world::OnPress( guid Object, guid Trigger, xbool bOnce )
+{
+    if( !IsHost() && !IsClient() )
+        return FALSE;
+    coop_writer W;
+    W.G ( Object );
+    W.G ( Trigger );
+    W.U8( (u8)(bOnce ? 1 : 0) );
+    Tell( EV_PRESS, W );
+    COOP_LOG( "online world: used %08X:%08X, script %08X:%08X", Object.GetHigh(), Object.GetLow(), Trigger.GetHigh(), Trigger.GetLow() );
+    if( IsHost() )
+        return bOnce && Trigger && PressedBefore( Trigger );
+    return TRUE;
+}
+
+static void ApplyPress( coop_reader& R )
+{
+    guid        Object  = R.G();
+    guid        Trigger = R.G();
+    const xbool bOnce   = (R.U8() != 0);
+    if( R.Bad )
+        return;
+    object*       pObject = g_ObjMgr.GetObjectByGuid( Object );
+    focus_object* pFocus  = (pObject && pObject->IsKindOf( focus_object::GetRTTI() )) ? (focus_object*)pObject : NULL;
+    if( !coop_world::IsHost() )
+    {
+        if( pFocus )
+            pFocus->CoopPressedElsewhere( FALSE );
+        return;
+    }
+    xbool bDone = FALSE;
+    if( pFocus )
+        bDone = pFocus->CoopPressedElsewhere( TRUE );
+    else if( !(bOnce && PressedBefore( Trigger )) )
+    {
+        object* pTrigger = g_ObjMgr.GetObjectByGuid( Trigger );
+        if( pTrigger && pTrigger->IsKindOf( trigger_ex_object::GetRTTI() ) )
+        {
+            pTrigger->OnActivate( TRUE );
+            bDone = TRUE;
+        }
+    }
+    COOP_LOG( "online world: a partner used %08X:%08X, script %08X:%08X %s", Object.GetHigh(), Object.GetLow(), Trigger.GetHigh(), Trigger.GetLow(),
+              bDone ? "starts" : "not now" );
+#ifdef A51_LOCAL_COOP_QA
+    if( bDone && Trigger )
+        s_QaPressed.push_back( Trigger );
+#endif
+}
+
+//  Some scripts wait until a player can see their spot: any partner's eyes count as well.
+xbool coop_world::PartnerSees( const vector3& Position, guid Ignore )
+{
+    if( !IsHost() )
+        return FALSE;
+    for( s32 k = 0; k < MAX_PARTNERS * 4; k++ )
+    {
+        coop_partner& P = s_Partners[k / 4];
+        actor*        p = ( P.Link.Nonce && ((k & 3) < P.nSlots) ) ? ActorOfSlot( P.Slots[k & 3] ) : NULL;
+        if( !p || p->IsDead() )
+            continue;
+        g_CollisionMgr.LineOfSightSetup( Ignore, p->GetPosition() + vector3( 0.0f, 155.0f, 0.0f ), Position );
+        g_CollisionMgr.AddToIgnoreList( p->GetGuid() );
+        g_CollisionMgr.SetMaxCollisions( 1 );
+        g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER_LOS, (object::object_attr)(object::ATTR_COLLISION_PERMEABLE | object::ATTR_LIVING) );
+        if( g_CollisionMgr.m_nCollisions == 0 )
+            return TRUE;
+    }
+    return FALSE;
 }
 
 xbool coop_world::RemoteFocus( guid FocusObject )
@@ -3028,6 +3153,10 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         }
         break;
 
+    case EV_PRESS:
+        ApplyPress( R );
+        break;
+
     case EV_RESTART:
         COOP_LOG( "online: back to the last checkpoint" );
         g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 3.5f );
@@ -3083,6 +3212,8 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             character*        pChar  = p ? FindCharacter( p->Guid ) : NULL;
             if( R.Bad || !pChar || s_bReplay )
                 break;
+            if( g_ConverseMgr.IsActive( pChar->GetVoiceID() ) && ((Action == "HIT") || (Action == "HITMELEE")) )
+                break;                              // he cries out already: the hit was seen here first
             if( g_ConverseMgr.IsActive( pChar->GetVoiceID() ) )
                 g_ConverseMgr.Stop( pChar->GetVoiceID() );
             if( Action.empty() )
@@ -3155,6 +3286,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     if( p->bDying )
         return FALSE;
 
+    Char.m_TimeSinceLastDialog += DeltaTime;
     const coop_state& S     = p->State;
     loco*             pLoco = Char.GetLocoPointer();
     p->StateAge += DeltaTime;
@@ -3745,6 +3877,49 @@ xbool coop_world::QaCommand( const char* pName )
         }
         if( n == 0 )
             qa_bot_Log( "online qa %s: no boss", pName );
+        return TRUE;
+    }
+    //  Uses up to four consoles and panels of the level, as a press of the button beside them does.
+    if( x_strcmp( pName, "press" ) == 0 )
+    {
+        s32 n = 0, nWired = 0, nPressed = 0;
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_FOCUS_OBJECT ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            focus_object* pFocus = (focus_object*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( !pFocus )
+                continue;
+            n++;
+            nWired   += pFocus->QaPress( FALSE ) ? 1 : 0;
+            nPressed += ((nPressed < 4) && pFocus->QaPress( TRUE )) ? 1 : 0;
+        }
+        qa_bot_Log( "online qa press: %d consoles, %d with a script of their own that are on, %d used", (int)n, (int)nWired, (int)nPressed );
+        return TRUE;
+    }
+    //  hit: three real hits, as a bullet does them, on the nearest living enemy (not straight to his health).
+    if( x_strcmp( pName, "hit" ) == 0 )
+    {
+        std::vector<character*> List;
+        AllCharacters( List );
+        player*    pMe   = LocalPlayer();
+        character* pBest = NULL;
+        f32        Best  = F32_MAX;
+        for( size_t i = 0; pMe && (i < List.size()); i++ )
+        {
+            const f32 D = (List[i]->GetPosition() - pMe->GetPosition()).LengthSquared() * (List[i]->IsActive() ? 0.0001f : 1.0f);
+            if( (List[i]->GetHealth() > 0.0f) && pMe->IsEnemyFaction( List[i]->GetFaction() ) && (D < Best) )
+            {
+                pBest = List[i];
+                Best  = D;
+            }
+        }
+        qa_bot_Log( "online qa hit: %s %08X:%08X", pBest ? "on" : "nobody", pBest ? pBest->GetGuid().GetHigh() : 0, pBest ? pBest->GetGuid().GetLow() : 0 );
+        for( s32 k = 0; pBest && (k < 3); k++ )
+        {
+            pain Pain;
+            Pain.Setup( "GENERIC_1", pMe->GetGuid(), pBest->GetPosition() );
+            Pain.SetDirectHitGuid( pBest->GetGuid() );
+            Pain.ApplyToObject( pBest );
+        }
         return TRUE;
     }
     if( x_strcmp( pName, "medic" ) == 0 )

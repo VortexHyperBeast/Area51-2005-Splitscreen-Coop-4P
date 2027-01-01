@@ -24,6 +24,7 @@
 #include "GameLib/RenderContext.hpp"
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #endif
 
 //=========================================================================
@@ -789,6 +790,41 @@ s32 focus_object::OnValidateProperties( xstring& ErrorMsg )
 
 //=========================================================================
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Online Co-op: somebody used it on another PC.  The host starts its script; the others switch it
+//  off if it is for one use.
+xbool focus_object::CoopPressedElsewhere( xbool bRunScript )
+{
+    if( !m_bActive && !m_bActivationChanged )
+        return FALSE;
+    state_vals* pState = (m_State == -1) ? &m_NegState : &m_PosState;
+    if( bRunScript && (pState->m_TriggerGuid != 0) )
+    {
+        object* pObject = g_ObjMgr.GetObjectByGuid( pState->m_TriggerGuid );
+        if( pObject && pObject->IsKindOf( trigger_ex_object::GetRTTI() ) )
+            pObject->OnActivate( TRUE );
+    }
+    if( pState->m_bAutoOff )
+    {
+        OnActivate( FALSE );
+        m_bActivationChanged = FALSE;
+    }
+    return TRUE;
+}
+
+#ifdef A51_LOCAL_COOP_QA
+xbool focus_object::QaPress( xbool bPress )
+{
+    if( !m_bActive || (m_pCurrState->m_TriggerGuid == 0) )
+        return FALSE;
+    if( !bPress )
+        return TRUE;
+    m_bInInteractRange = m_bStandingIn = m_bLookingAt = m_bHasLOS = TRUE;
+    return TestPress();
+}
+#endif
+#endif
+
 xbool focus_object::TestPress( void )
 {
     if( m_bActive           &&
@@ -814,6 +850,10 @@ xbool focus_object::TestPress( void )
 #endif
 
         // Fire the trigger.
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        // Online Co-op: the host's PC runs the script.
+        if( !coop_world::OnPress( GetGuid(), m_pCurrState->m_TriggerGuid, FALSE ) )
+#endif
         if( m_pCurrState->m_TriggerGuid != 0 )
         {
             object* pObject = g_ObjMgr.GetObjectByGuid( m_pCurrState->m_TriggerGuid );

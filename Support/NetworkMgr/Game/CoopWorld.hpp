@@ -94,6 +94,9 @@ public:
     static void     OnHostAction    ( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index );
     static xbool    RemoteButton    ( s32 LogicalID );
     static xbool    RemoteFocus     ( guid FocusObject );
+    static xbool    OnPress         ( guid Object, guid Trigger, xbool bOnce );     // TRUE: the host sets off its script
+    static s32      MusicAwareness  ( s32 Mine );                                   // how alarmed the enemies are, for the music
+    static xbool    PartnerSees     ( const vector3& Position, guid Ignore );
 
     // hooks: enemies
     static xbool    PuppetAdvance   ( character& Char, f32 DeltaTime );     // TRUE: done, skip the enemy's own logic
