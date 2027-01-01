@@ -1,0 +1,40 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29636 MB, load 2.68, MB per copy: 924+0 515+0 (+ swapped)
+66s free 28955 MB, load 3.49, MB per copy: 1067+0 1261+0 (+ swapped)
+126s free 28674 MB, load 5.58, MB per copy: 1279+0 1268+0 (+ swapped)
+186s free 28630 MB, load 5.92, MB per copy: 1315+0 1277+0 (+ swapped)
+246s free 28603 MB, load 6.96, MB per copy: 1319+0 1313+0 (+ swapped)
+306s free 28579 MB, load 6.12, MB per copy: 1321+0 1315+0 (+ swapped)
+366s free 28569 MB, load 6.05, MB per copy: 1321+0 1327+0 (+ swapped)
+427s free 28522 MB, load 6.42, MB per copy: 1357+0 1329+0 (+ swapped)
+487s free 28514 MB, load 7.05, MB per copy: 1359+0 1334+0 (+ swapped)
+547s free 28517 MB, load 6.44, MB per copy: 1357+0 1337+0 (+ swapped)
+607s free 28511 MB, load 6.04, MB per copy: 1358+0 1336+0 (+ swapped)
+667s free 28512 MB, load 5.93, MB per copy: 1357+0 1336+0 (+ swapped)
+727s free 28503 MB, load 6.82, MB per copy: 1362+0 1145+0 (+ swapped)
+788s free 28503 MB, load 6.85, MB per copy: 1362+0 1307+0 (+ swapped)
+848s free 28488 MB, load 6.30, MB per copy: 1366+0 1354+0 (+ swapped)
+908s free 28486 MB, load 6.92, MB per copy: 1370+0 1361+0 (+ swapped)
+968s free 28447 MB, load 6.56, MB per copy: 1400+0 1366+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 998s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 134:  4473 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 998s
+join crashed: 0
+PASS host still sees client 1 move: {'n': 417, 'median': 0.0, 'p90': 119.4026800369238, 'own': 1241.204656775022, 'view': 1241.204656775022}
+PASS client 1 still sees the host move: {'n': 639, 'median': 0.0, 'p90': 62.20128616033595, 'own': 1431.715055449233, 'view': 1431.715055449233}
+PASS client 1 is still connected: 
+PASS client 1: client gets the host's world: 11 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 219 of 219 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 70, worst 384 cm (1393 samples, 1393 awake, 89% of those in the same animation)
+PASS client 1: host's enemies act: 2362 shots on the host, 2340 shown to the client
+PASS client 1: client kills an enemy: 4 of 4 dead on both, 4 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 70 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS the host's script finished: 978 s played
+ONLINE: PASS
+RESULT: PASS
