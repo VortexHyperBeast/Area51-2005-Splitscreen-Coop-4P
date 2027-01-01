@@ -1438,6 +1438,18 @@ namespace render
 //  TEST ONLY: scangive (everybody holds the scanner and stands beside player 1), scanaim<k> (looks
 //  at the k-th other player), scanself (looks at his feet), scannpc (beside a character), scannow.
 static guid s_QaScanWant[4];
+static void QaScanAim( player& Me, actor& Target )
+{
+    if( &Target == (actor*)&Me )
+        return;
+    radian Pitch, Yaw;
+    vector3 Chest = Target.GetBBox().GetCenter();
+    Chest.GetY() += 40.0f;
+    (Chest - Me.GetEyesPosition()).GetPitchYaw( Pitch, Yaw );
+    Me.SetYaw( Yaw );
+    Me.SetPitch( Pitch );
+}
+
 static void QaScanCommand( const char* pName )
 {
     std::vector<player*> Mine;
@@ -1457,6 +1469,11 @@ static void QaScanCommand( const char* pName )
     {
         player&   Me  = *Mine[i];
         const s32 Net = (s32)Me.net_GetSlot();
+        // the fight goes on around them: nobody is down or dies during this part
+        if( Me.CoopIsDowned() )
+            Me.QaRevive();
+        if( !Me.IsDead() )
+            Me.CoopSetHealth( Me.GetMaxHealth() );
         if( x_strcmp( pName, "scangive" ) == 0 )
         {
             Me.AddItemToInventory2( INVEN_WEAPON_SCANNER );
@@ -1475,8 +1492,10 @@ static void QaScanCommand( const char* pName )
                 qa_bot_Log( "scan player %d: nothing to do", (int)Net );
                 continue;
             }
-            const guid Got   = ((weapon_scanner*)pWeapon)->QaScan();
             object*    pWant = g_ObjMgr.GetObjectByGuid( s_QaScanWant[i] );
+            if( pWant )
+                QaScanAim( Me, *(actor*)pWant );        // he may have moved since
+            const guid Got   = ((weapon_scanner*)pWeapon)->QaScan();
             object*    pGot  = g_ObjMgr.GetObjectByGuid( Got );
             qa_bot_Log( "scan player %d: %s wanted %s got %s dist=%.0f", (int)Net, (Got == s_QaScanWant[i]) ? "ok" : "WRONG",
                         pWant ? pWant->GetTypeDesc().GetTypeName() : "gone", pGot ? pGot->GetTypeDesc().GetTypeName() : "nothing",
@@ -1519,12 +1538,7 @@ static void QaScanCommand( const char* pName )
         if( !pTarget )
             continue;
         s_QaScanWant[i] = pTarget->GetGuid();
-        radian Pitch, Yaw;
-        vector3 Chest = pTarget->GetBBox().GetCenter();
-        Chest.GetY() += 40.0f;
-        (Chest - Me.GetEyesPosition()).GetPitchYaw( Pitch, Yaw );
-        Me.SetYaw( Yaw );
-        Me.SetPitch( Pitch );
+        QaScanAim( Me, *pTarget );
     }
 }
 
