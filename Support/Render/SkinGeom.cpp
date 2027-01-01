@@ -296,6 +296,49 @@ static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* 
 // Root, Spine01 and Spine02 are given a gradual blend over their height (Root at the hips,
 // Spine01 in the middle, Spine02 at the chest) so that the bend spreads over the waist.
 // A51_COOP_HD_WAIST=0 switches it off.
+
+// QA log: triangles of the torso whose corners are held hard (weight >= 0.95) by different spine
+// bones.  Those are the seams that stretch open when the multiplayer animations bend the spine.
+static void CoopHD_SeamStats( skin_geom* pGeom, char const* pLabel )
+{
+    s32 nTri = 0, nSeam = 0, nPure[3] = {0,0,0};
+    double maxEdge = 0;
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        for( s32 i = 0; i + 2 < S.nIndices; i += 3 )
+        {
+            s32 Bone[3]; xbool Ok = TRUE;
+            const skin_geom::vertex* V[3];
+            for( s32 k = 0; k < 3 && Ok; k++ )
+            {
+                V[k] = &pGeom->m_pVertex[ pGeom->m_pIndex[ S.FirstIndex + i + k ] ];
+                const s32 d = (V[k]->Weights.X >= V[k]->Weights.Y) ? 0 : 1;
+                const f32 w = d ? V[k]->Weights.Y : V[k]->Weights.X;
+                if( V[k]->Bones[d] >= S.nBones ) { Ok = FALSE; break; }
+                const u16 b = pGeom->m_pBonePalette[ S.FirstBone + V[k]->Bones[d] ];
+                if( b > 2 ) { Ok = FALSE; break; }
+                Bone[k] = (w >= 0.95f) ? (s32)b : -1;
+            }
+            if( !Ok ) continue;
+            nTri++;
+            xbool Mixed = FALSE;
+            for( s32 k = 1; k < 3; k++ ) if( Bone[k] != Bone[0] && Bone[k] >= 0 && Bone[0] >= 0 ) Mixed = TRUE;
+            if( Bone[0] >= 0 && Bone[1] >= 0 && Bone[2] >= 0 ) nPure[ Bone[0] ]++;
+            if( Mixed ) nSeam++;
+            for( s32 k = 0; k < 3; k++ )
+            {
+                const skin_geom::vertex* A = V[k]; const skin_geom::vertex* B = V[(k+1)%3];
+                const double dx = A->Position.X-B->Position.X, dy = A->Position.Y-B->Position.Y, dz = A->Position.Z-B->Position.Z;
+                const double e = std::sqrt( dx*dx+dy*dy+dz*dz );
+                if( e > maxEdge ) maxEdge = e;
+            }
+        }
+    }
+    COOP_HD_LOG( "COOP-HD: waist seams (%s): %d torso triangles, %d joined across different spine bones, pure root/spine01/spine02 %d/%d/%d, longest edge %.1f",
+                 pLabel, (int)nTri, (int)nSeam, (int)nPure[0], (int)nPure[1], (int)nPure[2], maxEdge );
+}
+
 static void CoopHD_SmoothWaist( skin_geom* pGeom )
 {
     const char* pW = getenv( "A51_COOP_HD_WAIST" );
@@ -317,6 +360,7 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
             c[b][0] += V.Position.X; c[b][1] += V.Position.Y; c[b][2] += V.Position.Z; n[b]++;
         }
     }
+    CoopHD_SeamStats( pGeom, "before" );
     COOP_HD_LOG( "COOP-HD: waist: dominant vertices root %d spine01 %d spine02 %d", (int)n[0], (int)n[1], (int)n[2] );
     if( n[0] < 20 || n[2] < 20 ) return;
     for( int g = 0; g < 3; g++ ) if( n[g] > 0 ) for( int a = 0; a < 3; a++ ) c[g][a] /= n[g];
@@ -390,6 +434,7 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
         pGeom->m_pSection[sIdx].nBones    = NewCount[sIdx];
     }
     COOP_HD_LOG( "COOP-HD: waist: %d torso vertices blended over the spine", (int)nChanged );
+    CoopHD_SeamStats( pGeom, "after" );
 }
 
 static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, const skin_geom* pMP )
