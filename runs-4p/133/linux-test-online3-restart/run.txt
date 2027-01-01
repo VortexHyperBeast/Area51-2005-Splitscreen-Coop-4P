@@ -1,0 +1,28 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+host ended: exit code 1 after 306s
+host crashed: 0
+join ended: exit code 1 after 306s
+join crashed: 0
+join2 ended: exit code 1 after 306s
+join2 crashed: 0
+PASS the host's settings count: online rules: downed=1 bleedout=8
+PASS client bleeds out: True
+PASS host restarts: restart ordered: True, level begun again: True
+PASS client is back in the same level: levels: 1040, 1040
+PASS host sees the client move there: moved 1796, seen moving 1796, median error 0 (89 samples)
+PASS client sees the host move there: moved 1192, seen moving 1192, median error 0 (173 samples)
+PASS both live and are armed: 
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 43 of 43 samples
+PASS enemies stand in the same places: median 0, 90% 45, worst 381 cm (614 samples, 485 awake, 89% of those in the same animation)
+PASS host's enemies act: 931 shots on the host, 301 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 0 hits taken by the host, 1 ignored by protected enemies
+PASS scripted events reach the client: 75 on the host since he joined, 0 missed, 34 past ones replayed, 0 not found here
+PASS both scripts finished: host True, client True
+ONLINE: PASS
+RESULT: PASS
