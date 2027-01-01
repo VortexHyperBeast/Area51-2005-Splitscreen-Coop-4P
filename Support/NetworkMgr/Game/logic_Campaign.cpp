@@ -1486,52 +1486,43 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
-    if( x_strcmp( pName, "hdface" ) == 0 )
+    if( x_strcmp( pName, "hdface" ) == 0 || x_strcmp( pName, "hdside" ) == 0 || x_strcmp( pName, "hdback" ) == 0 )
     {
-        // HD body check: players 1 and 2 turn to face each other, so a clear front view of a
-        // standing body (head, helmet, face) is on screen.
-        player* pP[2] = { (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] ),
-                          (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] ) };
-        if( pP[0] && pP[1] )
+        // HD body check: players 2 to 4 stand in a fan 1.8 m in front of player 1, so that their three bodies are in
+        // player 1's view.  hdface: they face player 1 (front view); hdside: a quarter turn; hdback: away from him.
+        player* pP[4];
+        for( s32 k = 0; k < 4; k++ )
+            pP[k] = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[k] );
+        if( pP[0] )
         {
-            // player 2 stands 1.6 m in front of player 1 (in player 1's view direction), then both turn to each other
+            const xbool bPlace = (x_strcmp( pName, "hdface" ) == 0);
+            radian Pitch, Yaw;
+            pP[0]->GetEyesPitchYaw( Pitch, Yaw );
+            static const f32 s_Fan[3] = { -0.40f, 0.0f, 0.40f };
+            for( s32 k = 1; k < 4; k++ )
             {
-                radian Pitch, Yaw;
-                pP[0]->GetEyesPitchYaw( Pitch, Yaw );
-                vector3 Ahead( 0.0f, 0.0f, 160.0f );
-                Ahead.RotateY( Yaw );
-                pP[1]->Teleport( pP[0]->GetPosition() + Ahead, (zone_mgr::zone_id)pP[0]->GetZone1(), (zone_mgr::zone_id)pP[0]->GetZone2(),
-                                 PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
-            }
-            for( s32 k = 0; k < 2; k++ )
-            {
-                const vector3 D = pP[1 - k]->GetPosition() - pP[k]->GetPosition();
-                pP[k]->SetYaw( D.GetYaw() );
+                if( !pP[k] ) continue;
+                if( bPlace )
+                {
+                    vector3 Ahead( 0.0f, 0.0f, 180.0f );
+                    Ahead.RotateY( Yaw + s_Fan[k - 1] );
+                    pP[k]->Teleport( pP[0]->GetPosition() + Ahead, (zone_mgr::zone_id)pP[0]->GetZone1(), (zone_mgr::zone_id)pP[0]->GetZone2(),
+                                     PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                }
+                const vector3 D = pP[0]->GetPosition() - pP[k]->GetPosition();
+                radian Turn = D.GetYaw();                                   // facing player 1
+                if( x_strcmp( pName, "hdside" ) == 0 ) Turn += R_90;
+                if( x_strcmp( pName, "hdback" ) == 0 ) Turn += R_180;
+                pP[k]->SetYaw( Turn );
                 pP[k]->SetPitch( 0.0f );
             }
-            qa_bot_Log( "hdface: players 1 and 2 face each other at %.1f m",
-                        (pP[0]->GetPosition() - pP[1]->GetPosition()).Length() * 0.01f );
-        }
-        return;
-    }
-
-    if( x_strcmp( pName, "hdside" ) == 0 || x_strcmp( pName, "hdpdn" ) == 0 || x_strcmp( pName, "hdpup" ) == 0 || x_strcmp( pName, "hdplv" ) == 0 )
-    {
-        // HD body check (waist): player 2 turns a quarter turn (side view for player 1) or aims up / down / level.
-        player* pP1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] );
-        player* pP0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
-        if( pP1 && pP0 )
-        {
-            if( x_strcmp( pName, "hdside" ) == 0 )
+            if( bPlace )
             {
-                const vector3 D = pP0->GetPosition() - pP1->GetPosition();
-                pP1->SetYaw( D.GetYaw() + R_90 );
-                pP1->SetPitch( 0.0f );
+                const vector3 D = pP[1] ? pP[1]->GetPosition() - pP[0]->GetPosition() : vector3( 0, 0, 1 );
+                pP[0]->SetYaw( D.GetYaw() );
+                pP[0]->SetPitch( 0.0f );
             }
-            else if( x_strcmp( pName, "hdpdn" ) == 0 ) pP1->SetPitch(  1.0f );
-            else if( x_strcmp( pName, "hdpup" ) == 0 ) pP1->SetPitch( -1.0f );
-            else                                       pP1->SetPitch(  0.0f );
-            qa_bot_Log( "%s: player 2 body pose set", pName );
+            qa_bot_Log( "%s: players 2 to 4 posed for player 1's view", pName );
         }
         return;
     }

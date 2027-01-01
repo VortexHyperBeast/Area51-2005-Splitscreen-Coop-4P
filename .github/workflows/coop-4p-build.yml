@@ -420,7 +420,7 @@ jobs:
           exit "${PIPESTATUS[0]}"
 
       - name: Keep the HD body screenshots (draft release, not public)
-        if: ${{ always() && (matrix.mode == 'coop-hd' || matrix.mode == 'coop4-hd' || matrix.mode == 'coop4-hdswap') }}
+        if: ${{ always() && (matrix.mode == 'coop-hd' || matrix.mode == 'coop4-hd' || matrix.mode == 'coop4-hdswap' || matrix.mode == 'coop4-hdwaist') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

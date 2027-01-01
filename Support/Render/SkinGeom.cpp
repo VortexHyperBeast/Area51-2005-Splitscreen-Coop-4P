@@ -339,10 +339,21 @@ static void CoopHD_SeamStats( skin_geom* pGeom, char const* pLabel )
                  pLabel, (int)nTri, (int)nSeam, (int)nPure[0], (int)nPure[1], (int)nPure[2], maxEdge );
 }
 
-static void CoopHD_SmoothWaist( skin_geom* pGeom )
+static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* pMP )
 {
+    // Method per suit colour: 0 none, g height gradient, m copy of the avatar mesh's own torso weights
+    // (default).  A51_COOP_HD_WAIST = one letter, or four ("m,0,g,m": yellow, blue, red, green) for QA.
+    char Method = pMP ? 'm' : 'g';
     const char* pW = getenv( "A51_COOP_HD_WAIST" );
-    if( pW && pW[0] == '0' ) return;
+    if( pW )
+    {
+        const char* q = pW;
+        for( s32 k = 0; k < Variant && q; k++ ) { q = strchr( q, ',' ); if( q ) q++; }
+        if( q && *q ) Method = *q;
+    }
+    if( Method == '0' ) return;
+    if( Method == 'm' && !pMP ) Method = 'g';
+    COOP_HD_LOG( "COOP-HD: waist method %c for colour %d", Method, (int)Variant );
 
     // group centroids
     double c[3][3] = {{0,0,0},{0,0,0},{0,0,0}};
@@ -362,12 +373,12 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
     }
     CoopHD_SeamStats( pGeom, "before" );
     COOP_HD_LOG( "COOP-HD: waist: dominant vertices root %d spine01 %d spine02 %d", (int)n[0], (int)n[1], (int)n[2] );
-    if( n[0] < 20 || n[2] < 20 ) return;
+    if( Method == 'g' && ( n[0] < 20 || n[2] < 20 ) ) return;
     for( int g = 0; g < 3; g++ ) if( n[g] > 0 ) for( int a = 0; a < 3; a++ ) c[g][a] /= n[g];
     double u[3] = { c[2][0]-c[0][0], c[2][1]-c[0][1], c[2][2]-c[0][2] };
     const double ul = std::sqrt( u[0]*u[0]+u[1]*u[1]+u[2]*u[2] );
-    if( ul < 5.0 ) return;
-    for( int a = 0; a < 3; a++ ) u[a] /= ul;
+    if( Method == 'g' && ul < 5.0 ) return;
+    if( ul > 1e-9 ) for( int a = 0; a < 3; a++ ) u[a] /= ul;
     const double h0 = c[0][0]*u[0]+c[0][1]*u[1]+c[0][2]*u[2];
     const double h1 = c[2][0]*u[0]+c[2][1]*u[1]+c[2][2]*u[2];
     COOP_HD_LOG( "COOP-HD: waist: up axis (%.2f %.2f %.2f), hips %.1f chest %.1f", u[0], u[1], u[2], h0, h1 );
@@ -406,7 +417,38 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
         NewCount[sIdx] = (s32)NewPal.size() - NewFirst[sIdx];
     }
 
+    // The avatar's own torso vertices (held by Root, Spine01 and Spine02 only): position, two bones, two weights.
+    struct mpv { float p[3]; s32 b0, b1; float w0, w1; };
+    std::vector<mpv> MPV;
+    if( Method == 'm' )
+    {
+        for( s32 sIdx = 0; sIdx < pMP->m_nSections; sIdx++ )
+        {
+            const skin_geom::section& S = pMP->m_pSection[sIdx];
+            for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+            {
+                const skin_geom::vertex& V = pMP->m_pVertex[v];
+                xbool Ok = TRUE; s32 B[2] = { 0, 0 };
+                const float W[2] = { V.Weights.X, V.Weights.Y };
+                for( s32 k = 0; k < 2; k++ )
+                {
+                    if( W[k] <= 0.02f ) continue;
+                    if( V.Bones[k] >= S.nBones ) { Ok = FALSE; break; }
+                    const u16 b = pMP->m_pBonePalette[ S.FirstBone + V.Bones[k] ];
+                    if( b > 2 ) { Ok = FALSE; break; }
+                    B[k] = b;
+                }
+                if( !Ok ) continue;
+                mpv m = { { V.Position.X, V.Position.Y, V.Position.Z }, B[0], B[1], W[0], W[1] };
+                MPV.push_back( m );
+            }
+        }
+        COOP_HD_LOG( "COOP-HD: waist: %d torso vertices of the avatar body as the weight source", (int)MPV.size() );
+        if( MPV.size() < 100 ) Method = 'g';
+    }
+
     s32 nChanged = 0;
+    double SumDist = 0;
     for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
     {
         const skin_geom::section& S = pGeom->m_pSection[sIdx];
@@ -414,6 +456,22 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
         {
             skin_geom::vertex& V = pGeom->m_pVertex[v];
             if( !IsTorso( S, V ) ) continue;
+            if( Method == 'm' )
+            {
+                double best = 1e30; size_t bi = 0;
+                for( size_t i = 0; i < MPV.size(); i++ )
+                {
+                    const double dx = V.Position.X-MPV[i].p[0], dy = V.Position.Y-MPV[i].p[1], dz = V.Position.Z-MPV[i].p[2];
+                    const double d = dx*dx+dy*dy+dz*dz;
+                    if( d < best ) { best = d; bi = i; }
+                }
+                const mpv& m = MPV[bi];
+                SumDist += std::sqrt( best );
+                V.Bones[0]  = (u16)Idx[sIdx*3 + m.b0];  V.Bones[1]  = (u16)Idx[sIdx*3 + m.b1];
+                V.Weights.X = m.w0;                     V.Weights.Y = m.w1;
+                nChanged++;
+                continue;
+            }
             double t = ( (V.Position.X*u[0]+V.Position.Y*u[1]+V.Position.Z*u[2]) - h0 ) / ( h1 - h0 );
             if( t < 0 ) { t = 0; }
             if( t > 1 ) { t = 1; }
@@ -433,7 +491,7 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom )
         pGeom->m_pSection[sIdx].FirstBone = NewFirst[sIdx];
         pGeom->m_pSection[sIdx].nBones    = NewCount[sIdx];
     }
-    COOP_HD_LOG( "COOP-HD: waist: %d torso vertices blended over the spine", (int)nChanged );
+    COOP_HD_LOG( "COOP-HD: waist: %d torso vertices re-weighted (method %c), mean distance to the source vertex %.2f", (int)nChanged, Method, nChanged ? SumDist / nChanged : 0.0 );
     CoopHD_SeamStats( pGeom, "after" );
 }
 
@@ -499,7 +557,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
     static const s32 MPParent[19]   = { -1,0,1, 2,3,4,5, 2,7,8,9, 2, 0,12, 0,14, 13,15, 1 };
     CoopHD_Retarget( pGeom, pMP, Fold, CampParent, MPParent, Source );
 
-    CoopHD_SmoothWaist( pGeom );
+    CoopHD_SmoothWaist( pGeom, Variant, pMP );
     CoopHD_CurlHands( pGeom );
 
     for( s32 i = 0; i < pGeom->m_nBonePalette; i++ )

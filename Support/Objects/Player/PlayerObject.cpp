@@ -550,7 +550,8 @@ void player::CoopApplySkin( void )
     const char* pHD = getenv( "A51_COOP_HD" );
     const xbool HDAllowed = !(pHD && pHD[0] == '0');
     s32 Look = -1;
-    if( HDAllowed && pHD && pHD[0] == '1' ) Look = Slot & 3;
+    if( m_CoopMutated ) Look = -1;      // mutated: the multiplayer mutant body (the HD suit has none)
+    else if( HDAllowed && pHD && pHD[0] == '1' ) Look = Slot & 3;
     else if( HDAllowed && (Skin >= 12) && (Skin <= 15) ) Look = Skin - 12;
 
     if( CoopSetBody( Look >= 0, (Look >= 0) ? Look : 0 ) && (Look >= 0) )
@@ -590,8 +591,14 @@ void player::CoopApplySkin( void )
         Skin = Slot;
     const s32 Mesh    = Skin >> 2;
     const s32 Texture = Skin & 3;
-    m_SkinInst.SetVMeshMask( 1 << (Mesh * 2) );
+    m_SkinInst.SetVMeshMask( 1 << (Mesh * 2 + (m_CoopMutated ? 1 : 0)) );     // odd bit = mutated body
     m_SkinInst.SetVirtualTexture( Texture << (Mesh * 4) );
+}
+
+void player::CoopSetMutant( xbool Mutant )
+{
+    m_CoopMutated = Mutant;
+    CoopApplySkin();
 }
 #endif
 

@@ -4505,10 +4505,13 @@ void actor::SetSkinVMesh( xbool Mutant )
     }
 
 #ifdef A51_LOCAL_COOP
-    // HD suit bodies use their own mesh layout (face, gear and head bits are odd too); the
-    // mutant even/odd shift below would drop the body mesh of some players.
-    if( IsKindOf( player::GetRTTI() ) && ((player*)this)->CoopIsHDBody() )
+    // Local co-op players: the body is chosen by the player itself (the HD suits have no mutant meshes,
+    // so a mutated player switches to the multiplayer mutant body and back afterwards).
+    if( LocalCoop_IsActive() && IsKindOf( player::GetRTTI() ) && UsingLoco() && (((player*)this)->GetLocalSlot() != -1) )
+    {
+        ((player*)this)->CoopSetMutant( Mutant );
         return;
+    }
 #endif
 
     // Update skin mesh
