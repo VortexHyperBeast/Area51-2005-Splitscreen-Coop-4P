@@ -59,7 +59,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (2027-01-01)
-1. Run 133, the full round, is all green. Newest good draft: build 133 (v0.95.38). Vortex plays it by hand on two PCs (test list in the thread); fix what they report in one batch.
+1. Newest draft: build 145 (v0.95.50, all of Vortex's 2027-01-01 feedback). Vortex tests it by hand; fix what they report in one batch. Last full round: run 133, all green.
 2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
 3. Never push workflow changes while a build runs (no release then).
 The hourly restart task belongs to that thread; don't create another.
