@@ -159,6 +159,8 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
     // and Level Select, Databank, Secrets and the game's Extras ("Bonus Content") go on an
     // Extras page.  Single Player keeps the original menu.
     m_bCoopMenu      = LocalCoop_IsActive() || OnlineCoop_IsActive();
+    if( m_bCoopMenu )
+        g_StateMgr.InitPendingProfile( 0 );     // co-op skips the profile list: the menu shows player 1's profile
     m_CoopPage       = PAGE_MAIN;
     m_pCoopFocus     = NULL;
     m_pCoopDifficulty = NULL;
@@ -312,8 +314,8 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
             pOld[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             pOld[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
-        // Edit Profile has no Campaign Difficulty in co-op (it is on this menu): renamed
-        m_pButtonEditProfile->SetLabel( xwstring( "Edit Profiles / Campaign" ) );
+        // Edit Profile has nothing but the controls in co-op, and opens them (owner 2027-01-01)
+        m_pButtonEditProfile->SetLabel( xwstring( "Controls" ) );
         CoopDifficultyLabel();
         // back from Databank, Secrets, Bonus Content or Level Select: on the Extras page again
         CoopOpenAt( g_StateMgr.GetCurrentControl() );
@@ -753,7 +755,7 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     if( m_bCoopMenu )                               // whatever is lit: a typed message must not wait
     {
         m_Lobby.Update( DeltaTime );
-        if( m_Lobby.IsFocused() )
+        if( m_Lobby.IsLit() )
             g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
     }
 #endif
@@ -893,7 +895,9 @@ void dlg_campaign_menu::CoopDifficultyLabel( void )
 //  original game) and saved at once.
 void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
 {
-    // the campaign menu shows the pending profile (player 1's, chosen before this menu)
+    // the campaign menu shows the pending profile (player 1's); a fresh copy, so nothing that
+    // was not saved on the Controls page comes along
+    g_StateMgr.InitPendingProfile( 0 );
     player_profile& Profile = g_StateMgr.GetPendingProfile();
     const s32 Level = ( CoopDifficultyIndex() + Direction + 3 ) % 3;
     if( (s32)Profile.GetDifficultyLevel() != Level )
@@ -902,12 +906,7 @@ void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
             Profile.SetDifficultyChanged( TRUE );
         Profile.SetDifficultyLevel( (u8)Level );
     }
-    const s32 Idx = g_StateMgr.GetPendingProfileIndex();
-    if( (Idx < 0) || (Idx >= SM_PROFILE_COUNT) )
-    {
-        CoopDifficultyLabel();                  // no profile slot yet: kept in the pending profile
-        return;
-    }
+    const s32 Idx = 0;
     g_StateMgr.ActivatePendingProfile();
     if( !g_StateMgr.GetProfileNotSaved( Idx ) )
     {
@@ -915,6 +914,7 @@ void dlg_campaign_menu::CoopChangeDifficulty( s32 Direction )
         if( g_SaveDataMgr.CoopSaveProfileSync( Idx, Active ) )
             Active.Checksum();
     }
+    g_StateMgr.InitPendingProfile( Idx );       // activating lets go of it: the next change must count too
     CoopDifficultyLabel();
 }
 
@@ -1200,7 +1200,7 @@ void dlg_campaign_menu::CoopSelfTest( void )
     // Difficulty page (owner 2026-12-04): every difficulty option in one place
     CM_CHECK( CM_USABLE( m_pCoopDifficulty ) && (x_strcmp( xstring( m_pCoopDifficulty->GetLabel() ), "Difficulty..." ) == 0),
               "main page: Difficulty... usable" );
-    CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Edit Profiles / Campaign" ) == 0, "Edit Profile is named Edit Profiles / Campaign" );
+    CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Controls" ) == 0, "Edit Profile is named Controls" );
     CM_CHECK( CoopAccept( m_pCoopDifficulty ) && (m_CoopPage == PAGE_DIFFICULTY) && CM_HIDDEN( m_pButtonNewCampaign ) && (m_Settings.FocusedRow() < 0),
               "Difficulty... opens the Difficulty page" );
     {
@@ -1248,17 +1248,19 @@ void dlg_campaign_menu::CoopSelfTest( void )
                   "Difficulty page: at 100% a boss is as before" );
 
         // the campaign row cycles Easy, Medium, Hard with A, as a player does
-        s32 Seen[3];
+        s32   Seen[3];
+        xbool bFollows = TRUE;
         for( s32 k = 0; k < 3; k++ )
         {
             GotoControl( (ui_control*)pCampaign );
             CoopAccept( pCampaign );
             Fits( pCampaign );
             Seen[k] = CoopDifficultyIndex();
+            bFollows &= (g_Difficulty == Seen[k]) && ((s32)g_StateMgr.GetActiveProfile( 0 ).GetDifficultyLevel() == Seen[k]);
         }
         qa_bot_Log( "campaign menu selftest: campaign difficulty %d -> %d -> %d -> %d (profile slot %d, game %d) label \"%s\"", (int)IdxBefore,
                     (int)Seen[0], (int)Seen[1], (int)Seen[2], (int)Idx, (int)g_Difficulty, (const char*)xstring( pCampaign->GetLabel() ) );
-        xbool bCycle = (Seen[2] == IdxBefore) && (!bSlot || (g_Difficulty == Before));
+        xbool bCycle = bFollows && (Seen[2] == IdxBefore) && (!bSlot || (g_Difficulty == Before));
         for( s32 k = 0; k < 3; k++ )
             bCycle &= (Seen[k] == (IdxBefore + k + 1) % 3);
         CM_CHECK( bCycle, "Difficulty page: campaign cycles Easy, Medium, Hard and back (and the game follows)" );

@@ -167,6 +167,7 @@ enum
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
+    EV_SCAN,                // both ways: a player's scanner is on something (the blue box), or on nothing any more
     EV_PRESS,               // both ways: a player used a console, lift call or scanned thing (focus or lore object)
 };
 
@@ -505,6 +506,8 @@ static void Tell( u8 Type, const coop_writer& W, coop_partner* pExcept = NULL )
         if( s_Partners[i].Link.Nonce && (&s_Partners[i] != pExcept) )
             s_Partners[i].Link.Push( Type, W );
 }
+
+static void ApplyScan( coop_reader& R );
 
 static actor* ActorOfSlot( s32 Slot )
 {
@@ -2508,6 +2511,15 @@ void coop_world::HostEvents( s32 iPartner )
             Tell( E.Type, W, &P );
             continue;
         }
+        if( (E.Type == EV_SCAN) && !E.Data.empty() )
+        {
+            coop_reader Scan( &E.Data[0], (s32)E.Data.size() );
+            ApplyScan( Scan );
+            coop_writer W;
+            W.B = E.Data;
+            Tell( E.Type, W, &P );
+            continue;
+        }
         if( (E.Type == EV_PRESS) && !E.Data.empty() )
         {
             P.LastUse = s_Clock;                    // a turret's script puts him in, not the host
@@ -2807,6 +2819,49 @@ static xbool PressedBefore( guid Trigger )
             return TRUE;
     s_PressedOnce.push_back( Trigger );
     return FALSE;
+}
+
+//  The scanner's blue box of the players on the other PCs: what each of them scans.
+static guid s_ScanGuid  [32];
+static s32  s_ScanPlayer[32];           // that player, or -1: the thing above
+static f32  s_ScanUntil [32];
+
+//  A player here starts to scan something, or stops (NULL).
+void coop_world::OnScan( s32 Scanner, guid Target )
+{
+    if( !IsHost() && !IsClient() )
+        return;
+    object*   pTarget = g_ObjMgr.GetObjectByGuid( Target );
+    const s32 Player  = (pTarget && (pTarget->IsKindOf( player::GetRTTI() ) || pTarget->IsKindOf( net_ghost::GetRTTI() ))) ? (s32)((actor*)pTarget)->net_GetSlot() : 255;
+    coop_writer W;
+    W.U8( (u8)Scanner );
+    W.U8( (u8)Player );
+    W.G ( Target );
+    Tell( EV_SCAN, W );
+}
+
+static void ApplyScan( coop_reader& R )
+{
+    const s32  Scanner = R.U8();
+    const s32  Player  = R.U8();
+    guid       Target  = R.G();
+    if( R.Bad || !IN_RANGE( 0, Scanner, 31 ) )
+        return;
+    s_ScanGuid  [Scanner] = Target;
+    s_ScanPlayer[Scanner] = IN_RANGE( 0, Player, 31 ) ? Player : -1;
+    s_ScanUntil [Scanner] = s_Clock + 15.0f;    // (his PC may be gone)
+    COOP_LOG( "online scan: player %d scans player %d / %08X", (int)Scanner, (int)s_ScanPlayer[Scanner], (unsigned)Target.GetLow() );
+}
+
+guid coop_world::ScannedBy( s32 Scanner )
+{
+    if( (!IsHost() && !IsClient()) || !IN_RANGE( 0, Scanner, 31 ) || (s_ScanGuid[Scanner] == NULL_GUID) ||
+        (s_Clock > s_ScanUntil[Scanner]) || (s_Clock < s_ScanUntil[Scanner] - 20.0f) )
+        return NULL_GUID;
+    if( s_ScanPlayer[Scanner] < 0 )
+        return s_ScanGuid[Scanner];
+    actor* p = ActorOfSlot( s_ScanPlayer[Scanner] );      // players have another guid on each PC
+    return p ? p->GetGuid() : NULL_GUID;
 }
 
 xbool coop_world::OnPress( guid Object, guid Trigger, xbool bOnce )
@@ -3172,6 +3227,10 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             if( !R.Bad && !IsHost() )
                 coop_skip::FromHost( nVotes, nNeeded, bGo != 0 );
         }
+        break;
+
+    case EV_SCAN:
+        ApplyScan( R );
         break;
 
     case EV_PRESS:

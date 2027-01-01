@@ -80,6 +80,11 @@ protected:
     virtual    xbool                FireSecondaryProtected        ( const vector3& InitPos , const vector3& BaseVelocity, const f32& Power , const radian3& InitRot , const guid& Owner, s32 iFirePoint );
     virtual    xbool                FireNPCWeaponProtected      ( const vector3& BaseVelocity , const vector3& Target , const guid& Owner, f32 fDegradeMultiplier, const xbool isHit );
     virtual guid                CheckHitObject              ( void );
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+public:
+            guid                QaScan                      ( void );
+protected:
+#endif
             void                DrawScanningLaser           ( void );
             void                GetLaserHitLocation         ( player* pPlayer, vector3& EndPos, xbool bIsOnLoreObject );
             void                GetSamplingLaserHitLocation ( player* pPlayer, vector3& EndPos, xbool bIsOnLoreObject );
@@ -124,6 +129,9 @@ protected:
 
     guid                        m_ScanEffect;
     fx_handle                   m_ScanBoxHandle;
+#ifdef A51_LOCAL_COOP
+    guid                        m_CoopTold;         // online: what the other PCs know is scanned
+#endif
 };
 
 //===========================================================================

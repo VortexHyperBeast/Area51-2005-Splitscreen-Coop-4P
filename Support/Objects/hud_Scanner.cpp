@@ -32,6 +32,47 @@ rhandle<texture>            hud_scanner::m_InnerBmp;
 rhandle<texture>            hud_scanner::m_OuterBmp;
 rhandle<texture>            hud_scanner::m_OuterBmpFlipped;
 
+#ifdef A51_LOCAL_COOP
+#include "Objects/NetGhost.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
+
+//  Co-op: another player was scanned (NULL: something else, or himself).
+static actor* ScannedPartner( player* pPlayer, guid Guid )
+{
+    object* pObj = (LocalCoop_IsActive() || OnlineCoop_IsActive()) ? g_ObjMgr.GetObjectByGuid( Guid ) : NULL;
+    if( !pObj || (pObj == (object*)pPlayer) || !(pObj->IsKindOf( player::GetRTTI() ) || pObj->IsKindOf( net_ghost::GetRTTI() )) )
+        return NULL;
+    return (actor*)pObj;
+}
+#endif
+
+//  A line of the result.  Co-op: only for who scanned; a message goes to every half and every PC.
+static void ShowScanLine( player* pPlayer, const xwchar* pLine )
+{
+#ifdef A51_LOCAL_COOP
+    if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+    {
+        hud_object* pHud = pPlayer->GetHud();
+        if( pHud )
+            pHud->GetPlayerHud( pPlayer->GetLocalSlot() ).m_Text.AddLine( pLine );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "scan line player %d: %s", (int)pPlayer->net_GetSlot(), (const char*)xstring( pLine ) );
+#endif
+        return;
+    }
+#else
+    (void)pPlayer;
+#endif
+#ifndef X_EDITOR
+    MsgMgr.Message( MSG_STRING, 0, (saddr)pLine );
+#else
+    (void)pLine;
+#endif
+}
+
 //#define BAR_LENGTH          84.0f
 //#define BAR_HEIGHT          4.0f
 
@@ -251,7 +292,7 @@ void hud_scanner::BuildAirSample( player *pPlayer )
     AirScan += '\n';
     AirScan += theText6;
 
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)AirScan));
+    ShowScanLine( pPlayer, (const xwchar*)AirScan );
 #endif
 }
 
@@ -383,11 +424,11 @@ void hud_scanner::BuildDataLines( player* pPlayer, guid TheGuid )
     //TotalScanString += m_DataLine[4];
     //MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)TotalScanString));
 
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)m_DataLine[4]));
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)m_DataLine[3]));
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)m_DataLine[2]));
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)m_DataLine[1]));
-    MsgMgr.Message( MSG_STRING, 0, (saddr)((const xwchar*)m_DataLine[0]));
+    ShowScanLine( pPlayer, (const xwchar*)m_DataLine[4] );
+    ShowScanLine( pPlayer, (const xwchar*)m_DataLine[3] );
+    ShowScanLine( pPlayer, (const xwchar*)m_DataLine[2] );
+    ShowScanLine( pPlayer, (const xwchar*)m_DataLine[1] );
+    ShowScanLine( pPlayer, (const xwchar*)m_DataLine[0] );
 #endif
 }
 
@@ -473,9 +514,17 @@ xbool hud_scanner::BuildScanIdentifier( char *pIdentifier, player* pPlayer, eSca
     xbool bIsMutant = FALSE;
 
     // we've scanned ourselves :)
+#ifdef A51_LOCAL_COOP
+    // (or another player: the same text, owner 2027-01-01)
+    actor* const pPartner = ScannedPartner( pPlayer, ScannedGuid );
+    if( (ScannedGuid == pPlayer->GetGuid()) || pPartner )
+    {
+        if( pPlayer->GetInventory2().HasItem( INVEN_WEAPON_MUTATION ) || (pPartner && pPartner->CoopIsMutant()) )
+#else
     if( ScannedGuid == pPlayer->GetGuid() )
     {
         if( pPlayer->GetInventory2().HasItem( INVEN_WEAPON_MUTATION ) )
+#endif
         {
             bIsMutant = TRUE;
             pScanIdentifier = "COLE_MUT";

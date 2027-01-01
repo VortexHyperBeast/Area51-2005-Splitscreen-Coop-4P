@@ -317,7 +317,13 @@ def make_script(n, kbm=False):
     use = (KBD, "ktab") if p0 is None else (p0, "x")
     lines.append("%d %d %d %s 100" % (revive + JOIN_MS + 1000, revive + JOIN_MS + 1000 + REVIVE_HOLD_MS, use[0], use[1]))
     lines.append("cmd %d dmgtest" % (end + 1000))
-    lines.append("quit %d" % (end + 4000))
+    # the scanner: each player scans each of the others, then himself (owner 2027-01-01)
+    t = end + 2000
+    lines.append("cmd %d scangive" % t)
+    for what in ["scanaim%d" % k for k in range(n - 1)] + ["scanself"]:
+        t += 2500
+        lines += ["cmd %d %s" % (t, what), "cmd %d scannow" % (t + 800)]
+    lines.append("quit %d" % (t + 4000))
     return "\n".join(lines) + "\n"
 
 
@@ -610,6 +616,20 @@ SETUP_EXPECT = [
 ]
 
 
+def check_scans(log, n):
+    """Each player scanned each of the others and himself (owner 2027-01-01)."""
+    got = {i: [] for i in range(n)}
+    for line in log.raw:
+        m = re.search(r"scan player (\d+): (ok|WRONG) (.*)", line)
+        if m and int(m.group(1)) in got:
+            got[int(m.group(1))].append((m.group(2), m.group(3)))
+    bad = ["player %d: %s" % (i + 1, v[1]) for i in got for v in got[i] if v[0] != "ok"]
+    few = ["player %d: %d of %d scans" % (i + 1, len(got[i]), n) for i in got if len(got[i]) < n]
+    if bad or few:
+        return R("scanner", FAIL, "; ".join(bad + few))
+    return R("scanner", PASS, "each of the %d players scanned each of the others and himself" % n)
+
+
 def check_setup(log, n):
     """The players and inputs page's own code, driven by the game at the main menu
     (A51_QA_SETUP_SELFTEST): moves, drop, the keyboard/mouse button, the save, and keyboard
@@ -657,6 +677,7 @@ def score(log, n, kbm=False):
     res.append(check_bodies(log, n))
     res.append(Q.check_asserts(log, required=True))
     res.append(check_revive(log, n, revive))
+    res.append(check_scans(log, n))
     sp = check_setup(log, n)
     if sp is not None:
         res.append(sp)
@@ -751,6 +772,9 @@ def simulate(n, fault=None, kbm=False):
         L(revive + JOIN_MS + 8000, "coop bledout slot=%d t=0.0" % last)
     elif fault != "no_revive":
         L(revive + JOIN_MS + 5200, "coop revived slot=%d health=35" % last)
+    for i in range(n):
+        for k in range(n):
+            L(revive + JOIN_MS + 5300, "scan player %d: ok wanted Player got Player dist=90" % i)
     pct = 150.0 + 25.0 * (n - 2)
     if fault == "wrong_health":
         pct = 150.0

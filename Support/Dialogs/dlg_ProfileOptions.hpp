@@ -112,6 +112,7 @@ protected:
     profile_dlg_types   m_Type;
     xbool               m_bCreate;
 #ifdef A51_LOCAL_COOP
+    void                CoopHideRows( void );
     xbool               m_bCoopNoDifficulty;    // opened from the co-op campaign menu: no Campaign Difficulty
 #endif
     dlg_popup*          m_PopUp;

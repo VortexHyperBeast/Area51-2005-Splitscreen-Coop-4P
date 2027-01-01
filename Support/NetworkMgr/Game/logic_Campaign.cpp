@@ -22,6 +22,7 @@
 #endif
 #ifdef A51_LOCAL_COOP_QA
 #include "Objects/NewWeapon.hpp"
+#include "Objects/WeaponScanner.hpp"
 #include "Characters/Character.hpp"
 #include "Input/backend/sdl/qa_bot.hpp"
 #include <time.h>
@@ -850,8 +851,14 @@ static void OnlineCoop_QaKill( void )
     }
 }
 
+static void QaScanCommand( const char* pName );
 static void OnlineCoop_QaClientCommand( const char* pName )
 {
+    if( pName && (x_strncmp( pName, "scan", 4 ) == 0) )
+    {
+        QaScanCommand( pName );
+        return;
+    }
     if( pName && coop_world::QaCommand( pName ) )
         return;
     if( pName && (x_strcmp( pName, "kill0" ) == 0) )
@@ -1428,8 +1435,120 @@ namespace render
     extern s32 g_QaFlashOtherKept;
 }
 
+//  TEST ONLY: scangive (everybody holds the scanner and stands beside player 1), scanaim<k> (looks
+//  at the k-th other player), scanself (looks at his feet), scannpc (beside a character), scannow.
+static guid s_QaScanWant[4];
+static void QaScanAim( player& Me, actor& Target )
+{
+    if( &Target == (actor*)&Me )
+        return;
+    radian Pitch, Yaw;
+    vector3 Chest = Target.GetBBox().GetCenter();
+    Chest.GetY() += 40.0f;
+    (Chest - Me.GetEyesPosition()).GetPitchYaw( Pitch, Yaw );
+    Me.SetYaw( Yaw );
+    Me.SetPitch( Pitch );
+}
+
+static void QaScanCommand( const char* pName )
+{
+    std::vector<player*> Mine;
+    std::vector<actor*>  All;
+    const object::type Types[2] = { object::TYPE_PLAYER, object::TYPE_NET_GHOST };
+    for( s32 t = 0; t < 2; t++ )
+        for( slot_id Slot = g_ObjMgr.GetFirst( Types[t] ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            actor* p = (actor*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( !p )
+                continue;
+            All.push_back( p );
+            if( (t == 0) && (Mine.size() < 4) )
+                Mine.push_back( (player*)p );
+        }
+    for( size_t i = 0; i < Mine.size(); i++ )
+    {
+        player&   Me  = *Mine[i];
+        const s32 Net = (s32)Me.net_GetSlot();
+        // the fight goes on around them: nobody is down or dies during this part
+        if( Me.CoopIsDowned() )
+            Me.QaRevive();
+        if( !Me.IsDead() )
+            Me.CoopSetHealth( Me.GetMaxHealth() );
+        if( x_strcmp( pName, "scangive" ) == 0 )
+        {
+            Me.AddItemToInventory2( INVEN_WEAPON_SCANNER );
+            Me.SetNextWeapon2( INVEN_WEAPON_SCANNER, TRUE );
+            for( size_t k = 0; (Net > 0) && (k < All.size()); k++ )
+                if( All[k]->net_GetSlot() == 0 )
+                    Me.Teleport( OnlineFreeSpotNear( All[k]->GetPosition(), All[k]->GetYaw() + R_90 * (f32)Net, Me.GetGuid() ),
+                                 (zone_mgr::zone_id)All[k]->GetZone1(), (zone_mgr::zone_id)All[k]->GetZone2(), PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+            continue;
+        }
+        if( x_strcmp( pName, "scannow" ) == 0 )
+        {
+            new_weapon* pWeapon = Me.GetCurrentWeaponPtr();
+            if( !pWeapon || (pWeapon->GetInvenItem() != INVEN_WEAPON_SCANNER) || (s_QaScanWant[i] == NULL_GUID) )
+            {
+                qa_bot_Log( "scan player %d: nothing to do", (int)Net );
+                continue;
+            }
+            object*    pWant = g_ObjMgr.GetObjectByGuid( s_QaScanWant[i] );
+            if( pWant )
+                QaScanAim( Me, *(actor*)pWant );        // he may have moved since
+            const guid Got   = ((weapon_scanner*)pWeapon)->QaScan();
+            object*    pGot  = g_ObjMgr.GetObjectByGuid( Got );
+            qa_bot_Log( "scan player %d: %s wanted %s got %s dist=%.0f", (int)Net, (Got == s_QaScanWant[i]) ? "ok" : "WRONG",
+                        pWant ? pWant->GetTypeDesc().GetTypeName() : "gone", pGot ? pGot->GetTypeDesc().GetTypeName() : "nothing",
+                        pWant ? (pWant->GetPosition() - Me.GetPosition()).Length() : 0.0f );
+            continue;
+        }
+        s_QaScanWant[i] = NULL_GUID;
+        if( x_strcmp( pName, "scanself" ) == 0 )
+        {
+            s_QaScanWant[i] = Me.GetGuid();
+            Me.SetPitch( DEG_TO_RAD( 80.0f ) );
+            continue;
+        }
+        actor* pTarget = NULL;
+        if( x_strcmp( pName, "scannpc" ) == 0 )
+        {
+            f32 Best = F32_MAX;
+            for( actor* p = actor::m_pFirstActive; p; p = p->m_pNextActive )
+            {
+                const f32 D = (p->GetPosition() - Me.GetPosition()).Length();
+                if( p->IsKindOf( character::GetRTTI() ) && !p->IsDead() && (D < Best) )
+                {
+                    Best    = D;
+                    pTarget = p;
+                }
+            }
+            if( pTarget )
+                Me.Teleport( OnlineFreeSpotNear( pTarget->GetPosition(), pTarget->GetYaw() + R_90 * (f32)Net, Me.GetGuid() ),
+                             (zone_mgr::zone_id)pTarget->GetZone1(), (zone_mgr::zone_id)pTarget->GetZone2(), PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+        }
+        else
+        {
+            s32 k = pName[7] ? (pName[7] - '0') : 0;
+            for( size_t n = 0; (n < All.size()) && !pTarget; n++ )
+                if( (All[n] != (actor*)&Me) && (k-- == 0) )
+                    pTarget = All[n];
+            if( pTarget && ((pTarget->GetPosition() - Me.GetPosition()).Length() > 250.0f) )
+                pTarget = NULL;                         // not beside him (yet)
+        }
+        if( !pTarget )
+            continue;
+        s_QaScanWant[i] = pTarget->GetGuid();
+        QaScanAim( Me, *pTarget );
+    }
+}
+
 void logic_campaign::QaCommand( const char* pName )
 {
+    if( pName && (x_strncmp( pName, "scan", 4 ) == 0) && (x_strcmp( pName, "scanner" ) != 0) )
+    {
+        QaScanCommand( pName );
+        return;
+    }
     if( !s_pQaCampaign || !pName )
         return;
 

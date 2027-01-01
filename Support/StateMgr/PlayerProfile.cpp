@@ -109,7 +109,11 @@ void player_profile::Reset( void )
     m_bNewLoreUnlocked      = FALSE;
     m_NumSecretsUnlocked    = 0;
     m_bNewSecretUnlocked    = FALSE;
+#ifdef A51_LOCAL_COOP
+    SetAutosaveOn( TRUE );
+#else
     SetAutosaveOn( FALSE );
+#endif
     SetAlienAvatarsOn( FALSE );
     m_UniqueIdLength        = 0;
     m_CinemaMutatedMsgCount = 3;

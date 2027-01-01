@@ -26,7 +26,7 @@ SCRIPTS = {
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
              "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
              # writes in the level: S must not walk while the bar is open, and walk again after Escape
-             "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 101000 9 ks", "quit 125000"],
+             "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 100100 9 ks", "100100 101000 9 ka", "quit 125000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
@@ -63,6 +63,13 @@ SCRIPTS = {
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
+# the scanner at the end: each player beside the host scans each of the others, a character and himself
+for _r in ("host", "join", "join2", "join3"):
+    _quit = SCRIPTS[_r].pop()
+    SCRIPTS[_r] += ["cmd 104000 scangive"] + [x for k in range(6) for x in
+                    ("cmd %d %s" % (107000 + 2500 * k, ["scanaim0", "scanaim1", "scanaim2", "scanaim0", "scanself", "scannpc"][k]), "cmd %d scannow" % (107900 + 2500 * k))] + [_quit]
+    # and once with the trigger: the other PCs show the blue box
+    SCRIPTS[_r][-1:] = ["cmd 123000 scangive", "cmd 124500 scanaim0", "124700 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
 KIND = ""        # of the test, where the logs do not show it
@@ -486,6 +493,9 @@ def score_lobby(host_text, texts):
     said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
     add("the host reads everyone", said.count("hello") >= len(texts) and said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
     sent = [len(re.findall(r"online lobby bar: sent \d+ letters", t)) for t in [host_text, *texts]]
+    add("the chat's bar lets go after each message", "still writing=1" not in host_text + "".join(texts) and "still writing=0" in host_text, "")
+    hints = [(int(a), int(b)) for a, b in re.findall(r"online lobby address hint: '.*' (\d+) of (\d+)", host_text)]
+    add("the longest home address fits with (hide)", hints and all(a <= b for a, b in hints), str(hints))
     add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= 2 for n in sent[1:]), "messages sent per PC: %s" % sent)
     layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
     bad = [x[1] for x in layouts if x[0] != "ok"]
@@ -613,6 +623,9 @@ def score_game(host_text, client_text, *more):
         return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
+    tour = re.search(r"controls tour: ((?:PASS|FAIL).*)", host_text)
+    if tour:
+        res.append(("Controls in the host's menu", tour.group(1).startswith("PASS"), tour.group(1)))
     names = sorted(set(re.findall(r"online: player \d+ is called '(.*?)'", host_text)))
     if any("Tester" in x for x in names):       # Linux: run_online.sh gives each PC its name
         res.append(("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names)))
@@ -650,6 +663,16 @@ def score_game(host_text, client_text, *more):
     score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)
     score_things(host_text, client_text, add)
+    scans = [re.findall(r"scan player \d+: (ok|WRONG) wanted (\S.*?) got", t) for t in (host_text, client_text, *more)]
+    if "command scangive" in client_text:
+        # a fight goes on there: characters move, and somebody may step in between once
+        mates = [[n for n in s if "NPC" not in n[1]] for s in scans]
+        wrong = [n for s in mates if sum(n[0] == "ok" for n in s) < 0.75 * len(s) for n in s if n[0] != "ok"]
+        add("players scan each other across PCs", not wrong and all(any("host" in n[1].lower() for n in s) for s in scans[1:]),
+            "%s%s" % (["%d scans" % len(s) for s in scans], " WRONG %s" % wrong[:4] if wrong else ""))
+    boxes = [sorted(set(re.findall(r"scan box of player (\d+) around (\w+)", x))) for x in (host_text, client_text, *more)]
+    if "command scangive" in client_text:
+        add("the blue box is seen on the other PCs", all(boxes), str(boxes))
     if "command chat" in client_text:
         score_chat(host_text, [client_text, *more], add)
     score_rules([host_text, client_text, *more], add)

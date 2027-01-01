@@ -46,6 +46,7 @@
 #include "Dialogs/dlg_ProfileSelect.hpp"
 #include "Dialogs/dlg_ProfileOptions.hpp"
 #include "Dialogs/dlg_ProfileControls.hpp"
+#include "UI/ui_check.hpp"
 #include "Dialogs/dlg_ProfileMouseControls.hpp"
 #include "Dialogs/dlg_ProfileKeyboardBindings.hpp"
 #include "Dialogs/dlg_ProfileGamepadControls.hpp"
@@ -1211,7 +1212,8 @@ void state_mgr::EnterState( sm_states State )
         (State != SM_PROFILE_CONTROLS)          && (State != SM_PROFILE_MOUSE_CONTROLS) &&
         (State != SM_PROFILE_GAMEPAD_CONTROLS)  && (State != SM_PROFILE_KEYBOARD_BINDINGS) &&
         (State != SM_CAMPAIGN_PROFILE_CONTROLS) && (State != SM_MANAGE_PROFILE_CONTROLS) &&
-        (State != SM_ONLINE_PROFILE_CONTROLS)   && (State != SM_PROFILE_CONTROLS_MP) )
+        (State != SM_ONLINE_PROFILE_CONTROLS)   && (State != SM_PROFILE_CONTROLS_MP) &&
+        (State != SM_PAUSE_CONTROLS) )
         CoopCtlEndEdit();
 #endif
     switch( State )
@@ -1419,9 +1421,91 @@ void state_mgr::ExitState( sm_states State )
 
 //=========================================================================
 
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+//  TEST ONLY (A51_QA_CONTROLS_TOUR): Controls in the co-op campaign menu as a player uses it: in,
+//  a toggle changed, the gamepad page and back, out.  TRUE while it is on its way.
+static s32   s_TourStep  = 0;
+static xbool s_bTourBusy = FALSE;       // the test doesn't start the campaign yet
+static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
+{
+    static s32       s_Frames = 0;
+    static sm_states s_Last   = SM_MAIN_MENU;
+    static xbool     s_bCrouch, s_bKept, s_bAsked;
+    if( (s_TourStep > 4) || !x_getenv( "A51_QA_CONTROLS_TOUR" ) || (!LocalCoop_IsActive() && !OnlineCoop_IsActive()) )
+        return FALSE;
+    if( State != s_Last )
+        s_Frames = 0;
+    s_Last = State;
+    if( (State == SM_CAMPAIGN_MENU) && (s_TourStep >= 3) )
+    {
+        // back; at once, as the bot's own presses open the page again
+        const xbool bOk = s_bKept && (s_bAsked == !LocalCoop_IsActive()) && g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn();
+        qa_bot_Log( "controls tour: %s, toggle kept=%d, asked to save=%d, autosave=%d", bOk ? "PASS" : "FAIL", (int)s_bKept, (int)s_bAsked, (int)g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn() );
+        s_TourStep = 99;
+        return FALSE;
+    }
+    if( !pDialog || (s_Frames++ < 90) || g_UiMgr->IsScreenScaling() )
+        return TRUE;
+
+    if( (s_TourStep == 3) && (pDialog->GetState() == DIALOG_STATE_POPUP) )
+    {
+        s_bAsked = TRUE;
+        ui_dialog* pTop = g_UiMgr->GetTopmostDialog( g_UiUserID );
+        if( pTop && (pTop != pDialog) )
+            pTop->OnCancel( pTop );                     // "save?" No
+        return TRUE;
+    }
+    if( pDialog->GetState() != DIALOG_STATE_ACTIVE )
+        return TRUE;
+    const sm_states Want[5] = { SM_CAMPAIGN_MENU, SM_CAMPAIGN_PROFILE_CONTROLS, SM_PROFILE_GAMEPAD_CONTROLS, SM_CAMPAIGN_PROFILE_CONTROLS, SM_CAMPAIGN_MENU };
+    if( State != Want[s_TourStep] )
+    {
+        if( s_Frames > 600 )
+        {
+            qa_bot_Log( "controls tour: FAIL step %d in state %d", (int)s_TourStep, (int)State );
+            s_TourStep = 99;
+        }
+        return TRUE;
+    }
+    ui_check* pCrouch = ((s_TourStep == 1) || (s_TourStep == 3)) ? (ui_check*)pDialog->FindChildByID( IDC_CONTROLS_TOGGLE_CROUCH ) : NULL;
+    switch( s_TourStep )
+    {
+        case 0:
+            pDialog->OnAccept( pDialog->FindChildByID( IDC_CAMPAIGN_MENU_EDIT_PROFILE ) );
+            break;
+        case 1:
+            qa_bot_Log( "controls tour: page '%s'", (const char*)xstring( pDialog->GetLabel() ) );
+            s_bCrouch = (pCrouch->IsChecked() != 0);
+            pCrouch->SetChecked( !s_bCrouch );
+            pDialog->OnAccept( pDialog->FindChildByID( IDC_CONTROLS_GAMEPAD_MENU ) );
+            break;
+        case 2:
+            pDialog->OnCancel( pDialog );
+            break;
+        case 3:
+            s_bKept = ((pCrouch->IsChecked() != 0) != s_bCrouch);
+            if( LocalCoop_IsActive() )
+                pCrouch->SetChecked( s_bCrouch );       // splitscreen: kept in the pad's own set without a question
+            pDialog->OnCancel( pDialog );
+            if( pDialog->GetState() == DIALOG_STATE_POPUP )
+            {
+                s_Frames = 0;
+                return TRUE;
+            }
+            break;
+    }
+    s_TourStep++;
+    s_Frames = 0;
+    return TRUE;
+}
+#endif
+
 void state_mgr::UpdateState( sm_states State, f32 DeltaTime )
 {
     (void)DeltaTime;
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+    s_bTourBusy = ((State == SM_CAMPAIGN_MENU) || (s_TourStep > 0)) && QaControlsTour( State, m_CurrentDialog );
+#endif
 
     // Update
     switch( State )
@@ -4138,7 +4222,11 @@ void state_mgr::UpdateCampaignMenu( void )
 {
 #if !defined(CONFIG_RETAIL) || defined(A51_LOCAL_COOP_QA)
     // check for auto campaign
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+    if( CONFIG_IS_AUTOCAMPAIGN && !s_bTourBusy )
+#else
     if( CONFIG_IS_AUTOCAMPAIGN )
+#endif
     {
         // use profile defaults
 #ifdef A51_LOCAL_COOP_QA
@@ -4211,6 +4299,14 @@ void state_mgr::UpdateCampaignMenu( void )
                     case IDC_CAMPAIGN_MENU_EDIT_PROFILE:
                     {
                         // Edit the currently active profile.
+#ifdef A51_LOCAL_COOP
+                        // co-op: nothing but the controls is left there, so they open at once (owner 2027-01-01)
+                        if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+                        {
+                            SetState( SM_CAMPAIGN_PROFILE_CONTROLS );
+                            break;
+                        }
+#endif
                         SetState( SM_CAMPAIGN_PROFILE_OPTIONS );
                     }
                     break;
@@ -5183,6 +5279,16 @@ void state_mgr::UpdateProfileControlsMenu( sm_states BackState, xbool CheckDisco
 
         case DIALOG_STATE_BACK:
         {
+#ifdef A51_LOCAL_COOP
+            // co-op opens the controls without the Profile Options page before them
+            if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+            {
+                if( BackState == SM_CAMPAIGN_PROFILE_OPTIONS )
+                    BackState = SM_CAMPAIGN_MENU;
+                else if( BackState == SM_PAUSE_OPTIONS )
+                    BackState = SM_PAUSE_MAIN_MENU;
+            }
+#endif
             SetState( BackState );
         }
         break;
@@ -7379,6 +7485,11 @@ void state_mgr::UpdatePauseMain( void )
                         // Edit profile (co-op: the profile of the player who paused).
 #ifdef A51_LOCAL_COOP
                         g_StateMgr.InitPendingProfile( g_StateMgr.CoopPausingProfileIndex() );
+                        if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+                        {
+                            SetState( SM_PAUSE_CONTROLS );      // as in the campaign menu
+                            break;
+                        }
 #else
                         g_StateMgr.InitPendingProfile( 0 );
 #endif

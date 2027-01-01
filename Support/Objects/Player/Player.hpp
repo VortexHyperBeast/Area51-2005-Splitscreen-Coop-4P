@@ -769,6 +769,9 @@ public:
             xbool       CoopTryGoDown               ( void );           // instead of dying; FALSE = die
             void        CoopClearDowned             ( void );
             void        CoopSetHealth               ( f32 Health );     // also right in an online game
+#ifdef A51_LOCAL_COOP_QA
+            void        QaRevive                    ( void ) { CoopRevive(); }  // TEST ONLY
+#endif
             u8          CoopMutationBits            ( void ) const;     // Online Co-op: what he may do as a mutant
             void        CoopSetMutationBits         ( u8 Bits );
             void        CoopOnlineUpdate            ( f32 DeltaTime );

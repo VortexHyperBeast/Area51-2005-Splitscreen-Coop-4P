@@ -43,6 +43,7 @@ public:
     xbool       Hit                 ( s32 x, s32 y ) const;         // something to click (screen coordinates)
     xbool       PointerDown         ( s32 x, s32 y );
     xbool       IsFocused           ( void ) const { return m_bOn && m_bShow && (m_Focus >= 0); }
+    xbool       IsLit               ( void ) const;     // the lobby lights up, not the menu
 
     void        OpenChat            ( void );                       // keyboard: type in the bar; controller: the on-screen keyboard
     void        CloseChat           ( void );
@@ -95,6 +96,7 @@ private:
     xbool       m_bTypeDone;
     xbool       m_bTypeOk;
     xbool       m_bWriting;         // in the bar
+    xbool       m_bSent;            // just sent: the bar let go, Enter opens it again
     char        m_Say[72];
     s32         m_nSay;
     ui_typed_keys m_Keys;

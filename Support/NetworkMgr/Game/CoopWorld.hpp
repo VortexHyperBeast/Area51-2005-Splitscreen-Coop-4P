@@ -94,6 +94,8 @@ public:
     static void     OnHostAction    ( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index );
     static xbool    RemoteButton    ( s32 LogicalID );
     static xbool    RemoteFocus     ( guid FocusObject );
+    static void     OnScan          ( s32 Scanner, guid Target );       // a player here scans that (NULL: stops)
+    static guid     ScannedBy       ( s32 Scanner );                    // what a player on another PC scans now
     static xbool    OnPress         ( guid Object, guid Trigger, xbool bOnce );     // TRUE: the host sets off its script
     static s32      MusicAwareness  ( s32 Mine );                                   // how alarmed the enemies are, for the music
     static xbool    PartnerSees     ( const vector3& Position, guid Ignore );

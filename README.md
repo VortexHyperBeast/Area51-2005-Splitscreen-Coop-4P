@@ -192,7 +192,7 @@ After choosing the players and pressing Start, the Splitscreen Co-op campaign me
 | Entry | What it does |
 | --- | --- |
 | New Campaign / Resume Campaign | Start or continue the co-op campaign |
-| Edit Profiles / Campaign | Profile options (the campaign difficulty is on this menu instead) |
+| Controls | Control settings (the campaign difficulty is on this menu instead) |
 | Campaign Difficulty | The game's own **Easy / Medium / Hard** for the campaign save; **A** or left/right to change, saved at once. Hard is always available. |
 | Co-op Settings | The co-op options below, and Controllers Swap |
 | Extras | **Level Select**, **Databank**, **Secrets** and **Bonus Content** (the game's own Extras: movies and unlockables) |
