@@ -119,7 +119,7 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
-  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\nquit 102000\n' >> "$WORK/script.txt"
+  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 92000 hdside\ncmd 100000 hdpdn\ncmd 108000 hdpup\ncmd 116000 hdplv\nquit 122000\n' >> "$WORK/script.txt"
 fi
 cp "$WORK/script.txt" "$OUT/script.txt"
 
@@ -281,7 +281,7 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
   HFW="$(grep -a 'hdface: players' "$RUN/a51_qa_bot.log" 2>/dev/null | head -n 1 | grep -a -o 'wall=[0-9]*' | cut -d= -f2)"
   if [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
     c=0
-    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+60000 {print $1}' "$SHOTS/times.txt" | awk 'NR%2==1' | head -n 6); do
+    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+36000 {print $1}' "$SHOTS/times.txt" | awk '{a[NR]=$0} END{n=NR; m=(n<8)?n:8; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
       c=$((c+1)); convert "$SHOTS/$idx.ppm" -resize 960x -quality 60 "$KEEP/face-$c.jpg" 2>/dev/null
     done
   fi

@@ -178,7 +178,117 @@ static void CoopHD_CurlHands( skin_geom* pGeom )
     }
 }
 
-static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error )
+
+// Retarget: the bind pose (joint positions) of the campaign soldier differs from the multiplayer
+// avatar's, and the animations pivot about the avatar's joints.  A vertex left at its campaign
+// position then tears at the seams (waist) in bent poses.  Every vertex is moved by the difference
+// between the avatar's and the campaign's world bind transform of the bones that hold it, so it sits
+// in the same place relative to the avatar's joints.  A51_COOP_HD_RETARGET=0 switches it off.
+struct CoopHD_Xf { double R[3][3]; double P[3]; };
+
+static CoopHD_Xf CoopHD_Local( const geom::bone& B )
+{
+    CoopHD_Xf X;
+    const vector3 ex = B.BindRotation * vector3( 1,0,0 ), ey = B.BindRotation * vector3( 0,1,0 ), ez = B.BindRotation * vector3( 0,0,1 );
+    X.R[0][0]=ex.GetX(); X.R[1][0]=ex.GetY(); X.R[2][0]=ex.GetZ();
+    X.R[0][1]=ey.GetX(); X.R[1][1]=ey.GetY(); X.R[2][1]=ey.GetZ();
+    X.R[0][2]=ez.GetX(); X.R[1][2]=ez.GetY(); X.R[2][2]=ez.GetZ();
+    X.P[0]=B.BindPosition.GetX(); X.P[1]=B.BindPosition.GetY(); X.P[2]=B.BindPosition.GetZ();
+    return X;
+}
+
+static CoopHD_Xf CoopHD_Mul( const CoopHD_Xf& A, const CoopHD_Xf& B )      // A * B (B expressed in A's space)
+{
+    CoopHD_Xf X;
+    for( int i = 0; i < 3; i++ )
+    {
+        for( int j = 0; j < 3; j++ ) X.R[i][j] = A.R[i][0]*B.R[0][j] + A.R[i][1]*B.R[1][j] + A.R[i][2]*B.R[2][j];
+        X.P[i] = A.P[i] + A.R[i][0]*B.P[0] + A.R[i][1]*B.P[1] + A.R[i][2]*B.P[2];
+    }
+    return X;
+}
+
+static void CoopHD_Apply( const CoopHD_Xf& M, const double* v, double* o )
+{
+    for( int i = 0; i < 3; i++ ) o[i] = M.P[i] + M.R[i][0]*v[0] + M.R[i][1]*v[1] + M.R[i][2]*v[2];
+}
+
+static CoopHD_Xf CoopHD_Inverse( const CoopHD_Xf& A )
+{
+    CoopHD_Xf X;
+    for( int i = 0; i < 3; i++ ) for( int j = 0; j < 3; j++ ) X.R[i][j] = A.R[j][i];
+    for( int i = 0; i < 3; i++ ) X.P[i] = -( X.R[i][0]*A.P[0] + X.R[i][1]*A.P[1] + X.R[i][2]*A.P[2] );
+    return X;
+}
+
+// World bind transforms of a skeleton, with a parent table by bone index.
+static void CoopHD_World( const geom::bone* pB, const s32* Parent, s32 n, CoopHD_Xf* W )
+{
+    for( s32 i = 0; i < n; i++ )          // parents come before their children in both skeletons
+    {
+        const CoopHD_Xf L = CoopHD_Local( pB[i] );
+        W[i] = ( Parent[i] >= 0 && Parent[i] < i ) ? CoopHD_Mul( W[ Parent[i] ], L ) : L;
+    }
+}
+
+static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* Fold, const s32* CampParent, const s32* MPParent,
+                             const s32* Source )
+{
+    const char* pR = getenv( "A51_COOP_HD_RETARGET" );
+    if( pR && pR[0] == '0' ) return;
+    if( !pMP || pMP->m_nBones < 18 ) { COOP_HD_LOG( "COOP-HD: retarget skipped (no avatar skeleton)" ); return; }
+
+    CoopHD_Xf Wc[59], Wm[32];
+    CoopHD_World( pGeom->m_pBone, CampParent, 59, Wc );
+    const s32 nm = pMP->m_nBones < 32 ? pMP->m_nBones : 32;
+    CoopHD_World( pMP->m_pBone, MPParent, nm, Wm );
+
+    // Transform per campaign bone: (avatar world bind of the bone it is folded onto) * (campaign world bind)^-1
+    CoopHD_Xf M[59];
+    for( s32 b = 0; b < 59; b++ )
+    {
+        const s32 j = Fold[b] >= 0 ? Fold[b] : 0;               // avatar bone index (19-bone order)
+        const s32 jm = j < nm ? j : 0;
+        M[b] = CoopHD_Mul( Wm[jm], CoopHD_Inverse( Wc[ Source[j] >= 0 ? Source[j] : b ] ) );
+    }
+    for( s32 j = 0; j < 19 && j < nm; j++ )
+    {
+        const CoopHD_Xf& c = Wc[ Source[j] >= 0 ? Source[j] : 0 ];
+        COOP_HD_LOG( "COOP-HD-BIND bone %d campaign (%.1f %.1f %.1f) avatar (%.1f %.1f %.1f)", (int)j,
+                     c.P[0], c.P[1], c.P[2], Wm[j].P[0], Wm[j].P[1], Wm[j].P[2] );
+    }
+
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+        {
+            skin_geom::vertex& V = pGeom->m_pVertex[v];
+            const double p[3] = { V.Position.X, V.Position.Y, V.Position.Z };
+            const double n[3] = { V.Normal.X, V.Normal.Y, V.Normal.Z };
+            const double w[2] = { V.Weights.X, V.Weights.Y };
+            double pos[3] = {0,0,0}, nor[3] = {0,0,0}, wsum = 0;
+            for( s32 k = 0; k < 2; k++ )
+            {
+                if( V.Bones[k] >= S.nBones || w[k] <= 0.0 ) continue;
+                const u16 b = pGeom->m_pBonePalette[ S.FirstBone + V.Bones[k] ];
+                if( b == 0xffffu || b >= 59 ) continue;
+                double o[3], no[3];
+                CoopHD_Apply( M[b], p, o );
+                CoopHD_Xf Rn = M[b]; Rn.P[0] = Rn.P[1] = Rn.P[2] = 0;
+                CoopHD_Apply( Rn, n, no );
+                for( int a = 0; a < 3; a++ ) { pos[a] += w[k]*o[a]; nor[a] += w[k]*no[a]; }
+                wsum += w[k];
+            }
+            if( wsum <= 1e-6 ) continue;
+            V.Position.X = (f32)(pos[0]/wsum); V.Position.Y = (f32)(pos[1]/wsum); V.Position.Z = (f32)(pos[2]/wsum);
+            V.Normal.X = (f32)(nor[0]/wsum);   V.Normal.Y = (f32)(nor[1]/wsum);   V.Normal.Z = (f32)(nor[2]/wsum);
+        }
+    }
+    COOP_HD_LOG( "COOP-HD: retargeted the suit onto the avatar's bind pose" );
+}
+
+static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, const skin_geom* pMP )
 {
     skin_geom* pGeom = NULL;
     if( !geom_file::LoadSkin( pFile, pGeom, error ) || !pGeom ) return NULL;
@@ -232,6 +342,13 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error )
         for( s32 i = 0; i < pGeom->m_nTextures; i++ )
             COOP_HD_LOG( "COOP-HD-DUMP tex %d %s", (int)i, &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ] );
     }
+
+    // Parent tables (campaign 59-bone order and avatar order; parents come first).
+    static const s32 CampParent[59] = { -1,0,1,2,3, 2,5,6,7, 2,9,10, 0,12,13, 0,15,16,
+                                        7,7,10+1,10+1, 7,22,7,24, 11,26,11,28, 14,17,
+                                        4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4 };
+    static const s32 MPParent[19]   = { -1,0,1, 2,3,4,5, 2,7,8,9, 2, 0,12, 0,14, 13,15, 1 };
+    CoopHD_Retarget( pGeom, pMP, Fold, CampParent, MPParent, Source );
 
     CoopHD_CurlHands( pGeom );
 
@@ -316,12 +433,19 @@ struct skin_geom_loader : public rsc_loader
             COOP_HD_LOG( "COOP-HD: suit file %s", pSuit ? "found" : "NOT found" );
             void* p = NULL;
             xstring error;
+            skin_geom* pMP = NULL;
+            {
+                X_FILE* pMPFile = x_fopen( "MP_AVATAR_BIND.skingeom", "rb" );
+                xstring mpErr;
+                if( pMPFile ) { geom_file::LoadSkin( pMPFile, pMP, mpErr ); x_fclose( pMPFile ); }
+            }
             if( pSuit )
             {
-                p = CoopHD_Build( pSuit, Variant, error );
+                p = CoopHD_Build( pSuit, Variant, error, pMP );
                 x_fclose( pSuit );
                 if( !p ) COOP_HD_LOG( "COOP-HD: build failed: %s", (char const*)error );
             }
+            delete pMP;
             if( bMounted ) g_IOFSMgr.UnmountFileSystem( kSuitFS );
 
             // The resource manager wants an open file to close afterwards: any small one will do.

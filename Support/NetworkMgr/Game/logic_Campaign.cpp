@@ -1515,6 +1515,27 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "hdside" ) == 0 || x_strcmp( pName, "hdpdn" ) == 0 || x_strcmp( pName, "hdpup" ) == 0 || x_strcmp( pName, "hdplv" ) == 0 )
+    {
+        // HD body check (waist): player 2 turns a quarter turn (side view for player 1) or aims up / down / level.
+        player* pP1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] );
+        player* pP0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        if( pP1 && pP0 )
+        {
+            if( x_strcmp( pName, "hdside" ) == 0 )
+            {
+                const vector3 D = pP0->GetPosition() - pP1->GetPosition();
+                pP1->SetYaw( D.GetYaw() + R_90 );
+                pP1->SetPitch( 0.0f );
+            }
+            else if( x_strcmp( pName, "hdpdn" ) == 0 ) pP1->SetPitch(  1.0f );
+            else if( x_strcmp( pName, "hdpup" ) == 0 ) pP1->SetPitch( -1.0f );
+            else                                       pP1->SetPitch(  0.0f );
+            qa_bot_Log( "%s: player 2 body pose set", pName );
+        }
+        return;
+    }
+
     if( x_strcmp( pName, "dmgtest" ) == 0 )
     {
         // Enemy health rule: player 1 hits the nearest living enemy with a small generic pain
