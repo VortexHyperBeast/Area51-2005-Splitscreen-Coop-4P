@@ -1,0 +1,34 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29595 MB, load 1.57, MB per copy: 926+0 513+0 (+ swapped)
+65s free 28926 MB, load 3.73, MB per copy: 1224+0 1028+0 (+ swapped)
+126s free 28590 MB, load 4.77, MB per copy: 1309+0 1304+0 (+ swapped)
+connection cut for 20 s
+206s free 28544 MB, load 6.00, MB per copy: 1350+0 1217+0 (+ swapped)
+266s free 28529 MB, load 7.16, MB per copy: 1363+0 1216+0 (+ swapped)
+326s free 28502 MB, load 7.59, MB per copy: 1383+0 1216+0 (+ swapped)
+386s free 28492 MB, load 6.87, MB per copy: 1385+0 1216+0 (+ swapped)
+446s free 28464 MB, load 6.22, MB per copy: 1345+0 1088+0 (+ swapped)
+507s free 28441 MB, load 5.66, MB per copy: 1365+0 1272+0 (+ swapped)
+567s free 28442 MB, load 5.97, MB per copy: 1353+0 1235+0 (+ swapped)
+627s free 29827 MB, load 5.33, MB per copy: 1396+0 (+ swapped)
+host ended: exit code 1 after 642s
+host crashed: 0
+join ended: exit code 1 after 642s
+join crashed: 0
+PASS host sees client 1 move: {'n': 813, 'median': 40.024992192379, 'p90': 133.4053971921676, 'own': 2017.6741560519627, 'view': 2041.9096454054963}
+PASS client 1 sees the host move: {'n': 986, 'median': 17.26267650163207, 'p90': 101.9803902718557, 'own': 1916.8403689405125, 'view': 1914.0378784130685}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 9 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 302 of 303 samples
+PASS client 1: enemies stand in the same places: median 7, 90% 105, worst 3899 cm (3407 samples, 3315 awake, 83% of those in the same animation)
+PASS client 1: host's enemies act: 3 shots on the host, 2191 shown to the client
+PASS client 1: client kills an enemy: 9 of 9 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 284 on the host since he joined, 0 missed, 20 past ones replayed, 0 not found here
+PASS client 1: script finished: 
+ONLINE: PASS
+RESULT: PASS
