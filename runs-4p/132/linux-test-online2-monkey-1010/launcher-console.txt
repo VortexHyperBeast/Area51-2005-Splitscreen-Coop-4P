@@ -1,0 +1,32 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29375 MB, load 0.89, MB per copy: 955+0 514+0 (+ swapped)
+65s free 28387 MB, load 4.57, MB per copy: 1346+0 1254+0 (+ swapped)
+125s free 27711 MB, load 5.78, MB per copy: 1410+0 1675+0 (+ swapped)
+186s free 27682 MB, load 6.04, MB per copy: 1305+0 1694+0 (+ swapped)
+246s free 27593 MB, load 5.39, MB per copy: 1483+0 1780+0 (+ swapped)
+306s free 27499 MB, load 5.74, MB per copy: 1580+0 1814+0 (+ swapped)
+366s free 27459 MB, load 6.13, MB per copy: 1588+0 1845+0 (+ swapped)
+426s free 27450 MB, load 5.86, MB per copy: 1592+0 1845+0 (+ swapped)
+486s free 27449 MB, load 6.35, MB per copy: 1591+0 1841+0 (+ swapped)
+546s free 27381 MB, load 5.89, MB per copy: 1648+0 1853+0 (+ swapped)
+606s free 29309 MB, load 4.64, MB per copy: 1701+0 (+ swapped)
+host ended: exit code 1 after 617s
+host crashed: 0
+join ended: exit code 1 after 617s
+join crashed: 0
+PASS host sees client 1 move: {'n': 959, 'median': 2.0, 'p90': 87.0, 'own': 27340.879521332154, 'view': 27343.61055164442}
+PASS client 1 sees the host move: {'n': 1141, 'median': 11.874342087037917, 'p90': 89.0, 'own': 27325.587441078005, 'view': 27325.587441078005}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 14 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 427 of 429 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 1392 cm (6838 samples, 3737 awake, 90% of those in the same animation)
+PASS client 1: host's enemies act: 1803 shots on the host, 1472 shown to the client
+PASS client 1: client kills an enemy: 9 of 9 dead on both, 9 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 256 on the host since he joined, 2 missed, 82 past ones replayed, 0 not found here
+PASS client 1: script finished: 
+ONLINE: PASS
+RESULT: PASS
