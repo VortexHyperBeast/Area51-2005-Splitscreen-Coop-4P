@@ -1,0 +1,66 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+5s free 48654 MB, load 1.85, MB per copy: 943+0 511+0 513+0 511+0 (+ swapped)
+65s free 47147 MB, load 7.24, MB per copy: 1270+0 958+0 961+0 969+0 (+ swapped)
+125s free 45684 MB, load 9.03, MB per copy: 1349+0 1389+0 1405+0 1403+0 (+ swapped)
+185s free 45513 MB, load 10.43, MB per copy: 1409+0 1430+0 1445+0 1457+0 (+ swapped)
+246s free 45396 MB, load 11.94, MB per copy: 1413+0 1485+0 1482+0 1456+0 (+ swapped)
+306s free 50082 MB, load 10.27, MB per copy: 1411+0 (+ swapped)
+host ended: exit code 1 after 346s
+host crashed: 0
+join ended: exit code 1 after 346s
+join crashed: 0
+join2 ended: exit code 1 after 346s
+join2 crashed: 0
+join3 ended: exit code 1 after 346s
+join3 crashed: 0
+PASS host reaches the next level: 1040 -> 1050
+PASS client follows: levels: 1040, 1050
+PASS host sees the client move there: moved 242, seen moving 258, median error 0 (167 samples)
+PASS client sees the host move there: moved 782, seen moving 784, median error 0 (153 samples)
+PASS client is armed there: 173 samples
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 43 of 43 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 124 cm (963 samples, 146 awake, 89% of those in the same animation)
+PASS host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 18 on the host since he joined, 1 missed, 11 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 6E8873A0:055E3C7F (1), partner too
+PASS both scripts finished: host True, client True
+PASS no second login needed: 1 logins
+PASS client 2: host reaches the next level: 1040 -> 1050
+PASS client 2: client follows: levels: 1040, 1050
+PASS client 2: host sees the client move there: moved 243, seen moving 259, median error 0 (208 samples)
+PASS client 2: client sees the host move there: moved 782, seen moving 783, median error 0 (190 samples)
+PASS client 2: client is armed there: 213 samples
+PASS client 2: client gets the host's world: 23 characters, 0 of them unknown here
+PASS client 2: every packet is understood: broken ones at: none
+PASS client 2: same enemies alive on both: 63 of 63 samples
+PASS client 2: enemies stand in the same places: median 0, 90% 0, worst 159 cm (1391 samples, 194 awake, 92% of those in the same animation)
+PASS client 2: host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client 2: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS client 2: scripted events reach the client: 18 on the host since he joined, 0 missed, 10 past ones replayed, 0 not found here
+PASS client 2: broken objects agree: host broke 6E8873A0:055E3C7F (1), partner too; client broke 6E8873A0:055E3C2E (1), partner too
+PASS client 2: both scripts finished: host True, client True
+PASS client 2: no second login needed: 1 logins
+PASS client 3: host reaches the next level: 1040 -> 1050
+PASS client 3: client follows: levels: 1040, 1050
+PASS client 3: host sees the client move there: moved 314, seen moving 331, median error 0 (216 samples)
+PASS client 3: client sees the host move there: moved 782, seen moving 783, median error 0 (194 samples)
+PASS client 3: client is armed there: 219 samples
+PASS client 3: client gets the host's world: 23 characters, 0 of them unknown here
+PASS client 3: every packet is understood: broken ones at: none
+PASS client 3: same enemies alive on both: 53 of 53 samples
+PASS client 3: enemies stand in the same places: median 0, 90% 0, worst 108 cm (1150 samples, 143 awake, 96% of those in the same animation)
+PASS client 3: host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client 3: scripted events reach the client: 18 on the host since he joined, 0 missed, 10 past ones replayed, 0 not found here
+PASS client 3: broken objects agree: host broke 6E8873A0:055E3C7F (1), partner too; client broke 6E8873A0:055E3C61 (1), partner too
+PASS client 3: both scripts finished: host True, client True
+PASS client 3: no second login needed: 1 logins
+ONLINE: PASS
+RESULT: PASS
