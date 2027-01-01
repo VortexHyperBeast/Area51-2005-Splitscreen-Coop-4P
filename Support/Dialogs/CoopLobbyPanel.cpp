@@ -474,7 +474,10 @@ void coop_lobby_panel::Render( const irect& Dialog )
     }
     if( !*pShow )
         Size.Clear();
-    g_UiMgr->RenderText( iFont, Text, ui_font::h_left | ui_font::v_center, xcolor( 255, 255, 255, 255 ), pShow );
+    if( m_nSay )
+        g_UiMgr->RenderText( iFont, Text, ui_font::h_left | ui_font::v_center, xcolor( 255, 255, 255, 255 ), pShow );
+    else
+        g_UiMgr->RenderText( iFont, irect( Text.l + 4, Text.t, Text.r, Text.b ), ui_font::h_left | ui_font::v_center, s_Dim, "Write a message" );
     if( x_fmod( g_UiMgr->GetAlphaTime() * 2.0f, 1.0f ) < 0.6f )
         g_UiMgr->RenderRect( irect( Text.l + Size.GetWidth() + 1, m_SayBox.t + 5, Text.l + Size.GetWidth() + 2, m_SayBox.b - 5 ), s_Title, FALSE );
 }

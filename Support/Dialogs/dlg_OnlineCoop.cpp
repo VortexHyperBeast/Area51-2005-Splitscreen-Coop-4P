@@ -66,7 +66,6 @@ enum
     IDC_OC_LOBBY_SKIN0,
     IDC_OC_LOBBY_SKIN1,
     IDC_OC_LOBBY_SKIN2,
-    IDC_OC_LOBBY_CHAT,
     IDC_OC_LOBBY_LEAVE,
     IDC_OC_LAST = IDC_OC_LOBBY_LEAVE
 };
@@ -86,7 +85,7 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_ADDRESS,   "IDS_NULL", "edit",    20, 164, 240, 30, 0, 10, 1, 1, 0 },
     { IDC_OC_CONNECT,   "IDS_NULL", "button",  40, 198, 200, 32, 0, 11, 1, 1, 0 },
     { IDC_OC_JOIN_BACK, "IDS_NULL", "button",  40, 230, 200, 32, 0, 12, 1, 1, 0 },
-    { IDC_OC_FOUND_TITLE, "IDS_NULL", "text",  10,  38, 260, 20, 0, 24, 1, 1, ui_win::WF_STATIC },
+    { IDC_OC_FOUND_TITLE, "IDS_NULL", "text",  10,  38, 260, 20, 0, 23, 1, 1, ui_win::WF_STATIC },
     { IDC_OC_STATUS,    "IDS_NULL", "text",    10, 266, 260, 50, 0, 13, 1, 1, ui_win::WF_STATIC },
     { IDC_OC_SETUP0,    "IDS_NULL", "button",  30, 192, 220, 30, 0, 14, 1, 1, 0 },
     { IDC_OC_SETUP1,    "IDS_NULL", "button",  30, 222, 220, 30, 0, 15, 1, 1, 0 },
@@ -96,13 +95,12 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_LOBBY_SKIN0, "IDS_NULL", "button", 20, 140, 240, 32, 0, 19, 1, 1, 0 },
     { IDC_OC_LOBBY_SKIN1, "IDS_NULL", "button", 20, 172, 240, 32, 0, 20, 1, 1, 0 },
     { IDC_OC_LOBBY_SKIN2, "IDS_NULL", "button", 20, 204, 240, 32, 0, 21, 1, 1, 0 },
-    { IDC_OC_LOBBY_CHAT,  "IDS_NULL", "button", 20, 236, 240, 32, 0, 22, 1, 1, 0 },
-    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 268, 240, 32, 0, 23, 1, 1, 0 },
+    { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 244, 240, 32, 0, 22, 1, 1, 0 },
 };
 
 static ui_manager::dialog_tem OnlineCoopDialog =
 {
-    "IDS_NULL", 1, 25,
+    "IDS_NULL", 1, 24,
     sizeof( OnlineCoopControls )/sizeof( ui_manager::control_tem ),
     OnlineCoopControls, 0
 };
@@ -194,7 +192,6 @@ xbool dlg_online_coop::Create( s32                       UserID,
     ui_text* pWait = (ui_text*)FindChildByID( IDC_OC_LOBBY_TEXT );
     pWait->UseSmallText( TRUE );
     pWait->SetLabelFlags( ui_font::h_center | ui_font::v_top );
-    FindChildByID( IDC_OC_LOBBY_CHAT  )->SetLabel( xwstring( "Write a message" ) );
     FindChildByID( IDC_OC_LOBBY_LEAVE )->SetLabel( xwstring( "Leave" ) );
 
     m_pStatus = (ui_text*)FindChildByID( IDC_OC_STATUS );
@@ -343,7 +340,6 @@ void dlg_online_coop::EnterLobby( const server_info& Host )
     ShowControl( IDC_OC_LOBBY_TEXT, TRUE );
     for( s32 i = 0; i < 3; i++ )
         ShowControl( IDC_OC_LOBBY_SKIN0 + i, i < coop_lobby::LocalCount() );
-    ShowControl( IDC_OC_LOBBY_CHAT,  TRUE );
     ShowControl( IDC_OC_LOBBY_LEAVE, TRUE );
     GotoControl( IDC_OC_LOBBY_SKIN0 );
     UpdateLobby();
@@ -775,8 +771,6 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
         g_AudioMgr.Play( "Select_Norm" );
         if( IN_RANGE( IDC_OC_LOBBY_SKIN0, ID, IDC_OC_LOBBY_SKIN2 ) )
             coop_lobby_panel::NextSkin( ID - IDC_OC_LOBBY_SKIN0 );
-        else if( ID == IDC_OC_LOBBY_CHAT )
-            m_Lobby.OpenChat();
         return;
     }
     if( m_Setup.IsShown() )
