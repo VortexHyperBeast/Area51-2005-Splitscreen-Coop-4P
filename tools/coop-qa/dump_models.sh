@@ -30,3 +30,12 @@ find . -type f -iname '*.xbmp' -printf '%s\t%p\n' | grep -i -E 'hazmat|MP_SKIN|H
 find . -type f -iname '*.anim' -printf '%s\t%p\n' | sort -k2 | grep -i -E 'MP_|avatar|PLR|player' > "$OUT/mp-anims.tsv"
 # run 5
 # push
+
+# First-person arms: parts, textures and bones of the arm mesh, plus every glove/plate/arm texture name (names only).
+{
+  for f in $(find . -type f \( -iname 'FP_PLR_HUMAN_BIND.SKINGEOM' -o -iname 'FP_PLAYERARMS.ANIM' \)); do
+    echo "=== $f"; strings -n 3 "$f" | awk '!s[$0]++' | head -400
+  done
+  echo "=== textures"; find . -type f -iname '*.xbmp' -printf '%s\t%p\n' | grep -i -E 'glove|plate|FP_|arms|hand|hazmat_arm' | sort -k2
+  echo "=== other first-person files"; find . -type f \( -iname 'FP_*' -o -iname '*GLOVE*' \) -printf '%s\t%p\n' | sort -k2
+} > "$OUT/fp-arms.txt" 2>&1
