@@ -1,0 +1,32 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29428 MB, load 1.49, MB per copy: 986+0 513+0 (+ swapped)
+66s free 28980 MB, load 4.67, MB per copy: 972+0 1270+0 (+ swapped)
+126s free 28941 MB, load 6.53, MB per copy: 993+0 1263+0 (+ swapped)
+186s free 28913 MB, load 7.59, MB per copy: 999+0 1268+0 (+ swapped)
+246s free 28907 MB, load 6.79, MB per copy: 985+0 1230+0 (+ swapped)
+306s free 30269 MB, load 5.67, MB per copy: 986+0 (+ swapped)
+host ended: exit code 1 after 341s
+host crashed: 0
+join ended: exit code 1 after 341s
+join crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS host sees the client move: moved 2707, seen moving 2699, median error 0, 90% 28 (cm, 204 samples)
+PASS client sees the host move: moved 2732, seen moving 2741, median error 0, 90% 88 (cm, 226 samples)
+PASS host sees the client fire: 0 weapon events
+PASS client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 8.8 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS same enemies alive on both: 55 of 55 samples
+PASS enemies stand in the same places: median 0, 90% 4, worst 259 cm (1240 samples, 367 awake, 92% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 115 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS broken objects agree: host broke 991184DE:CE21AC01 (1), partner too; client broke 1926015A:40D5DC01 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
