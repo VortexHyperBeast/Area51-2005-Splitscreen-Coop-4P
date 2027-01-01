@@ -231,6 +231,38 @@ static void CoopHD_World( const geom::bone* pB, const s32* Parent, s32 n, CoopHD
     }
 }
 
+
+// QA log: how far the suit's bind skeleton is from the avatar's, bone by bone (local and world rotation in
+// degrees, world position in game units).  If the rotations differ, the avatar's animations turn the suit's
+// bones about other axes than the ones the mesh was made for.
+static double CoopHD_AngleBetween( const CoopHD_Xf& A, const CoopHD_Xf& B )
+{
+    double tr = 0;
+    for( int i = 0; i < 3; i++ ) for( int k = 0; k < 3; k++ ) tr += A.R[k][i] * B.R[k][i];     // trace( A^T * B )
+    double c = ( tr - 1.0 ) * 0.5;
+    if( c > 1.0 ) c = 1.0;
+    if( c < -1.0 ) c = -1.0;
+    return std::acos( c ) * 57.29578;
+}
+
+static void CoopHD_BindReport( const skin_geom* pGeom, const skin_geom* pMP, const s32* CampParent, const s32* MPParent, const s32* Source )
+{
+    if( !pMP || pMP->m_nBones < 19 ) return;
+    CoopHD_Xf Wc[59], Wm[32];
+    CoopHD_World( pGeom->m_pBone, CampParent, 59, Wc );
+    const s32 nm = pMP->m_nBones < 32 ? pMP->m_nBones : 32;
+    CoopHD_World( pMP->m_pBone, MPParent, nm, Wm );
+    for( s32 j = 0; j < 19 && j < nm; j++ )
+    {
+        const s32 sj = Source[j] >= 0 ? Source[j] : 0;
+        const double dl = CoopHD_AngleBetween( CoopHD_Local( pGeom->m_pBone[sj] ), CoopHD_Local( pMP->m_pBone[j] ) );
+        const double dw = CoopHD_AngleBetween( Wc[sj], Wm[j] );
+        const double dp = std::sqrt( (Wc[sj].P[0]-Wm[j].P[0])*(Wc[sj].P[0]-Wm[j].P[0]) + (Wc[sj].P[1]-Wm[j].P[1])*(Wc[sj].P[1]-Wm[j].P[1]) +
+                                     (Wc[sj].P[2]-Wm[j].P[2])*(Wc[sj].P[2]-Wm[j].P[2]) );
+        COOP_HD_LOG( "COOP-HD-BINDROT bone %d %s: local rotation differs %.1f deg, world rotation %.1f deg, world position %.2f", (int)j, s_MPBones[j], dl, dw, dp );
+    }
+}
+
 static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* Fold, const s32* CampParent, const s32* MPParent,
                              const s32* Source )
 {
@@ -557,6 +589,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
                                         7,7,10+1,10+1, 7,22,7,24, 11,26,11,28, 14,17,
                                         4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4 };
     static const s32 MPParent[19]   = { -1,0,1, 2,3,4,5, 2,7,8,9, 2, 0,12, 0,14, 13,15, 1 };
+    CoopHD_BindReport( pGeom, pMP, CampParent, MPParent, Source );
     CoopHD_Retarget( pGeom, pMP, Fold, CampParent, MPParent, Source );
 
     CoopHD_SmoothWaist( pGeom, Variant, pMP );

@@ -511,6 +511,9 @@ void player::CoopApplySkin( void )
     s32 Look = -1;
     if( m_CoopMutated ) Look = -1;      // mutated: the multiplayer mutant body (the HD suit has none)
     else if( HDAllowed && pHD && pHD[0] == '1' ) Look = Slot & 3;
+#ifdef A51_LOCAL_COOP_QA
+    if( Look >= 0 && getenv( "A51_COOP_HD_MPSLOT" ) && (atoi( getenv( "A51_COOP_HD_MPSLOT" ) ) == Slot) ) { Look = -1; Skin = 0; }   // QA: this slot wears the multiplayer body as the reference
+#endif
     else if( HDAllowed && (Skin >= 12) && (Skin <= 15) ) Look = Skin - 12;
 
     if( CoopSetHDBody( Look, m_CoopMutated ) )

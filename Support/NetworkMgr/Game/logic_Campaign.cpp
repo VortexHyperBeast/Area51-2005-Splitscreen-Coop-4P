@@ -1527,6 +1527,19 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "hdpitch0" ) == 0 || x_strcmp( pName, "hdpitch1" ) == 0 || x_strcmp( pName, "hdpitch2" ) == 0 )
+    {
+        // HD body pose test: players 2 to 4 aim level (0), far up (1) or far down (2); their spines bend with the aim.
+        const radian P = (x_strcmp( pName, "hdpitch1" ) == 0) ? -R_60 : ((x_strcmp( pName, "hdpitch2" ) == 0) ? R_60 : 0.0f);
+        for( s32 k = 1; k < 4; k++ )
+        {
+            player* pK = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[k] );
+            if( pK ) pK->SetPitch( P );
+        }
+        qa_bot_Log( "%s: players 2 to 4 aim pitch %.2f", pName, (double)P );
+        return;
+    }
+
     if( x_strcmp( pName, "dmgtest" ) == 0 )
     {
         // Enemy health rule: player 1 hits the nearest living enemy with a small generic pain

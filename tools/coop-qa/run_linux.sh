@@ -41,6 +41,9 @@ MAX_SECONDS="${QA_MAX_SECONDS:-3300}"
 STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
+# Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
+HDPOSE=""
+if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=12; fi
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -120,7 +123,12 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
+  if [ -n "$HDPOSE" ]; then
+    # hdface 87.5 s; aim up 95 s; aim down 101 s; level again and move 107-115 s (player 2 strafes right, 3 walks backwards, 4 strafes left); facing again 117 s
+    printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\nquit 132000\n' >> "$WORK/script.txt"
+  else
   printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 97000 hdside\ncmd 106000 hdback\ncmd 112000 mutate1\ncmd 124000 unmutate1\nquit 134000\n' >> "$WORK/script.txt"
+  fi
 fi
 cp "$WORK/script.txt" "$OUT/script.txt"
 
@@ -282,7 +290,7 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
   HFW="$(grep -a 'hdface: players' "$RUN/a51_qa_bot.log" 2>/dev/null | head -n 1 | grep -a -o 'wall=[0-9]*' | cut -d= -f2)"
   if [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
     c=0
-    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+44000 {print $1}' "$SHOTS/times.txt" | awk '{a[NR]=$0} END{n=NR; m=(n<8)?n:8; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
+    for idx in $(awk -v h="$HFW" -v HDPOSE_T="${HD_FACE_T:-0}" '$2+0 >= h+4000 && $2+0 <= h+(HDPOSE_T?HDPOSE_T:44000) {print $1}' "$SHOTS/times.txt" | awk -v M="${HD_FACE_N:-8}" '{a[NR]=$0} END{n=NR; m=(n<M)?n:M; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
       c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/face-$c.jpg" 2>/dev/null
     done
   fi
