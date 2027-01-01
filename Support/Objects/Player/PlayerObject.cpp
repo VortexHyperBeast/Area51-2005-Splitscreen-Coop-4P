@@ -455,7 +455,23 @@ void player::PrepLocalCoopAvatar( void )
     if( !pHD || pHD[0] != '0' )
     {
         m_SkinInst.SetUpSkinGeom( "COOP_HD_BODY.skingeom" );
-        m_CoopHDBody = (m_SkinInst.GetGeom() != NULL);
+        m_CoopHDBody    = (m_SkinInst.GetGeom() != NULL);
+        m_CoopHDVariant = 0;
+        if( m_CoopHDBody )
+        {
+            // Keep every colour loaded for good, so that switching a player's colour later never
+            // unloads a skin the animation code still points to.
+            static rhandle<skin_geom> s_HDKeep[4];
+            static xbool              s_bKept = FALSE;
+            if( !s_bKept )
+            {
+                s_bKept = TRUE;
+                s_HDKeep[0].SetName( "COOP_HD_BODY.skingeom" );
+                s_HDKeep[1].SetName( "COOP_HD_BODY1.skingeom" );
+                s_HDKeep[2].SetName( "COOP_HD_BODY2.skingeom" );
+                s_HDKeep[3].SetName( "COOP_HD_BODY3.skingeom" );
+            }
+        }
         COOP_HD_LOG( "COOP-HD: player body request, suit loaded=%d", (int)m_CoopHDBody );
         if( !m_CoopHDBody )
             COOP_HD_LOG( "COOP-HD: suit not available, using the normal body\n" );
@@ -493,6 +509,27 @@ void player::CoopApplySkin( void )
                                          (1u<<0)|(1u<<1)|(1u<<4)|(1u<<9),    // Crispy
                                          (1u<<0)|(1u<<1)|(1u<<5)|(1u<<9) };  // Crispy, head gear
         const s32 HDSlot = (m_LocalSlot > 0) ? m_LocalSlot : 0;
+
+        // Suit colour per player: 0 yellow, 1 blue, 2 red, 3 green (own skin geometry per colour,
+        // same skeleton, so the loco is set up again on the new one).
+        if( m_pLoco && ( (HDSlot & 3) != m_CoopHDVariant ) )
+        {
+            const s32 V = HDSlot & 3;
+            m_SkinInst.SetUpSkinGeom( V ? xfs( "COOP_HD_BODY%d.skingeom", (int)V ) : "COOP_HD_BODY.skingeom" );
+            if( m_SkinInst.GetGeom() )
+            {
+                m_CoopHDVariant = V;
+                m_pLoco->OnInit( m_SkinInst.GetGeom(), m_hAnimGroup.GetName(), GetGuid() );
+                InitLoco();
+            }
+            else
+            {
+                COOP_HD_LOG( "COOP-HD: colour %d not available", (int)V );
+                m_SkinInst.SetUpSkinGeom( "COOP_HD_BODY.skingeom" );
+                m_CoopHDVariant = 0;
+            }
+            COOP_HD_LOG( "COOP-HD: player slot %d colour %d", (int)HDSlot, (int)m_CoopHDVariant );
+        }
         m_SkinInst.SetVMeshMask( s_HDMask[ HDSlot & 3 ] );
         m_SkinInst.SetVirtualTexture( 0 );
         return;

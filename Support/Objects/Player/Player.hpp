@@ -750,7 +750,8 @@ public:
             void        CoopMoveNextTo              ( player& Leader );
             void        CoopFollowCinema            ( player& Leader );
             void        CoopApplySkin               ( void );
-            xbool       m_CoopHDBody = FALSE;             // experimental hazmat HD body in use
+            xbool       m_CoopHDBody = FALSE;
+            s32         m_CoopHDVariant = 0;         // suit colour in use (0 yellow, 1 blue, 2 red, 3 green)             // experimental hazmat HD body in use
             void        CoopUpdate                  ( f32 DeltaTime );
             // Downed / revive (local co-op).
             xbool       CoopIsDowned                ( void ) const { return m_CoopDowned; }

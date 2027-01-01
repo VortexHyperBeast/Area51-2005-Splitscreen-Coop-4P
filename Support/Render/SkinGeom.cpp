@@ -77,7 +77,7 @@ static s32 CoopHD_FoldedName( s32 iCampaign )
     return -1;
 }
 
-static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
+static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error )
 {
     skin_geom* pGeom = NULL;
     if( !geom_file::LoadSkin( pFile, pGeom, error ) || !pGeom ) return NULL;
@@ -130,6 +130,29 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, xstring& error )
     // Meshes count the bones they use: the new skeleton has 19 (the animation player asserts otherwise).
     for( s32 i = 0; i < pGeom->m_nMeshes; i++ ) pGeom->m_pMesh[i].nBones = 19;
 
+    // Suit colour: the team-colour texture of the suit is yellow; 1 = blue (the game's own blue
+    // texture), 2 = red and 3 = green (the yellow one recoloured when it is loaded, see Texture.cpp).
+    if( Variant >= 1 && Variant <= 3 )
+    {
+        static char const* const Names[4] = { "", "MIL_HAZMAT_TEAM_BLUE0.xbmp",
+                                              "COOPCOL2_MIL_Hazmat_Team_Yellow[8_0000].xbmp",
+                                              "COOPCOL3_MIL_Hazmat_Team_Yellow[8_0000].xbmp" };
+        s32 nHit = 0;
+        for( s32 i = 0; i < pGeom->m_nTextures; i++ )
+            if( x_stristr( &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ], "Team_Yellow" ) ) nHit++;
+        const s32 Add = (s32)std::strlen( Names[Variant] ) + 1;
+        char* pNew = new char[ pGeom->m_StringDataSize + Add ];
+        std::memcpy( pNew, pGeom->m_pStringData, pGeom->m_StringDataSize );
+        std::memcpy( pNew + pGeom->m_StringDataSize, Names[Variant], Add );
+        for( s32 i = 0; i < pGeom->m_nTextures; i++ )
+            if( x_stristr( &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ], "Team_Yellow" ) )
+                pGeom->m_pTexture[i].FileNameOffset = pGeom->m_StringDataSize;
+        delete[] pGeom->m_pStringData;
+        pGeom->m_pStringData     = pNew;
+        pGeom->m_StringDataSize += Add;
+        COOP_HD_LOG( "COOP-HD: colour variant %d, %d texture entries renamed", (int)Variant, (int)nHit );
+    }
+
     delete[] pGeom->m_pBone;
     delete[] pGeom->m_pBoneMasks;
     pGeom->m_pBone      = pNewBone;
@@ -157,9 +180,11 @@ struct skin_geom_loader : public rsc_loader
     {
 #ifdef A51_LOCAL_COOP
         // Virtual resource: the hazmat suit refitted onto the multiplayer skeleton.
-        if( std::strstr( pFileName, COOP_HD_BODY_NAME ) )
+        char const* pHD = std::strstr( pFileName, "COOP_HD_BODY" );
+        if( pHD && ( std::strstr( pHD, ".skingeom" ) || std::strstr( pHD, ".SKINGEOM" ) ) )
         {
-            COOP_HD_LOG( "COOP-HD: loader asked for %s", pFileName );
+            const s32 Variant = ( pHD[12] >= '0' && pHD[12] <= '9' ) ? ( pHD[12] - '0' ) : 0;
+            COOP_HD_LOG( "COOP-HD: loader asked for %s (colour %d)", pFileName, (int)Variant );
             // The suit is stored in a campaign level's resource folder, which is only mounted
             // while that level is loaded: mount it for the moment, read the suit, unmount.
             static char const* const kSuitFS = "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
@@ -174,7 +199,7 @@ struct skin_geom_loader : public rsc_loader
             xstring error;
             if( pSuit )
             {
-                p = CoopHD_Build( pSuit, error );
+                p = CoopHD_Build( pSuit, Variant, error );
                 x_fclose( pSuit );
                 if( !p ) COOP_HD_LOG( "COOP-HD: build failed: %s", (char const*)error );
             }
