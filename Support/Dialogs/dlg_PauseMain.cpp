@@ -634,11 +634,9 @@ static s32 CoopBodyOf( s32 LocalSlot )
         const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( LocalSlot );
         Skin = (ProfileIndex >= 0) ? g_StateMgr.GetActiveProfile( ProfileIndex ).GetAvatarID() : LocalSlot;
     }
-    // Only the 12 human bodies (owner: no Grey aliens); an old Grey choice
-    // shows as the Hazmat of the same colour.
-    if( (Skin >= 12) && (Skin <= 15) )
-        Skin -= 12;
-    return ((Skin >= 0) && (Skin <= 11)) ? Skin : LocalSlot;
+    // 12-15 are "HD Hazmat 1-4" (the ids of the Grey aliens, which co-op never used); 0-11 the
+    // multiplayer bodies.
+    return ((Skin >= 0) && (Skin <= 15)) ? Skin : LocalSlot;
 }
 
 void dlg_pause_main::CoopUpdateLabels( void )
@@ -653,8 +651,12 @@ void dlg_pause_main::CoopUpdateLabels( void )
         if( !m_pButtonCoop[1 + Slot] )
             continue;
         const s32 Skin = CoopBodyOf( Slot );
-        m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: %s %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
-                                                                      s_CoopBodyNames[Skin >> 2], (int)((Skin & 3) + 1) ) ) );
+        if( Skin >= 12 )
+            m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: HD Hazmat %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
+                                                                          (int)(Skin - 12 + 1) ) ) );
+        else
+            m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: %s %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
+                                                                          s_CoopBodyNames[Skin >> 2], (int)((Skin & 3) + 1) ) ) );
     }
 #endif
 }
@@ -671,7 +673,9 @@ void dlg_pause_main::CoopRenderPortrait( void )
     if( Row < 0 )
         return;
 
-    const s32 Skin = CoopBodyOf( Row - 1 );
+    s32 Skin = CoopBodyOf( Row - 1 );
+    if( Skin >= 12 )
+        Skin -= 12;                             // HD Hazmat N: the picture of the Hazmat of that number
     if( m_CoopPortrait[Skin] == -1 )
         return;
 
@@ -701,7 +705,7 @@ void dlg_pause_main::CoopOnAccept( s32 Row )
         const s32 ProfileIndex = g_StateMgr.GetProfileListIndex( Slot );
         if( ProfileIndex >= 0 )
         {
-            const s32 Skin = (CoopBodyOf( Slot ) + 1) % 12;   // human bodies only
+            const s32 Skin = LocalCoop_SkinListAt( LocalCoop_SkinListPos( CoopBodyOf( Slot ) ) + 1 );   // HD Hazmat 1-4 first, then the 12 human bodies
             g_StateMgr.GetActiveProfile( ProfileIndex ).SetAvatarID( Skin );
             for( s32 Other = 0; Other < 4; Other++ )
             {
