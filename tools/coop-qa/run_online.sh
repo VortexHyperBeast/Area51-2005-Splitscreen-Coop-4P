@@ -19,7 +19,8 @@ L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
 if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
 # QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 8 s
-NETEM="delay 40ms 10ms loss 2%"
+NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=8
+[ "$KIND" = cut ] && { QA_ONLINE_LAG=1; CUT_AT='[1-9][0-9][0-9][0-9][0-9]'; CUT_S=55; }     # longer than the game waits (40 s)
 if [ -n "${QA_ONLINE_LAG:-}" ]; then
   sudo modprobe sch_netem 2>/dev/null || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null 2>&1; sudo modprobe sch_netem; }
   # only the game's own packets (UDP), not the virtual displays
@@ -55,6 +56,7 @@ for ROLE in $ROLES; do
     EXTRA+=(A51_QA_ONLINE_RESUME=1)
   fi
   [ "$KIND$ROLE" = rejoinhost ] && EXTRA+=(A51_QA_ONLINE_ALONE=600)      # stays when the partner is gone
+  case "$KIND$ROLE" in backhost|cuthost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
   launch() {
     ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
         A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
@@ -106,9 +108,9 @@ while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
   TICK=$((${TICK:-0} + 1)); [ $((TICK % 12)) = 1 ] && echo "$(( $(date +%s) - START ))s free ${FREE} MB, load $(cut -d' ' -f1 /proc/loadavg), MB per copy: $(for p in $(pgrep -f '^/.*install/A51'); do awk '/^VmRSS/{r=$2} /^VmSwap/{s=$2} END{printf "%d+%d ", r/1024, s/1024}' /proc/$p/status; done)(+ swapped)" | tee -a "$OUT/machine.txt"
-  if [ -n "${QA_ONLINE_LAG:-}" ] && [ -z "${CUT:-}" ] && grep -q "qt=[4-9][0-9][0-9][0-9][0-9] " "$WORK/join/run/a51_qa_bot.log" 2>/dev/null; then
-    CUT=1; sudo tc qdisc change dev lo parent 1:3 handle 30: netem loss 100%; sleep 8
-    sudo tc qdisc change dev lo parent 1:3 handle 30: netem $NETEM; say "connection cut for 8 s"
+  if [ -n "${QA_ONLINE_LAG:-}" ] && [ -z "${CUT:-}" ] && grep -q "qt=$CUT_AT " "$WORK/join/run/a51_qa_bot.log" 2>/dev/null; then
+    CUT=1; sudo tc qdisc change dev lo parent 1:3 handle 30: netem loss 100%; sleep $CUT_S
+    sudo tc qdisc change dev lo parent 1:3 handle 30: netem $NETEM; say "connection cut for $CUT_S s"
   fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # one copy gone: the other gets 5 minutes to finish

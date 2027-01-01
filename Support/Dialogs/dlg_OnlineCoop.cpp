@@ -23,6 +23,19 @@
 
 //==============================================================================
 
+//  The last game, to come back to its lobby.
+struct last_game
+{
+    s32         What;               // 0 none, else the button: Host or Join
+    xbool       bReturn;
+    xbool       bLost;              // the connection broke off
+    xbool       bSplit;
+    s32         nLocal;
+    f64         Started;
+    server_info Host;
+};
+static last_game s_Last;            // all zero
+
 #ifdef A51_LOCAL_COOP_QA
 static xbool s_bQaCall = FALSE;      // TEST ONLY: the test itself presses, not the bot's blind A
 #endif
@@ -306,6 +319,7 @@ void dlg_online_coop::LeaveLobby( const char* pWhy )
     for( s32 i = IDC_OC_LOBBY_TEXT; i <= IDC_OC_LOBBY_LEAVE; i++ )
         ShowControl( i, FALSE );
     LocalCoop_SetPlayerCount( 1 );
+    s_Last.bLost = FALSE;
     ShowPage( TRUE );
     if( pWhy )
         SetText( m_pStatus, pWhy );
@@ -321,7 +335,8 @@ void dlg_online_coop::UpdateLobby( void )
         case coop_lobby::LINK_VERSION:  LeaveLobby( coop_lobby::VersionText() );            return;
         case coop_lobby::LINK_LOST:     LeaveLobby( "The host no longer answers." );        return;
         case coop_lobby::LINK_ASKING:
-            pText = (coop_lobby::Silence() < 8.0f) ? "Connecting to the host..." :
+            pText = s_Last.bLost ? "CONNECTION LOST\n \nConnecting to the host again. You go on playing as soon as he answers." :
+                    (coop_lobby::Silence() < 8.0f) ? "Connecting to the host..." :
                     "The host does not answer. Check the address, and that both PCs are on the same network or VPN. Still trying...";
             break;
         case coop_lobby::LINK_FULL:
@@ -547,10 +562,61 @@ void dlg_online_coop::Done( void )
     g_StateMgr.SetControllerRequested( g_UiMgr->GetActiveController(), TRUE );
     LocalCoop_SetPlayerCount( m_bSplit ? m_nLocal : 1 );    // with the inputs from the controllers page
     g_PendingConfig.SetPlayerCount( LocalCoop_PlayerCount() );
+    s_Last.What    = m_bHosting ? IDC_OC_HOST : IDC_OC_JOIN;
+    s_Last.bReturn = FALSE;
+    s_Last.bLost   = FALSE;
+    s_Last.bSplit  = m_bSplit;
+    s_Last.nLocal  = m_nLocal;
+    s_Last.Started = x_GetTimeSec();
+    s_Last.Host    = m_Target;
 #ifdef A51_LOCAL_COOP_QA
     qa_bot_Log( "online: %s with %d players on this PC", m_bHosting ? "hosting" : "joining", (int)LocalCoop_PlayerCount() );
 #endif
     m_State = DIALOG_STATE_SELECT;
+}
+
+//==============================================================================
+
+xbool dlg_online_coop::ReturnAfterGame( exit_reason Reason )
+{
+    const xbool bHost = (s_Last.What == IDC_OC_HOST);
+    xbool       bBack = FALSE;
+    switch( Reason )
+    {
+        case GAME_EXIT_PLAYER_QUIT:         bBack = bHost;      break;
+        case GAME_EXIT_GAME_COMPLETE:       bBack = TRUE;       break;
+        case GAME_EXIT_SERVER_SHUTDOWN:
+        case GAME_EXIT_SESSION_ENDED:
+        case GAME_EXIT_CONNECTION_LOST:     bBack = !bHost;     break;
+        default:                                                break;
+    }
+    if( (s_Last.What == 0) || (x_GetTimeSec() - s_Last.Started < 20.0) )
+        bBack = FALSE;
+    s_Last.bReturn = bBack;
+    s_Last.bLost   = (Reason == GAME_EXIT_CONNECTION_LOST);
+#ifdef A51_LOCAL_COOP_QA
+    if( bBack )
+        qa_bot_Log( "online: back to the lobby as %s, reason %d", bHost ? "host" : "guest", (int)Reason );
+#endif
+    return bBack;
+}
+
+void dlg_online_coop::ComeBack( void )
+{
+    s_Last.bReturn = FALSE;
+    m_bSplit = s_Last.bSplit;
+    m_nLocal = s_Last.nLocal;               // the controllers are still assigned
+    UpdateSplitLabel();
+    if( s_Last.What == IDC_OC_HOST )
+    {
+        m_SetupFor = IDC_OC_HOST;           // not the controllers page again
+        Choose( IDC_OC_HOST );
+        m_SetupFor = 0;
+        return;
+    }
+    ShowPage( TRUE );
+    m_QaStep = 2;
+    EnterLobby( server_info( s_Last.Host ) );
 }
 
 //==============================================================================
@@ -742,6 +808,12 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
 
     if( m_State != DIALOG_STATE_ACTIVE )
         return;
+
+    if( s_Last.bReturn )
+    {
+        ComeBack();
+        return;
+    }
 
     if( m_bResolving )
     {

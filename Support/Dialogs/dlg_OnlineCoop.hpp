@@ -6,6 +6,7 @@
 #ifndef DLG_ONLINE_COOP_HPP
 #define DLG_ONLINE_COOP_HPP
 
+#include "Configuration/GameConfig.hpp"
 #include "UI/ui_dialog.hpp"
 #include "NetworkMgr/Match/MatchMgr.hpp"
 #include "CoopSetupPage.hpp"
@@ -42,6 +43,10 @@ public:
 
     xbool               IsHosting             ( void ) const { return m_bHosting; }
 
+    //  The game is over.  The host opens his lobby again, and the others wait there for him; also
+    //  after a lost connection.  FALSE: nothing to go back to (a game that ended at once).
+    static xbool        ReturnAfterGame       ( exit_reason Reason );
+
 private:
     enum { MAX_FOUND = 4 };
 
@@ -57,6 +62,7 @@ private:
     void                Choose                ( s32 What );
     void                SetupAccept           ( s32 Row );
     void                SetText               ( ui_text* pText, const char* pString );      // broken to fit the menu
+    void                ComeBack              ( void );
     void                EnterLobby            ( const server_info& Host );
     void                LeaveLobby            ( const char* pWhy );
     void                UpdateLobby           ( void );

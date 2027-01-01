@@ -436,7 +436,11 @@ void state_mgr::SetState( sm_states State, xbool ForceStateChange )
     const xbool bGameEnds = (m_State == SM_REPORT_ERROR) || (m_State == SM_GAME_EXIT_REDIRECT) || (m_State == SM_GAME_OVER) || (m_State == SM_POST_GAME);
     if( OnlineCoop_IsActive() &&
         ((State == SM_ONLINE_MAIN_MENU) || (State == SM_ONLINE_JOIN_MENU) || ((State == SM_CAMPAIGN_MENU) && bGameEnds)) )
+    {
+        if( m_State == SM_GAME_EXIT_REDIRECT )
+            dlg_online_coop::ReturnAfterGame( g_ActiveConfig.GetExitReason() );
         State = SM_ONLINE_COOP_MENU;
+    }
 #endif
 
     // ForceStateChange can be set TRUE to make sure the change happens, even to the same state.
@@ -11681,6 +11685,15 @@ void state_mgr::EnterReportError( void )
 
 void state_mgr::UpdateReportError( void )
 {
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: the host ended the game or the connection broke off.  No message to press away:
+    // the players are back in the lobby, which says what it waits for.
+    if( OnlineCoop_IsActive() && m_CurrentDialog && dlg_online_coop::ReturnAfterGame( g_ActiveConfig.GetExitReason() ) )
+    {
+        SetState( SM_ONLINE_COOP_MENU );
+        return;
+    }
+#endif
     if( m_CurrentDialog != NULL )
     {
         u32 DialogState = m_CurrentDialog->GetState();

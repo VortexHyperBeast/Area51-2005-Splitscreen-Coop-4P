@@ -3447,6 +3447,12 @@ xbool coop_world::QaCommand( const char* pName )
             GameMgr.EndGame();
         return TRUE;
     }
+    if( x_strcmp( pName, "quitgame" ) == 0 )
+    {
+        qa_bot_Log( "online qa quitgame" );             // as Quit in the pause menu
+        g_ActiveConfig.SetExitReason( GAME_EXIT_PLAYER_QUIT );
+        return TRUE;
+    }
     if( x_strcmp( pName, "breakthing" ) == 0 )
     {
         // the nearest one that can break, far enough that an explosion does not kill the tester
