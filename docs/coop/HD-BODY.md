@@ -37,3 +37,9 @@ Own branch and build, separate from coop/4player. Players use the campaign hazma
 - C: dark green backpack, orange stripes, one antenna (what the HD players have now).
 - Plan: copy each person's helmet + face + backpack pairing from the campaign's own setup instead of mixing parts. 4th player: one look in another colour, or the Cole face.
 - Hands in those pictures show the grip on pistol and rifle; use as reference.
+
+## Open requests (2027-01-01 evening)
+- Waist: build 155 (gradient blend) did not fix it; method m (copy torso weights from MP_AVATAR_BIND) being tested by QA mode coop4-hdwaist (colours: yellow m, blue none, red g, green m).
+- Mutation: HD players switch to the multiplayer mutant body (Hazmat of the same number) and back (player::CoopSetMutant).
+- Face: look 1 uses the Cole face texture (no glasses). Pause menu shows "HD" over the picture of HD Hazmat 1-4.
+- Scan cone (all skins): starts beside the head for partners; the lasers start at the hand. Idea, not started, only if it does not hold the build: a second cone effect at the third-person hand, shown per view (owner sees the first-person one, others the hand one). Must not leave a cone behind after mutation, death or level change. A direct move of the single effect to the third-person scanner was tried and reverted (the owner's own cone would move).

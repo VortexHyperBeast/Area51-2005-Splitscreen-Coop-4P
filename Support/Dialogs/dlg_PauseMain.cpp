@@ -731,6 +731,7 @@ void dlg_pause_main::CoopRenderPortrait( void )
         return;
 
     s32 Skin = CoopBodyOf( Row - 1 );
+    const xbool IsHD = (Skin >= 12);
     if( Skin >= 12 )
         Skin -= 12;                             // HD Hazmat N: the picture of the Hazmat of that number
     if( m_CoopPortrait[Skin] == -1 )
@@ -741,6 +742,13 @@ void dlg_pause_main::CoopRenderPortrait( void )
     irect     Back( Box.l - 3, Box.t - 3, Box.r + 3, Box.b + 3 );
     g_UiMgr->RenderGouraudRect( Back, xcolor(0,0,0,200), xcolor(0,0,0,200), xcolor(0,0,0,200), xcolor(0,0,0,200), FALSE );
     g_UiMgr->RenderBitmap( m_CoopPortrait[Skin], Box );
+    if( IsHD )
+    {
+        // "HD" in the top right corner of the picture, drawn as text so that the game's picture stays as it is
+        const s32 iFont = g_UiMgr->FindFont( "small" );
+        g_UiMgr->RenderText( iFont, irect( Box.l, Box.t + 3, Box.r - 4, Box.t + 22 ), ui_font::h_right | ui_font::v_top,
+                             xcolor( 255, 210, 60, 255 ), "HD" );
+    }
 #endif
 }
 

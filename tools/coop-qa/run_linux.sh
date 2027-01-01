@@ -40,6 +40,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MAX_SECONDS="${QA_MAX_SECONDS:-3300}"
 STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
+if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -119,7 +120,7 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
-  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 92000 hdside\ncmd 100000 hdpdn\ncmd 108000 hdpup\ncmd 116000 hdplv\nquit 122000\n' >> "$WORK/script.txt"
+  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 97000 hdside\ncmd 106000 hdback\ncmd 112000 mutate1\ncmd 124000 unmutate1\nquit 134000\n' >> "$WORK/script.txt"
 fi
 cp "$WORK/script.txt" "$OUT/script.txt"
 
@@ -137,7 +138,7 @@ if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE
 # the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
-if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD=1; else export A51_COOP_HD=0; fi
+if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD_DUMP=1; export A51_COOP_HD=1; else export A51_COOP_HD=0; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
 # 4-player runs also check the players and inputs page's code at the main menu
 if [ -n "${TRACE:-}" ]; then export A51_QA_TRACE=1; else unset A51_QA_TRACE; fi
@@ -280,8 +281,8 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
   HFW="$(grep -a 'hdface: players' "$RUN/a51_qa_bot.log" 2>/dev/null | head -n 1 | grep -a -o 'wall=[0-9]*' | cut -d= -f2)"
   if [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
     c=0
-    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+36000 {print $1}' "$SHOTS/times.txt" | awk '{a[NR]=$0} END{n=NR; m=(n<8)?n:8; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
-      c=$((c+1)); convert "$SHOTS/$idx.ppm" -resize 960x -quality 60 "$KEEP/face-$c.jpg" 2>/dev/null
+    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+44000 {print $1}' "$SHOTS/times.txt" | awk '{a[NR]=$0} END{n=NR; m=(n<8)?n:8; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
+      c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/face-$c.jpg" 2>/dev/null
     done
   fi
   for k in 1 2 3; do

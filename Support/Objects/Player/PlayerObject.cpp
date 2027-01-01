@@ -507,47 +507,6 @@ s32 player::CoopSkinId( void )
     return Skin;
 }
 
-// Switch the 3rd person body between the multiplayer avatar and an HD suit colour (0 yellow, 1 blue,
-// 2 red, 3 green).  Each body is its own skin geometry on the same skeleton, so the loco is set up
-// again on the new one.  Returns TRUE when the HD suit is in use afterwards.
-xbool player::CoopSetBody( xbool HD, s32 Colour )
-{
-    if( !m_pLoco || !m_SkinInst.GetGeom() )
-        return m_CoopHDBody;
-    if( !HD && !m_CoopHDBody )
-        return FALSE;
-    if( HD && m_CoopHDBody && (m_CoopHDVariant == Colour) )
-        return TRUE;
-
-    static rhandle<skin_geom> s_HDKeep[4];       // every colour stays loaded for good, so a switch never unloads a skin the animation code still points to
-    static xbool              s_bKept = FALSE;
-    if( !s_bKept )
-    {
-        s_bKept = TRUE;
-        s_HDKeep[0].SetName( "COOP_HD_BODY.skingeom" );
-        s_HDKeep[1].SetName( "COOP_HD_BODY1.skingeom" );
-        s_HDKeep[2].SetName( "COOP_HD_BODY2.skingeom" );
-        s_HDKeep[3].SetName( "COOP_HD_BODY3.skingeom" );
-    }
-
-    xbool OK = FALSE;
-    if( HD )
-    {
-        m_SkinInst.SetUpSkinGeom( Colour ? xfs( "COOP_HD_BODY%d.skingeom", (int)Colour ) : "COOP_HD_BODY.skingeom" );
-        OK = (m_SkinInst.GetGeom() != NULL);
-        if( !OK )
-            COOP_HD_LOG( "COOP-HD: colour %d not available, using the normal body", (int)Colour );
-    }
-    if( !OK )
-        m_SkinInst.SetUpSkinGeom( PRELOAD_MP_FILE( "MP_AVATAR_BIND.skingeom" ) );
-    m_CoopHDBody    = OK;
-    m_CoopHDVariant = OK ? Colour : 0;
-    m_pLoco->OnInit( m_SkinInst.GetGeom(), m_hAnimGroup.GetName(), GetGuid() );
-    InitLoco();
-    COOP_HD_LOG( "COOP-HD: player slot %d body %s colour %d", (int)m_LocalSlot, OK ? "HD suit" : "multiplayer", (int)m_CoopHDVariant );
-    return OK;
-}
-
 // Mesh and texture masks of the avatar for the chosen multiplayer skin
 // (layout as in actor::net_SetSkin: 4 meshes x 4 textures).
 void player::CoopApplySkin( void )
@@ -563,39 +522,12 @@ void player::CoopApplySkin( void )
     const char* pHD = getenv( "A51_COOP_HD" );
     const xbool HDAllowed = !(pHD && pHD[0] == '0');
     s32 Look = -1;
-    if( HDAllowed && pHD && pHD[0] == '1' ) Look = Slot & 3;
+    if( m_CoopMutated ) Look = -1;      // mutated: the multiplayer mutant body (the HD suit has none)
+    else if( HDAllowed && pHD && pHD[0] == '1' ) Look = Slot & 3;
     else if( HDAllowed && (Skin >= 12) && (Skin <= 15) ) Look = Skin - 12;
 
-    if( CoopSetBody( Look >= 0, (Look >= 0) ? Look : 0 ) && (Look >= 0) )
-    {
-        // Virtual meshes of the campaign hazmat suit: 0 BODY, 1-3 FACE_IN_HELMET (Crispy, McCan,
-        // Ramirez), 4-7 GEAR (Crispy, Crispy head, McCann, Ramirez), 8-11 HEAD (Crispy, HELMET,
-        // McCann, Ramirez).  Body + helmet + visor face + gear (the breathing tank) per look.
-        static const u32 s_HDMask[4] = { (1u<<0)|(1u<<3)|(1u<<7)|(1u<<9),    // Ramirez
-                                         (1u<<0)|(1u<<2)|(1u<<6)|(1u<<9),    // McCan
-                                         (1u<<0)|(1u<<1)|(1u<<4)|(1u<<9),    // Crispy
-                                         (1u<<0)|(1u<<1)|(1u<<5)|(1u<<9) };  // Crispy, head gear
-        // Virtual texture 0 ("HELMET", materials 1 and 7) is the game's own switch to the yellow helmet.
-        static const u32 s_HDVTex[4] = { 0, 1, 1, 0 };
-        u32 HDMask = s_HDMask[ Look & 3 ];
-        u32 HDVTex = s_HDVTex[ Look & 3 ];
-#ifdef A51_LOCAL_COOP_QA
-        {   // QA only: A51_HD_MASKS / A51_HD_VTEX = "a,b,c,d" (hex) override the per-look values
-            for( s32 w = 0; w < 2; w++ )
-            {
-                const char* pM = getenv( w ? "A51_HD_VTEX" : "A51_HD_MASKS" );
-                if( !pM ) continue;
-                const char* q = pM;
-                for( s32 k = 0; k < (Look & 3) && q; k++ ) { q = strchr( q, ',' ); if( q ) q++; }
-                if( q && *q ) { if( w ) HDVTex = (u32)strtoul( q, NULL, 16 ); else HDMask = (u32)strtoul( q, NULL, 16 ); }
-            }
-        }
-#endif
-        COOP_HD_LOG( "COOP-HD: slot %d look %d vmesh mask 0x%x vtex %u", (int)Slot, (int)Look, (unsigned)HDMask, (unsigned)HDVTex );
-        m_SkinInst.SetVMeshMask( HDMask );
-        m_SkinInst.SetVirtualTexture( HDVTex );
+    if( CoopSetHDBody( Look, m_CoopMutated ) )
         return;
-    }
 
     if( (Skin >= 12) && (Skin <= 15) )
         Skin -= 12;                     // HD suit not available: the plain Hazmat of the same colour
@@ -603,8 +535,14 @@ void player::CoopApplySkin( void )
         Skin = Slot;
     const s32 Mesh    = Skin >> 2;
     const s32 Texture = Skin & 3;
-    m_SkinInst.SetVMeshMask( 1 << (Mesh * 2) );
+    m_SkinInst.SetVMeshMask( 1 << (Mesh * 2 + (m_CoopMutated ? 1 : 0)) );     // odd bit = mutated body
     m_SkinInst.SetVirtualTexture( Texture << (Mesh * 4) );
+}
+
+void player::CoopSetMutant( xbool Mutant )
+{
+    m_CoopMutated = Mutant;
+    CoopApplySkin();
 }
 #endif
 

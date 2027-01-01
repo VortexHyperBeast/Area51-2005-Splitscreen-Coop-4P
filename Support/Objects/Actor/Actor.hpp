@@ -537,6 +537,15 @@ virtual f32             ModifyDamageByTurret    ( f32 Damage );
 
 // Locomotion functions
 virtual void            InitLoco                ( void );
+#ifdef A51_LOCAL_COOP
+        // HD body ("HD Hazmat 1-4").  Look 0-3 = HD suit colour (yellow, blue, red, green) in the
+        // multiplayer skeleton; Look -1 = plain multiplayer body (FALSE is returned and the caller sets
+        // the multiplayer mesh mask).  Mutated is kept for callers; the HD suit has no mutant meshes, so
+        // a mutated actor uses Look -1.  Also usable for net ghosts.  Returns TRUE when an HD suit is in use.
+        xbool                   CoopSetHDBody           ( s32 Look, xbool Mutated );
+        xbool                   m_CoopHDBody    = FALSE;
+        s32                     m_CoopHDVariant = 0;    // suit colour in use (0 yellow, 1 blue, 2 red, 3 green)
+#endif
 virtual xbool           IsRunning               ( void );
         xbool           IsMoving                ( void );
 virtual xbool           IsStaggering            ( void );
