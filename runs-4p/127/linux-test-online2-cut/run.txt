@@ -1,0 +1,26 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+connection cut for 110 s
+one copy ended, the others did not finish in time
+host ended: exit code 137 after 757s
+host crashed: 0
+join ended: exit code 1 after 757s
+join crashed: 0
+PASS the guest is back in the lobby by himself: 1 times
+PASS and then in the game again: 2 times in the level
+PASS both are told that the other is silent: 
+PASS host sees the client move: {'n': 102, 'median': 0.0, 'p90': 0.0, 'own': 2554.9796476684505, 'view': 2554.9796476684505}
+PASS client sees the host move: {'n': 124, 'median': 0.0, 'p90': 0.0, 'own': 229.47766775876036, 'view': 146.81280598094978}
+PASS nobody left over: 
+PASS client gets the host's world: 14 characters, 0 of them unknown here
+PASS same enemies alive on both: 34 of 34 samples
+PASS enemies stand in the same places: median 0, 90% 82, worst 881 cm (452 samples, 418 awake, 87% of those in the same animation)
+PASS host's enemies act: 1280 shots on the host, 379 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 1 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 59 on the host since he joined, 0 missed, 63 past ones replayed, 0 not found here
+PASS client's script finished: 
+ONLINE: PASS
+RESULT: PASS

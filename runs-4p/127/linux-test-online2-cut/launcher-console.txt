@@ -1,0 +1,38 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29625 MB, load 1.63, MB per copy: 950+0 515+0 (+ swapped)
+66s free 29267 MB, load 3.75, MB per copy: 1047+0 990+0 (+ swapped)
+connection cut for 110 s
+236s free 28896 MB, load 5.60, MB per copy: 1301+0 1027+0 (+ swapped)
+296s free 28602 MB, load 6.30, MB per copy: 1311+0 1319+0 (+ swapped)
+356s free 29982 MB, load 6.07, MB per copy: 1321+0 (+ swapped)
+416s free 29974 MB, load 4.31, MB per copy: 1318+0 (+ swapped)
+476s free 29975 MB, load 3.44, MB per copy: 1320+0 (+ swapped)
+537s free 29981 MB, load 2.56, MB per copy: 1321+0 (+ swapped)
+597s free 29969 MB, load 2.64, MB per copy: 1325+0 (+ swapped)
+657s free 29970 MB, load 2.47, MB per copy: 1328+0 (+ swapped)
+717s free 29964 MB, load 3.15, MB per copy: 1339+0 (+ swapped)
+one copy ended, the others did not finish in time
+tools/coop-qa/run_online.sh: line 125:  4713 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 757s
+host crashed: 0
+join ended: exit code 1 after 757s
+join crashed: 0
+PASS the guest is back in the lobby by himself: 1 times
+PASS and then in the game again: 2 times in the level
+PASS both are told that the other is silent: 
+PASS host sees the client move: {'n': 102, 'median': 0.0, 'p90': 0.0, 'own': 2554.9796476684505, 'view': 2554.9796476684505}
+PASS client sees the host move: {'n': 124, 'median': 0.0, 'p90': 0.0, 'own': 229.47766775876036, 'view': 146.81280598094978}
+PASS nobody left over: 
+PASS client gets the host's world: 14 characters, 0 of them unknown here
+PASS same enemies alive on both: 34 of 34 samples
+PASS enemies stand in the same places: median 0, 90% 82, worst 881 cm (452 samples, 418 awake, 87% of those in the same animation)
+PASS host's enemies act: 1280 shots on the host, 379 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 1 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 59 on the host since he joined, 0 missed, 63 past ones replayed, 0 not found here
+PASS client's script finished: 
+ONLINE: PASS
+RESULT: PASS
