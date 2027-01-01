@@ -40,7 +40,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MAX_SECONDS="${QA_MAX_SECONDS:-3300}"
 STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
-if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=245,213,223,289; fi   # same test, but face/gear masks moved to other slots (finds why slot 0 loses its body)
+if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
 
