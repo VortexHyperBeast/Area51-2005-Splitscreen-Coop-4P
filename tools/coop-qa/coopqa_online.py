@@ -329,7 +329,9 @@ def score_restart(host_text, client_text):
         return res
     ht, ct = host_text[begun:], client_text[levels[1][0]:]
     h, c = parse(ht), parse(ct)
-    for name, owner, viewer in (("host sees the client move there", c, h), ("client sees the host move there", h, c)):
+    slot = next((s["me"] for s in c if s["me"] > 0), 1)
+    hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in h if slot in s["all"]]
+    for name, owner, viewer in (("host sees the client move there", c, hv), ("client sees the host move there", h, c)):
         r = seen(owner, viewer)
         add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
             "moved %.0f, seen moving %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else
@@ -643,15 +645,16 @@ def score_campaign(host_text, client_text, *more):
 def score_soak(host_text, client_text, *more):
     """After a long time everything still has to work: only the last part counts."""
     h, res = parse(host_text), []
-    t0 = h[-1]["t"] - 120000 if h else 0
 
-    def late(text):
-        m = next((m for m in PROBE.finditer(text) if int(m.group(1)) > t0), None)
-        return text[m.start():] if m else ""
+    def part(text, a, b):
+        ms = [m for m in PROBE.finditer(text) if a <= int(m.group(1)) <= b]
+        return text[ms[0].start():ms[-1].end()] if ms else ""
+
     add = lambda n, ok, note: res.append((n, bool(ok), note))
-    ht = late(host_text)
     for k, text in enumerate((client_text,) + more):
-        ct = late(text) + "in step with the host"
+        # the last minutes in which this client's script (475 s) was still walking; the clocks of the PCs differ
+        ts = [int(t) for q, t in re.findall(r" qt=(\d+) online probe t=(\d+)", text) if 300000 < int(q) < 490000] or [0]
+        ht, ct = part(host_text, ts[0], ts[-1]), part(text, ts[0], ts[-1]) + "\nin step with the host"
         c, hv = parse(ct), parse(ht)
         slot = next((s["me"] for s in c if s["me"] > 0), 1)
         hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in hv if slot in s["all"]]
