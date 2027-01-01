@@ -42,7 +42,7 @@ STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
-case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1600x900}" ;; esac
+case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
 
 case "$MODE" in
