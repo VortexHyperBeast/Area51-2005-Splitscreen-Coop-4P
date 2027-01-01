@@ -15,6 +15,7 @@ python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 # online<n>-skip: all meet in the lobby, the host starts a level that begins with a cutscene, everybody skips it
 [ "$KIND" = monkey ] || export A51_QA_SKIP=-1
+[ "$KIND" = campaign ] && export A51_QA_SKIP=4000      # consoles start cutscenes there: skip them
 [ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
 [ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1040 A51_QA_SKIP=6000; }
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
@@ -128,6 +129,10 @@ while [ "$(running)" -gt 0 ]; do
     say "connection cut for $(( $(date +%s) - T )) s"
   fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
+  # the host's script clock stands still for 8 minutes: whatever it waits for does not come
+  QT=$(tail -c 4000 "$WORK/host/run/a51_qa_bot.log" 2>/dev/null | grep -a -oE ' qt=-?[0-9]+' | tail -1)
+  if [ "$QT" != "${LASTQT:-}" ]; then LASTQT=$QT; MOVED=$(date +%s); fi
+  [ $(( $(date +%s) - ${MOVED:-$(date +%s)} )) -gt 480 ] && { say "the host's script stands still at$QT, stopped"; break; }
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"
