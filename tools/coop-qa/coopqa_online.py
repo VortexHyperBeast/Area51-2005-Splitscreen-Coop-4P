@@ -42,7 +42,7 @@ SCRIPTS = {
     # what one does, the other must see: weapon change, reload, melee, grenade, flashlight, mutant; and
     # his pause menu does not stop the other
     "host-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "24000 24500 0 y 100", "26000 26400 0 rs 100", "cmd 28000 light", "cmd 34000 light", "30000 30400 0 b 100",
-                   "45000 48000 0 ly 100", "quit 400000"],
+                   "38000 40000 0 ly 100", "41000 43000 0 ly -100", "45000 48000 0 ly 100", "50000 52000 0 ly -100", "54000 56000 0 ly 100", "quit 400000"],
     "join-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 3500 0 rt 100", "5000 5400 0 x 100", "9000 9400 0 y 100", "12000 12400 0 rs 100",
                    "15000 15400 0 b 100", "cmd 19000 light", "cmd 25000 light", "cmd 28000 mutate", "cmd 36000 unmutate", "cmd 42000 menu", "quit 70000"],
     # he leaves and comes back (run_online.sh starts the copies)

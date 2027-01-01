@@ -53,12 +53,12 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
 - Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
 - Design: the host runs enemies and scripts; joining PCs show puppets, repeat the host's script actions, and send their hits, use button and focus. Up to 4 players, splitscreen and online mixed.
-- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
+- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Run 121 passed except a second login on Windows (fixed). Run 122: that fix, version check, silence notice, `online2-lag`. Never push workflow changes while a build runs (no release then).
+1. Run 122 (draft v0.95.27) is good. Run 123: back to the lobby by itself (`online2-back`, `online2-cut`). Never push workflow changes while a build runs (no release then).
 2. Review the online code for crashes, lost connections, lost progress; then stutter and waiting; then messages and prompts. Batch into one build.
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.
