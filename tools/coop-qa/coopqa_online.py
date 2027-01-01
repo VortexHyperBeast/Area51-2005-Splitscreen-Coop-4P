@@ -63,6 +63,13 @@ SCRIPTS = {
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
+# the scanner at the end: each player beside the host scans each of the others, a character and himself
+for _r in ("host", "join", "join2", "join3"):
+    _quit = SCRIPTS[_r].pop()
+    SCRIPTS[_r] += ["cmd 104000 scangive"] + [x for k in range(6) for x in
+                    ("cmd %d %s" % (107000 + 2500 * k, ["scanaim0", "scanaim1", "scanaim2", "scanaim0", "scanself", "scannpc"][k]), "cmd %d scannow" % (107900 + 2500 * k))] + [_quit]
+    # and once with the trigger: the other PCs show the blue box
+    SCRIPTS[_r][-1:] = ["cmd 123000 scangive", "cmd 124500 scanaim0", "124700 129000 0 rt 100", _quit if _r == "host" else "quit 131000"]
 
 
 KIND = ""        # of the test, where the logs do not show it
@@ -636,6 +643,14 @@ def score_game(host_text, client_text, *more):
     score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)
     score_things(host_text, client_text, add)
+    scans = [re.findall(r"scan player \d+: (ok|WRONG) wanted (\S.*?) got", t) for t in (host_text, client_text, *more)]
+    if "command scangive" in client_text:
+        wrong = [n for s in scans for n in s if n[0] != "ok"]
+        add("players scan each other across PCs", not wrong and all(any("host" in n[1].lower() for n in s) for s in scans[1:]),
+            "%s%s" % (["%d scans" % len(s) for s in scans], " WRONG %s" % wrong[:4] if wrong else ""))
+    boxes = [sorted(set(re.findall(r"scan box of player (\d+) around (\w+)", x))) for x in (host_text, client_text, *more)]
+    if "command scangive" in client_text:
+        add("the blue box is seen on the other PCs", all(boxes), str(boxes))
     if "command chat" in client_text:
         score_chat(host_text, [client_text, *more], add)
     score_rules([host_text, client_text, *more], add)

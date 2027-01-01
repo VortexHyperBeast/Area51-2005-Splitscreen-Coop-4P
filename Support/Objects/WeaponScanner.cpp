@@ -26,6 +26,14 @@
 #ifndef X_EDITOR
 #include "StateMgr/StateMgr.hpp"
 #include "NetworkMgr/Messages/MsgMgr.hpp"
+#ifdef A51_LOCAL_COOP
+#include "Objects/NetGhost.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
+#endif
 #endif
 
 
@@ -185,6 +193,9 @@ weapon_scanner::weapon_scanner( void )
     m_fScanTime     = GetMaxScanTime();
     m_ScanStartGuid = NULL_GUID;
     m_ScanEndGuid   = NULL_GUID;
+#ifdef A51_LOCAL_COOP
+    m_CoopTold      = NULL_GUID;
+#endif
 
     m_Item = INVEN_WEAPON_SCANNER;
 
@@ -253,6 +264,12 @@ xbool weapon_scanner::CanScan( void )
 void weapon_scanner::BeginSwitchFrom( void )
 {
     ClearScan();
+#ifdef A51_LOCAL_COOP
+    object* pParent = g_ObjMgr.GetObjectByGuid( m_ParentGuid );
+    if( (m_CoopTold != NULL_GUID) && pParent && pParent->IsKindOf( player::GetRTTI() ) )
+        coop_world::OnScan( ((actor*)pParent)->net_GetSlot(), NULL_GUID );
+    m_CoopTold = NULL_GUID;
+#endif
 }
 
 
@@ -496,6 +513,61 @@ void weapon_scanner::RenderWeapon(xbool bDebug, const xcolor& Ambient, xbool Clo
 
 //===========================================================================
 f32 g_CharDetectAngle = 0.72f;
+#ifdef A51_LOCAL_COOP
+//  Co-op: another player, in splitscreen (player) or on another PC (net_ghost).
+static xbool IsCoopPartner( object* pObj, guid Self )
+{
+    return pObj && (LocalCoop_IsActive() || OnlineCoop_IsActive()) && (pObj->GetGuid() != Self) &&
+           (pObj->IsKindOf( player::GetRTTI() ) || pObj->IsKindOf( net_ghost::GetRTTI() ));
+}
+
+//  Where on his body, from his feet to his head, the scanner points: beside a player his middle is
+//  far from the reticle that is on his face.
+static vector3 PartnerAimPoint( object* pObj, const vector3& Start, const vector3& Direction )
+{
+    const bbox BBox  = pObj->GetBBox();
+    vector3    Point = BBox.GetCenter();
+    vector3    Best  = Point;
+    radian     Angle = R_180;
+    for( s32 i = 0; i <= 8; i++ )
+    {
+        Point.GetY() = BBox.Min.GetY() + (BBox.Max.GetY() - BBox.Min.GetY()) * (0.05f + 0.9f * (f32)i / 8.0f);
+        const radian A = v3_AngleBetween( Direction, Point - Start );
+        if( A < Angle )
+        {
+            Angle = A;
+            Best  = Point;
+        }
+    }
+    return Best;
+}
+
+//  The voice after a scan of a player (owner 2027-01-01): always the first time, then one in
+//  twenty.  Counted for each player and stage (before and after the infection), and from the start
+//  again when the campaign starts again (the level's number goes down).
+static xbool CoopVoiceNow( s32 Slot, xbool bInfected )
+{
+    static u32 s_Said[2]   = { 0, 0 };
+    static s32 s_LastLevel = 0;
+    const s32  Level       = g_ActiveConfig.GetLevelID();
+    if( Level < s_LastLevel )
+        s_Said[0] = s_Said[1] = 0;
+    s_LastLevel = Level;
+    const u32  Bit  = 1u << (Slot & 31);
+    const xbool bFirst = !(s_Said[bInfected ? 1 : 0] & Bit);
+    s_Said[bInfected ? 1 : 0] |= Bit;
+    const xbool bSay = bFirst || (x_irand( 1, 20 ) == 1);
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "scan voice player %d: infected=%d first=%d said=%d", (int)Slot, (int)bInfected, (int)bFirst, (int)bSay );
+#endif
+    return bSay;
+}
+
+f32 g_PartnerDetectAngle = 0.3f;        // about 17 degrees to each side
+#endif
+
+//=========================================================================
+
 xbool weapon_scanner::GetObjectPositionalInfo( guid objGuid, radian &AngleBetween, vector3 &StartPos, vector3 &EndPos )
 {
     player& Player = player::GetSafeType( *g_ObjMgr.GetObjectByGuid( m_ParentGuid ) );
@@ -524,6 +596,13 @@ xbool weapon_scanner::GetObjectPositionalInfo( guid objGuid, radian &AngleBetwee
     {
         MaxDetectAngle = g_CharDetectAngle;
     }
+#ifdef A51_LOCAL_COOP
+    if( IsCoopPartner( pObj, m_ParentGuid ) )
+    {
+        ObjPos         = PartnerAimPoint( pObj, StartPos, View.GetViewZ() );
+        MaxDetectAngle = g_PartnerDetectAngle;
+    }
+#endif
 
     // get the vector to the lore object
     vector3 ToObjVector = ObjPos - StartPos;
@@ -680,6 +759,35 @@ xbool weapon_scanner::DoCollisionCheck( vector3 &EndPoint, guid &ObjGuid )
         }
     }
 
+#ifdef A51_LOCAL_COOP
+    // Co-op (owner 2027-01-01): the other players
+    if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+    {
+        const object::type Types[2] = { object::TYPE_PLAYER, object::TYPE_NET_GHOST };
+        for( s32 t = 0; t < 2; t++ )
+        {
+            slot_id Slot = g_ObjMgr.GetFirst( Types[t] );
+            while( Slot != SLOT_NULL )
+            {
+                object* pOther = g_ObjMgr.GetObjectBySlot( Slot );
+                Slot = g_ObjMgr.GetNext( Slot );
+                if( !IsCoopPartner( pOther, m_ParentGuid ) || (pOther->GetAttrBits() & object::ATTR_DESTROY) )
+                    continue;
+                TempGuid = pOther->GetGuid();
+                if( !GetObjectPositionalInfo( TempGuid, Angle, StartPos, EndPos ) || (Angle >= BestAngle) )
+                    continue;
+                // no wall between them; who is down has no collision of his own, so nothing needs to be hit
+                g_CollisionMgr.RaySetup( m_ParentGuid, pPlayer->GetEyesPosition(), EndPos );
+                g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER_LOS, object::ATTR_LIVING );
+                if( (g_CollisionMgr.m_nCollisions > 0) && (g_CollisionMgr.m_Collisions[0].ObjectHitGuid != TempGuid) )
+                    continue;
+                BestAngle = Angle;
+                BestGuid  = TempGuid;
+            }
+        }
+    }
+#endif
+
     // we have a good guid... see if we can see it.
     if( BestGuid != NULL_GUID )
     {
@@ -705,6 +813,21 @@ xbool weapon_scanner::DoCollisionCheck( vector3 &EndPoint, guid &ObjGuid )
 }
 
 //=========================================================================
+#if defined(A51_LOCAL_COOP) && defined(A51_LOCAL_COOP_QA)
+//  TEST ONLY: one whole scan at once, where the player looks now.
+guid weapon_scanner::QaScan( void )
+{
+    ClearScan();
+    m_bCanScan     = TRUE;
+    m_bInitialScan = TRUE;
+    FireWeaponProtected( vector3( 0.0f, 0.0f, 0.0f ), vector3( 0.0f, 0.0f, 0.0f ), 0.0f, radian3( R_0, R_0, R_0 ), NULL_GUID, -1 );
+    m_fScanTime    = 0.0f;
+    CheckForScanComplete();
+    return m_ScannedGuid;
+}
+#endif
+
+//=========================================================================
 guid weapon_scanner::CheckHitObject( void )
 {
     vector3 EndPos;
@@ -714,7 +837,12 @@ guid weapon_scanner::CheckHitObject( void )
     if( DoCollisionCheck( EndPos, ObjGuid ) )
     {
         // we have collisions or we are scanning ourselves, continue on with this object.
+#ifdef A51_LOCAL_COOP
+        // (co-op: the last ray may belong to a candidate that lost)
+        if( g_CollisionMgr.m_nCollisions || (ObjGuid == m_ParentGuid) || LocalCoop_IsActive() || OnlineCoop_IsActive() )
+#else
         if( g_CollisionMgr.m_nCollisions || (ObjGuid == m_ParentGuid) )
+#endif
         {
             object *pObject = g_ObjMgr.GetObjectByGuid(ObjGuid);
             
@@ -842,6 +970,28 @@ void weapon_scanner::OnAdvanceSimulation( f32 DeltaTime )
     object* pParent = g_ObjMgr.GetObjectByGuid( m_ParentGuid );
     if( !pParent || !pParent->IsKindOf( player::GetRTTI() ) )
     {
+#ifdef A51_LOCAL_COOP
+        // online: a player on another PC scans; his box is seen here too
+        object* pTarget = (pParent && pParent->IsKindOf( net_ghost::GetRTTI() )) ?
+                          g_ObjMgr.GetObjectByGuid( coop_world::ScannedBy( ((actor*)pParent)->net_GetSlot() ) ) : NULL;
+        if( pTarget && m_FXScannerBox.GetPointer() )
+        {
+            if( !m_ScanBoxHandle.Validate() )
+            {
+                m_ScanBoxHandle.InitInstance( m_FXScannerBox.GetPointer() );
+                vector3 Size = pTarget->GetBBox().GetSize() / 100.0f;
+                Size.GetY()  = x_clamp( Size.GetY(), 0.25f, 5.0f );
+                m_ScanBoxHandle.SetScale( Size );
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "scan box of player %d around %s", (int)((actor*)pParent)->net_GetSlot(), pTarget->GetTypeDesc().GetTypeName() );
+#endif
+            }
+            m_ScanBoxHandle.SetTranslation( pTarget->GetBBox().GetCenter() );
+            m_ScanBoxHandle.AdvanceLogic( DeltaTime );
+            m_bCanScan = TRUE;
+            return;
+        }
+#endif
         ClearScan();
         m_bCanScan = TRUE;
         return;
@@ -924,6 +1074,15 @@ void weapon_scanner::OnAdvanceSimulation( f32 DeltaTime )
         m_bCanScan = TRUE;
         m_bInitialScan = TRUE;
     }
+
+#ifdef A51_LOCAL_COOP
+    // online: the other PCs show the box too
+    if( OnlineCoop_IsActive() && (m_ScanStartGuid != m_CoopTold) )
+    {
+        m_CoopTold = m_ScanStartGuid;
+        coop_world::OnScan( Player.net_GetSlot(), m_CoopTold );
+    }
+#endif
 
     // Update scanning laser position/rotation
     UpdateScanEffect();
@@ -1046,6 +1205,21 @@ void weapon_scanner::CheckForScanComplete( void )
                     GetScannerVOIdent( pIdentifier, VO_SCAN_NOTHING );
                     g_AudioMgr.Play(pIdentifier);
                 }
+#ifdef A51_LOCAL_COOP
+                else
+                if( pPlayer && (LocalCoop_IsActive() || OnlineCoop_IsActive()) )
+                {
+                    // himself or another player: the same line for both
+                    object*     pWho      = g_ObjMgr.GetObjectByGuid( m_ScanEndGuid );
+                    const xbool bInfected = pPlayer->GetInventory2().HasItem( INVEN_WEAPON_MUTATION ) ||
+                                            (IsCoopPartner( pWho, m_ParentGuid ) && ((actor*)pWho)->CoopIsMutant());
+                    if( ((m_ScanEndGuid == m_ParentGuid) || IsCoopPartner( pWho, m_ParentGuid )) && CoopVoiceNow( pPlayer->net_GetSlot(), bInfected ) )
+                    {
+                        GetScannerVOIdent( pIdentifier, bInfected ? VO_SCAN_SELF_MUT : VO_SCAN_SELF );
+                        g_AudioMgr.Play( pIdentifier );
+                    }
+                }
+#endif
                 else
                 if( m_ScanEndGuid == m_ParentGuid)
                 {
@@ -1124,6 +1298,10 @@ void weapon_scanner::OnRenderTransparent(void)
     object* pParent = g_ObjMgr.GetObjectByGuid( m_ParentGuid );
     if( !pParent || !pParent->IsKindOf( player::GetRTTI() ) )
     {
+#ifdef A51_LOCAL_COOP
+        if( m_ScanBoxHandle.Validate() )
+            m_ScanBoxHandle.Render();       // online: another PC's player
+#endif
         return;
     }
 
