@@ -1484,7 +1484,7 @@ void coop_world::HostReset( void )
 //  The level's start and its cutscenes, together
 
 //  Their players: connected, or still on the way in from the lobby.
-static s32 OtherPlayers( void )
+static s32 ConnectedPlayers( void )
 {
     s32 n = 0;
     if( g_NetworkMgr.IsServer() )
@@ -1494,7 +1494,13 @@ static s32 OtherPlayers( void )
             if( Server.IsClientConnected( i ) )
                 n += MAX( 0, Server.GetClientPlayerCount( i ) );
     }
-    s32 nLobby = 0;
+    return n;
+}
+
+static s32 OtherPlayers( void )
+{
+    const s32 n      = ConnectedPlayers();
+    s32       nLobby = 0;
     for( s32 i = 0; (coop_lobby::Link() == coop_lobby::LINK_HOST) && (i < coop_lobby::PlayerCount()); i++ )
         nLobby += coop_lobby::Player( i ).bMine ? 0 : 1;
     return MAX( n, nLobby );
@@ -1511,7 +1517,7 @@ xbool coop_world::HoldStart( void )
         return FALSE;
     }
     //  From the lobby they connect only now: count them until they are there (or stay away for 45 s).
-    s32 nOthers = OtherPlayers();
+    s32 nOthers = ConnectedPlayers();
     if( nOthers >= s_nHoldFor )
         s_nHoldFor = 0;
     else if( x_GetTimeSec() - s_HoldFrom < 45.0 )
@@ -2512,8 +2518,14 @@ void coop_world::HostEvents( s32 iPartner )
         }
         if( (E.Type == EV_SKIP) && !E.Data.empty() )
         {
-            if( P.Has( E.Data[0] ) )
-                coop_skip::Voted( E.Data[0] );
+            if( P.Has( E.Data[0] ) && !coop_skip::Voted( E.Data[0] ) )
+            {
+                coop_writer W;                      // the host's own scene is over: nobody else is waiting
+                W.U8( 1 );
+                W.U8( 1 );
+                W.U8( 1 );
+                P.Link.Push( EV_SKIP, W );
+            }
             continue;
         }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING) && (E.Type != EV_GUNNER)) )
@@ -3684,6 +3696,16 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         character*   pChar = FindCharacter( P.Guid );
         if( P.bDying )
             P.DyingTime += DeltaTime;
+        if( pChar && P.bDying && (P.DyingTime > 1.0f) && (P.DyingTime < 2.0f) && (pChar->GetActiveState() != character_state::STATE_DEATH) &&
+            pChar->HasState( character_state::STATE_DEATH ) )
+        {
+            COOP_LOG( "online world: dead enemy %d still in state %d, put into death", (int)P.ID, (int)pChar->GetActiveState() );
+            pChar->m_InitialState = character_state::STATE_NULL;
+            pChar->m_Health.Dead();
+            pChar->SetupState( character_state::STATE_DEATH );
+            pChar->ChangeState();
+            P.DyingTime = 2.0f;
+        }
         if( pChar && P.bDying && (P.DyingTime > 10.0f) && (pChar->GetActiveState() != character_state::STATE_DEATH) )
         {
             COOP_LOG( "online world: dead enemy %d taken away without a body, state %d", (int)P.ID, (int)pChar->GetActiveState() );
@@ -3875,6 +3897,12 @@ xbool coop_world::QaCommand( const char* pName )
             Boss.OnActivate( TRUE );
             Boss.SetIsActive( TRUE );
             Boss.m_bDoRunLogic = TRUE;
+            if( (pName[0] == 'w') && (x_getenv( "A51_QA_BOSS" ) != NULL) )
+            {
+                Boss.SetTargetGuid( pMe->GetGuid() );
+                Boss.SetupState( character_state::STATE_ATTACK );
+                Boss.ChangeState();
+            }
             if( pName[0] == 'k' )
             {
                 pain Pain;

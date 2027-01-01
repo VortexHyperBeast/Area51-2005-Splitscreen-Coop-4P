@@ -665,7 +665,7 @@ void coop_lobby_panel::QaAddress( void )
             for( const char* p = (const char*)m_Info[i].Text; (m_HomeRows & (1u << i)) && *p; p++ )
                 bDigits[k] |= IN_RANGE( '0', *p, '9' );
     }
-    qa_bot_Log( "online lobby address covered: %s", !Rows ? "no home network here" : (!bDigits[0] && bDigits[1] && !bDigits[2]) ? "ok" : "FAILED" );
+    qa_bot_Log( "online lobby address covered %d%d%d: %s", (int)bDigits[0], (int)bDigits[1], (int)bDigits[2], !Rows ? "no home network here" : (!bDigits[0] && bDigits[1] && !bDigits[2]) ? "ok" : "FAILED" );
 }
 #endif
 

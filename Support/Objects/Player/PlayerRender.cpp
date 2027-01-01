@@ -215,6 +215,39 @@ void player::UpdateFirstPersonArmsVisibility( void )
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Folds the right arm away behind the camera while no part of it is in the original view.
+static void HideUnseenRightArm( matrix4* pBone, s32 nBones, const anim_group* pGroup, const view& View )
+{
+    if( !pGroup )
+        return;
+    const s32 iArm = pGroup->GetBoneIndex( "B_R_Uparm" );
+    if( (iArm < 0) || (iArm >= nBones) )
+        return;
+
+    s32 iEnd = iArm;                            // the arm's bones follow one another
+    for( ; (iEnd < nBones) && ((iEnd == iArm) || (pGroup->GetBone( iEnd ).iParent >= iArm)); iEnd++ )
+    {
+        const vector3 P = View.ConvertW2V( pBone[iEnd] * pGroup->GetBone( iEnd ).BindTranslation );
+        const f32     Z = P.GetZ();
+        if( (Z > 1.0f) && (x_abs( P.GetX() ) < Z * 0.62f) && (x_abs( P.GetY() ) < Z * 0.48f) )
+            return;
+    }
+    matrix4 Away;
+    Away.Identity();
+    Away.SetScale( vector3( 0.001f, 0.001f, 0.001f ) );
+    Away.SetTranslation( View.ConvertV2W( vector3( -30.0f, -60.0f, -60.0f ) ) );
+    for( s32 i = iArm; i < iEnd; i++ )
+        pBone[i] = Away;
+#ifdef A51_LOCAL_COOP_QA
+    static xbool s_bLogged = FALSE;
+    if( !s_bLogged )
+        qa_bot_Log( "rig: right arm put away, bones %d to %d", (int)iArm, (int)iEnd - 1 );
+    s_bLogged = TRUE;
+#endif
+}
+#endif
+
 void player::OnRender( void )
 {
     X_PROFILE_SCOPE_CATEGORY( "Context", "player::OnRender" );
@@ -418,6 +451,13 @@ void player::OnRender( void )
                     }
                 }
             }
+#endif
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            // The scanner is held up with the left arm.  The right one hangs beside the camera, which
+            // nobody saw in the original 60 degree view; in a wider one it is black spikes at the edge.
+            if( m_CurrentWeaponItem == INVEN_WEAPON_SCANNER )
+                HideUnseenRightArm( pBone, nBones, m_AnimGroup.GetPointer(), GetRenderView() );
 #endif
 
             skin_inst& SkinInst = m_Skin;

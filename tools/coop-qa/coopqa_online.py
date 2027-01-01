@@ -463,8 +463,8 @@ def score_lobby(host_text, texts):
     starts = host_text.find("online lobby host: starts")
     add("host waits in his menu and starts when all are there", starts >= 0, "")
     add("address names", "online lobby address test: ok" in host_text, "")
-    add("the home address is covered until clicked", "online lobby address covered: FAILED" not in host_text and "online lobby address covered: " in host_text,
-        ", ".join(re.findall(r"address covered: (.*)", host_text)))
+    add("the home address is covered until clicked", re.search(r"online lobby address covered \d+: FAILED", host_text) is None and "online lobby address covered" in host_text,
+        ", ".join(re.findall(r"address covered (.*)", host_text)))
     add("another version of the mod is named", "online lobby version test: ok" in host_text, "")
     last = [None] * (1 + len(texts))
     for i, text in enumerate([host_text[:max(starts, 0)]] + list(texts)):
@@ -564,6 +564,8 @@ def score_skip(host_text, texts):
 def score_game(host_text, client_text, *more):
     if KIND == "skip":
         return score_skip(host_text, [client_text, *more])
+    if KIND == "boss":
+        return score_boss(host_text, client_text, *more)
     if KIND == "monkey":
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
@@ -572,8 +574,6 @@ def score_game(host_text, client_text, *more):
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
-    if KIND == "boss":
-        return score_boss(host_text, client_text, *more)
     if host_text.count("online qa endlevel") > 1:
         return score_campaign(host_text, client_text, *more)
     if max([int(x) for x in re.findall(r" qt=(\d{6,}) ", host_text[-3000:])] or [0]) > 450000:
@@ -710,7 +710,7 @@ def long_scripts():
     # boss: everybody stands beside the last levels' boss for a minute, then he dies
     out["host-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 6000 wakeboss", "cmd 20000 wakeboss", "cmd 35000 wakeboss", "cmd 65000 killboss", "quit 95000"]
     for r in ("join", "join2", "join3"):
-        out[r + "-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 15000 hit", "cmd 25000 hit", "cmd 45000 hit", "quit 400000"]
+        out[r + "-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 15000 hit", "cmd 25000 hit", "cmd 45000 hit", "quit 85000"]
     for k in range(20):
         for r, s in (("host", 100), ("join", -100)):
             out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)

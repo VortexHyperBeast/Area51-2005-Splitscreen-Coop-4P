@@ -26,7 +26,7 @@ namespace coop_skip
     xbool   NextStep    ( void );               // after the frame's own step: TRUE = another one
     xbool   InStep      ( void );               // inside such a step: its seconds are not real ones
 
-    void    Voted       ( s32 Slot );                               // host: a player on another PC
+    xbool   Voted       ( s32 Slot );                               // host: a player on another PC
     void    FromHost    ( s32 nVotes, s32 nNeeded, xbool bGo );     // client
 
     void    Cover       ( const irect& Viewport );                  // the black picture (screen space)

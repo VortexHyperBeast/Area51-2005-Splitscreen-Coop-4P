@@ -341,10 +341,12 @@ xbool coop_skip::NextStep( void )
     return s_bInStep;
 }
 
-void coop_skip::Voted( s32 Slot )
+//  A player on another PC wants to skip.  FALSE: there is no scene here.
+xbool coop_skip::Voted( s32 Slot )
 {
     if( s_bScene && IN_RANGE( 0, Slot, 31 ) )
         s_Votes |= 1u << Slot;
+    return s_bScene;
 }
 
 void coop_skip::FromHost( s32 nVotes, s32 nNeeded, xbool bGo )
