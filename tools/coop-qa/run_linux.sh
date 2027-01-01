@@ -276,6 +276,14 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
     f="$SHOTS/$(printf '%03d' "$idx").ppm"
     [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/shot-$k.jpg" 2>/dev/null
   done
+  # shots taken 4 to 60 s of wall time after the "hdface" command (players 1 and 2 face each other)
+  HFW="$(grep -a 'hdface: players' "$RUN/a51_qa_bot.log" 2>/dev/null | head -n 1 | grep -a -o 'wall=[0-9]*' | cut -d= -f2)"
+  if [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
+    c=0
+    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+60000 {print $1}' "$SHOTS/times.txt" | awk 'NR%2==1' | head -n 6); do
+      c=$((c+1)); convert "$SHOTS/$idx.ppm" -resize 960x -quality 60 "$KEEP/face-$c.jpg" 2>/dev/null
+    done
+  fi
   for k in 1 2 3; do
     idx=$(( NSHOTS - k ))
     f="$SHOTS/$(printf '%03d' "$idx").ppm"
