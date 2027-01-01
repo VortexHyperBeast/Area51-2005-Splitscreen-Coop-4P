@@ -1,0 +1,44 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 9 probe lines
+join started on display :121
+5s free 29384 MB, load 1.61, MB per copy: 862+0 514+0 (+ swapped)
+66s free 28191 MB, load 4.07, MB per copy: 1412+0 1347+0 (+ swapped)
+126s free 27950 MB, load 4.84, MB per copy: 1527+0 1474+0 (+ swapped)
+186s free 27626 MB, load 5.23, MB per copy: 1275+0 1760+0 (+ swapped)
+246s free 27567 MB, load 6.40, MB per copy: 1470+0 1824+0 (+ swapped)
+306s free 27520 MB, load 6.55, MB per copy: 1522+0 1822+0 (+ swapped)
+366s free 27531 MB, load 6.20, MB per copy: 1527+0 1814+0 (+ swapped)
+426s free 27527 MB, load 8.83, MB per copy: 1343+0 1604+0 (+ swapped)
+487s free 27529 MB, load 10.01, MB per copy: 1346+0 1607+0 (+ swapped)
+547s free 27452 MB, load 8.19, MB per copy: 1525+0 1845+0 (+ swapped)
+607s free 27413 MB, load 7.65, MB per copy: 1408+0 1892+0 (+ swapped)
+667s free 27399 MB, load 7.36, MB per copy: 1576+0 1859+0 (+ swapped)
+727s free 27332 MB, load 6.99, MB per copy: 1617+0 1932+0 (+ swapped)
+787s free 27168 MB, load 6.73, MB per copy: 1633+0 2013+0 (+ swapped)
+847s free 27076 MB, load 6.54, MB per copy: 1670+0 2101+0 (+ swapped)
+907s free 27096 MB, load 6.11, MB per copy: 1633+0 2034+0 (+ swapped)
+968s free 27087 MB, load 7.27, MB per copy: 1669+0 2073+0 (+ swapped)
+1028s free 27082 MB, load 7.30, MB per copy: 1642+0 2075+0 (+ swapped)
+1088s free 27087 MB, load 7.05, MB per copy: 1648+0 2075+0 (+ swapped)
+1148s free 27090 MB, load 8.51, MB per copy: 1455+0 1848+0 (+ swapped)
+1208s free 27061 MB, load 9.33, MB per copy: 1455+0 1848+0 (+ swapped)
+1268s free 27068 MB, load 7.98, MB per copy: 1622+0 2017+0 (+ swapped)
+1329s free 27062 MB, load 7.26, MB per copy: 1455+0 2031+0 (+ swapped)
+1389s free 27013 MB, load 6.95, MB per copy: 1464+0 1864+0 (+ swapped)
+1449s free 28824 MB, load 5.70, MB per copy: 2027+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1454s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 137:  4660 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1454s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: PASS
+RESULT: PASS
