@@ -331,6 +331,7 @@ static u8                       s_Seq           = 0;
 static bytes                    s_Pending;                      // frames not sent yet: [len][data]...
 static s32                      s_nPending      = 0;
 static f32                      s_MicLevel      = 0.0f;
+static f32                      s_IdleTime      = 99.0f;                // seconds since the talk button was held
 static std::deque<bytes>        s_ClientOut;                    // client: to the host
 static std::map<conn_mgr*, std::deque<bytes> > s_HostOut;       // host: to each PC
 static s32                      s_nSent         = 0;
@@ -868,10 +869,18 @@ void Advance( f32 DeltaTime )
     }
     if( s_pCapture && (s_CaptureName != s_Set.Mic) )
         CloseCapture();
-    s_RetryTime -= DeltaTime;
-    if( !s_pCapture && bAnyone && !s_bFakeMic && (s_RetryTime <= 0.0f) )
+    //  Push to talk: the microphone is only open while the button is held (and a moment after).
+    s_IdleTime = s_bTalkHeld ? 0.0f : s_IdleTime + DeltaTime;
+    const xbool bWantMic = (s_Set.Mode != MODE_PUSH_TO_TALK) || (s_IdleTime < 1.5f);
+    if( s_pCapture && !bWantMic && !s_bSending )
     {
-        s_RetryTime = 5.0f;
+        CloseCapture();
+        s_CapRing.clear();
+    }
+    s_RetryTime -= DeltaTime;
+    if( !s_pCapture && bAnyone && bWantMic && !s_bFakeMic && (s_RetryTime <= 0.0f) )
+    {
+        s_RetryTime = 1.0f;
         OpenCapture();
     }
     if( s_pEncoder && bAnyone )

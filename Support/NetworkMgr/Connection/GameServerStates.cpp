@@ -83,7 +83,7 @@ void game_server::EnterState( server_state NewState )
 #endif
         GameMgr.Init();
 
-        g_VoiceMgr.Init( (m_MaxClients > 0) );
+        g_VoiceMgr.Init( (m_MaxClients > 0) && !OnlineCoop_IsActive() );      // Online Co-op has its own voice chat (CoopVoice)
 
         SetExitReason( GAME_EXIT_CONTINUE );
 

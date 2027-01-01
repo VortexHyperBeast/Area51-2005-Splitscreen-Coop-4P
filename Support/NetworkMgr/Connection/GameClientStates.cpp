@@ -69,7 +69,7 @@ void game_client::EnterState( client_state NewState )
         // Startup all the various managers
         //
 
-        g_VoiceMgr.Init( TRUE );
+        g_VoiceMgr.Init( !OnlineCoop_IsActive() );      // Online Co-op has its own voice chat (CoopVoice): no second microphone
 
 //      m_UpdateMgr.Init( m_ClientIndex );  // Don't know the ClientIndex yet!
         m_GMMgr.Init();

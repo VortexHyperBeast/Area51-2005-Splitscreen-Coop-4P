@@ -86,7 +86,7 @@ void player_hud::OnRender( void )
         // Render the current speaker name, if any..
         //
 #ifndef X_EDITOR
-        if( g_NetworkMgr.IsOnline() && 
+        if( g_NetworkMgr.IsOnline() && !OnlineCoop_IsActive() &&
             g_VoiceMgr.IsVoiceEnabled() && 
             g_VoiceMgr.IsGameVoiceEnabled() && 
             !g_VoiceMgr.IsVoiceBanned() )
