@@ -1084,6 +1084,7 @@ xbool dlg_campaign_menu::QaLobbyReady( void )
         m_Lobby.NextSkin( 0 );
         const xbool bIn = m_Lobby.IsFocused();
         OnNavigate( this, ui_navigation::Left, 1, 0 );
+        m_Lobby.QaAddress();
         qa_bot_Log( "online lobby host: focus in=%d out=%d body %d -> %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)Before, (int)coop_lobby::Skin( 0 ) );
         s_Step = 2;
     }

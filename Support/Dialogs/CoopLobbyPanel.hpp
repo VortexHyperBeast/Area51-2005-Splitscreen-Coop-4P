@@ -49,6 +49,7 @@ public:
     static void RenderBand          ( const irect& Box );           // the menus' soft light, for a part that is chosen
 #ifdef A51_LOCAL_COOP_QA
     void        QaType              ( const char* pText );          // TEST ONLY: typed in the bar, one key a frame
+    void        QaAddress           ( void );                       // TEST ONLY: is the home address covered, and does it show?
 #endif
     static void NextSkin            ( s32 Local );                  // the next one nobody has; saved
     static const char* SkinName     ( s32 Skin );                   // "Hazmat 1"
@@ -62,6 +63,9 @@ private:
 
     void        SendLine            ( void );
     void        StopWriting         ( void );
+    s32         ChatFocus           ( void ) const;
+    irect       HomeBox             ( void ) const;
+    void        ToggleHome          ( void );
     xbool       IsPointedAt         ( const irect& Box ) const;     // the mouse is over it
     void        Layout              ( const irect& Dialog );
     void        AddRows             ( row* pRows, s32& n, s32 Max, const char* pText, xcolor Color );
@@ -73,7 +77,7 @@ private:
     xbool       m_bHost;
     xbool       m_bShow;
     s32         m_UserID;
-    s32         m_Focus;            // -1: in the menu; 0..n-1: that player of this PC; n: the chat
+    s32         m_Focus;            // -1: in the menu; 0..n-1: that player of this PC; then the home address, if there is one; last the chat
     s32         m_Portrait[12];
     irect       m_Dialog;
     irect       m_Screen;
@@ -83,6 +87,8 @@ private:
     irect       m_PlayerBox[4];
     row         m_Info[MAX_ROWS];
     s32         m_nInfo;
+    u32         m_HomeRows;         // which rows of m_Info show a home network's address
+    xbool       m_bHomeShown;       // covered until he clicks it (owner 2027-01-01)
     row         m_Chat[MAX_ROWS];
     s32         m_nChat;
     xbool       m_bTyping;

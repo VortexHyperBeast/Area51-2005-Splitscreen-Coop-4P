@@ -775,14 +775,14 @@ s32 coop_lobby::Addresses( address* pList, s32 Max )
 }
 
 #ifdef A51_LOCAL_COOP_QA
-//  TEST ONLY: the addresses of a PC like the owner's.
+//  TEST ONLY: the addresses of a made-up PC with several networks.
 xbool coop_lobby::SelfTest( void )
 {
     static const struct { const char* pIP; xbool bWifi; const char* pName; const char* pExpect; } s_Test[] =
     {
         { "169.254.83.107", FALSE, "Local Area Connection* 2|Microsoft Wi-Fi Direct Virtual Adapter", "" },
-        { "26.14.232.145",  FALSE, "Radmin VPN|Famatech Radmin VPN Ethernet Adapter",                 "Radmin VPN" },
-        { "192.168.178.54", FALSE, "Ethernet|Realtek Gaming 2.5GbE Family Controller",                "Home network" },
+        { "26.1.2.3",  FALSE, "Radmin VPN|Famatech Radmin VPN Ethernet Adapter",                 "Radmin VPN" },
+        { "192.168.1.20", FALSE, "Ethernet|Realtek Gaming 2.5GbE Family Controller",                "Home network" },
         { "172.28.0.1",     FALSE, "vEthernet (WSL)|Hyper-V Virtual Ethernet Adapter",                "" },
         { "10.147.20.5",    FALSE, "ZeroTier One [1234]|ZeroTier Virtual Port",                       "ZeroTier" },
         { "100.101.1.2",    FALSE, "tailscale0",                                                      "Tailscale" },
@@ -798,7 +798,7 @@ xbool coop_lobby::SelfTest( void )
         x_strcpy( Adapters[i].Name, s_Test[i].pName );
     }
     const s32 n   = NameAddresses( Adapters, nTest, List, 8 );
-    xbool     bOk = (n == 5) && (x_strcmp( List[0].IP, "192.168.178.54" ) == 0);
+    xbool     bOk = (n == 5) && (x_strcmp( List[0].IP, "192.168.1.20" ) == 0);
     for( s32 i = 0; i < nTest; i++ )
     {
         const char* pGot = "";

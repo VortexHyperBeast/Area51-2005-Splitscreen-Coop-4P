@@ -463,6 +463,8 @@ def score_lobby(host_text, texts):
     starts = host_text.find("online lobby host: starts")
     add("host waits in his menu and starts when all are there", starts >= 0, "")
     add("address names", "online lobby address test: ok" in host_text, "")
+    add("the home address is covered until clicked", "online lobby address covered: FAILED" not in host_text and "online lobby address covered: " in host_text,
+        ", ".join(re.findall(r"address covered: (.*)", host_text)))
     add("another version of the mod is named", "online lobby version test: ok" in host_text, "")
     last = [None] * (1 + len(texts))
     for i, text in enumerate([host_text[:max(starts, 0)]] + list(texts)):
