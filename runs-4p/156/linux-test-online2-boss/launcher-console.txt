@@ -1,0 +1,16 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29703 MB, load 1.79, MB per copy: 813+0 515+0 (+ swapped)
+66s free 28947 MB, load 4.87, MB per copy: 994+0 1091+0 (+ swapped)
+126s free 28957 MB, load 5.71, MB per copy: 995+0 1090+0 (+ swapped)
+host ended: exit code 1 after 161s
+host crashed: 0
+join ended: exit code 1 after 161s
+join crashed: 0
+PASS the boss is there and dies on the host: ['online qa killboss: D0C98B1C:6CD1E401 active=1 state=6 health=100']
+PASS client 1 sees him die and plays on: deaths 1, events that wrote over his data before: [], hits 3
+PASS client 1 stays to the end: 
+ONLINE: PASS
+RESULT: PASS
