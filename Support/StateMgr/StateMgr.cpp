@@ -1817,7 +1817,7 @@ xbool state_mgr::CoopEnsureOtherProfile( s32 Slot )
     s_Profile = player_profile();
     s_Profile.SetProfileName( LocalCoop_ProfileName( Slot ) );
     s_Profile.SetHash();
-    s_Profile.SetAvatarID( Slot );          // a different hazmat colour per player
+    s_Profile.SetAvatarID( 12 + (Slot & 3) ); // a different HD Hazmat per player (skins 12-15 are HD Hazmat 1-4)
 
     xbool bCreated = FALSE;
     if( !g_SaveDataMgr.CoopLoadOrCreateProfileSync( LocalCoop_ProfileName( Slot ), Slot, s_Profile, bCreated ) )

@@ -1,0 +1,28 @@
+name: Dump character model info
+# Text-only report of the skin meshes and animations in the public Asset Pack (not published).
+on:
+  push:
+    branches: ['claude/project-thread-9u3lbv']
+    paths: ['.github/workflows/dump-models.yml', 'tools/coop-qa/dump_models.sh']
+permissions:
+  contents: write
+env:
+  ASSET_REPO: Source2Spy/area51-pc
+  ASSET_TAG: ASSETS-10.11.2026-RC1
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo mkdir -p /mnt/dump && sudo chown "$USER" /mnt/dump
+          bash tools/coop-qa/dump_models.sh "$PWD/report" /mnt/dump
+      - name: Publish report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash tools/coop-qa/publish_results.sh report "models/${{ github.run_number }}"

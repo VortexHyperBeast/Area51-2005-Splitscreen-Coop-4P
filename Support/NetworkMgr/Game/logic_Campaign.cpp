@@ -1581,6 +1581,56 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strcmp( pName, "hdface" ) == 0 )
+    {
+        // HD body check: players 1 and 2 turn to face each other, so a clear front view of a
+        // standing body (head, helmet, face) is on screen.
+        player* pP[2] = { (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] ),
+                          (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] ) };
+        if( pP[0] && pP[1] )
+        {
+            // player 2 stands 1.6 m in front of player 1 (in player 1's view direction), then both turn to each other
+            {
+                radian Pitch, Yaw;
+                pP[0]->GetEyesPitchYaw( Pitch, Yaw );
+                vector3 Ahead( 0.0f, 0.0f, 160.0f );
+                Ahead.RotateY( Yaw );
+                pP[1]->Teleport( pP[0]->GetPosition() + Ahead, (zone_mgr::zone_id)pP[0]->GetZone1(), (zone_mgr::zone_id)pP[0]->GetZone2(),
+                                 PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+            }
+            for( s32 k = 0; k < 2; k++ )
+            {
+                const vector3 D = pP[1 - k]->GetPosition() - pP[k]->GetPosition();
+                pP[k]->SetYaw( D.GetYaw() );
+                pP[k]->SetPitch( 0.0f );
+            }
+            qa_bot_Log( "hdface: players 1 and 2 face each other at %.1f m",
+                        (pP[0]->GetPosition() - pP[1]->GetPosition()).Length() * 0.01f );
+        }
+        return;
+    }
+
+    if( x_strcmp( pName, "hdside" ) == 0 || x_strcmp( pName, "hdpdn" ) == 0 || x_strcmp( pName, "hdpup" ) == 0 || x_strcmp( pName, "hdplv" ) == 0 )
+    {
+        // HD body check (waist): player 2 turns a quarter turn (side view for player 1) or aims up / down / level.
+        player* pP1 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[1] );
+        player* pP0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        if( pP1 && pP0 )
+        {
+            if( x_strcmp( pName, "hdside" ) == 0 )
+            {
+                const vector3 D = pP0->GetPosition() - pP1->GetPosition();
+                pP1->SetYaw( D.GetYaw() + R_90 );
+                pP1->SetPitch( 0.0f );
+            }
+            else if( x_strcmp( pName, "hdpdn" ) == 0 ) pP1->SetPitch(  1.0f );
+            else if( x_strcmp( pName, "hdpup" ) == 0 ) pP1->SetPitch( -1.0f );
+            else                                       pP1->SetPitch(  0.0f );
+            qa_bot_Log( "%s: player 2 body pose set", pName );
+        }
+        return;
+    }
+
     if( x_strcmp( pName, "dmgtest" ) == 0 )
     {
         // Enemy health rule: player 1 hits the nearest living enemy with a small generic pain

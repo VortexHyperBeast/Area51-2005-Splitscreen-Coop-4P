@@ -40,10 +40,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MAX_SECONDS="${QA_MAX_SECONDS:-3300}"
 STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
+if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
+case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
 
 case "$MODE" in
   coop)   EXPECT=coop ;;
+  coop4-hd) EXPECT=coopn; NPLAYERS=4; HD_BODY=1; KEEP_SHOTS=8 ;;   # 4 players, each with a different HD face and gear
+  coop-hd) EXPECT=coop; HD_BODY=1; KEEP_SHOTS=6 ;;   # as coop, players use the experimental hazmat HD body; keeps 6 small screenshots for a look
   coop3)  EXPECT=coopn; NPLAYERS=3 ;;   # 3 local players (coopqa_n.py): own pads, layout, bodies
   coop4)  EXPECT=coopn; NPLAYERS=4 ;;   # 4 local players
   coop3-kbm) EXPECT=coopn; NPLAYERS=3; KBM=1 ;;   # keyboard+mouse player 1's own input (bot keyboard), pads drive players 2-3
@@ -62,7 +66,7 @@ case "$MODE" in
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
   watch2|skip2) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # a level that begins with a cutscene, watched or skipped by both (report only: compare the two)
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
-  *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
+  *) echo "mode must be coop, coop-hd, coop4-hd, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
 
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
@@ -112,6 +116,11 @@ elif [ "$MODE" = sweep ]; then
 else
   python3 -I "$HERE/coopqa.py" gen "$WORK/script.txt" --cycles "$CYCLES" | tee -a "$OUT/run.txt"
 fi
+if [ "$MODE" = coop4-hd ]; then
+  # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
+  sed -i '/^quit /d' "$WORK/script.txt"
+  printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 92000 hdside\ncmd 100000 hdpdn\ncmd 108000 hdpup\ncmd 116000 hdplv\nquit 122000\n' >> "$WORK/script.txt"
+fi
 cp "$WORK/script.txt" "$OUT/script.txt"
 
 #------------------------------------------------------------------------------
@@ -124,10 +133,11 @@ export A51_QA_WINDOW="$WINDOW"
 export SDL_AUDIODRIVER=dummy
 export SDL_VIDEODRIVER=x11
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
-if [ "$MODE" = coop ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ] || [ "$MODE" = watch2 ] || [ "$MODE" = skip2 ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
+if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ] || [ "$MODE" = watch2 ] || [ "$MODE" = skip2 ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
 # the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
+if [ -n "${HD_BODY:-}" ]; then export A51_COOP_HD=1; else export A51_COOP_HD=0; fi
 if [ -n "${KBM:-}" ]; then export A51_COOP_KBM_SEPARATE=1; else unset A51_COOP_KBM_SEPARATE; fi
 # 4-player runs also check the players and inputs page's code at the main menu
 if [ -n "${TRACE:-}" ]; then export A51_QA_TRACE=1; else unset A51_QA_TRACE; fi
@@ -244,6 +254,7 @@ if [ -f "$RUN/a51_local_coop_probe.log" ]; then tail -n 120 "$RUN/a51_local_coop
   echo "=== last 300 lines"
   tail -n 300 "$WORK/game-output.txt"
 } > "$OUT/game-output.txt" 2>&1
+{ grep -a "COOP-HD" "$WORK/game-output.txt"; grep -a "COOP-HD" "$RUN/a51_qa_bot.log"; } 2>/dev/null | head -60 > "$OUT/coop-hd.txt" || true
 grep -n -i -E "error|assert|fail|fatal|vulkan|segmentation|abort|cannot|unable" "$WORK/game-output.txt" | head -150 > "$OUT/game-output-notable.txt" || true
 {
   echo "--- run directory:"
@@ -257,6 +268,29 @@ say "game output: $(wc -l < "$WORK/game-output.txt") lines, a51_qa_bot.log: $(wc
 # Score
 #------------------------------------------------------------------------------
 say "screenshots taken: $NSHOTS"
+# Experimental HD body: keep a few small JPEGs (outside the published results) so they can be looked at.
+if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/null 2>&1; then
+  KEEP="${QA_WORK:-/tmp}/keep-shots"; mkdir -p "$KEEP"
+  for k in $(seq 1 "$KEEP_SHOTS"); do
+    idx=$(( NSHOTS * k / (KEEP_SHOTS + 1) ))
+    f="$SHOTS/$(printf '%03d' "$idx").ppm"
+    [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/shot-$k.jpg" 2>/dev/null
+  done
+  # shots taken 4 to 60 s of wall time after the "hdface" command (players 1 and 2 face each other)
+  HFW="$(grep -a 'hdface: players' "$RUN/a51_qa_bot.log" 2>/dev/null | head -n 1 | grep -a -o 'wall=[0-9]*' | cut -d= -f2)"
+  if [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
+    c=0
+    for idx in $(awk -v h="$HFW" '$2+0 >= h+4000 && $2+0 <= h+36000 {print $1}' "$SHOTS/times.txt" | awk '{a[NR]=$0} END{n=NR; m=(n<8)?n:8; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
+      c=$((c+1)); convert "$SHOTS/$idx.ppm" -resize 960x -quality 60 "$KEEP/face-$c.jpg" 2>/dev/null
+    done
+  fi
+  for k in 1 2 3; do
+    idx=$(( NSHOTS - k ))
+    f="$SHOTS/$(printf '%03d' "$idx").ppm"
+    [ "$idx" -ge 0 ] && [ -f "$f" ] && convert "$f" -resize 960x -quality 60 "$KEEP/last-$k.jpg" 2>/dev/null
+  done
+  say "kept $(ls "$KEEP" | wc -l) screenshots in $KEEP"
+fi
 python3 -I "$HERE/coopqa.py" shots "$SHOTS" --log "$OUT/a51_qa_bot.log" --out "$OUT/shots.txt" 2>&1 | tee -a "$OUT/run.txt"
 python3 -I "$HERE/coopqa.py" audio "$OUT/a51_qa_bot.log" > "$OUT/audio.txt" 2>&1
 say "cutscene sound: $(head -c 2000 "$OUT/audio.txt")"

@@ -394,6 +394,19 @@ inline void LocalCoop_ApplyInputSettings( void )
     }
 }
 
+//  The skin list of the co-op body choice: "HD Hazmat 1-4" (skin ids 12-15, once the unused Grey
+//  aliens) first, then the 12 multiplayer bodies (ids 0-11, unchanged so that saved profiles keep theirs).
+inline s32 LocalCoop_SkinListAt( s32 Pos )
+{
+    Pos = ((Pos % 16) + 16) % 16;
+    return (Pos < 4) ? (12 + Pos) : (Pos - 4);
+}
+inline s32 LocalCoop_SkinListPos( s32 Skin )
+{
+    if( (Skin >= 12) && (Skin <= 15) ) return Skin - 12;
+    return ((Skin >= 0) && (Skin < 12)) ? (Skin + 4) : 4;
+}
+
 //  Test override of a player's body, -1 if not set.
 inline s32 LocalCoop_SkinOverride( s32 LocalIndex )
 {

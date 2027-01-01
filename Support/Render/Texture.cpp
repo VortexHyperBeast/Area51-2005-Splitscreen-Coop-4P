@@ -11,6 +11,7 @@
 #include "Texture.hpp"
 #include "TextureFile.hpp"
 #include "e_Engine.hpp"
+#include <cstring>
 
 //=========================================================================
 //  TEXTURE STATISTICS
@@ -26,6 +27,57 @@ void texture::GetStats( s32* pNumTextureLoaded, s32* pTextureMemorySize )
     *pNumTextureLoaded  = s_nTexture;
     *pTextureMemorySize = s_TextureMem;
 }
+
+
+#ifdef A51_LOCAL_COOP
+//=========================================================================
+//  CO-OP HD BODY COLOURS
+//
+//  "COOPCOL2_<name>" / "COOPCOL3_<name>" are virtual textures: the texture
+//  <name> with its colours swapped to red (2) or green (3).  Done on the
+//  DXT block endpoints, so no game texture is stored anywhere.
+//=========================================================================
+
+static void CoopCol_Swap565( u16& c, s32 Variant )
+{
+    s32 r = ( c >> 11 ) & 31, g = ( c >> 5 ) & 63, b = c & 31;
+    const s32 g5 = g >> 1;
+    s32 nr, ng5, nb;
+    if( Variant == 2 ) { nr = r;  ng5 = b;  nb = b; }      // yellow -> red
+    else               { nr = b;  ng5 = g5; nb = b; }      // yellow -> green
+    c = (u16)( ( nr << 11 ) | ( ( ng5 << 1 | ( ng5 >> 4 ) ) << 5 ) | nb );
+}
+
+static void CoopCol_Recolour( xbitmap& Bitmap, s32 Variant )
+{
+    const xbitmap::format F = Bitmap.GetFormat();
+    s32 BlockSize, ColOff;
+    if( F == xbitmap::FMT_DXT1 )                              { BlockSize = 8;  ColOff = 0; }
+    else if( F == xbitmap::FMT_DXT3 || F == xbitmap::FMT_DXT5 ) { BlockSize = 16; ColOff = 8; }
+    else { x_DebugMsg( "COOP-HD: texture format %d not recoloured\n", (int)F ); return; }
+
+    byte* pData = const_cast<byte*>( Bitmap.GetPixelData( 0 ) );
+    const s32 nBlocks = Bitmap.GetDataSize() / BlockSize;
+    for( s32 i = 0; i < nBlocks; i++ )
+    {
+        byte* pB = pData + i * BlockSize + ColOff;
+        u16 c0, c1;
+        std::memcpy( &c0, pB, 2 );
+        std::memcpy( &c1, pB + 2, 2 );
+        const xbool FourColour = ( c0 > c1 );
+        CoopCol_Swap565( c0, Variant );
+        CoopCol_Swap565( c1, Variant );
+        if( F == xbitmap::FMT_DXT1 && FourColour && ( c0 <= c1 ) )
+        {
+            // keep the 4-colour mode: swap the endpoints and the indices
+            const u16 t = c0; c0 = c1; c1 = t;
+            u32 idx; std::memcpy( &idx, pB + 4, 4 ); idx ^= 0x55555555u; std::memcpy( pB + 4, &idx, 4 );
+        }
+        std::memcpy( pB, &c0, 2 );
+        std::memcpy( pB + 2, &c1, 2 );
+    }
+}
+#endif
 
 //=========================================================================
 //  TEXTURE RESOURCE LOADER
@@ -46,6 +98,19 @@ struct texture_loader : public rsc_loader
         texture* pTexture = new texture;
         ASSERT( pTexture );
 
+#ifdef A51_LOCAL_COOP
+        // virtual recoloured texture for the co-op HD body (see above)
+        char const* pCol = std::strstr( pFileName, "COOPCOL" );
+        if( pCol && ( pCol[7] == '2' || pCol[7] == '3' ) && pCol[8] == '_' )
+        {
+            char Orig[512];
+            std::memcpy( Orig, pFileName, pCol - pFileName );
+            x_strcpy( Orig + ( pCol - pFileName ), pCol + 9 );
+            pFile = texture_file::LoadWithFallback( pTexture->m_bitmap, Orig );
+            if( pFile ) CoopCol_Recolour( pTexture->m_bitmap, pCol[7] - '0' );
+        }
+        else
+#endif
         pFile = texture_file::LoadWithFallback( pTexture->m_bitmap, pFileName );
         if( !pFile )
         {
