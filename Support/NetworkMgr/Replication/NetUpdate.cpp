@@ -217,7 +217,7 @@ void net_pickup_update::Read( const bitstream& BS )
 
     if( HasItem )
     {
-        BS.ReadRangedS32( Item, INVEN_NULL, INVEN_GLOVES );
+        BS.ReadRangedS32( Item, INVEN_NULL, OnlineCoop_IsActive() ? INVEN_ITEM_LAST : INVEN_GLOVES );
         BS.ReadVariableLenS32( Amount );
         BS.ReadFlag( Spins );
 #ifdef A51_LOCAL_COOP

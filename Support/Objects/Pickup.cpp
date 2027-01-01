@@ -1053,7 +1053,7 @@ void pickup::net_ProvideUpdate( bitstream& BS, u32& DirtyBits )
     {
         DirtyBits |= DIRTY_STATE;
 
-        BS.WriteRangedS32( m_Item, INVEN_NULL, INVEN_GLOVES );
+        BS.WriteRangedS32( m_Item, INVEN_NULL, OnlineCoop_IsActive() ? INVEN_ITEM_LAST : INVEN_GLOVES );      // the campaign has keycards and quest items
         BS.WriteVariableLenS32( (s32)m_Amount );
 
         BS.WriteFlag( m_bSpins );

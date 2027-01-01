@@ -126,6 +126,8 @@ def score_world(host_text, client_text, add):
     h, c = world(host_text), [s for s in world(client_text) if s["synced"]]
     add("client gets the host's world", c and "in step with the host" in client_text,
         "%d characters, %d of them unknown here" % (c[0]["alive"], c[0]["missing"]) if c else "never in step")
+    broken = [n for n, text in (("host", host_text), ("client", client_text)) if "online: broken packet" in text]
+    add("every packet is understood", not broken, "broken ones at: %s" % (", ".join(broken) or "none"))
     if not c or not h:
         return
     ts = [s["t"] for s in h]

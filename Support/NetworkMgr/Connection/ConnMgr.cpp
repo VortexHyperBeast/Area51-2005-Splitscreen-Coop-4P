@@ -10,6 +10,7 @@
 #include "x_log.hpp"
 #include "x_threads.hpp"
 
+#include "Input/backend/sdl/qa_bot.hpp"
 #include "ConnMgr.hpp"
 
 #include "NetworkMgr/Replication/UpdateMgr.hpp"
@@ -553,6 +554,14 @@ xbool conn_mgr::ReceivePacket( netstream& BitStream )
         break;
     }
 
+#ifdef A51_LOCAL_COOP_QA
+    if( BitStream.ReadError() )
+    {
+        static s32 s_nLogged = 0;
+        if( s_nLogged++ < 20 )
+            qa_bot_Log( "online: broken packet, type %d", (int)PacketType );
+    }
+#endif
     m_PacketsReceived++;
     return TRUE;
 }

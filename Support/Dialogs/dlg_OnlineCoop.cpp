@@ -365,17 +365,17 @@ void dlg_online_coop::UpdateLobby( void )
         case coop_lobby::LINK_VERSION:  LeaveLobby( coop_lobby::VersionText() );            return;
         case coop_lobby::LINK_LOST:     LeaveLobby( "The host no longer answers." );        return;
         case coop_lobby::LINK_ASKING:
-            pText = s_Last.bLost ? "CONNECTION LOST\n \nConnecting to the host again. You go on playing as soon as he answers." :
+            pText = s_Last.bLost ? "CONNECTION LOST\n \nConnecting to the host again. You go on playing as soon as the host answers." :
                     (coop_lobby::Silence() < 8.0f) ? "Connecting to the host..." :
-                    "The host does not answer. Check the address, and that both PCs are on the same network or VPN. Still trying...";
+                    "The host does not answer. Check the address, the VPN, and that Windows Firewall on the host's PC lets the game through. Still trying...";
             break;
         case coop_lobby::LINK_FULL:
             pText = "There are not enough free places in this game. You join when somebody leaves.";
             break;
         default:
             bIn = (coop_lobby::HostPhase() == coop_lobby::PHASE_INGAME);
-            pText = (coop_lobby::HostPhase() == coop_lobby::PHASE_STARTING) ? "WAITING FOR THE HOST\n \nHe is starting the game..." :
-                    (coop_lobby::Silence() > 8.0f) ? "WAITING FOR THE HOST\n \nHis PC is busy or loading." :
+            pText = (coop_lobby::HostPhase() == coop_lobby::PHASE_STARTING) ? "WAITING FOR THE HOST\n \nThe game is starting..." :
+                    (coop_lobby::Silence() > 8.0f) ? "WAITING FOR THE HOST\n \nThe host's PC is busy or loading." :
                     "WAITING FOR THE HOST\n \nThe game begins when the host starts or resumes a campaign. Choose your skin and chat until then.";
             break;
     }
