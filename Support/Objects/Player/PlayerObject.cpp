@@ -546,7 +546,22 @@ void player::CoopApplySkin( void )
 #endif
         COOP_HD_LOG( "COOP-HD: slot %d vmesh mask 0x%x", (int)HDSlot, (unsigned)HDMask );
         m_SkinInst.SetVMeshMask( HDMask );
-        m_SkinInst.SetVirtualTexture( 0 );
+        // Virtual texture 0 ("HELMET", materials 1 and 7) is the game's own switch to the yellow helmet;
+        // tried on slots 1 and 2 first (A51_HD_VTEX="v0,v1,v2,v3" overrides, QA only).
+        static const u32 s_HDVTex[4] = { 0, 1, 1, 0 };
+        u32 HDVTex = s_HDVTex[ HDSlot & 3 ];
+#ifdef A51_LOCAL_COOP_QA
+        {
+            const char* pV = getenv( "A51_HD_VTEX" );
+            if( pV )
+            {
+                const char* q = pV;
+                for( s32 k = 0; k < (HDSlot & 3) && q; k++ ) { q = strchr( q, ',' ); if( q ) q++; }
+                if( q && *q ) HDVTex = (u32)strtoul( q, NULL, 16 );
+            }
+        }
+#endif
+        m_SkinInst.SetVirtualTexture( HDVTex );
         return;
     }
 
