@@ -758,6 +758,7 @@ public:
             f32         CoopBleedoutLeft            ( void ) const { return m_CoopBleedLeft; }
             f32         CoopReviveProgress          ( void ) const;     // 0..1
             vector3     CoopDownSpot                ( void ) const;     // where the downed body lies
+            xbool       CoopIsHDBody                ( void ) const      { return m_CoopHDBody; }   // HD suit: no mutant meshes, its mask bits are not the multiplayer even/odd layout
             u32         CoopBodyMeshMask            ( void )            { return m_SkinInst.GetVMeshMask().VMeshMask; }   // odd bits: mutant body
             u32         CoopMutationAbilities       ( void ) const      // melee | primary<<1 | secondary<<2 | toggle<<3
                         { return (m_bMutationMeleeEnabled ? 1u : 0u) | (m_bPrimaryMutationFireEnabled ? 2u : 0u) |

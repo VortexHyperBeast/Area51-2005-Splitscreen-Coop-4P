@@ -4504,6 +4504,13 @@ void actor::SetSkinVMesh( xbool Mutant )
 #endif
     }
 
+#ifdef A51_LOCAL_COOP
+    // HD suit bodies use their own mesh layout (face, gear and head bits are odd too); the
+    // mutant even/odd shift below would drop the body mesh of some players.
+    if( IsKindOf( player::GetRTTI() ) && ((player*)this)->CoopIsHDBody() )
+        return;
+#endif
+
     // Update skin mesh
     virtual_mesh_mask VMeshMask = m_SkinInst.GetVMeshMask();
     u32 Mask = VMeshMask.VMeshMask;
