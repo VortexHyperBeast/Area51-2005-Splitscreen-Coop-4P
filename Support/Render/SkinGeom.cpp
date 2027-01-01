@@ -234,8 +234,9 @@ static void CoopHD_World( const geom::bone* pB, const s32* Parent, s32 n, CoopHD
 static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* Fold, const s32* CampParent, const s32* MPParent,
                              const s32* Source )
 {
+    // Off by default: the avatar's joints sit where the soldier's do (run 153), so it changes nothing useful.
     const char* pR = getenv( "A51_COOP_HD_RETARGET" );
-    if( pR && pR[0] == '0' ) return;
+    if( !pR || pR[0] != '1' ) return;
     if( !pMP || pMP->m_nBones < 18 ) { COOP_HD_LOG( "COOP-HD: retarget skipped (no avatar skeleton)" ); return; }
 
     CoopHD_Xf Wc[59], Wm[32];
@@ -286,6 +287,109 @@ static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* 
         }
     }
     COOP_HD_LOG( "COOP-HD: retargeted the suit onto the avatar's bind pose" );
+}
+
+
+// Waist: the suit's armour plates overlap and rely on the soldier's small spine bend.  The multiplayer
+// animations bend the spine a lot (aiming up and down, crouching), which stretches the triangles
+// between hard-weighted belt and vest vertices and opens a gap.  Torso vertices held only by
+// Root, Spine01 and Spine02 are given a gradual blend over their height (Root at the hips,
+// Spine01 in the middle, Spine02 at the chest) so that the bend spreads over the waist.
+// A51_COOP_HD_WAIST=0 switches it off.
+static void CoopHD_SmoothWaist( skin_geom* pGeom )
+{
+    const char* pW = getenv( "A51_COOP_HD_WAIST" );
+    if( pW && pW[0] == '0' ) return;
+
+    // group centroids
+    double c[3][3] = {{0,0,0},{0,0,0},{0,0,0}};
+    s32    n[3] = {0,0,0};
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+        {
+            const skin_geom::vertex& V = pGeom->m_pVertex[v];
+            const s32 k = (V.Weights.X >= V.Weights.Y) ? 0 : 1;
+            if( V.Bones[k] >= S.nBones ) continue;
+            const u16 b = pGeom->m_pBonePalette[ S.FirstBone + V.Bones[k] ];
+            if( b > 2 ) continue;
+            c[b][0] += V.Position.X; c[b][1] += V.Position.Y; c[b][2] += V.Position.Z; n[b]++;
+        }
+    }
+    COOP_HD_LOG( "COOP-HD: waist: dominant vertices root %d spine01 %d spine02 %d", (int)n[0], (int)n[1], (int)n[2] );
+    if( n[0] < 20 || n[2] < 20 ) return;
+    for( int g = 0; g < 3; g++ ) if( n[g] > 0 ) for( int a = 0; a < 3; a++ ) c[g][a] /= n[g];
+    double u[3] = { c[2][0]-c[0][0], c[2][1]-c[0][1], c[2][2]-c[0][2] };
+    const double ul = std::sqrt( u[0]*u[0]+u[1]*u[1]+u[2]*u[2] );
+    if( ul < 5.0 ) return;
+    for( int a = 0; a < 3; a++ ) u[a] /= ul;
+    const double h0 = c[0][0]*u[0]+c[0][1]*u[1]+c[0][2]*u[2];
+    const double h1 = c[2][0]*u[0]+c[2][1]*u[1]+c[2][2]*u[2];
+    COOP_HD_LOG( "COOP-HD: waist: up axis (%.2f %.2f %.2f), hips %.1f chest %.1f", u[0], u[1], u[2], h0, h1 );
+
+    auto IsTorso = [&]( const skin_geom::section& S, const skin_geom::vertex& V ) -> xbool
+    {
+        for( s32 k = 0; k < 2; k++ )
+        {
+            const f32 w = k ? V.Weights.Y : V.Weights.X;
+            if( w <= 0.02f ) continue;
+            if( V.Bones[k] >= S.nBones ) return FALSE;
+            if( pGeom->m_pBonePalette[ S.FirstBone + V.Bones[k] ] > 2 ) return FALSE;
+        }
+        return TRUE;
+    };
+
+    // palette: sections with torso vertices can address Root, Spine01 and Spine02
+    std::vector<u16> NewPal;
+    std::vector<s32> NewFirst( pGeom->m_nSections ), NewCount( pGeom->m_nSections );
+    std::vector<s32> Idx( pGeom->m_nSections * 3 );
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        NewFirst[sIdx] = (s32)NewPal.size();
+        for( s32 i = 0; i < S.nBones; i++ ) NewPal.push_back( pGeom->m_pBonePalette[ S.FirstBone + i ] );
+        xbool Any = FALSE;
+        for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices && !Any; v++ )
+            Any = IsTorso( S, pGeom->m_pVertex[v] );
+        for( s32 b = 0; b < 3 && Any; b++ )
+        {
+            s32 f = -1;
+            for( s32 i = 0; i < S.nBones; i++ ) if( pGeom->m_pBonePalette[ S.FirstBone + i ] == b ) { f = i; break; }
+            if( f < 0 ) { f = (s32)NewPal.size() - NewFirst[sIdx]; NewPal.push_back( (u16)b ); }
+            Idx[sIdx*3 + b] = f;
+        }
+        NewCount[sIdx] = (s32)NewPal.size() - NewFirst[sIdx];
+    }
+
+    s32 nChanged = 0;
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+        {
+            skin_geom::vertex& V = pGeom->m_pVertex[v];
+            if( !IsTorso( S, V ) ) continue;
+            double t = ( (V.Position.X*u[0]+V.Position.Y*u[1]+V.Position.Z*u[2]) - h0 ) / ( h1 - h0 );
+            if( t < 0 ) { t = 0; }
+            if( t > 1 ) { t = 1; }
+            if( t < 0.5 ) { V.Bones[0] = (u16)Idx[sIdx*3+0]; V.Bones[1] = (u16)Idx[sIdx*3+1]; V.Weights.X = (f32)(1.0-2.0*t); V.Weights.Y = (f32)(2.0*t); }
+            else          { V.Bones[0] = (u16)Idx[sIdx*3+1]; V.Bones[1] = (u16)Idx[sIdx*3+2]; V.Weights.X = (f32)(2.0-2.0*t); V.Weights.Y = (f32)(2.0*t-1.0); }
+            nChanged++;
+        }
+    }
+    // install the new palette
+    u16* pPal = new u16[ NewPal.size() ];
+    for( size_t i = 0; i < NewPal.size(); i++ ) pPal[i] = NewPal[i];
+    delete[] pGeom->m_pBonePalette;
+    pGeom->m_pBonePalette = pPal;
+    pGeom->m_nBonePalette = (s32)NewPal.size();
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        pGeom->m_pSection[sIdx].FirstBone = NewFirst[sIdx];
+        pGeom->m_pSection[sIdx].nBones    = NewCount[sIdx];
+    }
+    COOP_HD_LOG( "COOP-HD: waist: %d torso vertices blended over the spine", (int)nChanged );
 }
 
 static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, const skin_geom* pMP )
@@ -350,6 +454,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
     static const s32 MPParent[19]   = { -1,0,1, 2,3,4,5, 2,7,8,9, 2, 0,12, 0,14, 13,15, 1 };
     CoopHD_Retarget( pGeom, pMP, Fold, CampParent, MPParent, Source );
 
+    CoopHD_SmoothWaist( pGeom );
     CoopHD_CurlHands( pGeom );
 
     for( s32 i = 0; i < pGeom->m_nBonePalette; i++ )
