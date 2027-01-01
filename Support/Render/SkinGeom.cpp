@@ -343,7 +343,9 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
 {
     // Method per suit colour: 0 none, g height gradient, m copy of the avatar mesh's own torso weights
     // (default).  A51_COOP_HD_WAIST = one letter, or four ("m,0,g,m": yellow, blue, red, green) for QA.
-    char Method = pMP ? 'm' : 'g';
+    // Default for the waist test build: HD Hazmat 1 (yellow) m, 2 (blue) none, 3 (red) g, 4 (green) m.
+    static const char s_Default[4] = { 'm', '0', 'g', 'm' };
+    char Method = s_Default[ Variant & 3 ];
     const char* pW = getenv( "A51_COOP_HD_WAIST" );
     if( pW )
     {
@@ -351,8 +353,8 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
         for( s32 k = 0; k < Variant && q; k++ ) { q = strchr( q, ',' ); if( q ) q++; }
         if( q && *q ) Method = *q;
     }
-    if( Method == '0' ) return;
     if( Method == 'm' && !pMP ) Method = 'g';
+    if( Method == '0' ) { COOP_HD_LOG( "COOP-HD: waist method 0 (none) for colour %d", (int)Variant ); return; }
     COOP_HD_LOG( "COOP-HD: waist method %c for colour %d", Method, (int)Variant );
 
     // group centroids
