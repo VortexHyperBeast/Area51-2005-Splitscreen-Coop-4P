@@ -1,0 +1,51 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 1 probe lines
+join started on display :121
+5s free 29687 MB, load 1.53, MB per copy: 945+0 514+0 (+ swapped)
+65s free 29253 MB, load 2.53, MB per copy: 1038+0 990+0 (+ swapped)
+125s free 29180 MB, load 4.35, MB per copy: 1099+0 974+0 (+ swapped)
+185s free 28972 MB, load 5.77, MB per copy: 1309+0 983+0 (+ swapped)
+246s free 28968 MB, load 6.50, MB per copy: 1266+0 984+0 (+ swapped)
+306s free 28687 MB, load 6.06, MB per copy: 1268+0 1287+0 (+ swapped)
+366s free 28676 MB, load 6.40, MB per copy: 1272+0 1229+0 (+ swapped)
+426s free 28644 MB, load 6.66, MB per copy: 1273+0 1263+0 (+ swapped)
+486s free 28631 MB, load 5.96, MB per copy: 1282+0 1271+0 (+ swapped)
+546s free 28596 MB, load 5.86, MB per copy: 1316+0 1085+0 (+ swapped)
+607s free 28580 MB, load 5.91, MB per copy: 1334+0 1276+0 (+ swapped)
+667s free 28567 MB, load 5.88, MB per copy: 1343+0 1085+0 (+ swapped)
+727s free 28549 MB, load 7.16, MB per copy: 1342+0 1101+0 (+ swapped)
+787s free 28535 MB, load 5.97, MB per copy: 1343+0 1312+0 (+ swapped)
+847s free 28523 MB, load 5.83, MB per copy: 1342+0 1108+0 (+ swapped)
+908s free 28516 MB, load 5.98, MB per copy: 1345+0 1108+0 (+ swapped)
+968s free 28519 MB, load 5.97, MB per copy: 1348+0 1305+0 (+ swapped)
+1028s free 28500 MB, load 5.96, MB per copy: 1350+0 1115+0 (+ swapped)
+1088s free 28501 MB, load 6.00, MB per copy: 1349+0 1114+0 (+ swapped)
+1148s free 28497 MB, load 6.94, MB per copy: 1350+0 1114+0 (+ swapped)
+1209s free 28501 MB, load 6.64, MB per copy: 1346+0 1114+0 (+ swapped)
+1269s free 28503 MB, load 6.83, MB per copy: 1348+0 1306+0 (+ swapped)
+1329s free 28500 MB, load 6.47, MB per copy: 1349+0 1114+0 (+ swapped)
+1389s free 28501 MB, load 6.44, MB per copy: 1352+0 1114+0 (+ swapped)
+1449s free 28468 MB, load 6.41, MB per copy: 1363+0 1319+0 (+ swapped)
+1509s free 28472 MB, load 6.07, MB per copy: 1366+0 1127+0 (+ swapped)
+1570s free 28461 MB, load 5.59, MB per copy: 1363+0 1319+0 (+ swapped)
+1630s free 28467 MB, load 6.13, MB per copy: 1368+0 1127+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1660s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 134:  4844 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1660s
+join crashed: 0
+PASS host still sees client 1 move: {'n': 392, 'median': 0.0, 'p90': 98.47842403288143, 'own': 1296.1249939724178, 'view': 1296.1249939724178}
+PASS client 1 still sees the host move: {'n': 544, 'median': 0.0, 'p90': 80.95060222135473, 'own': 1354.300557483456, 'view': 1354.300557483456}
+PASS client 1 is still connected: 
+PASS client 1: client gets the host's world: 11 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 134 of 134 samples
+PASS client 1: enemies stand in the same places: median 9, 90% 78, worst 480 cm (1459 samples, 1459 awake, 87% of those in the same animation)
+PASS client 1: host's enemies act: 3031 shots on the host, 2935 shown to the client
+PASS client 1: client kills an enemy: 7 of 7 dead on both, 7 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 98 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS the host's script finished: 1639 s played
+ONLINE: PASS
+RESULT: PASS

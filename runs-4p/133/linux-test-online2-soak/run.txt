@@ -1,0 +1,22 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 1 probe lines
+join started on display :121
+the host would go on waiting, stopped
+host ended: exit code 1 after 1660s
+host crashed: 0
+join ended: exit code 137 after 1660s
+join crashed: 0
+PASS host still sees client 1 move: {'n': 392, 'median': 0.0, 'p90': 98.47842403288143, 'own': 1296.1249939724178, 'view': 1296.1249939724178}
+PASS client 1 still sees the host move: {'n': 544, 'median': 0.0, 'p90': 80.95060222135473, 'own': 1354.300557483456, 'view': 1354.300557483456}
+PASS client 1 is still connected: 
+PASS client 1: client gets the host's world: 11 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 134 of 134 samples
+PASS client 1: enemies stand in the same places: median 9, 90% 78, worst 480 cm (1459 samples, 1459 awake, 87% of those in the same animation)
+PASS client 1: host's enemies act: 3031 shots on the host, 2935 shown to the client
+PASS client 1: client kills an enemy: 7 of 7 dead on both, 7 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 98 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS the host's script finished: 1639 s played
+ONLINE: PASS
+RESULT: PASS
