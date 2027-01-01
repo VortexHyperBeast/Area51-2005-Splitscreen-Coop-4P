@@ -1,0 +1,66 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+5s free 49013 MB, load 1.73, MB per copy: 1004+0 513+0 511+0 513+0 (+ swapped)
+65s free 45737 MB, load 8.55, MB per copy: 1351+0 1500+0 1474+0 1558+0 (+ swapped)
+126s free 44744 MB, load 9.15, MB per copy: 1478+0 1774+0 1763+0 1730+0 (+ swapped)
+186s free 44306 MB, load 10.46, MB per copy: 1592+0 1870+0 1850+0 1870+0 (+ swapped)
+246s free 44206 MB, load 10.76, MB per copy: 1646+0 1885+0 1867+0 1875+0 (+ swapped)
+306s free 44010 MB, load 11.72, MB per copy: 1725+0 1916+0 1924+0 1913+0 (+ swapped)
+367s free 43971 MB, load 12.45, MB per copy: 1733+0 1928+0 1932+0 1919+0 (+ swapped)
+427s free 43823 MB, load 12.41, MB per copy: 1770+0 1971+0 1968+0 1947+0 (+ swapped)
+487s free 43320 MB, load 12.72, MB per copy: 1831+0 2110+0 2076+0 2102+0 (+ swapped)
+548s free 43185 MB, load 11.17, MB per copy: 1825+0 2151+0 2123+0 2136+0 (+ swapped)
+608s free 43030 MB, load 11.56, MB per copy: 1865+0 2186+0 2156+0 2175+0 (+ swapped)
+668s free 43009 MB, load 11.02, MB per copy: 1875+0 2190+0 2162+0 2178+0 (+ swapped)
+728s free 43003 MB, load 11.62, MB per copy: 1886+0 2190+0 2165+0 2182+0 (+ swapped)
+789s free 42995 MB, load 11.43, MB per copy: 1878+0 2193+0 2164+0 2179+0 (+ swapped)
+849s free 42993 MB, load 10.81, MB per copy: 1879+0 2192+0 2168+0 2179+0 (+ swapped)
+909s free 42988 MB, load 12.52, MB per copy: 1878+0 2196+0 2165+0 2179+0 (+ swapped)
+969s free 49864 MB, load 6.11, MB per copy: 1887+0 (+ swapped)
+host ended: exit code 1 after 979s
+host crashed: 0
+join ended: exit code 1 after 979s
+join crashed: 0
+join2 ended: exit code 1 after 979s
+join2 crashed: 0
+join3 ended: exit code 1 after 979s
+join3 crashed: 0
+PASS host sees client 1 move: {'n': 712, 'median': 0.0, 'p90': 75.0, 'own': 1389.7877535796608, 'view': 1305.5776499312478}
+PASS client 1 sees the host move: {'n': 809, 'median': 0.0, 'p90': 60.01666435249463, 'own': 1883.0469988823966, 'view': 1909.734012892895}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 32 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 216 of 216 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 108 cm (6696 samples, 2386 awake, 92% of those in the same animation)
+PASS client 1: host's enemies act: 3794 shots on the host, 2625 shown to the client
+PASS client 1: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 1: scripted events reach the client: 10 on the host since he joined, 0 missed, 29 past ones replayed, 0 not found here
+PASS client 1: script finished: 
+PASS host sees client 2 move: {'n': 749, 'median': 0.0, 'p90': 60.11655346075655, 'own': 1326.7878504116625, 'view': 1329.67552432915}
+PASS client 2 sees the host move: {'n': 852, 'median': 0.0, 'p90': 60.049979184009715, 'own': 2015.7713163947938, 'view': 1922.7150074829083}
+PASS client 2: one login, never back in the menus: 
+PASS client 2: client gets the host's world: 32 characters, 0 of them unknown here
+PASS client 2: every packet is understood: broken ones at: none
+PASS client 2: same enemies alive on both: 224 of 224 samples
+PASS client 2: enemies stand in the same places: median 0, 90% 0, worst 90 cm (6944 samples, 2600 awake, 93% of those in the same animation)
+PASS client 2: host's enemies act: 3794 shots on the host, 2748 shown to the client
+PASS client 2: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 2: scripted events reach the client: 10 on the host since he joined, 0 missed, 30 past ones replayed, 0 not found here
+PASS client 2: script finished: 
+PASS host sees client 3 move: {'n': 728, 'median': 0.0, 'p90': 60.0, 'own': 1319.565837690564, 'view': 1325.7107527662283}
+PASS client 3 sees the host move: {'n': 835, 'median': 0.0, 'p90': 60.0, 'own': 1916.2747715293858, 'view': 1918.049790803148}
+PASS client 3: one login, never back in the menus: 
+PASS client 3: client gets the host's world: 32 characters, 0 of them unknown here
+PASS client 3: every packet is understood: broken ones at: none
+PASS client 3: same enemies alive on both: 188 of 188 samples
+PASS client 3: enemies stand in the same places: median 0, 90% 0, worst 111 cm (5828 samples, 2101 awake, 93% of those in the same animation)
+PASS client 3: host's enemies act: 3794 shots on the host, 2613 shown to the client
+PASS client 3: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 3: scripted events reach the client: 10 on the host since he joined, 0 missed, 30 past ones replayed, 0 not found here
+PASS client 3: script finished: 
+ONLINE: PASS
+RESULT: PASS
