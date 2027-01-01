@@ -1,0 +1,60 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+host ended: exit code 1 after 215s
+host crashed: 0
+join ended: exit code 1 after 215s
+join crashed: 0
+join2 ended: exit code 1 after 215s
+join2 crashed: 0
+join3 ended: exit code 1 after 215s
+join3 crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS host sees the client move: moved 6591, seen moving 6754, median error 0, 90% 45 (cm, 300 samples)
+PASS client sees the host move: moved 3147, seen moving 3307, median error 0, 90% 34 (cm, 288 samples)
+PASS host sees the client fire: 23 weapon events
+PASS client sees the host fire: 6 weapon events
+PASS client goes down, the host revives him: down: 4.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 20 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 145 of 145 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 35 cm (2900 samples, 163 awake, 96% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 0 of 2 dead on both, 0 hits taken by the host, 3 ignored by protected enemies
+PASS scripted events reach the client: 46 on the host since he joined, 0 missed, 16 past ones replayed, 2 not found here
+PASS broken objects agree: host broke A91CA61B:1F228800 (1), partner too; client broke A91CAF1A:953E0C01 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [1], [2], [3]]
+PASS everyone sees all players: 4, 4, 4, 4
+PASS PC 3 sees player 1 move: moved 3389, seen 3389, median error 0 (285 samples)
+PASS PC 4 sees player 1 move: moved 3147, seen 3307, median error 0 (285 samples)
+PASS PC 3 sees player 2 move: moved 9527, seen 6844, median error 0 (275 samples)
+PASS PC 4 sees player 2 move: moved 3602, seen 6482, median error 0 (276 samples)
+PASS PC 1 sees player 3 move: moved 6452, seen 6649, median error 0 (290 samples)
+PASS PC 2 sees player 3 move: moved 6452, seen 6649, median error 0 (273 samples)
+PASS PC 4 sees player 3 move: moved 3478, seen 6332, median error 0 (279 samples)
+PASS PC 1 sees player 4 move: moved 6698, seen 6754, median error 0 (296 samples)
+PASS PC 2 sees player 4 move: moved 6451, seen 6703, median error 0 (276 samples)
+PASS PC 3 sees player 4 move: moved 6544, seen 3437, median error 0 (278 samples)
+PASS player 3: client gets the host's world: 20 characters, 0 of them unknown here
+PASS player 3: every packet is understood: broken ones at: none
+PASS player 3: same enemies alive on both: 142 of 142 samples
+PASS player 3: enemies stand in the same places: median 0, 90% 0, worst 50 cm (2840 samples, 153 awake, 98% of those in the same animation)
+PASS player 3: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS player 3: client kills an enemy: 0 of 1 dead on both, 0 hits taken by the host, 3 ignored by protected enemies
+PASS player 3: scripted events reach the client: 46 on the host since he joined, 0 missed, 16 past ones replayed, 2 not found here
+PASS player 3 finished: True
+PASS player 4: client gets the host's world: 20 characters, 0 of them unknown here
+PASS player 4: every packet is understood: broken ones at: none
+PASS player 4: same enemies alive on both: 143 of 143 samples
+PASS player 4: enemies stand in the same places: median 0, 90% 0, worst 112 cm (2860 samples, 152 awake, 96% of those in the same animation)
+PASS player 4: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS player 4: scripted events reach the client: 46 on the host since he joined, 0 missed, 16 past ones replayed, 2 not found here
+PASS player 4 finished: True
+ONLINE: PASS
+RESULT: PASS
