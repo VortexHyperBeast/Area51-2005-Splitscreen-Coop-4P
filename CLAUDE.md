@@ -8,7 +8,7 @@ Local split-screen co-op (2-4 players) mod for the Dreamland-51 PC port of Area 
 
 ## Build
 - Windows (CI does this): `cmake --preset shader-tools`, `cmake --build --preset prepare-shaders`, `cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON`, `cmake --build build/windows-msvc-x64 --config Release --target A51`.
-- Builds are dispatched by hand: `gh api -X POST repos/<repo>/actions/workflows/coop-4p-build.yml/dispatches -f ref=<branch>` (inputs: `linux_only`, `modes`, `level_sweep`, `sweep_players`, `full_tests`, `stable_build=<N>`...). Each build makes a draft release; fetch assets via `gh api -H "Accept: application/octet-stream" repos/<repo>/releases/assets/<id>` (Actions artifact downloads are proxy-blocked).
+- Builds are dispatched by hand: `gh api -X POST repos/<repo>/actions/workflows/coop-4p-build.yml/dispatches -f ref=<branch>` (inputs: `linux_only`, `modes`, `level_sweep`, `sweep_players`, `full_tests`, `stable_build=<N>`...). Each build makes a draft release with the mod zip and the .pdb only (Vortex 2027-01-01: no Stage1/standalone zip; sessions may not delete release files); fetch assets via `gh api -H "Accept: application/octet-stream" repos/<repo>/releases/assets/<id>` (Actions artifact downloads are proxy-blocked).
 - Local compile check (no shader kit): install SDL X11/audio dev libs, libusb, libxtst-dev; fake a shader kit; configure `linux-gcc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_SHADER_KIT=<fake>`; run `-fsyntax-only` from compile_commands.json. Only read errors in files you changed; compare against the base branch (pre-existing errors exist).
 
 ## Code layout
