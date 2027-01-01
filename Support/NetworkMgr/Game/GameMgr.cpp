@@ -1382,6 +1382,10 @@ void game_mgr::MsgConnect( s32 PlayerIndex )
 
 void game_mgr::MsgEnterGame( s32 PlayerIndex )
 {
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+        return;                         // "... connected" is enough; no "New enemy arrived" for a friend
+#endif
     s32 Local = g_NetworkMgr.GetLocalPlayerSlot( 0 );
 
     if( !m_GameInProgress )
