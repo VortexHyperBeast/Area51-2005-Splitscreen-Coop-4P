@@ -34,6 +34,7 @@
 #include "InputMgr/GamePad.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Voice/CoopVoice.hpp"
 
 extern          s32         g_Changelist;
 extern  const   char*       g_pBuildDate;
@@ -200,6 +201,9 @@ xbool dlg_pause_main::Create( s32                        UserID,
     m_pButtonCoopOpen = m_pButtonCoopBack = NULL;
     m_pButtonCoopLeave = NULL;
     m_bCoopPage = FALSE;
+    m_bMutePage = FALSE;
+    for( s32 i = 0; i < 3; i++ )
+        m_pButtonMute[i] = NULL;
     for( s32 i = 0; i < 16; i++ )
         m_CoopPortrait[i] = -1;
 #if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
@@ -256,7 +260,20 @@ xbool dlg_pause_main::Create( s32                        UserID,
         {
             pLeave->SetFlag( ui_win::WF_VISIBLE, FALSE );
             const s32 Slot = LocalCoop_IsActive() ? g_StateMgr.CoopPausingLocalSlot() : 0;
-            if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && !OnlineCoop_IsActive() && logic_campaign::CoopActive() )
+            if( OnlineCoop_IsActive() )
+            {
+                // Online Co-op: the button is "Mute voices" (it opens the page with one button for each other player)
+                pLeave->SetLabel( xwstring( "Mute voices" ) );
+                pLeave->SetFlag( ui_win::WF_VISIBLE, FALSE );
+                m_pButtonCoopLeave = pLeave;
+                for( s32 i = 0; i < 3; i++ )
+                {
+                    m_pButtonMute[i] = (ui_button*)FindChildByID( IDC_PAUSE_MENU_COOP_BODY1 + i );
+                    if( m_pButtonMute[i] )
+                        m_pButtonMute[i]->SetFlag( ui_win::WF_VISIBLE, FALSE );
+                }
+            }
+            else if( LocalCoop_IsActive() && (Slot > 0) && (LocalCoop_PlayerCount() > 2) && !OnlineCoop_IsActive() && logic_campaign::CoopActive() )
             {
                 pLeave->SetLabel( xwstring( (const char*)xfs( "Leave game (Player %d)", (int)g_StateMgr.CoopPlayerNumber( Slot ) ) ) );
                 m_pButtonCoopLeave = pLeave;
@@ -499,6 +516,35 @@ void dlg_pause_main::OnAccept( ui_win* pWin )
 
     if ( m_State == DIALOG_STATE_ACTIVE )
     {
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+        if( m_bMutePage )
+        {
+            // Online Co-op, mute page: a player's button toggles his voice, Back returns
+            for( s32 i = 0; i < 3; i++ )
+            {
+                if( m_pButtonMute[i] && (pWin == (ui_win*)m_pButtonMute[i]) )
+                {
+                    g_AudioMgr.Play("Select_Norm");
+                    const char* pName = coop_voice::SeenName( i );
+                    coop_voice::SetMuted( pName, !coop_voice::IsMuted( pName ) );
+                    MuteUpdateLabels();
+                    return;
+                }
+            }
+            if( m_pButtonCoopBack && (pWin == (ui_win*)m_pButtonCoopBack) )
+            {
+                g_AudioMgr.Play("Select_Norm");
+                MuteShowPage( FALSE );
+            }
+            return;
+        }
+        if( OnlineCoop_IsActive() && m_pButtonCoopLeave && (pWin == (ui_win*)m_pButtonCoopLeave) )
+        {
+            g_AudioMgr.Play("Select_Norm");
+            MuteShowPage( TRUE );
+            return;
+        }
+#endif
         if( pWin == (ui_win*)m_pButtonResume )
         {
             g_AudioMgr.Play("Select_Norm");
@@ -674,6 +720,8 @@ void dlg_pause_main::CoopRenderPortrait( void )
 {
 #ifdef A51_LOCAL_COOP
     s32 Row = -1;                               // 1 to 4: the focused body row (player 1 to 4)
+    if( m_bMutePage )
+        return;
     for( s32 r = 1; r <= 4; r++ )
         if( m_pButtonCoop[r] && m_pButtonCoop[r]->IsFocused() && (m_pButtonCoop[r]->GetFlags() & ui_win::WF_VISIBLE) )
             Row = r;
@@ -740,6 +788,14 @@ void dlg_pause_main::OnCancel( ui_win* pWin )
     {
         g_AudioMgr.Play("Backup");
         SetupShowPage( FALSE );
+        return;
+    }
+#endif
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+    if( m_bMutePage )
+    {
+        g_AudioMgr.Play("Backup");
+        MuteShowPage( FALSE );
         return;
     }
 #endif
@@ -810,6 +866,47 @@ void dlg_pause_main::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, 
 void dlg_pause_main::OnPointerDown( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerDown( pWin, x, y ); }
 void dlg_pause_main::OnPointerMove( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerMove( pWin, x, y ); }
 void dlg_pause_main::OnPointerUp  ( ui_win* pWin, s32 x, s32 y ) { ui_dialog::OnPointerUp( pWin, x, y ); }
+#endif
+
+#if defined( A51_LOCAL_COOP ) && !CONFIG_IS_DEMO
+//  Online Co-op: "Mute voices", one button for each other player of the game (CoopVoice.cpp).
+void dlg_pause_main::MuteUpdateLabels( void )
+{
+    for( s32 i = 0; i < 3; i++ )
+    {
+        if( !m_pButtonMute[i] )
+            continue;
+        const xbool bShow = m_bMutePage && (i < coop_voice::SeenCount());
+        m_pButtonMute[i]->SetFlag( ui_win::WF_VISIBLE,   bShow );
+        m_pButtonMute[i]->SetFlag( ui_win::WF_DISABLED, !bShow );
+        if( i < coop_voice::SeenCount() )
+        {
+            const char* pName = coop_voice::SeenName( i );
+            m_pButtonMute[i]->SetLabel( xwstring( (const char*)xfs( "%s: %s", pName, coop_voice::IsMuted( pName ) ? "muted" : "heard" ) ) );
+        }
+    }
+}
+
+void dlg_pause_main::MuteShowPage( xbool bShow )
+{
+    if( !m_pButtonCoopLeave || !m_pButtonCoopBack )
+        return;
+    m_bMutePage = bShow;
+    ui_button* const pMain[6] = { m_pButtonResume, m_pButtonQuit, m_pButtonOptions, m_pButtonSettings, m_pButtonCoopOpen, m_pButtonCoopLeave };
+    for( s32 i = 0; i < 6; i++ )
+    {
+        if( !pMain[i] )
+            continue;
+        pMain[i]->SetFlag( ui_win::WF_VISIBLE,  !bShow );
+        pMain[i]->SetFlag( ui_win::WF_DISABLED,  bShow );
+    }
+    m_pButtonCoopBack->SetFlag( ui_win::WF_VISIBLE,   bShow );
+    m_pButtonCoopBack->SetFlag( ui_win::WF_DISABLED, !bShow );
+    MuteUpdateLabels();
+    ui_button* pFocus = bShow ? ((coop_voice::SeenCount() > 0 && m_pButtonMute[0]) ? m_pButtonMute[0] : m_pButtonCoopBack) : m_pButtonCoopLeave;
+    GotoControl( (ui_control*)pFocus );
+    g_UiMgr->SetScreenHighlight( pFocus->GetPosition() );
+}
 #endif
 
 //  Switch between the main page and the co-op page (local co-op only).

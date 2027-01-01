@@ -103,6 +103,10 @@ protected:
     ui_button*          m_pButtonCoopBack;      // "Back" on the co-op page
     ui_button*          m_pButtonCoopLeave;     // "Leave game" on the co-op page (the pausing player, 2-4)
     xbool               m_bCoopPage;            // the co-op page is showing
+    xbool               m_bMutePage;            // Online Co-op: the page with the voice mute buttons is showing
+    ui_button*          m_pButtonMute[3];       // one for each of the other players (names from the voice chat)
+    void                MuteShowPage        ( xbool bShow );
+    void                MuteUpdateLabels    ( void );
     void                CoopShowPage        ( xbool bCoopPage );
     void                CoopUpdateLabels    ( void );
     void                CoopOnAccept        ( s32 Row );
