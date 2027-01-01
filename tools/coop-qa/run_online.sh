@@ -144,7 +144,7 @@ for ROLE in $ROLES; do
   grep -q 'in sys_thread_Destroy' "$WORK/$ROLE/output.txt" && grep -q 'in x_Kill' "$WORK/$ROLE/output.txt" && N_CRASH=$((N_CRASH - 1))
   say "$ROLE crashed: $N_CRASH"
 done
-python3 -I "$HERE/coopqa_online.py" score $(for r in $ROLES; do echo "$OUT/$r-bot.log"; done) | tee -a "$OUT/run.txt"
+python3 -I "$HERE/coopqa_online.py" score "kind=$KIND" $(for r in $ROLES; do echo "$OUT/$r-bot.log"; done) | tee -a "$OUT/run.txt"
 RC=${PIPESTATUS[0]}
 grep -q "crashed: [1-9]" "$OUT/run.txt" && RC=1
 if [ "$RC" = 0 ]; then say "RESULT: PASS"; else say "RESULT: FAIL"; fi

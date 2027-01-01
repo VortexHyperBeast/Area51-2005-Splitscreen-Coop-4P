@@ -58,7 +58,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Runs 128 and 129 are good: all levels, 2 to 4 PCs, bad connections, both Windows games, the whole campaign in one game, long sessions. Newest good draft: build 128. Run 130: joining later (`-late`), Windows network fix. Never push workflow changes while a build runs (no release then).
+1. Runs 128 and 129 are good: all levels, 2 to 4 PCs, bad connections, both Windows games, the whole campaign in one game, long sessions. Joining later is good too (run 130). Newest good draft: build 130. Run 131: random buttons (`-monkey-<level>`). Never push workflow changes while a build runs (no release then).
 2. Stutter and waiting, then messages and prompts. Batch into one build.
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.

@@ -7,6 +7,7 @@
   selftest
 """
 import bisect
+import random
 import re
 import sys
 
@@ -59,6 +60,9 @@ SCRIPTS = {
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
                   "quit 75000"],
 }
+
+
+KIND = ""        # of the test, where the logs do not show it
 
 
 def parse(text):
@@ -484,6 +488,8 @@ def score(host_text, client_text, *more):
 
 
 def score_game(host_text, client_text, *more):
+    if KIND == "monkey":
+        return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
     if "online: back to the lobby" in client_text:
@@ -620,11 +626,22 @@ def long_scripts():
         out["join-soak"] += ["cmd %d killenemy" % (20000 + 25000 * k)]
     # late: PC 3 joins while the others load the next level, PC 4 when they are in it
     still = sum((walk(25000 + 12000 * k, 100 if k % 2 else -100) for k in range(18)), [])
-    out["host-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 15000 endlevel", "quit 400000"] + still
-    out["join-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 60000 killenemy", "quit 240000"] + still
+    out["host-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 15000 endlevel", "cmd 70000 breakthing", "quit 400000"] + still
+    out["join-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 60000 killenemy", "cmd 80000 breakthing", "quit 240000"] + still
     for r in ("join2-late", "join3-late"):
         out[r] = ["1000 1500 0 rx 0", "cmd 1000 medic", "5000 8000 0 ly 100", "9000 12000 0 ly -100", "13000 14000 0 rt 100", "25000 28000 0 ly 100", "cmd 30000 killenemy",
                   "38000 41000 0 lx 100", "quit 55000"]
+    # monkey: everybody presses everything at random (not the pause menu), always the same way; nothing may crash
+    for n, r in enumerate(("host", "join", "join2", "join3")):
+        rnd, mine = random.Random(51 + n), ["cmd 1000 medic"]
+        for c, every, hold in (("ly", 2500, 2200), ("lx", 4000, 1500), ("rx", 3000, 900), ("ry", 5000, 500), ("rt", 4000, 1200), ("lt", 9000, 400), ("a", 6000, 300),
+                               ("b", 9000, 300), ("x", 4500, 700), ("y", 7000, 300), ("rs", 8000, 300), ("ls", 9000, 300), ("lb", 11000, 300), ("rb", 11000, 300)):
+            at = 1500 + rnd.randrange(every)
+            while at < 290000:
+                mine.append("%d %d 0 %s %d" % (at, at + rnd.randrange(hold // 3, hold), c, rnd.choice((-100, -60, 60, 100)) if c[0] in "lr" and c[1:] in "xy" else 100))
+                at += hold + rnd.randrange(every)
+        mine += ["cmd %d %s" % (20000 + 30000 * k, "wake" if r == "host" else "killenemy") for k in range(9)]
+        out[r + "-monkey"] = mine + ["quit %d" % (400000 if r == "host" else 300000)]
     out["host-campaign"].append("quit 300000")
     out["host-soak"].append("quit 505000")
     return out
@@ -649,6 +666,23 @@ def score_campaign(host_text, client_text, *more):
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
     res.append(("the host's script finished", "script finished" in host_text, ""))
+    return res
+
+
+def score_monkey(host_text, client_text, *more):
+    """Everybody pressed everything.  Nobody may be thrown out, and the worlds still agree."""
+    res, h = [], parse(host_text)
+    add = lambda n, ok, note: res.append((n, bool(ok), note))
+    for k, text in enumerate((client_text,) + more):
+        c = parse(text)
+        slot = next((s["me"] for s in c if s["me"] > 0), 1)
+        hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in h if slot in s["all"]]
+        for name, owner, viewer in (("host sees client %d move" % (k + 1), c, hv), ("client %d sees the host move" % (k + 1), h, c)):
+            r = seen(owner, viewer)
+            add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 150, str(r))
+        add("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, "")
+        score_world(host_text, text, lambda n, ok, note: add("client %d: %s" % (k + 1, n), ok or note == "no enemy to kill", note))
+        add("client %d: script finished" % (k + 1), "script finished" in text, "")
     return res
 
 
@@ -712,7 +746,7 @@ def splitscreen(n):
 def main(a):
     if a[:1] == ["gen"]:
         if a[1] not in SCRIPTS:
-            if a[1].endswith(("-campaign", "-soak")):
+            if a[1] not in SCRIPTS and a[1].endswith(("-campaign", "-soak")):
                 a[1] = "join-" + a[1].split("-")[1]
             extra = a[1].endswith("-restart")           # nobody may revive the one who bleeds out
             a[1] = a[1] if a[1] in SCRIPTS else a[1].split("-")[0]
@@ -722,6 +756,9 @@ def main(a):
             f.write("\n".join(SCRIPTS[a[1]] + splitscreen(int(a[3]) if len(a) > 3 else 1)) + "\n")
         return 0
     if a[:1] == ["score"]:
+        if a[1].startswith("kind="):
+            global KIND
+            KIND = a.pop(1)[5:]
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
