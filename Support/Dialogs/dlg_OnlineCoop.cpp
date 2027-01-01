@@ -628,7 +628,7 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
     const char* pQa = getenv( "A51_QA_ONLINE" );
     if( pQa && (x_strcmp( pQa, "join" ) == 0) && ((ID == IDC_OC_HOST) || (ID == IDC_OC_BACK) || (ID == IDC_OC_JOIN_BACK)) )
         return;
-    if( pQa && m_bLobbyPage && !s_bQaCall )
+    if( pQa && (m_bLobbyPage || (ID == IDC_OC_SPLIT)) && !s_bQaCall )
         return;                     // nor leave the lobby
 #endif
     if( m_bLobbyPage )
@@ -814,7 +814,9 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         const s32   nLocal = pLocal ? atoi( pLocal ) : 1;
         if( (nLocal > 1) && !m_bSplit )
         {
+            s_bQaCall = TRUE;
             OnAccept( FindChildByID( IDC_OC_SPLIT ) );
+            s_bQaCall = FALSE;
             qa_bot_Log( "online: splitscreen %d", (int)m_bSplit );
             m_QaTime = 0.0f;
             return;

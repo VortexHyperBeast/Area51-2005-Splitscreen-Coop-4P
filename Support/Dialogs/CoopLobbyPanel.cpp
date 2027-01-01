@@ -270,7 +270,22 @@ void coop_lobby_panel::Layout( const irect& Dialog )
         }
         if( n == 0 )
             AddRows( m_Info, m_nInfo, MAX_ROWS, "No network found.", s_Body );
-        AddRows( m_Info, m_nInfo, MAX_ROWS, "All PCs must be on the same home network or VPN. Join finds this game, or type the address.", s_Dim );
+        // the longest help that leaves the chat enough rows
+        static const char* s_pHelp[] =
+        {
+            "All PCs must be on the same home network or VPN. Join finds this game, or type the address.",
+            "Everyone: same network or VPN.",
+            NULL
+        };
+        const s32 nAddress = m_nInfo;
+        for( s32 i = 0; s_pHelp[i]; i++ )
+        {
+            m_nInfo = nAddress;
+            AddRows( m_Info, m_nInfo, MAX_ROWS, s_pHelp[i], s_Dim );
+            if( (B - 2 * m_Line - 30) - (m_ListBox.b + m_nInfo * m_Line + 8) >= 4 * m_Line )
+                break;
+            m_nInfo = nAddress;
+        }
     }
     m_InfoBox.Set( L, m_ListBox.b + 6, R, m_ListBox.b + 6 + (m_bHost ? m_nInfo * m_Line + 8 : 0) );
     m_ChatBox.Set( L, m_bHost ? m_InfoBox.b + 6 : m_ListBox.b + 6, R, B );

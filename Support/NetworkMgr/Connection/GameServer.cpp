@@ -365,7 +365,7 @@ void game_server::ProcessLoginRequest( const net_address& Remote, netstream& Bit
         return;
     }
 
-    if( GetAveragePing() > 600.0f )
+    if( (GetAveragePing() > 600.0f) && !OnlineCoop_IsActive() )     // a hitch of the host must not turn a friend away
     {
         RefuseLogin( Remote, GAME_EXIT_SERVER_BUSY, ConnectionID );
         g_ClientsConnected++;

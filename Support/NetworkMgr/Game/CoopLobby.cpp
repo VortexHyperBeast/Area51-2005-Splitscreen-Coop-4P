@@ -314,15 +314,11 @@ static void ReceiveHello( const net_address& Remote, match_packet& P )
     }
     if( !pMember )
     {
-        s32 nHere = 0;
-        if( s_Phase == PHASE_INGAME )
-            nHere = GameMgr.GetScore().NConnected;
-        else
-        {
-            nHere = s_nLocal;
-            for( s32 i = 0; i < MAX_MEMBERS; i++ )
-                nHere += s_Members[i].bUsed ? s_Members[i].nLocal : 0;
-        }
+        s32 nHere = s_nLocal;
+        for( s32 i = 0; i < MAX_MEMBERS; i++ )
+            nHere += s_Members[i].bUsed ? s_Members[i].nLocal : 0;
+        if( s_Phase == PHASE_INGAME )           // those from the lobby keep their places until they are in
+            nHere = MAX( nHere, (s32)GameMgr.GetScore().NConnected );
         if( !pFree || (nHere + New.nLocal > MAX_PLAYERS) )
         {
             if( bChanged )

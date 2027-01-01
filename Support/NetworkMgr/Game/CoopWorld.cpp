@@ -441,6 +441,11 @@ xbool coop_world::IsHost( void )
     return OnlineCoop_IsActive() && g_NetworkMgr.IsServer();
 }
 
+xbool coop_world::InLevel( void )
+{
+    return s_bInLevel;
+}
+
 xbool coop_world::IsClient( void )
 {
     return OnlineCoop_IsActive() && s_bInLevel && g_NetworkMgr.IsClient();
@@ -1570,7 +1575,11 @@ static void UpdateTeam( f32 DeltaTime )
         s_MyReviveTime[i] -= DeltaTime;
         const s32 Slot = g_NetworkMgr.GetLocalPlayerSlot( i );
         if( IN_RANGE( 0, Slot, 31 ) )
+        {
             MyState( s_Team[ Slot ], i );
+            if( coop_world::IsClient() && IN_RANGE( 0, s_Team[ Slot ].Skin, 11 ) )
+                GameMgr.CoopSkin( Slot ) = s_Team[ Slot ].Skin;     // the host chose it: another player's change must not reset it
+        }
     }
     for( s32 i = 0; i < 32; i++ )
     {
@@ -3390,7 +3399,7 @@ xbool coop_world::QaCommand( const char* pName )
         if( pMe && IN_RANGE( 0, pMe->net_GetSlot(), 31 ) )
         {
             s32& Skin = GameMgr.CoopSkin( pMe->net_GetSlot() );
-            Skin = (Skin + 4) % 12;
+            Skin = (pMe->net_GetSkin() + 4) % 12;
             pMe->CoopApplySkin();
             qa_bot_Log( "online qa nextbody: player %d body %d", (int)pMe->net_GetSlot(), (int)pMe->net_GetSkin() );
         }
