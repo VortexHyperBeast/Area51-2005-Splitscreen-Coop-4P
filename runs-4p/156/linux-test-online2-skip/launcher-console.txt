@@ -1,0 +1,42 @@
+selftest: good run True, faults missed: none
+host started on display :120
+join started on display :121
+5s free 30708 MB, load 1.12, MB per copy: 302+0 303+0 (+ swapped)
+65s free 29318 MB, load 3.76, MB per copy: 974+0 995+0 (+ swapped)
+125s free 28952 MB, load 5.07, MB per copy: 1304+0 1027+0 (+ swapped)
+186s free 28926 MB, load 5.52, MB per copy: 1282+0 1042+0 (+ swapped)
+246s free 28901 MB, load 5.38, MB per copy: 1236+0 1051+0 (+ swapped)
+306s free 28903 MB, load 5.26, MB per copy: 1236+0 1053+0 (+ swapped)
+367s free 30012 MB, load 4.06, MB per copy: 1235+0 (+ swapped)
+host ended: exit code 1 after 387s
+host crashed: 0
+join ended: exit code 1 after 387s
+join crashed: 0
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS the home address is covered until clicked: 010: ok
+PASS another version of the mod is named: 
+PASS everyone sees the same lobby: ['Tester_host=1', 'Tester_join=3'] | ['Tester_host=1', 'Tester_join=3']
+PASS no two alike: [1, 3]
+PASS the bodies chosen there are worn in the game: [1, 3] in the lobby, {0: 1, 1: 3} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS typed in the chat's bar and sent at once: messages sent per PC: [1, 3]
+PASS texts fit beside the menu: 22 checks, e.g. screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=219 of 241 info=0 rows chat=7 of 12 rows line=18
+PASS everybody is in the cutscene: 
+PASS the line names the key, then counts: [['Skip: press A or Space', 'Skip: 1 of 2'], ['Skip: 1 of 2  (press A or Space)', 'Skip: 1 of 2']]
+PASS all of them skip: 
+PASS and it ends: [[('over', '1.0', '59')], [('over', '0.0', '0')]]
+PASS everybody plays on: [[('-9699', '-293', '-5100', '4', '100', '4', '0')], [('-9599', '-273', '-5100', '4', '100', '4', '0')]]
+PASS together: [[-9699, -293, -5100], [-9599, -273, -5100]]
+PASS everyone is on the soldiers' side: 168 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 12, without the fix: {('refused', 'yes'): 12, ('refused', 'none'): 28}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 28 died on joining PCs (28 of 28 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 1 of 1 after 12.3 s
+ONLINE: PASS
+RESULT: PASS
