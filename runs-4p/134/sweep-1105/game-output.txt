@@ -1,0 +1,452 @@
+=== first 150 lines
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff27ac6c0 (LWP 4646)]
+[New Thread 0x7ffff17ab6c0 (LWP 4647)]
+[New Thread 0x7ffff039a6c0 (LWP 4648)]
+[New Thread 0x7fffed3716c0 (LWP 4649)]
+[New Thread 0x7fffecb706c0 (LWP 4650)]
+[New Thread 0x7fffe7fff6c0 (LWP 4651)]
+[New Thread 0x7fffe77fe6c0 (LWP 4652)]
+[New Thread 0x7fffe6ffd6c0 (LWP 4653)]
+[New Thread 0x7fffe67fc6c0 (LWP 4654)]
+[New Thread 0x7fffe5ffb6c0 (LWP 4655)]
+[New Thread 0x7fffe57fa6c0 (LWP 4656)]
+[New Thread 0x7fffccfff6c0 (LWP 4658)]
+[New Thread 0x7fffcbffe6c0 (LWP 4659)]
+[New Thread 0x7fffcaffd6c0 (LWP 4660)]
+[New Thread 0x7fffc9ffc6c0 (LWP 4661)]
+[New Thread 0x7fffb3fff6c0 (LWP 4662)]
+[New Thread 0x7fffb2ffe6c0 (LWP 4663)]
+[New Thread 0x7fffa9dff6c0 (LWP 4664)]
+[New Thread 0x7fffb1ffd6c0 (LWP 4665)]
+[New Thread 0x7fffabfff6c0 (LWP 4666)]
+[New Thread 0x7fffaaffe6c0 (LWP 4667)]
+[New Thread 0x7fff9afff6c0 (LWP 4668)]
+[New Thread 0x7fff99ffe6c0 (LWP 4669)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[New Thread 0x7fff8ffff6c0 (LWP 4670)]
+[New Thread 0x7fff8effe6c0 (LWP 4671)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff99ffe6c0 (LWP 4669) exited]
+[Thread 0x7fff9afff6c0 (LWP 4668) exited]
+[New Thread 0x7fff99ffe6c0 (LWP 4672)]
+[New Thread 0x7fff9afff6c0 (LWP 4673)]
+A51 Vulkan swapchain: video=x11 present=vsync requested-images=3 actual-images=3 frames-in-flight=2 surface-min=3 surface-max=0 size=640x360
+[Thread 0x7fff8effe6c0 (LWP 4671) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4670) exited]
+[New Thread 0x7fffee0df6c0 (LWP 4674)]
+[New Thread 0x7fff8effe6c0 (LWP 4675)]
+[New Thread 0x7fff8ffff6c0 (LWP 4676)]
+[New Thread 0x7fff8dffd6c0 (LWP 4677)]
+[New Thread 0x7fffee0626c0 (LWP 4678)]
+[New Thread 0x7fffec1a66c0 (LWP 4679)]
+A51 pipeline begin: request=1 name='CompositePipeline' vs=8e6e4a48915952d5 ps=c42c75d18d324919
+A51 pipeline ready: request=1 ms=0.67
+A51 pipeline begin: request=2 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=2 ms=0.82
+A51 pipeline begin: request=3 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=3 ms=0.76
+A51 pipeline begin: request=4 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=4 ms=0.77
+A51 pipeline begin: request=5 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=5 ms=0.75
+A51 pipeline begin: request=6 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=6 ms=0.70
+A51 pipeline begin: request=7 name='UIPipeline' vs=4e0b4e666b1f0216 ps=c32507c1923f1490
+A51 pipeline ready: request=7 ms=0.77
+[Thread 0x7fffec1a66c0 (LWP 4679) exited]
+[New Thread 0x7fffec1a66c0 (LWP 4692)]
+0.01: Entered app.
+0.01: Executable directory: /mnt/pack/work/sweep/install
+0.01: Data directory: /mnt/pack/work/sweep/install
+0.01: Save directory: /mnt/pack/work/sweep/install
+0.02: Initialize io system
+0.08: === SDL ENGINE INITIALIZATION START ===
+0.48: SDLEngine: selected depth/stencil texture format D24_UNORM_S8_UINT
+0.48: SDLEngine: swapchain present=vsync frames-in-flight=2 size=640x360
+0.48: SDLEngine: GPU device initialized using driver 'vulkan' shader formats 0x00000002
+0.51: SDL input: opened gamepad 0 'QA Pad 0'
+0.51: SDL input: opened gamepad 1 'QA Pad 1'
+0.51: SDL input: opened gamepad 2 'QA Pad 2'
+0.51: === SDL ENGINE INITIALIZATION COMPLETE ===
+0.52: ..ClearReceiverQueue
+0.52: Starting to initialize resource manager
+0.52: Finished initializing resource manager
+1.71: audiopkg_loader::PreLoad [AUDIO/DREAMLAND.AUDIOPKG]
+1.88: audiopkg_loader::PreLoad [AUDIO/SFX_FRONTEND.AUDIOPKG]
+1.99: RenderPipeline: initialized successfully
+1.99: FrameCompiler: Initializing shaders
+2.01: FrameCompiler: Initializing rigid shaders
+2.01: FrameCompiler: Rigid shaders initialized successfully
+2.01: FrameCompiler: Initializing skin shaders
+2.01: FrameCompiler: Skin shaders initialized successfully
+2.01: FrameCompiler: Shaders initialized successfully
+2.01: PostProcessFeature: Initializing post-processing feature
+2.01: PostProcessFeature: post-processing feature initialized successfully
+2.14: RenderPlatform: initialized successfully
+2.14: Finished initializing rendering
+2.14: Loaded projected textures
+2.14: Loaded camera
+2.28: audiopkg_loader::PreLoad [AUDIO/DX_FRONTEND.AUDIOPKG]
+2.28: audiopkg_loader::PreLoad [AUDIO/MUSIC_FRONTEND.AUDIOPKG]
+2.30: ScriptMgr: initialized with backend 'Lua 5.5', 5 module(s).
+2.31: SDLEngine: swapchain acquire=0.044ms size=640x360
+2.35: UIRenderer: prewarmed 6 graphics pipeline variants for format 1
+5.40: audiopkg_loader::PreLoad [DX_Loading.audiopkg]
+6.13: audiopkg_loader::PreLoad [AI_AlienBlob.audiopkg]
+6.13: audiopkg_loader::PreLoad [AI_BlackOps.audiopkg]
+6.13: audiopkg_loader::PreLoad [AI_Leaper.audiopkg]
+6.14: audiopkg_loader::PreLoad [AI_Turret_Military_Unmanned.audiopkg]
+6.14: audiopkg_loader::PreLoad [AMB_Excavation_SL1_B.audiopkg]
+6.14: audiopkg_loader::PreLoad [AUDIO/DX_FRONTEND.AUDIOPKG]
+6.14: audiopkg_loader::PreLoad [Destruct_Excav_CO2_Canister_001.audiopkg]
+6.14: audiopkg_loader::PreLoad [DX_BLKSL0.audiopkg]
+6.14: audiopkg_loader::PreLoad [DX_EXC.audiopkg]
+6.14: audiopkg_loader::PreLoad [Explosion_Main.audiopkg]
+6.15: audiopkg_loader::PreLoad [Explosion_Powder.audiopkg]
+6.15: audiopkg_loader::PreLoad [Footfalls_MRB.audiopkg]
+6.16: audiopkg_loader::PreLoad [MUSIC_Excavation.audiopkg]
+6.16: audiopkg_loader::PreLoad [SFX_Edgar.audiopkg]
+6.16: audiopkg_loader::PreLoad [SFX_Excavation_SL1_B.audiopkg]
+6.18: audiopkg_loader::PreLoad [SFX_FireMutant.audiopkg]
+6.18: audiopkg_loader::PreLoad [SFX_Menu_InGame.audiopkg]
+6.19: audiopkg_loader::PreLoad [SFX_Pickups.audiopkg]
+6.19: audiopkg_loader::PreLoad [SFX_Player_Stage0.audiopkg]
+6.19: audiopkg_loader::PreLoad [Weapon_BBG.audiopkg]
+6.20: audiopkg_loader::PreLoad [Weapon_Bullets.audiopkg]
+6.20: audiopkg_loader::PreLoad [Weapon_DEagle.audiopkg]
+6.20: audiopkg_loader::PreLoad [Weapon_JBG.audiopkg]
+6.21: audiopkg_loader::PreLoad [Weapon_MSN.audiopkg]
+6.21: audiopkg_loader::PreLoad [Weapon_MUT.audiopkg]
+6.21: audiopkg_loader::PreLoad [Weapon_Parasite_Primary.audiopkg]
+6.21: audiopkg_loader::PreLoad [Weapon_Parasite_Secondary.audiopkg]
+6.21: audiopkg_loader::PreLoad [Weapon_SCN.audiopkg]
+6.22: audiopkg_loader::PreLoad [Weapon_Shotgun.audiopkg]
+6.22: audiopkg_loader::PreLoad [Weapon_SMP.audiopkg]
+6.22: audiopkg_loader::PreLoad [Weapon_SniperRifle.audiopkg]
+6.22: StringMgr: failed to load 'ENG_04B_Excavation_Datapad' from '/mnt/pack/work/sweep/install/ENG_04B_Excavation_Datapad.string'
+6.30: Initializing HUD
+6.31: WARNING: AllocCell1: 00000000 AllocCell2: 6353C760
+6.47: audiopkg_loader::PreLoad [MUSIC_FrontEnd.audiopkg]
+6.48: audiopkg_loader::PreLoad [DX_FrontEnd.audiopkg]
+6.48: DisplayTemplates: 29
+6.48:   0] C:\GameData\A51\Source\Themes\Weapons\BluepA51 pipeline begin: request=8 name='CompositePipeline' vs=8e6e4a48915952d5 ps=b21e6ade04b1d40d
+A51 pipeline begin: request=9 name='CompositePipeline' vs=8e6e4a48915952d5 ps=b21e6ade04b1d40d
+A51 pipeline begin: request=10 name='CompositePipeline' vs=8e6e4a48915952d5 ps=b21e6ade04b1d40d
+A51 pipeline ready: request=9 ms=1.17
+A51 pipeline begin: request=11 name='CompositePipeline' vs=8e6e4a48915952d5 ps=420203772d396b1a
+A51 pipeline begin: request=12 name='CompositePipeline' vs=8e6e4a48915952d5 ps=420203772d396b1a
+A51 pipeline ready: request=11 ms=0.56
+A51 pipeline begin: request=13 name='ClampNegativeColor' vs=8e6e4a48915952d5 ps=88b98119af8f960a
+A51 pipeline begin: request=14 name='CompositePipeline' vs=8e6e4a48915952d5 ps=bf656d918fba762f
+A51 pipeline ready: request=13 ms=0.41
+A51 pipeline begin: request=15 name='CompositePipeline' vs=8e6e4a48915952d5 ps=bf656d918fba762f
+A51 pipeline ready: request=14 ms=1.36
+A51 pipeline begin: request=16 name='CompositePipeline' vs=8e6e4a48915952d5 ps=d44783d778f37ad8
+A51 pipeline ready: request=15 ms=1.57
+A51 pipeline begin: request=17 name='CompositePipeline' vs=8e6e4a48915952d5 ps=1daa5c00c9fffd19
+A51 pipeline ready: request=17 ms=0.58
+A51 pipeline begin: request=18 name='CompositePipeline' vs=8e6e4a48915952d5 ps=17220b7c47529f85
+A51 pipeline ready: request=12 ms=2.81
+=== last 300 lines
+A51 pipeline begin: request=2993 name='GeomRigidForward' vs=914a8f49b0acb973 ps=3958396b398fe531
+A51 pipeline begin: request=2994 name='GeomRigidForward' vs=914a8f49b0acb973 ps=c77f290fb6566ddf
+A51 pipeline ready: request=2986 ms=98.20
+A51 pipeline ready: request=2993 ms=21.52
+A51 pipeline ready: request=2992 ms=23.83
+A51 pipeline begin: request=2995 name='GeomRigidForward' vs=74179b84ca87c3bc ps=8fc049e50d07d0bd
+A51 pipeline begin: request=2996 name='GeomRigidForward' vs=74179b84ca87c3bc ps=8fc049e50d07d0bd
+A51 pipeline ready: request=2996 ms=12.57
+A51 pipeline ready: request=2989 ms=91.01
+A51 pipeline ready: request=2995 ms=23.49
+A51 pipeline begin: request=2997 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=fb4f8adde89b6466
+A51 pipeline ready: request=2997 ms=12.04
+A51 pipeline ready: request=2994 ms=71.57
+A51 pipeline begin: request=2998 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=c3e7fade192da30d
+A51 pipeline begin: request=2999 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=396d2ddbc046dcef
+A51 pipeline ready: request=2998 ms=10.69
+A51 pipeline begin: request=3000 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=11b2711a94473515
+A51 pipeline begin: request=3001 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=3fcc6c8ee5a5ba42
+A51 pipeline begin: request=3002 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=1e2ef7e32b77dc84
+A51 pipeline begin: request=3003 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=92f6ee8ba6dd583f
+A51 pipeline ready: request=3000 ms=75.28
+A51 pipeline ready: request=3002 ms=34.16
+A51 pipeline begin: request=3004 name='GeomRigidForward' vs=914a8f49b0acb973 ps=aaf50315191b8d25
+A51 pipeline ready: request=3001 ms=66.82
+A51 pipeline ready: request=2999 ms=97.40
+A51 pipeline ready: request=3004 ms=11.91
+A51 pipeline begin: request=3005 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=1ab679ad593fad26
+A51 pipeline begin: request=3006 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=bcd1f3d26d0983c5
+A51 pipeline ready: request=3005 ms=15.09
+A51 pipeline ready: request=3003 ms=76.76
+A51 pipeline begin: request=3007 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=1de6516457d7ac1a
+A51 pipeline ready: request=3006 ms=17.52
+A51 pipeline begin: request=3008 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=f091d21458e920b0
+A51 pipeline begin: request=3009 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=2884a506c3473d2f
+A51 pipeline begin: request=3010 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=325cb3a245b28cd8
+A51 pipeline ready: request=3009 ms=21.04
+A51 pipeline begin: request=3011 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=709eebc09ad72aaa
+A51 pipeline ready: request=3008 ms=65.63
+A51 pipeline begin: request=3012 name='ForwardDecalPipeline' vs=3d486c1f44ecca7e ps=9397c73242343140
+A51 pipeline ready: request=3012 ms=0.94
+A51 pipeline begin: request=3013 name='ForwardDecalPipeline' vs=3d486c1f44ecca7e ps=45a048145cc35e2d
+A51 pipeline ready: request=3013 ms=0.96
+A51 pipeline begin: request=3014 name='ForwardDecalPipeline' vs=3d486c1f44ecca7e ps=9d7a1535f82f0adb
+A51 pipeline ready: request=3011 ms=29.54
+A51 pipeline ready: request=3014 ms=5.82
+A51 pipeline ready: request=3007 ms=82.40
+A51 pipeline begin: request=3015 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=19a5e901a89d88f8
+A51 pipeline begin: request=3016 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=b2fce611acd8f891
+A51 pipeline begin: request=3017 name='ForwardDecalPipeline' vs=435c569b046abf34 ps=00a1fc3a16e6c742
+A51 pipeline ready: request=3017 ms=2.32
+A51 pipeline begin: request=3018 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=1b9534dd19605e11
+A51 pipeline begin: request=3019 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=f759a4bee2e0e513
+A51 pipeline begin: request=3020 name='ForwardDecalPipeline' vs=435c569b046abf34 ps=3a4ddf0ea35e279c
+A51 pipeline begin: request=3021 name='ForwardDecalPipeline' vs=435c569b046abf34 ps=78ab8e990540d78e
+A51 pipeline ready: request=3015 ms=15.59
+A51 pipeline ready: request=3021 ms=8.47
+A51 pipeline ready: request=3020 ms=9.58
+A51 pipeline ready: request=3019 ms=12.64
+A51 pipeline ready: request=3016 ms=18.21
+A51 pipeline begin: request=3022 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=6987c3529a4cf8b4
+A51 pipeline begin: request=3023 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=2859ead099dd6344
+A51 pipeline ready: request=3018 ms=16.06
+A51 pipeline begin: request=3024 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=e4a2828fdcabf726
+A51 pipeline ready: request=3010 ms=96.79
+A51 pipeline begin: request=3025 name='ForwardDecalPipeline' vs=97abe598c4bcea99 ps=d56092981e96f1a8
+A51 pipeline ready: request=3022 ms=54.79
+A51 pipeline begin: request=3026 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=fa4c3eb70d44a3e0
+A51 pipeline begin: request=3027 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=d2a26cce2f0950a7
+A51 pipeline ready: request=3024 ms=56.58
+A51 pipeline begin: request=3028 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=920d443ede98fbbd
+A51 pipeline ready: request=3026 ms=55.89
+A51 pipeline ready: request=3023 ms=118.41
+A51 pipeline begin: request=3029 name='ForwardDecalPipeline' vs=1d71c1dbe3c65ae6 ps=c0a2345108209cdd
+A51 pipeline ready: request=3027 ms=67.10
+A51 pipeline ready: request=3025 ms=115.44
+A51 pipeline begin: request=3030 name='GeomSkinForward' vs=e3e9909889cbdafe ps=50bfdf836d674192
+A51 pipeline ready: request=3028 ms=61.01
+A51 pipeline ready: request=3030 ms=15.84
+A51 pipeline begin: request=3031 name='GeomSkinForward' vs=9d61072b73021ab7 ps=be06904b03c04c45
+A51 pipeline ready: request=3031 ms=9.08
+A51 pipeline begin: request=3032 name='GeomSkinForward' vs=e3e9909889cbdafe ps=f23dd24f462f6c63
+A51 pipeline begin: request=3033 name='GeomSkinForward' vs=e3e9909889cbdafe ps=4cdc445039645aba
+A51 pipeline ready: request=3029 ms=64.54
+A51 pipeline begin: request=3034 name='GeomSkinForward' vs=9d61072b73021ab7 ps=df513ec89771adfa
+A51 pipeline begin: request=3035 name='GeomSkinForward' vs=9d61072b73021ab7 ps=88a3e21159909139
+A51 pipeline begin: request=3036 name='GeomSkinForward' vs=e3e9909889cbdafe ps=7823871e552f0eca
+A51 pipeline begin: request=3037 name='GeomSkinForward' vs=e3e9909889cbdafe ps=b7158600ede8421b
+A51 pipeline ready: request=3033 ms=63.10
+A51 pipeline ready: request=3036 ms=36.75
+A51 pipeline ready: request=3035 ms=63.67
+A51 pipeline ready: request=3032 ms=81.41
+A51 pipeline ready: request=3037 ms=31.82
+A51 pipeline begin: request=3038 name='GeomSkinForward' vs=e3e9909889cbdafe ps=a25f78ba6450d7c2
+A51 pipeline ready: request=3034 ms=84.55
+A51 pipeline begin: request=3039 name='GeomSkinForward' vs=e3e9909889cbdafe ps=8a3910db420aae3a
+A51 pipeline begin: request=3040 name='GeomSkinForward' vs=e3e9909889cbdafe ps=3da9d410fb48c51f
+A51 pipeline begin: request=3041 name='GeomSkinForward' vs=e3e9909889cbdafe ps=e770515351db5cf7
+A51 pipeline begin: request=3042 name='GeomSkinForward' vs=e3e9909889cbdafe ps=e770515351db5cf7
+A51 pipeline begin: request=3043 name='GeomSkinForward' vs=e3e9909889cbdafe ps=e770515351db5cf7
+A51 pipeline ready: request=3041 ms=16.50
+A51 pipeline ready: request=3038 ms=72.83
+A51 pipeline ready: request=3043 ms=21.56
+A51 pipeline ready: request=3042 ms=22.56
+A51 pipeline begin: request=3044 name='GeomSkinForward' vs=e3e9909889cbdafe ps=3420a6150955ec92
+A51 pipeline begin: request=3045 name='GeomSkinForward' vs=e3e9909889cbdafe ps=3420a6150955ec92
+A51 pipeline begin: request=3046 name='GeomSkinForward' vs=e3e9909889cbdafe ps=3420a6150955ec92
+A51 pipeline ready: request=3039 ms=72.56
+A51 pipeline ready: request=3045 ms=17.05
+A51 pipeline ready: request=3046 ms=15.78
+A51 pipeline begin: request=3047 name='GeomSkinForward' vs=9d61072b73021ab7 ps=b6b42fa088cba0cf
+A51 pipeline ready: request=3044 ms=24.25
+A51 pipeline begin: request=3048 name='GeomSkinForward' vs=9d61072b73021ab7 ps=b6b42fa088cba0cf
+A51 pipeline begin: request=3049 name='GeomSkinForward' vs=9d61072b73021ab7 ps=b6b42fa088cba0cf
+A51 pipeline ready: request=3048 ms=16.39
+A51 pipeline ready: request=3040 ms=93.87
+A51 pipeline begin: request=3050 name='GeomSkinForward' vs=e3e9909889cbdafe ps=d6d88f719d4d6e45
+A51 pipeline ready: request=3049 ms=19.78
+A51 pipeline begin: request=3051 name='GeomSkinForward' vs=e3e9909889cbdafe ps=d6d88f719d4d6e45
+A51 pipeline begin: request=3052 name='GeomSkinForward' vs=e3e9909889cbdafe ps=d6d88f719d4d6e45
+A51 pipeline ready: request=3047 ms=29.82
+A51 pipeline ready: request=3052 ms=19.75
+A51 pipeline ready: request=3050 ms=24.67
+A51 pipeline begin: request=3053 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=3340d06dd3a2da40
+A51 pipeline ready: request=3051 ms=26.84
+A51 pipeline begin: request=3054 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=f97ae7f1e319b264
+A51 pipeline begin: request=3055 name='GeomRigidForward' vs=914a8f49b0acb973 ps=f4eefe778a025802
+A51 pipeline begin: request=3056 name='GeomRigidForward' vs=914a8f49b0acb973 ps=8a37c4d8e24e0f50
+A51 pipeline begin: request=3057 name='GeomRigidForward' vs=914a8f49b0acb973 ps=340e16813cf02cae
+A51 pipeline begin: request=3058 name='GeomRigidForward' vs=914a8f49b0acb973 ps=9571ac9251cac8f1
+A51 pipeline ready: request=3055 ms=17.94
+A51 pipeline ready: request=3056 ms=21.68
+A51 pipeline begin: request=3059 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=a14446baa01ff3e8
+A51 pipeline ready: request=3057 ms=25.68
+A51 pipeline ready: request=3054 ms=61.39
+A51 pipeline ready: request=3053 ms=76.81
+A51 pipeline ready: request=3059 ms=19.72
+A51 pipeline begin: request=3060 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=f927ae666df2d0d6
+A51 pipeline begin: request=3061 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=5b332c14b345f133
+A51 pipeline begin: request=3062 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=5a4ee5d985401fee
+A51 pipeline ready: request=3058 ms=129.18
+A51 pipeline begin: request=3063 name='GeomRigidForward' vs=914a8f49b0acb973 ps=24e2a49e664bdba4
+A51 pipeline begin: request=3064 name='GeomRigidForward' vs=914a8f49b0acb973 ps=28dc23c5ae2076b5
+A51 pipeline begin: request=3065 name='GeomRigidForward' vs=f3a53d0f31a38544 ps=a0950dcd375de125
+A51 pipeline begin: request=3066 name='GeomRigidForward' vs=f3a53d0f31a38544 ps=a0950dcd375de125
+A51 pipeline begin: request=3067 name='GeomRigidForward' vs=f3a53d0f31a38544 ps=a0950dcd375de125
+A51 pipeline ready: request=3062 ms=70.75
+A51 pipeline begin: request=3068 name='GeomSkinForward' vs=4afff860277a14e2 ps=a0950dcd375de125
+A51 pipeline ready: request=3065 ms=42.67
+A51 pipeline begin: request=3069 name='GeomSkinForward' vs=4afff860277a14e2 ps=a0950dcd375de125
+A51 pipeline ready: request=3068 ms=19.76
+A51 pipeline begin: request=3070 name='GeomSkinForward' vs=4afff860277a14e2 ps=a0950dcd375de125
+A51 pipeline ready: request=3063 ms=47.57
+A51 pipeline begin: request=3071 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=ef6f7d90021b0de8
+A51 pipeline ready: request=3066 ms=49.26
+A51 pipeline ready: request=3070 ms=6.93
+A51 pipeline ready: request=3067 ms=51.36
+A51 pipeline ready: request=3069 ms=10.48
+A51 pipeline ready: request=3064 ms=64.60
+A51 pipeline begin: request=3072 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=2ef9ca7550bc93df
+A51 pipeline ready: request=3071 ms=30.99
+A51 pipeline ready: request=3072 ms=18.19
+A51 pipeline ready: request=3060 ms=180.10
+A51 pipeline begin: request=3073 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=4c04d682f5bff959
+A51 pipeline ready: request=3061 ms=198.23
+A51 pipeline begin: request=3074 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=9a47448178de599c
+A51 pipeline begin: request=3075 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=cdfa886b849b0dfb
+A51 pipeline begin: request=3076 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=9b7f592f1b75147a
+A51 pipeline begin: request=3077 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=7124571ea33838cf
+A51 pipeline ready: request=3073 ms=75.14
+A51 pipeline ready: request=3076 ms=59.46
+A51 pipeline begin: request=3078 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=e3dc8ba05c5968e4
+A51 pipeline ready: request=3074 ms=94.84
+A51 pipeline ready: request=3078 ms=17.87
+A51 pipeline begin: request=3079 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=e4970bbed87d4884
+A51 pipeline begin: request=3080 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=09e6292fd091d152
+A51 pipeline ready: request=3075 ms=105.84
+A51 pipeline ready: request=3077 ms=80.11
+A51 pipeline ready: request=3079 ms=21.72
+A51 pipeline ready: request=3080 ms=22.49
+A51 pipeline begin: request=3081 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=9f88be93ea51dae1
+A51 pipeline ready: request=3081 ms=13.10
+A51 pipeline begin: request=3082 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=a89322a8ba972720
+A51 pipeline begin: request=3083 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=63ba11e77a00cd8c
+A51 pipeline ready: request=3082 ms=19.17
+A51 pipeline begin: request=3084 name='GeomRigidForward' vs=5c4aab7805d2b4e5 ps=b9c809aa0161c04c
+A51 pipeline ready: request=3083 ms=19.70
+A51 pipeline begin: request=3085 name='GeomRigidForward' vs=e8f4087fce8dd93c ps=8f3b060b08e95293
+A51 pipeline begin: request=3086 name='GeomRigidForward' vs=914a8f49b0acb973 ps=59239b06b48c87b7
+A51 pipeline begin: request=3087 name='GeomRigidForward' vs=914a8f49b0acb973 ps=047550c16bbae2bb
+A51 pipeline begin: request=3088 name='GeomRigidForward' vs=914a8f49b0acb973 ps=be6e9a24816faa02
+A51 pipeline begin: request=3089 name='GeomRigidForward' vs=914a8f49b0acb973 ps=4e4a88b33a9df1b9
+A51 pipeline ready: request=3087 ms=39.60
+A51 pipeline ready: request=3088 ms=39.00
+A51 pipeline ready: request=3086 ms=42.54
+A51 pipeline ready: request=3089 ms=18.86
+A51 pipeline begin: request=3090 name='GeomRigidForward' vs=914a8f49b0acb973 ps=0ae6f75348ed85a9
+A51 pipeline begin: request=3091 name='GeomRigidForward' vs=914a8f49b0acb973 ps=eba3a40cdebddcb1
+A51 pipeline ready: request=3085 ms=71.89
+A51 pipeline ready: request=3084 ms=99.13
+A51 pipeline begin: request=3092 name='GeomRigidForward' vs=74179b84ca87c3bc ps=ab8557efc6a7ad4e
+A51 pipeline begin: request=3093 name='GeomRigidForward' vs=74179b84ca87c3bc ps=3aa6c92f232fe8c6
+A51 pipeline ready: request=3091 ms=32.28
+A51 pipeline ready: request=3093 ms=12.75
+A51 pipeline begin: request=3094 name='GeomRigidForward' vs=914a8f49b0acb973 ps=63251fda7757880e
+A51 pipeline begin: request=3095 name='GeomRigidForward' vs=914a8f49b0acb973 ps=bf74a10aa22d7587
+A51 pipeline begin: request=3096 name='GeomRigidForward' vs=914a8f49b0acb973 ps=9c97757608d91601
+A51 pipeline begin: request=3097 name='GeomRigidForward' vs=914a8f49b0acb973 ps=b0d6c2e8be8499d1
+A51 pipeline ready: request=3092 ms=60.16
+A51 pipeline ready: request=3095 ms=38.42
+A51 pipeline ready: request=3090 ms=108.44
+A51 pipeline begin: request=3098 name='GeomRigidForward' vs=914a8f49b0acb973 ps=f352db2b5822757e
+A51 pipeline ready: request=3094 ms=88.52
+A51 pipeline ready: request=3096 ms=83.57
+A51 pipeline ready: request=3097 ms=71.05
+A51 pipeline ready: request=3098 ms=65.43
+[New Thread 0x7fffec1a66c0 (LWP 4875)]
+[New Thread 0x7fffc8d366c0 (LWP 5418)]
+[Thread 0x7fffc8d366c0 (LWP 5418) exited]
+[New Thread 0x7fffc8d366c0 (LWP 5580)]
+[New Thread 0x7fffc84636c0 (LWP 5786)]
+[Thread 0x7fffc84636c0 (LWP 5786) exited]
+[Thread 0x7fffc8d366c0 (LWP 5580) exited]
+[Thread 0x7fffec1a66c0 (LWP 4875) exited]
+[Thread 0x7fffee0626c0 (LWP 4678) exited]
+[Thread 0x7fff8dffd6c0 (LWP 4677) exited]
+[Thread 0x7fff8ffff6c0 (LWP 4676) exited]
+[Thread 0x7fff8effe6c0 (LWP 4675) exited]
+[Thread 0x7fffee0df6c0 (LWP 4674) exited]
+[Thread 0x7fff9afff6c0 (LWP 4673) exited]
+[Thread 0x7fff99ffe6c0 (LWP 4672) exited]
+[Thread 0x7fffccfff6c0 (LWP 4658) exited]
+[Thread 0x7fffabfff6c0 (LWP 4666) exited]
+[Thread 0x7fffa9dff6c0 (LWP 4664) exited]
+[Thread 0x7fffb1ffd6c0 (LWP 4665) exited]
+[Thread 0x7fffb2ffe6c0 (LWP 4663) exited]
+[Thread 0x7fffb3fff6c0 (LWP 4662) exited]
+[Thread 0x7fffcaffd6c0 (LWP 4660) exited]
+[Thread 0x7fffcbffe6c0 (LWP 4659) exited]
+[Thread 0x7fffaaffe6c0 (LWP 4667) exited]
+[Thread 0x7fffc9ffc6c0 (LWP 4661) exited]
+[Thread 0x7fffe57fa6c0 (LWP 4656) exited]
+[Thread 0x7fffe7fff6c0 (LWP 4651) exited]
+[Thread 0x7fffe77fe6c0 (LWP 4652) exited]
+[Thread 0x7fffecb706c0 (LWP 4650) exited]
+[Thread 0x7fffed3716c0 (LWP 4649) exited]
+[Thread 0x7fffe67fc6c0 (LWP 4654) exited]
+[Thread 0x7fffe6ffd6c0 (LWP 4653) exited]
+[Thread 0x7fffe5ffb6c0 (LWP 4655) exited]
+[Thread 0x7ffff27ac6c0 (LWP 4646) exited]
+[Thread 0x7ffff039a6c0 (LWP 4648) exited]
+[Thread 0x7ffff17ab6c0 (LWP 4647) exited]
+rint\WPN_DesertEagle.bpx
+6.48:   1] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_MasonCannon.bpx
+6.48:   2] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Mutation.bpx
+6.48:   3] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Shotgun.bpx
+6.48:   4] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_SMP.bpx
+6.48:   5] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_SniperRifle.bpx
+6.48:   6] C:\GameData\A51\Source\Themes\Weapons\Blueprint\Turret_BulletHeavy.bpx
+6.48:   7] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_BBG.bpx
+6.48:   8] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Dual_SMP.bpx
+6.48:   9] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Scanner.bpx
+6.48:  10] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Dual_SHT.bpx
+6.48:  11] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_Leaper_EX2.bpx
+6.48:  12] C:\GameData\A51\Source\Themes\AI\Blueprint\Alien_Glob_Stage2.bpx
+6.48:  13] C:\GameData\A51\Source\Themes\AI\Blueprint\Alien_Glob_Stage3.bpx
+6.48:  14] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_MIL_BlackOps_Leader_AlienBBG_EX2.bpx
+6.48:  15] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_MIL_Blackops_SMP_EX2.bpx
+6.48:  16] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_MIL_BlackOps_AlienBBG_EX2.bpx
+6.48:  17] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_MIL_Blackops_Leader_SMP_EX2.bpx
+6.48:  18] C:\GameData\A51\Source\Themes\AI_04B_Excavation_Load2\Blueprint\NPC_MIL_BlackOps_Sniper_EX2.bpx
+6.48:  19] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_SMP_Bullet.bpx
+6.48:  20] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_DesertEagle_Bullet.bpx
+6.48:  21] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_MasonCannon_Bullet_Primary.bpx
+6.48:  22] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_MasonCannon_Bullet_Secondary.bpx
+6.48:  23] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Mutation_Bullet_Parasite.bpx
+6.48:  24] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Mutation_Bullet_Contagion.bpx
+6.48:  25] C:\GameData\A51\Source\Themes\Pickups\Blueprint\Mutagen\Pickup_Mutagen_Medium.bpx
+6.48:  26] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_Shotgun_Bullet.bpx
+6.48:  27] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_SniperRifle_Bullet.bpx
+6.48:  28] C:\GameData\A51\Source\Themes\Weapons\Blueprint\WPN_Bullets\WPN_BBG_Bullet_Primary.bpx
+35.88: GraphicsPipelineCache: queued=3098 native=3098 elapsed=29357.00ms failed=0
+35.88: SDLEngine: saved Vulkan pipeline cache '/mnt/pack/work/sweep/install/Cache/Vulkan/pipeline-cache.bin' (32 bytes)
+37.35: GraphicsPipelineCache: queued=0 native=3098 elapsed=26.06ms failed=0
+533.35: GraphicsPipelineCache: cache=CompositePipeline prewarmed=31 hits=0 misses=0 unused=31
+533.44: GraphicsPipelineCache: cache=GeomRigidForward prewarmed=1624 hits=666376 misses=0 unused=1578
+533.46: GraphicsPipelineCache: cache=GeomSkinForward prewarmed=1369 hits=206473 misses=0 unused=1330
+533.56: GraphicsPipelineCache: cache=PrimitivePipeline prewarmed=36 hits=206920 misses=0 unused=31
+533.56: GraphicsPipelineCache: cache=ForwardDecalPipeline prewarmed=18 hits=5559 misses=0 unused=16
+533.56: GraphicsPipelineCache: cache=ShadowRigidOpaqueSingleSidedCaster prewarmed=17 hits=159112 misses=0 unused=6
+533.58: Unload level tool 238.04msGraphicsPipelineCache: cache=UIPipeline prewarmed=6 hits=5647 misses=0 unused=4
+534.32: PostProcessFeature: Shutting down post-processing feature
+534.32: PostProcessFeature: post-processing feature shutdown complete
+534.32: FrameCompiler: Shutting down shaders
+534.32: FrameCompiler: Rigid shaders released
+534.32: FrameCompiler: Skin shaders released
+534.32: FrameCompiler: Shaders shutdown complete
+534.33: === SDL ENGINE SHUTDOWN START ===
+534.59: === НУ БЫЛО И БЫЛО ===
+[Inferior 1 (process 4643) exited normally]
+No stack.
