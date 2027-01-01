@@ -30,6 +30,7 @@
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
 #include "NetworkMgr/Voice/CoopVoice.hpp"
+#include "Dialogs/CoopChat.hpp"
 #include "Objects/Ladders/Ladder_Field.hpp"
 #include "Objects/GrenadeProjectile.hpp"
 #include "Objects/GravChargeProjectile.hpp"
@@ -321,7 +322,7 @@ void player::OnButtonInput( f32 DeltaTime )
     {
         //  Online Co-op has its own proximity voice chat: the talk button (a player's Voice Chat
         //  binding) opens the microphone.
-        if( Input.IsHeld( PlayerAction::Chat ) )
+        if( Input.IsHeld( PlayerAction::Chat ) && !coop_chat::IsWriting() )      // typing a T in the chat must not open the microphone
             coop_voice::SetTalkHeld( TRUE );
     }
     else
