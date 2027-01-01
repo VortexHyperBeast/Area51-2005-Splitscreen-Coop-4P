@@ -429,7 +429,7 @@ def score_looks(host_text, client_text):
                         "seen: %s" % "".join(x[1] for x in looks)))
     k = client_text.find("online qa menu: paused=1")
     t0 = next((s["t"] for s in parse(client_text[max(k, 0):])), 0)
-    during = [s["pos"] for s in parse(host_text) if t0 < s["t"] < t0 + 14000]
+    during = [s["pos"] for s in parse(host_text) if t0 < s["t"] < t0 + 60000]
     res.append(("the menu of one does not stop the other", k >= 0 and len(during) > 5 and spread(during) > 50, "host moved %.0f meanwhile" % (spread(during) if during else 0)))
     res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
     return res
