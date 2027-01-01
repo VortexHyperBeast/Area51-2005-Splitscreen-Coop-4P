@@ -244,7 +244,9 @@ def score_next(host_text, client_text):
         return res
     ht, ct = host_text[k + nh.start():], client_text[levels[1][0]:]
     h, c = parse(ht), parse(ct)
-    for name, owner, viewer in (("host sees the client move there", c, h), ("client sees the host move there", h, c)):
+    slot = next((s["me"] for s in c if s["me"] > 0), 1)         # with 3 and 4 PCs the order of arrival decides
+    hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in h if slot in s["all"]]
+    for name, owner, viewer in (("host sees the client move there", c, hv), ("client sees the host move there", h, c)):
         r = seen(owner, viewer)
         add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100,
             "moved %.0f, seen moving %.0f, median error %.0f (%d samples)" % (r["own"], r["view"], r["median"], r["n"]) if r else
@@ -254,9 +256,6 @@ def score_next(host_text, client_text):
     score_things(ht, ct, add)
     add("both scripts finished", "script finished" in ht and "script finished" in ct,
         "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
-    names = sorted(set(re.findall(r"online: player \d+ is called '(.*?)'", host_text)))
-    if any("Tester" in x for x in names):       # Linux: run_online.sh gives each PC its name
-        add("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("no second login needed", joins == 1, "%d logins" % joins)
     return res
@@ -490,7 +489,10 @@ def score_game(host_text, client_text, *more):
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
     if "online qa endlevel" in host_text:
-        return score_next(host_text, client_text)
+        res = score_next(host_text, client_text)
+        for k, text in enumerate(more):
+            res += [("client %d: %s" % (k + 2, n), ok, note) for n, ok, note in score_next(host_text, text) if note != "no enemy to kill"]
+        return res
     left = host_text.count("online qa: alone")
     if left:
         return score_rejoin(host_text, client_text)
@@ -498,6 +500,9 @@ def score_game(host_text, client_text, *more):
         return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
+    names = sorted(set(re.findall(r"online: player \d+ is called '(.*?)'", host_text)))
+    if any("Tester" in x for x in names):       # Linux: run_online.sh gives each PC its name
+        res.append(("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names)))
     body = re.search(r"online qa nextbody: player (\d+) body (\d+)", client_text)
     if body:
         res.append(("host sees the client's new body", "player %s body %s, was" % body.groups() in host_text, body.group(0)))
@@ -602,7 +607,10 @@ def splitscreen(n):
 def main(a):
     if a[:1] == ["gen"]:
         if a[1] not in SCRIPTS:
+            extra = a[1].endswith("-restart")           # nobody may revive the one who bleeds out
             a[1] = a[1].split("-")[0]
+            if extra:
+                SCRIPTS[a[1]] = [x for x in SCRIPTS[a[1]] if "medic" not in x]
         with open(a[2], "w") as f:
             f.write("\n".join(SCRIPTS[a[1]] + splitscreen(int(a[3]) if len(a) > 3 else 1)) + "\n")
         return 0
