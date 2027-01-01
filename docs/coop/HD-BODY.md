@@ -30,3 +30,10 @@ Own branch and build, separate from coop/4player. Players use the campaign hazma
 - Player 1's body (Ramirez mask, slot 0) loses torso/arms/helmet when others see it; also visible in run 123 face-4 top-right. Test: run coop4-hdswap (masks moved between slots).
 - Hands: flat open fingers, and the gun sits above the hands (hands at the grip area but not wrapped). Check hand bone offset vs weapon Attach_R/L as well as finger curl. Compare with the MP body in the same pose.
 - Vortex wants a second suit person without glasses (other story hazmat face).
+
+## Campaign hazmat team looks (Vortex screenshots 2027-01-01)
+- A: yellow helmet, no glasses, yellow radio backpack with antennas, grey O2 tank with yellow bands (first choice for the no-glasses look).
+- B: grey helmet, no glasses, O2 tank with light blue bands, small light blue lights.
+- C: dark green backpack, orange stripes, one antenna (what the HD players have now).
+- Plan: copy each person's helmet + face + backpack pairing from the campaign's own setup instead of mixing parts. 4th player: one look in another colour, or the Cole face.
+- Hands in those pictures show the grip on pistol and rifle; use as reference.
