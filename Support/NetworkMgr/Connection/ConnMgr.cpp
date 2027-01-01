@@ -22,6 +22,7 @@
 #include "NetworkMgr/Replication/GMMgr.hpp"
 #include "NetworkMgr/Voice/VoiceProxy.hpp"
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
+#include "NetworkMgr/Voice/CoopVoice.hpp"
 
 #include "NetworkMgr/ServerVersion.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
@@ -544,6 +545,14 @@ xbool conn_mgr::ReceivePacket( netstream& BitStream )
     case CONN_PACKET_COOP:
 #ifdef A51_LOCAL_COOP
         coop_world::Receive( *this, BitStream );
+#endif
+        break;
+
+    //----------------------------------------------------------------
+    // Online Co-op: voice chat
+    case CONN_PACKET_COOP_VOICE:
+#ifdef A51_LOCAL_COOP
+        coop_voice::Receive( *this, BitStream );
 #endif
         break;
 
@@ -1557,6 +1566,7 @@ void conn_mgr::Update(f32 DeltaTime)
 
 #ifdef A51_LOCAL_COOP
     coop_world::Send( *this, CoopDelta );
+    coop_voice::Tick( *this );
 #endif
 
     // Stat processing.

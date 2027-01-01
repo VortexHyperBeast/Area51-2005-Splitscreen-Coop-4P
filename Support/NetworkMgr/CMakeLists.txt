@@ -147,6 +147,7 @@ a51_add_project( NetworkMgr STATIC
         "${CMAKE_CURRENT_LIST_DIR}/Replication/NetObjMgr.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Replication/PainQueue.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Replication/UpdateMgr.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/Voice/CoopVoice.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/Headset_Common.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/Speex.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/VoiceMgr.cpp"
@@ -196,6 +197,7 @@ a51_add_project( NetworkMgr STATIC
         "${CMAKE_CURRENT_LIST_DIR}/Replication/PainQueue.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/Replication/UpdateMgr.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/ServerVersion.hpp"
+        "${CMAKE_CURRENT_LIST_DIR}/Voice/CoopVoice.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/Headset.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/Speex.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/Voice/VoiceMgr.hpp"
@@ -203,6 +205,8 @@ a51_add_project( NetworkMgr STATIC
         ${A51_SPEEX_HEADERS}
     DEPENDENCIES
         a51::monocypher
+        a51::SDL3
+        a51::opus
         ${A51_NETWORK_PLATFORM_DEPENDENCIES}
     PRIVATE_INCLUDE_DIRECTORIES
         "${A51_BUILD_AUTHENTICATION_INCLUDE_DIR}"

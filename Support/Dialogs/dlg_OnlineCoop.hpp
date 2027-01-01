@@ -52,6 +52,9 @@ private:
 
     void                ShowPage              ( xbool bJoin );
     void                ShowControl           ( s32 ID, xbool bShow );
+    void                ShowVoicePage         ( xbool bShow );
+    void                UpdateVoiceLabels     ( void );
+    void                VoiceAccept           ( s32 ID );
     void                UpdateFound           ( void );
     void                JoinFound             ( s32 Index );
     void                Connect               ( void );
@@ -75,6 +78,7 @@ private:
     server_info         m_Found[MAX_FOUND];
     s32                 m_nFound;
     xbool               m_bJoinPage;
+    xbool               m_bVoicePage;
     xbool               m_bSplit;               // more than one player on this PC
     s32                 m_nLocal;               // how many (from the controllers page)
     s32                 m_SetupFor;             // Host or Join, while the controllers page is shown

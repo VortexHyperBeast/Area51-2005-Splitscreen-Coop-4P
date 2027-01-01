@@ -35,6 +35,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Connection/ConnMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Voice/CoopVoice.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "Objects/Player/Player.hpp"
 #include "StateMgr/StateMgr.hpp"
@@ -2138,6 +2139,7 @@ xbool coop_world::SilentPartner( s32& Slot )
 
 void coop_world::HostAdvance( f32 DeltaTime )
 {
+    coop_voice::Advance( DeltaTime );
     s_Clock += DeltaTime;
 
     for( s32 i = 0; i < MAX_PARTNERS; i++ )
@@ -3087,6 +3089,7 @@ void coop_world::RunActions( f32 DeltaTime )
 
 void coop_world::ClientAdvance( f32 DeltaTime )
 {
+    coop_voice::Advance( DeltaTime );
     if( !s_bInLevel )
         return;
     s_Clock += DeltaTime;

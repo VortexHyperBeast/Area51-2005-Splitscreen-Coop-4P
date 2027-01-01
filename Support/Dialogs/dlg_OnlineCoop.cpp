@@ -15,6 +15,7 @@
 #include "StateMgr/StateMgr.hpp"
 #include "StringMgr/StringMgr.hpp"
 #include "NetworkMgr/Game/CoopLobby.hpp"
+#include "NetworkMgr/Voice/CoopVoice.hpp"
 
 #ifdef A51_LOCAL_COOP
 #include <stdlib.h>
@@ -67,7 +68,16 @@ enum
     IDC_OC_LOBBY_SKIN2,
     IDC_OC_LOBBY_CHAT,
     IDC_OC_LOBBY_LEAVE,
-    IDC_OC_LAST = IDC_OC_LOBBY_LEAVE
+    IDC_OC_VOICE,               // main page: opens the voice page
+    IDC_OC_V_MIC,               // voice page
+    IDC_OC_V_MODE,
+    IDC_OC_V_MICVOL,
+    IDC_OC_V_VOL,
+    IDC_OC_V_MUTE0,
+    IDC_OC_V_MUTE1,
+    IDC_OC_V_MUTE2,
+    IDC_OC_V_BACK,
+    IDC_OC_LAST = IDC_OC_V_BACK
 };
 
 static ui_manager::control_tem OnlineCoopControls[] =
@@ -76,8 +86,8 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_HOST,      "IDS_NULL", "button",  40,  80, 200, 40, 0,  1, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_JOIN,      "IDS_NULL", "button",  40, 120, 200, 40, 0,  2, 1, 1, ui_win::WF_VISIBLE },
     { IDC_OC_NAME,      "IDS_NULL", "button",  10, 160, 260, 40, 0,  3, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_BACK,      "IDS_NULL", "button",  40, 200, 200, 40, 0,  4, 1, 1, ui_win::WF_VISIBLE },
-    { IDC_OC_INFO,      "IDS_NULL", "text",    10, 246, 260, 70, 0,  5, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
+    { IDC_OC_BACK,      "IDS_NULL", "button",  40, 240, 200, 40, 0,  4, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_INFO,      "IDS_NULL", "text",    10, 284, 260, 40, 0,  5, 1, 1, ui_win::WF_VISIBLE | ui_win::WF_STATIC },
     { IDC_OC_FOUND0,    "IDS_NULL", "button",  10,  40, 260, 28, 0,  6, 1, 1, 0 },
     { IDC_OC_FOUND1,    "IDS_NULL", "button",  10,  68, 260, 28, 0,  7, 1, 1, 0 },
     { IDC_OC_FOUND2,    "IDS_NULL", "button",  10,  96, 260, 28, 0,  8, 1, 1, 0 },
@@ -96,11 +106,20 @@ static ui_manager::control_tem OnlineCoopControls[] =
     { IDC_OC_LOBBY_SKIN2, "IDS_NULL", "button", 20, 204, 240, 32, 0, 21, 1, 1, 0 },
     { IDC_OC_LOBBY_CHAT,  "IDS_NULL", "button", 20, 236, 240, 32, 0, 22, 1, 1, 0 },
     { IDC_OC_LOBBY_LEAVE, "IDS_NULL", "button", 20, 268, 240, 32, 0, 23, 1, 1, 0 },
+    { IDC_OC_VOICE,     "IDS_NULL", "button",  40, 200, 200, 40, 0, 24, 1, 1, ui_win::WF_VISIBLE },
+    { IDC_OC_V_MIC,     "IDS_NULL", "button",  10,  40, 260, 30, 0, 25, 1, 1, 0 },
+    { IDC_OC_V_MODE,    "IDS_NULL", "button",  10,  70, 260, 30, 0, 26, 1, 1, 0 },
+    { IDC_OC_V_MICVOL,  "IDS_NULL", "button",  10, 100, 260, 30, 0, 27, 1, 1, 0 },
+    { IDC_OC_V_VOL,     "IDS_NULL", "button",  10, 130, 260, 30, 0, 28, 1, 1, 0 },
+    { IDC_OC_V_MUTE0,   "IDS_NULL", "button",  10, 168, 260, 30, 0, 29, 1, 1, 0 },
+    { IDC_OC_V_MUTE1,   "IDS_NULL", "button",  10, 198, 260, 30, 0, 30, 1, 1, 0 },
+    { IDC_OC_V_MUTE2,   "IDS_NULL", "button",  10, 228, 260, 30, 0, 31, 1, 1, 0 },
+    { IDC_OC_V_BACK,    "IDS_NULL", "button",  40, 268, 200, 32, 0, 32, 1, 1, 0 },
 };
 
 static ui_manager::dialog_tem OnlineCoopDialog =
 {
-    "IDS_NULL", 1, 24,
+    "IDS_NULL", 1, 33,
     sizeof( OnlineCoopControls )/sizeof( ui_manager::control_tem ),
     OnlineCoopControls, 0
 };
@@ -129,6 +148,7 @@ dlg_online_coop::dlg_online_coop( void ) :
     m_pStatus   ( NULL ),
     m_nFound    ( 0 ),
     m_bJoinPage ( FALSE ),
+    m_bVoicePage( FALSE ),
     m_bSplit    ( FALSE ),
     m_nLocal    ( 1 ),
     m_SetupFor  ( 0 ),
@@ -175,6 +195,10 @@ xbool dlg_online_coop::Create( s32                       UserID,
     FindChildByID( IDC_OC_JOIN      )->SetLabel( xwstring( "Join" ) );
     ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSmallText( TRUE );
     FindChildByID( IDC_OC_BACK      )->SetLabel( xwstring( "Back" ) );
+    FindChildByID( IDC_OC_VOICE     )->SetLabel( xwstring( "Voice chat" ) );
+    FindChildByID( IDC_OC_V_BACK    )->SetLabel( xwstring( "Back" ) );
+    for( s32 i = IDC_OC_V_MIC; i <= IDC_OC_V_MUTE2; i++ )
+        ((ui_button*)FindChildByID( i ))->UseSmallText( TRUE );
     FindChildByID( IDC_OC_CONNECT   )->SetLabel( xwstring( "Connect to IP" ) );
     FindChildByID( IDC_OC_JOIN_BACK )->SetLabel( xwstring( "Back" ) );
     for( s32 i = 0; i < MAX_FOUND; i++ )
@@ -326,6 +350,7 @@ void dlg_online_coop::EnterLobby( const server_info& Host )
     m_Target = Host;
     for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_STATUS; i++ )
         ShowControl( i, FALSE );
+    ShowControl( IDC_OC_VOICE, FALSE );
     LocalCoop_SetPlayerCount( m_bSplit ? m_nLocal : 1 );        // the other players' profiles keep their skins
     coop_lobby::Join( Host.Remote, LocalCoop_PlayerCount() );
     m_Lobby.Init( m_UserID, FALSE );
@@ -510,8 +535,12 @@ void dlg_online_coop::OnPointerUp( ui_win* pWin, s32 x, s32 y )
 void dlg_online_coop::ShowPage( xbool bJoin )
 {
     m_bJoinPage = bJoin;
+    m_bVoicePage = FALSE;
     for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_INFO; i++ )
         ShowControl( i, !bJoin );
+    ShowControl( IDC_OC_VOICE, !bJoin );
+    for( s32 i = IDC_OC_V_MIC; i <= IDC_OC_V_BACK; i++ )
+        ShowControl( i, FALSE );
     m_pInfo->SetLabel( xwstring( "" ) );
     for( s32 i = IDC_OC_ADDRESS; i <= IDC_OC_STATUS; i++ )
         ShowControl( i, bJoin );
@@ -534,6 +563,80 @@ void dlg_online_coop::ShowPage( xbool bJoin )
         GotoControl( IDC_OC_CONNECT );
     }
 #endif
+}
+
+//==============================================================================
+//  Voice page: microphone, talk mode, volumes, and who to mute (the others of the last game).
+
+static const char* Short( const char* pText, s32 Max )
+{
+    static char s_Text[64];
+    x_strncpy( s_Text, pText, MIN( Max, 60 ) );
+    s_Text[ MIN( Max, 60 ) ] = 0;
+    return s_Text;
+}
+
+void dlg_online_coop::UpdateVoiceLabels( void )
+{
+    static const char* Modes[] = { "Push to talk", "Voice activation", "Off" };
+    FindChildByID( IDC_OC_V_MIC )->SetLabel( xwstring( (const char*)xfs( "Mic: %s", Short( coop_voice::MicName( coop_voice::Mic() ), 28 ) ) ) );
+    FindChildByID( IDC_OC_V_MODE )->SetLabel( xwstring( (const char*)xfs( "Talk: %s", Modes[ MINMAX( 0, coop_voice::Mode(), 2 ) ] ) ) );
+    FindChildByID( IDC_OC_V_MICVOL )->SetLabel( xwstring( (const char*)xfs( "Mic volume: %d%%", (int)coop_voice::MicVolume() ) ) );
+    FindChildByID( IDC_OC_V_VOL )->SetLabel( xwstring( (const char*)xfs( "Voice volume: %d%%", (int)coop_voice::Volume() ) ) );
+    for( s32 i = 0; i < 3; i++ )
+    {
+        ui_win* pWin = FindChildByID( IDC_OC_V_MUTE0 + i );
+        ShowControl( IDC_OC_V_MUTE0 + i, m_bVoicePage && (i < coop_voice::SeenCount()) );
+        if( i < coop_voice::SeenCount() )
+            pWin->SetLabel( xwstring( (const char*)xfs( "%s: %s", Short( coop_voice::SeenName( i ), 14 ),
+                                                        coop_voice::IsMuted( coop_voice::SeenName( i ) ) ? "muted" : "heard" ) ) );
+    }
+}
+
+void dlg_online_coop::ShowVoicePage( xbool bShow )
+{
+    m_bVoicePage = bShow;
+    for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_INFO; i++ )
+        ShowControl( i, !bShow );
+    ShowControl( IDC_OC_VOICE, !bShow );
+    for( s32 i = IDC_OC_V_MIC; i <= IDC_OC_V_BACK; i++ )
+        ShowControl( i, bShow );
+    if( bShow )
+        UpdateVoiceLabels();
+    GotoControl( bShow ? IDC_OC_V_MIC : IDC_OC_VOICE );
+}
+
+void dlg_online_coop::VoiceAccept( s32 ID )
+{
+    switch( ID )
+    {
+        case IDC_OC_V_MIC:
+            coop_voice::SetMic( (coop_voice::Mic() + 1) % MAX( 1, coop_voice::MicCount() ) );
+            break;
+        case IDC_OC_V_MODE:
+            coop_voice::SetMode( (coop_voice::Mode() + 1) % coop_voice::MODE_COUNT );
+            break;
+        case IDC_OC_V_MICVOL:
+            coop_voice::SetMicVolume( (coop_voice::MicVolume() >= 200) ? 0 : (coop_voice::MicVolume() / 20 + 1) * 20 );
+            break;
+        case IDC_OC_V_VOL:
+            coop_voice::SetVolume( (coop_voice::Volume() >= 200) ? 0 : (coop_voice::Volume() / 20 + 1) * 20 );
+            break;
+        case IDC_OC_V_MUTE0:
+        case IDC_OC_V_MUTE1:
+        case IDC_OC_V_MUTE2:
+        {
+            const char* pName = coop_voice::SeenName( ID - IDC_OC_V_MUTE0 );
+            coop_voice::SetMuted( pName, !coop_voice::IsMuted( pName ) );
+            break;
+        }
+        case IDC_OC_V_BACK:
+            ShowVoicePage( FALSE );
+            return;
+        default:
+            return;
+    }
+    UpdateVoiceLabels();
 }
 
 //==============================================================================
@@ -747,6 +850,12 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
             m_Lobby.OpenChat();
         return;
     }
+    if( m_bVoicePage )
+    {
+        g_AudioMgr.Play( "Select_Norm" );
+        VoiceAccept( ID );
+        return;
+    }
     if( m_Setup.IsShown() )
     {
         g_AudioMgr.Play( "Select_Norm" );
@@ -764,6 +873,10 @@ void dlg_online_coop::OnAccept( ui_win* pWin )
         case IDC_OC_NAME:
             g_AudioMgr.Play( "Select_Norm" );
             EditName();
+            break;
+        case IDC_OC_VOICE:
+            g_AudioMgr.Play( "Select_Norm" );
+            ShowVoicePage( TRUE );
             break;
         case IDC_OC_HOST:
         case IDC_OC_JOIN:
@@ -815,7 +928,9 @@ void dlg_online_coop::OnCancel( ui_win* pWin )
         m_pStatus->SetLabel( xwstring( "Searching for a host..." ) );
         return;
     }
-    if( m_Setup.IsShown() )
+    if( m_bVoicePage )
+        ShowVoicePage( FALSE );
+    else if( m_Setup.IsShown() )
         SetupAccept( coop_setup_page::ROW_BACK );
     else if( m_bJoinPage )
         ShowPage( FALSE );

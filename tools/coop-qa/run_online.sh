@@ -57,6 +57,7 @@ for ROLE in $ROLES; do
     mv "$R/a51_qa_bot.log" "$WORK/first-bot.log" 2>/dev/null; tail -n 5 "$WORK/first-bot.log"
     EXTRA+=(A51_QA_ONLINE_RESUME=1)
   fi
+  [ "$KIND" = voice ] && EXTRA+=(A51_VOICE_FAKE_MIC=1)      # a tone in place of the microphone, talking all the time
   [ "$KIND$ROLE" = rejoinhost ] && EXTRA+=(A51_QA_ONLINE_ALONE=600)      # stays when the partner is gone
   case "$KIND$ROLE" in backhost|cuthost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
   launch() {

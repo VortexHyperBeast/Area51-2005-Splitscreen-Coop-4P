@@ -29,6 +29,7 @@
 #include "Objects/Corpse.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
 #include "NetworkMgr/Voice/VoiceMgr.hpp"
+#include "NetworkMgr/Voice/CoopVoice.hpp"
 #include "Objects/Ladders/Ladder_Field.hpp"
 #include "Objects/GrenadeProjectile.hpp"
 #include "Objects/GravChargeProjectile.hpp"
@@ -315,6 +316,16 @@ void player::OnButtonInput( f32 DeltaTime )
 
 
 #ifndef X_EDITOR
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() )
+    {
+        //  Online Co-op has its own proximity voice chat: the talk button (a player's Voice Chat
+        //  binding) opens the microphone.
+        if( Input.IsHeld( PlayerAction::Chat ) )
+            coop_voice::SetTalkHeld( TRUE );
+    }
+    else
+#endif
     if( g_NetworkMgr.IsOnline() )
     {
         if( Input.WasPressed( PlayerAction::TalkModeToggle ) )

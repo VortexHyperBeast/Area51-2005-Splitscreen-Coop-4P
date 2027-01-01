@@ -68,3 +68,7 @@ The hourly restart task belongs to that thread; don't create another.
 - Dispatch with inputs needs a JSON body: `echo '{"ref":"<br>","inputs":{"linux_only":"true",...}}' | gh api -X POST .../dispatches --input -`. `test_run` skips the level sweep.
 - Logs: only notable lines are a missing string ENG_01_Blue_Datapad (also in single player, base data) and a 20-30 s pipeline prewarm on the CI software renderer (not measurable on real GPU).
 - Next: code review of logic_Campaign.cpp/PlayerObject.cpp co-op paths (drop-in/out, checkpoint reload, level change); sweep 3P; merge tested fixes into `claude/project-thread-qyeh35`.
+
+## Voice chat (branch `claude/project-thread-uvbk1l`, from the online co-op branch)
+- Code: `Support/NetworkMgr/Voice/CoopVoice.cpp` (SDL3 mic + speakers, Opus 16 kHz, helmet radio filter, proximity gain/pan, push-to-talk = the player's Voice Chat binding, mute list by name), packet `CONN_PACKET_COOP_VOICE` (clients to host, host relays), menu: Online Co-op > Voice chat (`dlg_OnlineCoop.cpp`). Config keys in a51_coop.cfg: voice_mode, voice_mic, voice_mic_volume, voice_volume, voice_range_m, voice_muted.
+- Test: mode `online<2-4>-voice` (fake tone as mic, `A51_VOICE_FAKE_MIC=1`); real sound, microphones and the menu need Vortex.

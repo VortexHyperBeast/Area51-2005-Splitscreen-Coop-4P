@@ -487,9 +487,29 @@ def score_lobby(host_text, texts):
 
 
 def score(host_text, client_text, *more):
+    if KIND == "voice":
+        return score_game(host_text, client_text, *more) + score_voice(host_text, client_text, *more)
     if "online lobby host:" in host_text:
         return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
     return score_game(host_text, client_text, *more)
+
+
+def score_voice(host_text, client_text, *more):
+    """voice kind: every PC sends a test tone (A51_VOICE_FAKE_MIC); each must hear all the others."""
+    res = []
+    texts = [("host", host_text), ("client 1", client_text)] + [("client %d" % (k + 2), t) for k, t in enumerate(more)]
+    want = len(texts) - 1
+    for who, text in texts:
+        heard = {}
+        for m in re.finditer(r"voice: slot (\d+) frames=(\d+) lost=(\d+) gain=([\d.]+) pan=(-?[\d.]+) mutant=(\d)", text):
+            heard[m.group(1)] = (int(m.group(2)), int(m.group(3)), m.group(4), m.group(5))
+        sent = [int(x) for x in re.findall(r"voice: mode=\d+ mic=\d+ sent=(\d+)", text)]
+        res.append((who + " sends its voice", bool(sent) and max(sent) >= 100, "sent %s" % (max(sent) if sent else 0)))
+        good = {k: v for k, v in heard.items() if v[0] >= 100}
+        res.append((who + " hears the %d others" % want, len(good) >= want, "slots %s" % {k: v[0] for k, v in heard.items()}))
+        mixed = [int(x) for x in re.findall(r" mixed=(\d+)", text)]
+        res.append((who + " plays what it hears", bool(mixed) and max(mixed) >= 100, "mixed %s" % (max(mixed) if mixed else 0)))
+    return res
 
 
 def score_game(host_text, client_text, *more):
