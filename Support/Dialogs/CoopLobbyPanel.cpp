@@ -283,9 +283,10 @@ void coop_lobby_panel::Layout( const irect& Dialog )
         {
             const xbool   bHome = (x_strncmp( List[i].Label, "Home network", 12 ) == 0);
             const xstring Row( xfs( "%s: %s", List[i].Label, (bHome && !m_bHomeShown) ? "" : List[i].IP ) );
-            if( bHome )
-                m_HomeRows |= 1u << m_nInfo;
+            const s32     First = m_nInfo;
             AddRows( m_Info, m_nInfo, MAX_ROWS, Row, s_Body );
+            for( s32 k = First; bHome && (k < m_nInfo); k++ )       // on a narrow screen it takes two
+                m_HomeRows |= 1u << k;
         }
         if( n == 0 )
             AddRows( m_Info, m_nInfo, MAX_ROWS, "No network found.", s_Body );
@@ -415,7 +416,7 @@ void coop_lobby_panel::Render( const irect& Dialog )
             RenderBand( HomeBox() );
         for( s32 i = 0; i < m_nInfo; i++ )
         {
-            if( !(m_HomeRows & (1u << i)) )
+            if( !(m_HomeRows & (1u << i)) || ((i + 1 < m_nInfo) && (m_HomeRows & (1u << (i + 1))) && m_bHomeShown) )
                 continue;
             irect Size;
             Size.Clear();
