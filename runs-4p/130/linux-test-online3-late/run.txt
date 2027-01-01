@@ -1,0 +1,40 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+host ended: exit code 1 after 552s
+host crashed: 0
+join ended: exit code 1 after 552s
+join crashed: 0
+join2 ended: exit code 1 after 552s
+join2 crashed: 0
+PASS host reaches the next level: 1040 -> 1050
+PASS client follows: levels: 1040, 1050
+PASS host sees the client move there: moved 1189, seen moving 1189, median error 0 (713 samples)
+PASS client sees the host move there: moved 2288, seen moving 2307, median error 0 (718 samples)
+PASS client is armed there: 741 samples
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 247 of 247 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 184 cm (5154 samples, 461 awake, 91% of those in the same animation)
+PASS host's enemies act: 20 shots on the host, 20 shown to the client
+PASS client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 11 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+FAIL broken objects agree: nothing breakable near (0 tries)
+PASS both scripts finished: host True, client True
+PASS no second login needed: 1 logins
+PASS late client 2: lands in the level the others are in: 1050, host in 1050
+PASS late client 2: host sees him move: {'n': 178, 'median': 0.0, 'p90': 68.7749954561976, 'own': 1729.980924750328, 'view': 1919.6859118095335}
+PASS late client 2: he sees the host move: {'n': 186, 'median': 0.0, 'p90': 1.0, 'own': 182.33485678827293, 'view': 178.37600735524944}
+PASS late client 2: he sees everybody: 3 players
+PASS late client 2: client gets the host's world: 23 characters, 0 of them unknown here
+PASS late client 2: every packet is understood: broken ones at: none
+PASS late client 2: same enemies alive on both: 28 of 28 samples
+PASS late client 2: enemies stand in the same places: median 0, 90% 0, worst 82 cm (630 samples, 98 awake, 85% of those in the same animation)
+PASS late client 2: host's enemies act: 20 shots on the host, 20 shown to the client
+PASS late client 2: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS late client 2: scripted events reach the client: 11 on the host since he joined, 1 missed, 19 past ones replayed, 0 not found here
+PASS late client 2: his script finished: 
+ONLINE: FAIL
+RESULT: FAIL
