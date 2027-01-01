@@ -1,0 +1,58 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+host ended: exit code 1 after 265s
+host crashed: 0
+join ended: exit code 1 after 265s
+join crashed: 0
+join2 ended: exit code 1 after 265s
+join2 crashed: 0
+PASS names: Tester_host, Tester_join, Tester_join2
+PASS host sees the client's new body: online qa nextbody: player 2 body 6
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 2150, seen moving 2322, median error 0, 90% 5 (cm, 349 samples)
+PASS client sees the host move: moved 2341, seen moving 2341, median error 0, 90% 27 (cm, 444 samples)
+PASS host sees the client fire: 21 weapon events
+PASS client sees the host fire: 16 weapon events
+PASS client goes down, the host revives him: down: 4.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 170 of 171 samples
+PASS enemies stand in the same places: median 0, 90% 94, worst 624 cm (2240 samples, 1949 awake, 84% of those in the same animation)
+PASS host's enemies act: 9 shots on the host, 1025 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 11 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 161 on the host since he joined, 0 missed, 16 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 6E887960:055B45ED (1), partner too
+PASS the host's message in the level reaches the others: [True, True]
+PASS the client's message in the level reaches the others: [True, True]
+PASS writing moves nobody: moved [21, 0] cm while the bar was open
+FAIL Escape closes only the bar, then the keys walk again: [('10', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-99,-38,611,486 width=300
+PASS everyone is on the soldiers' side: 362 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['34.0', '34.0', '10.0', '10.0', '10.0', '10.0', '10.0', '10.0'], the host's own ['10.00', '34.00'], cries of pain 19, without the fix: {('refused', 'none'): 73, ('refused', 'yes'): 7}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 78 died on joining PCs (77 of 78 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [2], [1]]
+PASS everyone sees all players: 3, 3, 3
+PASS PC 3 sees player 1 move: moved 2341, seen 2341, median error 0 (449 samples)
+PASS PC 3 sees player 3 move: moved 2072, seen 2209, median error 0 (439 samples)
+PASS PC 1 sees player 2 move: moved 2267, seen 2185, median error 0 (351 samples)
+PASS PC 2 sees player 2 move: moved 2173, seen 2185, median error 0 (438 samples)
+PASS player 3: client gets the host's world: 9 characters, 0 of them unknown here
+PASS player 3: every packet is understood: broken ones at: none
+PASS player 3: same enemies alive on both: 171 of 172 samples
+PASS player 3: enemies stand in the same places: median 0, 90% 102, worst 665 cm (2246 samples, 1942 awake, 83% of those in the same animation)
+PASS player 3: host's enemies act: 9 shots on the host, 1031 shown to the client
+PASS player 3: client kills an enemy: 1 of 1 dead on both, 11 hits taken by the host, 0 ignored by protected enemies
+PASS player 3: scripted events reach the client: 164 on the host since he joined, 0 missed, 16 past ones replayed, 0 not found here
+PASS player 3 finished: True
+ONLINE: FAIL
+RESULT: FAIL
