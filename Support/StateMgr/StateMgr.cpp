@@ -1475,7 +1475,7 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
             break;
         case 1:
             qa_bot_Log( "controls tour: page '%s'", (const char*)xstring( pDialog->GetLabel() ) );
-            s_bCrouch = (pCrouch->IsChecked() != 0);
+            s_bCrouch = (g_StateMgr.GetPendingProfile().GetCrouchOn() != 0);   // (the bot's own presses may have changed the box)
             pCrouch->SetChecked( !s_bCrouch );
             pDialog->OnAccept( pDialog->FindChildByID( IDC_CONTROLS_GAMEPAD_MENU ) );
             break;

@@ -59,7 +59,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (2027-01-01)
-1. The batch after build 145 (chat in levels, cutscenes together and skippable, and the bugs of the owner's first real game online) is in build 157 (v0.95.62). The owner tests it by hand; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
+1. Newest Windows build: 164 (v0.95.69), with everything since build 145. The owner tests it by hand with a second player; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
 2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
 3. Never push workflow changes while a build runs (no release then).
 4. Combined build with the HD models (branch `claude/project-thread-9u3lbv`; only when Vortex says both work): skins 12-15 are "HD Hazmat 1-4", list order from `LocalCoop_SkinListAt/Pos` in LocalCoop.hpp. Raise the limit of 12 skins in `CoopLobby.cpp` (SetSkin), `CoopLobbyPanel.cpp` (SkinName, next skin, IsTaken loop) and `CoopWorld.cpp` (team Skin 0-11, QA nextbody), and check that remote bodies draw the HD suit, not the Grey alien.
