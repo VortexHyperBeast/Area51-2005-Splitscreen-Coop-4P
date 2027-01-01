@@ -11,6 +11,7 @@
 //==============================================================================
 
 #include "VoiceMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 #include "VoiceProxy.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Connection/GameServer.hpp"
@@ -45,6 +46,12 @@ void voice_mgr::Init( xbool EnableHeadset )
     ASSERT(!m_Initialized);
     m_Initialized            = TRUE;
     m_bGameIsVoiceEnabled    = TRUE;
+#ifdef A51_LOCAL_COOP
+    // The old voice chat is off in online co-op until the new one is there: the microphone stays
+    // closed, no headset icon, the talk button does nothing (owner 2027-01-01).
+    if( OnlineCoop_IsActive() )
+        EnableHeadset = FALSE;
+#endif
     m_HeadsetEnabled         = EnableHeadset;
     m_LocalVoiceOwner        = -1;
     m_LocalVoiceTalkType     = TALK_NOT_TALKING;
