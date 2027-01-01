@@ -411,6 +411,7 @@ static xbool                            s_bHostCinema       = FALSE;    // clien
 static xbool                            s_bSawCinema        = FALSE;    // client: a cutscene ran, for either
 static f32                              s_CinemaOver        = 0.0f;     // client: seconds since it ended for the host
 static xbool                            s_bFaded            = FALSE;    // client: dark until the next level is there
+static xbool                            s_bGoingBack        = FALSE;    // client: the host goes back to the checkpoint, the same level comes again
 
 // client
 static std::vector<bytes>               s_StatePackets;             // received, applied in ClientAdvance
@@ -1703,6 +1704,11 @@ s32 coop_world::PlayerCount( void )
 }
 
 //  Host: the attempt is over.  Everyone sees the fade; the reload ends the level for them.
+xbool coop_world::GoingBack( void )
+{
+    return IsClient() && s_bGoingBack;
+}
+
 void coop_world::TellRestart( void )
 {
     if( IsHost() )
@@ -2728,7 +2734,8 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
     case EV_RESTART:
         COOP_LOG( "online: back to the last checkpoint" );
         g_PostEffectMgr.StartScreenFade( xcolor(0,0,0,255), 3.5f );
-        s_bFaded = TRUE;
+        s_bFaded     = TRUE;
+        s_bGoingBack = TRUE;
         break;
 
     case EV_THING:
@@ -2755,7 +2762,8 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         break;
 
     case EV_SYNC_DONE:
-        s_bSynced = TRUE;
+        s_bSynced    = TRUE;
+        s_bGoingBack = FALSE;
         s_Link.Push( EV_READY, coop_writer() );
         s_CatchTime = 20.0f;
         for( s32 i = 0; i < 4; i++ )

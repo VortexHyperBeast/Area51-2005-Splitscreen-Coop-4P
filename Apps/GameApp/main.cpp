@@ -32,6 +32,9 @@
 #include "IOManager/io_mgr.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/CoopWorld.hpp"
+#endif
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "SaveData/SaveDataMgr.hpp"
@@ -1556,6 +1559,20 @@ void DoShutdown( void )
 //  MAIN LOOP FUNCTIONS
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Online Co-op, joining PC: the host goes back to the checkpoint.  Only the objects are loaded
+//  again, as on his PC; before, everybody else sat through a whole level load.
+static s32 s_KeptLevelID = -1;                  // this level's data is still loaded (-1: none)
+
+static void DropKeptLevel( void )
+{
+    if( s_KeptLevelID == -1 )
+        return;
+    s_KeptLevelID = -1;
+    g_LevelLoader.UnloadLevel( TRUE );
+}
+#endif
+
 void RunFrontEnd( void )
 {
     MEMORY_OWNER( "RunFrontEnd()" );
@@ -1579,6 +1596,16 @@ void RunFrontEnd( void )
             FrontEndTiming.Restart();
             continue;
         }
+
+#ifdef A51_LOCAL_COOP
+        // Something else happens than this level again (e.g. the host is gone).
+        if( s_KeptLevelID != -1 )
+        {
+            const s32 State = g_StateMgr.GetState();
+            if( (State != SM_CLIENT_COOLDOWN) && (State != SM_POST_GAME) && (State != SM_ADVANCE_LEVEL) )
+                DropKeptLevel();
+        }
+#endif
 
         if( !UpdateFrontEnd( Pacer, FrontEndTiming ) )
         {
@@ -1974,6 +2001,21 @@ void AppMain( s32 argc, char* argv[] )
             LoadEntireLevel = TRUE;
         }
 
+#ifdef A51_LOCAL_COOP
+        if( s_KeptLevelID != -1 )
+        {
+            if( LoadEntireLevel && (s_KeptLevelID == g_ActiveConfig.GetLevelID()) )
+            {
+                LoadEntireLevel = FALSE;
+                s_KeptLevelID   = -1;
+            }
+            else
+            {
+                DropKeptLevel();
+            }
+        }
+#endif
+
         // Keep the front end, slideshow, audio, input and network alive while
         // the level loader advances one bounded stage at a time.
         g_LevelLoader.BeginLevelLoad( LoadEntireLevel );
@@ -2130,6 +2172,16 @@ void AppMain( s32 argc, char* argv[] )
         // Unload the level
         //
         LOG_MEMMARK( "UnloadLevel" );
+#ifdef A51_LOCAL_COOP
+        if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() && coop_world::GoingBack() &&
+            ((g_ActiveConfig.GetExitReason() == GAME_EXIT_RELOAD_LEVEL) || (g_ActiveConfig.GetExitReason() == GAME_EXIT_ADVANCE_LEVEL)) )
+        {
+            s_KeptLevelID = g_ActiveConfig.GetLevelID();
+            g_LevelLoader.UnloadLevel( FALSE );
+            g_CheckPointMgr.SetCheckPointIndex( 0 );
+        }
+        else
+#endif
         g_LevelLoader.UnloadLevel( bFullLevelLoad );
         LOG_FLUSH();
         while( g_StateMgr.GetState() == CooldownState )

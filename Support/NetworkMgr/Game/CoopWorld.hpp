@@ -75,6 +75,7 @@ public:
     static actor*   NearestOther    ( class player& Me, xbool bDown );          // on any PC
     static void     DownState       ( s32 Slot, f32& Left, f32& Progress );
     static void     TellRestart     ( void );
+    static xbool    GoingBack       ( void );                       // client: the host reloads the checkpoint of this level
     static xbool    SilentPartner   ( s32& Slot );                  // nothing heard for some seconds: whose PC (-1: the host's)
     static xbool    InReplay        ( void );                       // the client catches up on what happened before he joined
 
