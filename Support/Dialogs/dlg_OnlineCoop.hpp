@@ -74,6 +74,7 @@ private:
     ui_text*            m_pInfo;
     ui_text*            m_pStatus;
     server_info         m_Found[MAX_FOUND];
+    s32                 m_FoundBuild[MAX_FOUND];    // the version of the mod there
     s32                 m_nFound;
     xbool               m_bJoinPage;
     xbool               m_bSplit;               // more than one player on this PC

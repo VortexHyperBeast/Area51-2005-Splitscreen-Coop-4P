@@ -276,6 +276,7 @@ public:
     xbool               CaptureFrameInput       ( void );
 
     input_snapshot const& GetFrameSnapshot       ( void ) const;
+    void                MuteKeyboardAndMouse    ( void );       // this frame's: nobody else sees them
     input_debug_stats const& GetDebugStats       ( void ) const;
 
     static input_gadget LookupGadget            ( const char* pName );

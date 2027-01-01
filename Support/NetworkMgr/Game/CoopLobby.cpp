@@ -20,6 +20,7 @@
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Match/MatchPacket.hpp"
+#include "Dialogs/CoopChat.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -185,6 +186,9 @@ static void BuildPlayers( void )
 
 static void Reset( s32 nLocal )
 {
+#ifndef X_EDITOR
+    coop_chat::Clear();
+#endif
     s_Phase    = PHASE_MENU;
     s_nPlayers = s_nLines = s_nOutbox = 0;
     s_LineId   = s_Said = 0;
@@ -596,11 +600,30 @@ void coop_lobby::Update( f32 DeltaTime )
 //==============================================================================
 
 link          coop_lobby::Link        ( void )        { return s_LinkNow; }
-const char*   coop_lobby::VersionText ( void )
+s32           coop_lobby::Build       ( void )        { return BUILD; }
+const char*   coop_lobby::VersionText ( void )        { return VersionText( s_HostBuild ); }
+
+static const char s_GameType[] = "Online Co-op";
+
+void coop_lobby::PutBuild( server_info& Info )
+{
+    x_wstrcpy( Info.GameType, xwstring( (const char*)xfs( "%s %d", s_GameType, (int)BUILD ) ) );
+}
+
+s32 coop_lobby::TakeBuild( server_info& Info )
+{
+    const xstring Type( Info.GameType );
+    const s32     n = sizeof(s_GameType) - 1;
+    const s32     Found = (Type.GetLength() > n + 1) ? x_atoi( (const char*)Type + n + 1 ) : -1;
+    x_wstrcpy( Info.GameType, xwstring( s_GameType ) );
+    return MAX( Found, -1 );
+}
+
+const char*   coop_lobby::VersionText ( s32 HostBuild )
 {
     static char s_Text[2][16];
     static char s_Line[160];
-    const s32 Builds[2] = { s_HostBuild, BUILD };
+    const s32 Builds[2] = { MAX( HostBuild, 0 ), BUILD };
     for( s32 i = 0; i < 2; i++ )                // as on the main menu
         x_strcpy( s_Text[i], (Builds[i] == 0) ? "another" : (Builds[i] <= 95) ? (const char*)xfs( "v0.%02d", (int)Builds[i] ) :
                                                                                 (const char*)xfs( "v0.95.%d", (int)Builds[i] - 95 ) );

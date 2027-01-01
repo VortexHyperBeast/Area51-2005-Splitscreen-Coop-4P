@@ -1204,9 +1204,9 @@ namespace qa
 
     // The bot's keyboard: script lines with pad 9 hold keys (DirectInput key codes).
     static s32 const KBD_PAD = 9;
-    static s32 const KEY_COUNT = 5;
-    static char const* const KeyNames[KEY_COUNT] = { "kw", "ka", "ks", "kd", "ktab" };
-    static s32  const        KeyCodes[KEY_COUNT] = { 0x11, 0x1E, 0x1F, 0x20, 0x0F };   // W A S D Tab (Use)
+    static s32 const KEY_COUNT = 7;
+    static char const* const KeyNames[KEY_COUNT] = { "kw", "ka", "ks", "kd", "ktab", "kret", "kesc" };
+    static s32  const        KeyCodes[KEY_COUNT] = { 0x11, 0x1E, 0x1F, 0x20, 0x0F, 0x1C, 0x01 };   // W A S D Tab (Use) Enter Escape
     static xbool             s_KeyHeld[256];
     static xbool             s_KeySent[KEY_COUNT];
 

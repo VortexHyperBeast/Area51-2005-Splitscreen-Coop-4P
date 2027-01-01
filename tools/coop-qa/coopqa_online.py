@@ -21,9 +21,12 @@ ACTION = re.compile(r"online world action (\S+ \w+ \d+): (.*)")
 SCRIPTS = {
     "host": ["1000 1500 0 rx 0", "8000 11000 0 ly 100", "12000 14000 0 ly -100", "3500 4000 0 rt 100",
              "22000 23000 0 rt 100", "36000 37000 0 rt 100", "46000 47000 0 rt 100", "50000 52000 0 ly 100",
-             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100", "quit 400000"],
+             "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "60000 61000 0 rt 100",
+             "54000 54500 9 kret", "cmd 55000 chat", "58000 58500 9 kret", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing", "quit 85000"],
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
+             # writes in the level: S must not walk while the bar is open, and walk again after Escape
+             "55000 55500 9 kret", "cmd 55600 chat", "55800 57000 9 ks", "59500 60000 9 kret", "60500 61000 9 kret", "61400 61900 9 kesc", "62300 64000 9 ks", "quit 85000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
     "host-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "cmd 15000 endlevel", "50000 53000 0 ly 100", "60000 61000 0 rt 100",
                   "cmd 65000 breakthing", "quit 400000"],
@@ -494,6 +497,20 @@ def score(host_text, client_text, *more):
     return score_game(host_text, client_text, *more)
 
 
+def score_chat(host_text, texts, add):
+    """Written during the level: everybody reads it, and the keys move nobody meanwhile."""
+    for who, line, readers in (("host", "All here? GO, 100%!", texts), ("client", "Hello from the LEVEL, a longer line that needs two rows here", [host_text] + texts[1:])):
+        got = ["online chat line: " in t and re.search(r"online chat line: \S[^:]*: " + re.escape(line), t) is not None for t in readers]
+        add("the %s's message in the level reaches the others" % who, all(got), str(got))
+    client = texts[0]
+    still = [int(x) for x in re.findall(r"online chat: closed, moved (-?\d+)", client)]
+    after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
+    add("writing moves nobody", len(still) == 2 and max(still) < 40, "moved %s cm while the bar was open" % still)
+    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 60, str(after))
+    layouts = re.findall(r"online chat layout: (\w+) (.*)", host_text + "".join(texts))
+    add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
+
+
 def score_game(host_text, client_text, *more):
     if KIND == "monkey":
         return score_monkey(host_text, client_text, *more)
@@ -538,6 +555,9 @@ def score_game(host_text, client_text, *more):
     add("connected", any(s["other"] >= 0 for s in h) and any(s["other"] >= 0 for s in c),
         "found by itself" if "host found by itself" in client_text else
         "by address" if "no host found, connecting" in client_text else "never joined")
+    if "host found by itself" in client_text and "online join row" in client_text + host_text:
+        rows = re.findall(r"online join row (\d+): (.*)", client_text)
+        add("the Join page lists the host once, by name", rows and all(r[0] == "0" and re.match(r"\S.*  (\d of \d|\(full\))$", r[1]) for r in rows), str(rows))
     hs, cs = (next((s["me"] for s in g if s["me"] >= 0), -1) for g in (h, c))
     track = lambda g, slot: [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in g if slot in s["all"]] or g
     for name, owner, viewer in (("host sees the client move", c, track(h, cs)), ("client sees the host move", h, track(c, hs))):
@@ -556,6 +576,8 @@ def score_game(host_text, client_text, *more):
     score_down(host_text, client_text, add)
     score_world(host_text, client_text, add)
     score_things(host_text, client_text, add)
+    if "command chat" in client_text:
+        score_chat(host_text, [client_text, *more], add)
     add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
         "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")

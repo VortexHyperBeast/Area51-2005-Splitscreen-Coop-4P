@@ -13,6 +13,9 @@
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
+#ifndef X_EDITOR
+#include "Dialogs/CoopChat.hpp"
+#endif
 
 void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 Max )
 {
@@ -153,6 +156,7 @@ enum
     EV_ORB,                 // an alien orb exists or does something else now
     EV_ORB_GONE,
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
+    EV_CHAT,                // both ways: somebody wrote (CoopChat.cpp)
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
@@ -2193,6 +2197,17 @@ void coop_world::HostAdvance( f32 DeltaTime )
 }
 
 //  What one of the partners did.
+xbool coop_world::TellChat( const char* pName, const char* pText )
+{
+    if( !IsHost() && !s_Link.Nonce )
+        return FALSE;
+    coop_writer W;
+    W.S( pName );
+    W.S( pText );
+    Tell( EV_CHAT, W );
+    return TRUE;
+}
+
 void coop_world::HostEvents( s32 iPartner )
 {
     coop_partner& P = s_Partners[ iPartner ];
@@ -2204,6 +2219,14 @@ void coop_world::HostEvents( s32 iPartner )
         {
             for( s32 k = 0; k < P.nSlots; k++ )
                 P.ReadyMask |= IN_RANGE( 0, P.Slots[k], 31 ) ? (1u << P.Slots[k]) : 0u;
+            continue;
+        }
+        if( (E.Type == EV_CHAT) && !E.Data.empty() )
+        {
+            ApplyEvent( E.Type, &E.Data[0], (s32)E.Data.size() );
+            coop_writer W;
+            W.B = E.Data;
+            Tell( E.Type, W, &P );
             continue;
         }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING) && (E.Type != EV_GUNNER)) )
@@ -2732,6 +2755,15 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
                 COOP_LOG( "online rules: downed=%d bleedout=%.0f revive=%.0f health=%.0f enemies=%.0f difficulty=%d boss=%.0f/%.0f", (int)Rules.bEnabled,
                           Rules.BleedoutSec, Rules.ReviveSec, Rules.ReviveHealthPct, Rules.EnemyHealthPct, (int)g_Difficulty, Rules.BossHealthPct, Rules.BossDamagePct );
             }
+        }
+        break;
+
+    case EV_CHAT:
+        {
+            const std::string Name = R.S();
+            const std::string Text = R.S();
+            if( !R.Bad && !Text.empty() )
+                coop_chat::Add( Name.c_str(), Text.c_str() );
         }
         break;
 
@@ -3366,6 +3398,11 @@ xbool coop_world::QaHoldsUse( player& Me )
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 xbool coop_world::QaCommand( const char* pName )
 {
+    if( x_strcmp( pName, "chat" ) == 0 )
+    {
+        coop_chat::QaType( IsHost() ? "All here? GO, 100%!" : "Hello from the LEVEL, a longer line that needs two rows here" );
+        return TRUE;
+    }
     if( x_strcmp( pName, "medic" ) == 0 )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );

@@ -17,6 +17,8 @@
 #include "x_types.hpp"
 #include "e_Network.hpp"
 
+struct server_info;
+
 namespace coop_lobby
 {
     enum { MAX_PLAYERS = 4, NAME_LENGTH = 20, TEXT_LENGTH = 72, MAX_LINES = 8 };
@@ -58,6 +60,10 @@ namespace coop_lobby
     link            Link            ( void );
     phase           HostPhase       ( void );
     const char*     VersionText     ( void );           // LINK_VERSION, for the player
+    const char*     VersionText     ( s32 HostBuild );
+    s32             Build           ( void );           // of the mod on this PC
+    void            PutBuild        ( server_info& Info );      // in the answer to a PC that searches for games
+    s32             TakeBuild       ( server_info& Info );      // out again; -1: a version that does not say it
     f32             Silence         ( void );           // seconds since the host's last answer
     u32             Revision        ( void );           // changes with everything below
     s32             PlayerCount     ( void );

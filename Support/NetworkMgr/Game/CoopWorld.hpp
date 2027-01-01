@@ -66,6 +66,7 @@ public:
     static void     PlacePartner    ( s32 Slot, const vector3& Position, radian Yaw, s32 Zone1, s32 Zone2 );
     static s32      TakePartnerReady( void );                       // host: the player who has just caught up with the level, or -1
     static s32      PlayerCount     ( void );                       // in the game now
+    static xbool    TellChat        ( const char* pName, const char* pText );   // to every other PC; FALSE: no connection yet
 
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC

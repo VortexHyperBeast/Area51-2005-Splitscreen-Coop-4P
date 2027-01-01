@@ -907,6 +907,29 @@ input_snapshot const& input_system::GetFrameSnapshot( void ) const
 
 //==============================================================================
 
+void input_system::MuteKeyboardAndMouse( void )
+{
+    for( s32 GadgetID = 0; GadgetID < INPUT_GADGET_COUNT; GadgetID++ )
+    {
+        input_device const Device = GetGadgetDevice( static_cast<input_gadget>( GadgetID ) );
+        if( (Device != INPUT_DEVICE_KEYBOARD) && (Device != INPUT_DEVICE_MOUSE) )
+        {
+            continue;
+        }
+
+        for( s32 DeviceID = 0; DeviceID < INPUT_MAX_DEVICES; DeviceID++ )
+        {
+            input_gadget_sample& Sample = m_FrameSnapshot.m_Gadgets[GadgetID][DeviceID];
+            Sample.Value       = 0.0f;
+            Sample.IsDown      = FALSE;
+            Sample.WasPressed  = FALSE;
+            Sample.WasReleased = FALSE;
+        }
+    }
+}
+
+//==============================================================================
+
 input_debug_stats const& input_system::GetDebugStats( void ) const
 {
     return m_DebugStats;

@@ -12,6 +12,7 @@
 #include "StringMgr/StringMgr.hpp"
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
 #include "StateMgr/StateMgr.hpp"
+#include "Dialogs/CoopChat.hpp"
 #endif
 
 //=========================================================================
@@ -1211,6 +1212,11 @@ xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
 {
     xbool const           ExitRequested = g_Input.CaptureFrameInput();
     input_snapshot const& Snapshot      = g_Input.GetFrameSnapshot();
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_chat::Update( Snapshot, DeltaTime, Context == INGAME_CONTEXT ) )
+        g_Input.MuteKeyboardAndMouse();         // somebody writes
+#endif
 
     // All action maps consume the same captured snapshot for this frame.
     for( s32 i = 0; i < MAX_LOCAL_PLAYERS; i++ )

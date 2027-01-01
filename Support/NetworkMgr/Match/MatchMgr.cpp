@@ -341,6 +341,13 @@ xbool match_mgr::ReceivePacket( net_address& Remote, bitstream& Bitstream )
         Host.PercentComplete = 0;
         pHost                = &Host;
     }
+    if( pHost && ( pHost->GameTypeID == GAME_CAMPAIGN ) )
+    {
+        if( pHost != &Host )
+            Host = *pHost;
+        coop_lobby::PutBuild( Host );
+        pHost = &Host;
+    }
 #endif
 
     return m_pSession->ReceivePacket( Remote, Bitstream.GetDataPtr(),
