@@ -626,7 +626,10 @@ xbool dlg_online_coop::ReturnAfterGame( exit_reason Reason )
     s_Last.bLost   = (Reason == GAME_EXIT_CONNECTION_LOST);
 #ifdef A51_LOCAL_COOP_QA
     if( bBack )
+    {
         qa_bot_Log( "online: back to the lobby as %s, reason %d", bHost ? "host" : "guest", (int)Reason );
+        qa_bot_Disarm( "back in the menus" );          // the test presses A again, as at the start
+    }
 #endif
     return bBack;
 }

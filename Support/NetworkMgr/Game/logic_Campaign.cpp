@@ -1270,7 +1270,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     {
         const xbool bCinema = pMe && (pMe->GetType() == object::TYPE_PLAYER) && ((player*)pMe)->IsCinemaRunning();
         s_Free = (pMe && pOther && !bCinema && (s_Armed || OnlineCoop_QaAllIn())) ? (s_Free + DeltaTime) : 0.0f;
-        if( !s_Armed && (s_Free >= 5.0f) )
+        if( (!s_Armed || (qa_bot_ScriptMs() < 0)) && (s_Free >= 5.0f) )      // again after a visit to the menus
         {
             s_Armed = TRUE;
             qa_bot_SetCommandHook( OnlineCoop_QaClientCommand );

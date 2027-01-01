@@ -390,7 +390,7 @@ def score_back(host_text, client_text):
         res.append((name, bool(ok), note))
 
     begins = [m.start() for m in re.finditer(r"online: client level begins", client_text)]
-    back = re.findall(r"online: back to the lobby as guest, reason (\d+)", client_text)
+    back = re.findall(r"online: back to the lobby as guest, reason (-?\d+)", client_text)
     add("the guest is back in the lobby by himself", len(back) == 1, "%d times" % len(back))
     add("and then in the game again", len(begins) == 2, "%d times in the level" % len(begins))
     if "online qa quitgame" in host_text:
