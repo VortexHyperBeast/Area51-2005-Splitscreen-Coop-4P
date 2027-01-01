@@ -62,3 +62,8 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 2. Review the online code for crashes, lost connections, lost progress; then stutter and waiting; then messages and prompts. Batch into one build.
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.
+
+## Splitscreen stability (thread "Make splitscreen stable and smooth", branch `claude/project-thread-f2k6bf`)
+- 2027-01-01: full mode set (run 124, build of 122) all PASS; 4P level sweep run 126: 19 levels, no crash/assert/safety stop, all players spawn, lifts/cutscenes OK (black screenshots = known tool gap). Fixed test tool: "targeted" now lists players 1-4.
+- Dispatch with inputs needs a JSON body: `echo '{"ref":"<br>","inputs":{"linux_only":"true",...}}' | gh api -X POST .../dispatches --input -`. `test_run` skips the level sweep.
+- Next: code review of logic_Campaign.cpp/PlayerObject.cpp co-op paths (drop-in/out, checkpoint reload, level change); sweep 3P; merge tested fixes into `claude/project-thread-qyeh35`.

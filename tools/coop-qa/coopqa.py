@@ -1529,7 +1529,7 @@ def sweep_report(log, level, probe_text="", shots=None):
     notes.append("enemies: " + et.detail.split(";")[0])
     if log.npc:
         on = set(n[5] for n in log.npc if n[1] == "set")
-        notes.append("targeted: %s" % ",".join("player %d" % (t + 1) for t in sorted(on) if t in (0, 1)) or "no player")
+        notes.append("targeted: %s" % ",".join("player %d" % (t + 1) for t in sorted(on) if t in (0, 1, 2, 3)) or "no player")
     cines = [l for l in check_cinema(log).detail.split(";")]
     notes.append(check_cinema(log).detail[:80])
     if shots:
