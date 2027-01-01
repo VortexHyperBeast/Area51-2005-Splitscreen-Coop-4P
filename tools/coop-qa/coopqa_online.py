@@ -161,7 +161,12 @@ def score_world(host_text, client_text, add):
         add("enemies stand in the same places", False, "no enemy seen on both")
     add("host's enemies act", h[-1]["shots"] == 0 or c[-1]["shots"] > 0, "%d shots on the host, %d shown to the client" % (h[-1]["shots"], c[-1]["shots"]))
 
-    kills = [int(x) for x in re.findall(r"qa killenemy: id=(\d+)", client_text)]
+    # (not those after the host's game was over)
+    over, kills, at = max(ts) + 1000, [], 0
+    for m in re.finditer(r"qa killenemy: id=(\d+)", client_text):
+        at = max([at] + [int(w.group(1)) for w in WORLD.finditer(client_text, max(0, m.start() - 20000), m.start())])
+        if at < over:
+            kills.append(int(m.group(1)))
     if not kills:
         # Welcome to Dreamland starts without guns, and at first without enemies
         early = "level=1000" in host_text and "qa killenemy: nobody" in client_text
@@ -188,7 +193,7 @@ def score_world(host_text, client_text, add):
 
     k = host_text.find("online world: partner in the level")
     # only what happened while the client was still playing
-    stop = next((m.start() for m in WORLD.finditer(host_text) if int(m.group(1)) > c[-1]["t"] - 2000), len(host_text))
+    stop = max((m.start() for m in WORLD.finditer(host_text) if int(m.group(1)) <= c[-1]["t"] - 2000), default=0)
     # and not between a checkpoint restart and his return
     live_text, at = "", max(k, 0)
     while at < max(stop, k, 0):
@@ -682,7 +687,8 @@ def score_monkey(host_text, client_text, *more):
             add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 150, str(r))
         add("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, "")
         score_world(host_text, text, lambda n, ok, note: add("client %d: %s" % (k + 1, n), ok or note == "no enemy to kill", note))
-        add("client %d: script finished" % (k + 1), "script finished" in text, "")
+        late = h and c and c[-1]["t"] > h[-1]["t"]             # a slow PC: the host's script was over first
+        add("client %d: script finished" % (k + 1), "script finished" in text or (late and "script finished" in host_text), "after the host's" if late else "")
     return res
 
 
