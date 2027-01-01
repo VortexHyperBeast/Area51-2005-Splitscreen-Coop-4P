@@ -1,0 +1,36 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 5 probe lines
+join started on display :121
+join2 started on display :122
+host ended: exit code 0 after 85s
+host crashed: 1
+join ended: exit code 0 after 85s
+join crashed: 1
+join2 ended: exit code 0 after 85s
+join2 crashed: 1
+PASS host sees client 1 move: {'n': 161, 'median': 19.0, 'p90': 96.64884893261792, 'own': 590.658954050474, 'view': 587.8001361006988}
+PASS client 1 sees the host move: {'n': 150, 'median': 29.9833287011299, 'p90': 105.78279633286313, 'own': 467.69434463119177, 'view': 494.5391794387984}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 7 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 63 of 63 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 60 cm (383 samples, 18 awake, 94% of those in the same animation)
+PASS client 1: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 1: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 0 on the host since he joined, 0 missed, 15 past ones replayed, 1 not found here
+FAIL client 1: script finished: 
+PASS host sees client 2 move: {'n': 142, 'median': 29.068883707497267, 'p90': 117.58401251870936, 'own': 593.4610349466931, 'view': 584.5134728986151}
+PASS client 2 sees the host move: {'n': 133, 'median': 23.769728648009426, 'p90': 105.94810050208545, 'own': 455.04065752413817, 'view': 468.4154139223004}
+PASS client 2: one login, never back in the menus: 
+PASS client 2: client gets the host's world: 7 characters, 0 of them unknown here
+PASS client 2: every packet is understood: broken ones at: none
+PASS client 2: same enemies alive on both: 64 of 64 samples
+PASS client 2: enemies stand in the same places: median 0, 90% 0, worst 47 cm (387 samples, 19 awake, 100% of those in the same animation)
+PASS client 2: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 2: client kills an enemy: 1 of 1 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS client 2: scripted events reach the client: 0 on the host since he joined, 0 missed, 15 past ones replayed, 1 not found here
+FAIL client 2: script finished: 
+ONLINE: FAIL
+RESULT: FAIL

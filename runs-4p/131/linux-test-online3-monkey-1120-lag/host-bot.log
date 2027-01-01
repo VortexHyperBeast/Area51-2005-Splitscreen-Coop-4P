@@ -1,0 +1,1381 @@
+wall=2836 qt=-1 QA bot starting (wall limit 4800 s, menu pulses 1)
+wall=2836 qt=-1 script '/mnt/pack/work/online2/host/script.txt' loaded: 1081 events, quit at 400000 ms
+wall=2836 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=2836 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=3803 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=3820 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=3932 qt=-1 main menu: Online Co-op chosen (test start)
+wall=3972 qt=-1 state SM_MAIN_MENU -> SM_ONLINE_CONNECT
+wall=3990 qt=-1 state SM_ONLINE_CONNECT -> SM_ONLINE_PROFILE_SELECT
+wall=5023 qt=-1 state SM_ONLINE_PROFILE_SELECT -> SM_ONLINE_IDENTITY
+wall=5025 qt=-1 state SM_ONLINE_IDENTITY -> SM_ONLINE_COOP_MENU
+wall=6024 qt=-1 online: pressing Host
+wall=6024 qt=-1 online: hosting with 1 players on this PC
+wall=6026 qt=-1 state SM_ONLINE_COOP_MENU -> SM_CAMPAIGN_MENU
+wall=6039 qt=-1 online lobby: link=1 phase=0 lines=0 players=1 Tester_host=0/mine/host
+wall=6039 qt=-1 state SM_CAMPAIGN_MENU -> SM_LEVEL_SELECT
+wall=6039 qt=-1 level list 0: id=1000
+wall=6039 qt=-1 level list 1: id=1010
+wall=6039 qt=-1 level list 2: id=1020
+wall=6039 qt=-1 level list 3: id=1030
+wall=6039 qt=-1 level list 4: id=1040
+wall=6039 qt=-1 level list 5: id=1050
+wall=6039 qt=-1 level list 6: id=1060
+wall=6039 qt=-1 level list 7: id=1070
+wall=6039 qt=-1 level list 8: id=1075
+wall=6039 qt=-1 level list 9: id=1080
+wall=6039 qt=-1 level list 10: id=1090
+wall=6039 qt=-1 level list 11: id=1095
+wall=6039 qt=-1 level list 12: id=1100
+wall=6039 qt=-1 level list 13: id=1105
+wall=6039 qt=-1 level list 14: id=1110
+wall=6039 qt=-1 level list 15: id=1115
+wall=6039 qt=-1 level list 16: id=1120
+wall=6039 qt=-1 level list 17: id=1125
+wall=6039 qt=-1 level list 18: id=1130
+wall=7008 qt=-1 level picked by the test: 1120
+wall=7008 qt=-1 online: player 0 is called 'Tester_host'
+wall=7008 qt=-1 online: player 0 connects with body 0
+wall=7008 qt=-1 state SM_LEVEL_SELECT -> SM_START_GAME
+wall=7013 qt=-1 online lobby: link=1 phase=1 lines=0 players=1 Tester_host=0/mine/host
+wall=7306 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=10003 qt=-1 perf frames=1981 in 5001 ms
+wall=11045 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_SERVER_SYNC
+wall=11055 qt=-1 campaign BeginGame done: players=1 level=1120
+wall=11080 qt=-1 state SM_SERVER_SYNC -> SM_PLAYING_GAME
+wall=11120 qt=-1 online world action A91CADDE:AA2B2801 if 0: Change an exposed property on an object.
+wall=11125 qt=-1 audio voices=0 top=- x0
+wall=11125 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-28524 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=11125 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-28500 top=5940 dist=24 collidable=1 rideable=1
+wall=11125 qt=-1 online orb A91CA5DC:51349404 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CA5DC:51349401 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CAA1C:50B9FC07 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CAA1C:50B9FC04 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CAA1C:50B9FC01 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CA65B:9DB8E801 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CA65B:9DB8E401 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CA65B:9DB8DC01 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online orb A91CA65B:9DB88001 state=2 active=1 target=00000000:00000000
+wall=11125 qt=-1 online world t=93650158 role=host link=0 synced=0 alive=7 actions=1 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=11125 qt=-1 online probe t=93650158 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-28525 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-28525:0:0
+wall=11130 qt=-1 online world action A91CAC1B:BC9B4000 if 0: Full Screen Fading
+wall=11133 qt=-1 online world action A91CAF5D:A255FC00 if 0: Activate or Deactivate an object.
+wall=11199 qt=-1 online world action CA3DD698:FAD58C00 if 0: Change Music Intensity.
+wall=11229 qt=-1 online world action A91CAC1B:BC9B4000 if 2: Full Screen Fading
+wall=11229 qt=-1 online world action A91CAC1B:BC9B4000 if 3: Activate or Deactivate an object.
+wall=11372 qt=-1 online probe t=93650405 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-28525 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-28525:0:0
+wall=11455 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3230,-28535 frames=1 views=1
+wall=11458 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=13657 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3230,-28535 frames=2 views=1
+wall=13658 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=13807 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-28524 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=13807 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-28500 top=5940 dist=24 collidable=1 rideable=1
+wall=13808 qt=-1 online world t=93652841 role=host link=0 synced=0 alive=7 actions=6 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=13808 qt=-1 online probe t=93652841 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-28525 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-28525:0:0
+wall=14078 qt=-1 online probe t=93653111 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-28525 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-28525:0:0
+wall=14325 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10499,-3397,-28476 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=14325 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10499,-3400,-28451 top=5940 dist=24 collidable=1 rideable=1
+wall=14359 qt=-1 online world t=93653392 role=host link=0 synced=0 alive=7 actions=6 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=14359 qt=-1 online probe t=93653392 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-28423 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-28423:0:0
+wall=14610 qt=-1 online probe t=93653643 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-27875 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-27875:0:0
+wall=14688 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3232,-27676 frames=27 views=1
+wall=14689 qt=-1 bodies view=0 drawn=0 frames=25 others=0 with_body=0
+wall=14721 qt=-1 online world action A91CAD5B:B80BE400 if 0: Display the text from the table.
+wall=14860 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-27155 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=14860 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-27130 top=5940 dist=24 collidable=1 rideable=1
+wall=14940 qt=-1 online world t=93653973 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=14940 qt=-1 online probe t=93653973 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-26904 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-26904:0:0
+wall=15047 qt=-1 perf frames=1344 in 5044 ms
+wall=15349 qt=-1 online probe t=93654382 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-25829 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-25829:0:0
+wall=15476 qt=-1 audio voices=3 top=ALIEN_AMB_03_V_1 x1
+wall=15476 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-25445 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=15476 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-25420 top=5940 dist=24 collidable=1 rideable=1
+wall=15632 qt=-1 online world t=93654665 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=15632 qt=-1 online probe t=93654665 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-25042 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-25042:0:0
+wall=15697 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-24907 frames=43 views=1
+wall=15698 qt=-1 bodies view=0 drawn=0 frames=16 others=0 with_body=0
+wall=15929 qt=-1 online probe t=93654963 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-24431 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-24431:0:0
+wall=16019 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-24267 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=16019 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-24242 top=5940 dist=24 collidable=1 rideable=1
+wall=16200 qt=-1 online world t=93655233 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=16200 qt=-1 online probe t=93655233 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-23961 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-23961:0:0
+wall=16532 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-23464 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=16532 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-23439 top=5940 dist=24 collidable=1 rideable=1
+wall=16532 qt=-1 online probe t=93655565 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-23465 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-23465:0:0
+wall=16722 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-23224 frames=62 views=1
+wall=16723 qt=-1 bodies view=0 drawn=0 frames=19 others=0 with_body=0
+wall=16807 qt=-1 online world t=93655840 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=16807 qt=-1 online probe t=93655840 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-23109 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-23109:0:0
+wall=17062 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-22813 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=17062 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-22788 top=5940 dist=24 collidable=1 rideable=1
+wall=17062 qt=-1 online probe t=93656095 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-22813 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-22813:0:0
+wall=17447 qt=-1 online world t=93656480 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=17447 qt=-1 online probe t=93656481 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-22527 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-22527:0:0
+wall=18334 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3230,-22377 frames=74 views=1
+wall=18336 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=18762 qt=-1 audio voices=9 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x4
+wall=18762 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-22295 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=18762 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-22270 top=5940 dist=24 collidable=1 rideable=1
+wall=18762 qt=-1 online probe t=93657796 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-22296 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-22296:0:0
+wall=19074 qt=-1 online world t=93658107 role=host link=0 synced=0 alive=7 actions=7 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=19074 qt=-1 online probe t=93658107 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-22115 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-22115:0:0
+wall=19339 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-22017 frames=80 views=1
+wall=19346 qt=-1 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=19500 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-21956 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=19500 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21931 top=5940 dist=24 collidable=1 rideable=1
+wall=19500 qt=-1 online probe t=93658534 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-21956 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-21956:0:0
+wall=19912 qt=-1 online world action A91CAF5D:A255FC00 if 2: Activate or Deactivate an object.
+wall=19921 qt=-1 online world t=93658954 role=host link=0 synced=0 alive=7 actions=8 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=19922 qt=-1 online probe t=93658955 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21820 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21820:0:0
+wall=20074 qt=-1 perf frames=51 in 5027 ms
+wall=20429 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-21725 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=20429 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21700 top=5940 dist=24 collidable=1 rideable=1
+wall=20429 qt=-1 online probe t=93659462 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-21725 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-21725:0:0
+wall=20429 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-21735 frames=87 views=1
+wall=20433 qt=-1 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=20729 qt=-1 online world t=93659762 role=host link=0 synced=0 alive=7 actions=8 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=20729 qt=-1 online probe t=93659762 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-21665 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-21665:0:0
+wall=20899 qt=-1 online world action 25AE561C:518B7400 if 1: Activate or Deactivate an object.
+wall=20980 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-21616 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=20980 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21591 top=5940 dist=24 collidable=1 rideable=1
+wall=20980 qt=-1 online probe t=93660013 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21617 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21617:0:0
+wall=21232 qt=-1 online world t=93660265 role=host link=0 synced=0 alive=7 actions=9 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=21232 qt=-1 online probe t=93660265 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21567 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21567:0:0
+wall=21306 qt=-1 online world action 25AE561C:518B7400 if 3: Destroy an object.
+wall=21484 qt=-1 audio voices=11 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x4
+wall=21484 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-21507 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=21484 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21482 top=5940 dist=24 collidable=1 rideable=1
+wall=21484 qt=-1 online probe t=93660518 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-21507 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-21507:0:0
+wall=21485 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-21517 frames=99 views=1
+wall=21486 qt=-1 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=21752 qt=-1 online world t=93660786 role=host link=0 synced=0 alive=7 actions=10 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=21752 qt=-1 online probe t=93660786 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-21445 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-21445:0:0
+wall=22051 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-21375 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=22051 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21350 top=5940 dist=24 collidable=1 rideable=1
+wall=22051 qt=-1 online probe t=93661084 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21375 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21375:0:0
+wall=22345 qt=-1 online world t=93661378 role=host link=0 synced=0 alive=7 actions=10 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=22345 qt=-1 online probe t=93661378 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21318 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21318:0:0
+wall=22491 qt=-1 online: player 1 is called 'Tester_join'
+wall=22491 qt=-1 online: player 1 connects with body 1
+wall=22495 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-21304 frames=112 views=1
+wall=22496 qt=-1 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=22579 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-21283 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=22580 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21258 top=5940 dist=24 collidable=1 rideable=1
+wall=22669 qt=-1 online probe t=93661703 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-21275:0:0
+wall=22748 qt=-1 online: player 2 is called 'Tester_join2'
+wall=22748 qt=-1 online: player 2 connects with body 2
+wall=22825 qt=-1 online world action CA3DD4D9:2F796C00 if 0: Activate or Deactivate an object.
+wall=22825 qt=-1 online world action CA3DD4D9:2F796C00 if 1: Change an exposed property on an object.
+wall=22825 qt=-1 online world action CA3DD4D9:2F796C00 if 2: Activate or Deactivate an object.
+wall=22825 qt=-1 online world action CA3DD4D9:2F796C00 if 3: Move an object to a marker.
+wall=22825 qt=-1 online world action CA3DD4D9:2F796C00 if 4: Change an exposed property on an object.
+wall=22972 qt=-1 online world t=93662006 role=host link=0 synced=0 alive=7 actions=15 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=22972 qt=-1 online probe t=93662006 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21275:0:0
+wall=23130 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=23130 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=23246 qt=-1 online probe t=93662280 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21275:0:0
+wall=23497 qt=-1 online world t=93662530 role=host link=0 synced=0 alive=7 actions=15 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=23497 qt=-1 online probe t=93662530 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21275:0:0
+wall=23497 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3230,-21285 frames=126 views=1
+wall=23499 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=23613 qt=-1 online world action 65F5021B:4CE42800 if 0: Change an exposed property on an object.
+wall=23673 qt=-1 audio voices=8 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=23673 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3398,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=23673 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=23796 qt=-1 online probe t=93662830 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3399,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3399,-21275:0:0
+wall=24092 qt=-1 online world t=93663125 role=host link=0 synced=0 alive=7 actions=16 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=24092 qt=-1 online probe t=93663125 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3400,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3400,-21275:0:0
+wall=24242 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3399,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=24242 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=24390 qt=-1 online probe t=93663424 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3398,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3398,-21275:0:0
+wall=24549 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3230,-21285 frames=142 views=1
+wall=24550 qt=-1 bodies view=0 drawn=0 frames=16 others=0 with_body=0
+wall=24693 qt=-1 online world t=93663726 role=host link=0 synced=0 alive=7 actions=16 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=24693 qt=-1 online probe t=93663726 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3335,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3335,-21275:0:0
+wall=24780 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3308,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=24780 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=95 collidable=1 rideable=1
+wall=24958 qt=-1 online probe t=93663992 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3276,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3276,-21275:0:0
+wall=25075 qt=-1 perf frames=65 in 5001 ms
+wall=25133 qt=-1 online world action A91CAF5D:A255FC00 if 4: Activate or Deactivate an object.
+wall=25255 qt=-1 online world t=93664288 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=25255 qt=-1 online probe t=93664288 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3293,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3293,-21275:0:0
+wall=25316 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3307,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=25316 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=96 collidable=1 rideable=1
+wall=25558 qt=-1 online probe t=93664591 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=25558 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3229,-21285 frames=158 views=1
+wall=25559 qt=-1 bodies view=0 drawn=0 frames=16 others=0 with_body=0
+wall=25810 qt=-1 online world t=93664843 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=25810 qt=-1 online probe t=93664843 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=25886 qt=-1 audio voices=8 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=25886 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=25886 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=26120 qt=-1 online probe t=93665153 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=26431 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=26431 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=26431 qt=-1 online world t=93665465 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=26431 qt=-1 online probe t=93665465 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=26622 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3229,-21285 frames=172 views=1
+wall=26623 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=26713 qt=-1 online probe t=93665746 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3354,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3354,-21275:0:0
+wall=26974 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3282,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=26975 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=120 collidable=1 rideable=1
+wall=26975 qt=-1 online world t=93666008 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=26975 qt=-1 online probe t=93666008 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3282,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3282,-21275:0:0
+wall=27280 qt=-1 online probe t=93666313 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3285,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3285,-21275:0:0
+wall=27519 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3351,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=27519 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=54 collidable=1 rideable=1
+wall=27604 qt=-1 online world t=93666638 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=27604 qt=-1 online probe t=93666638 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3389,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3389,-21275:0:0
+wall=27684 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3229,-21285 frames=185 views=1
+wall=27685 qt=-1 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=27866 qt=-1 online probe t=93666899 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=28039 qt=-1 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=28039 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=28039 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=28195 qt=-1 online world t=93667228 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=28195 qt=-1 online probe t=93667228 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=28478 qt=-1 online probe t=93667511 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=28547 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=28547 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=28747 qt=-1 online world t=93667780 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=28747 qt=-1 online probe t=93667780 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3366,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3366,-21275:0:0
+wall=28747 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3198,-21285 frames=199 views=1
+wall=28749 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=29002 qt=-1 online probe t=93668035 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3288,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3288,-21275:0:0
+wall=29083 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3276,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=29083 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=125 collidable=1 rideable=1
+wall=29299 qt=-1 online world t=93668332 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=29299 qt=-1 online probe t=93668332 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3279,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3279,-21275:0:0
+wall=29619 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3366,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=29619 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=41 collidable=1 rideable=1
+wall=29619 qt=-1 online probe t=93668652 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3366,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3366,-21275:0:0
+wall=29789 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3232,-21286 frames=213 views=1
+wall=29793 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=29875 qt=-1 online world t=93668908 role=host link=0 synced=0 alive=7 actions=17 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=29875 qt=-1 online probe t=93668908 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=30116 qt=-1 perf frames=67 in 5041 ms
+wall=30120 qt=-1 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=30120 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=30120 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=30188 qt=-1 online world action A91CAF5D:A255FC00 if 6: Activate or Deactivate an object.
+wall=30194 qt=-1 online probe t=93669227 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=30504 qt=-1 online world t=93669537 role=host link=0 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=30506 qt=-1 online probe t=93669539 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=30661 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=30661 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=30818 qt=-1 online probe t=93669851 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3360,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3360,-21275:0:0
+wall=30818 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3192,-21285 frames=226 views=1
+wall=30819 qt=-1 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=31095 qt=-1 online world t=93670128 role=host link=0 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=31095 qt=-1 online probe t=93670128 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3282,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3282,-21275:0:0
+wall=31178 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3273,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=31178 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=128 collidable=1 rideable=1
+wall=31368 qt=-1 online probe t=93670401 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3280,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3280,-21275:0:0
+wall=31617 qt=-1 online world t=93670651 role=host link=0 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=31617 qt=-1 online probe t=93670651 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3344,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3344,-21275:0:0
+wall=31729 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3393,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=31729 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=25 collidable=1 rideable=1
+wall=31849 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3231,-21286 frames=242 views=1
+wall=31850 qt=-1 bodies view=0 drawn=0 frames=16 others=0 with_body=0
+wall=31913 qt=-1 online probe t=93670946 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=32165 qt=-1 online world t=93671199 role=host link=0 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=32165 qt=-1 online probe t=93671199 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=32245 qt=-1 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=32245 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=32245 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=32426 qt=-1 online probe t=93671459 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=32703 qt=-1 online world t=93671736 role=host link=0 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=32703 qt=-1 online probe t=93671736 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21275 other=-1 dead=-1 weapon=-1 pos=0,0,0 mine=0 all 0:-10500,-3397,-21275:0:0
+wall=32751 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3396,-21274 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=32751 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=24 collidable=1 rideable=1
+wall=32757 qt=-1 online: player 1 in at (-10500, -3397, -21365) local=0 leader=1
+wall=32854 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3183,-21275 frames=259 views=1
+wall=32856 qt=-1 bodies view=0 drawn=0 frames=17 others=0 with_body=0
+wall=32991 qt=-1 online world: partner in the level, 15 past actions, 7 characters, player 1, 1 on his PC
+wall=32993 qt=-1 online probe t=93672026 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3305,-21265 other=1 dead=0 weapon=4 pos=-10500,-3397,-21365 mine=0 all 0:-10500,-3305,-21265:0:0 1:-10500,-3397,-21365:0:0
+wall=33288 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3272,-21264 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33288 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=128 collidable=1 rideable=1
+wall=33288 qt=-1 online look: player 1 weapon=4 mutant=0 light=0
+wall=33288 qt=-1 online world t=93672322 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=33288 qt=-1 online probe t=93672322 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3273,-21265 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3273,-21265:0:0 1:-10400,-3249,-21265:0:0
+wall=33428 qt=-1 online: player 2 in at (-10500, -3288, -21355) local=0 leader=1
+wall=33578 qt=-1 online probe t=93672611 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3325,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3325,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3288,-21355:0:0
+wall=33673 qt=-1 online world: partner in the level, 15 past actions, 7 characters, player 2, 1 on his PC
+wall=33834 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=33834 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=5 collidable=1 rideable=1
+wall=33835 qt=-1 online look: player 2 weapon=4 mutant=0 light=0
+wall=33835 qt=-1 online world t=93672868 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=33835 qt=-1 online probe t=93672868 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3290,-21361:0:0
+wall=33884 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3233,-21266 frames=280 views=1
+wall=33885 qt=-1 bodies view=0 drawn=0 frames=21 others=0 with_body=0
+wall=34131 qt=-1 online probe t=93673164 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=34351 qt=-1 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=34351 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=34351 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=5 collidable=1 rideable=1
+wall=34408 qt=-1 online world t=93673442 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=34408 qt=-1 online probe t=93673442 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=34670 qt=-1 online probe t=93673703 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=34881 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3345,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=34881 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=54 collidable=1 rideable=1
+wall=34937 qt=-1 online world t=93673971 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=34937 qt=-1 online probe t=93673971 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3326,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3326,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=34938 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3158,-21265 frames=300 views=1
+wall=34938 qt=-1 bodies view=0 drawn=0 frames=20 others=0 with_body=0
+wall=35138 qt=-1 perf frames=87 in 5022 ms
+wall=35229 qt=-1 online probe t=93674263 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3273,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3273,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=35443 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3288,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=35443 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=112 collidable=1 rideable=1
+wall=35501 qt=-1 online world t=93674534 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=35501 qt=-1 online probe t=93674534 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3300,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3300,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=35789 qt=-1 online probe t=93674822 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=35950 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=35950 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=5 collidable=1 rideable=1
+wall=35951 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3233,-21266 frames=320 views=1
+wall=35952 qt=-1 bodies view=0 drawn=0 frames=20 others=0 with_body=0
+wall=36051 qt=-1 online world t=93675084 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=36051 qt=-1 online probe t=93675084 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=36257 qt=-1 online: nothing heard from player 1 for 3 s
+wall=36309 qt=-1 online probe t=93675342 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=36469 qt=-1 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=36469 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3397,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=36469 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=5 collidable=1 rideable=1
+wall=36603 qt=-1 online world t=93675637 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=36603 qt=-1 online probe t=93675637 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3397,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=36855 qt=-1 online probe t=93675888 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3374,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3374,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=36951 qt=-1 online: nothing heard from player 2 for 3 s
+wall=36951 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3167,-21265 frames=339 views=1
+wall=36953 qt=-1 bodies view=0 drawn=0 frames=19 others=0 with_body=0
+wall=36998 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3319,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=36998 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=80 collidable=1 rideable=1
+wall=37113 qt=-1 online world t=93676146 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=37113 qt=-1 online probe t=93676146 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3291,-21255 other=1 dead=0 weapon=4 pos=-10400,-3249,-21265 mine=0 all 0:-10500,-3291,-21255:0:0 1:-10400,-3249,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=37425 qt=-1 online probe t=93676458 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3279,-21255 other=1 dead=0 weapon=4 pos=-10400,-3250,-21265 mine=0 all 0:-10500,-3279,-21255:0:0 1:-10400,-3250,-21265:0:0 2:-10500,-3339,-21365:0:0
+wall=37560 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10500,-3304,-21254 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=37560 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=95 collidable=1 rideable=1
+wall=37693 qt=-1 online world t=93676726 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=37693 qt=-1 online probe t=93676726 role=host me=0 dead=0 hp=100 weapon=4 pos=-10500,-3397,-21254 other=1 dead=0 weapon=4 pos=-10500,-3239,-21255 mine=0 all 0:-10500,-3397,-21254:0:0 1:-10500,-3239,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=38246 qt=-1 view 0 viewport=0,0,320,240 eye=-10499,-3232,-21264 frames=353 views=1
+wall=38247 qt=-1 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=38432 qt=-1 online probe t=93677465 role=host me=0 dead=0 hp=100 weapon=4 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10463,-3288,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10463,-3288,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=38555 qt=-1 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3397,-21212 yaw=0 pitch=0 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=38555 qt=-1 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=50 collidable=1 rideable=1
+wall=38705 qt=-1 online world t=93677739 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=38705 qt=-1 online probe t=93677739 role=host me=0 dead=0 hp=100 weapon=4 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3346,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3346,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=38884 qt=0 armed: level running, no cinematic on any local player (script 0 ms)
+wall=38884 qt=0 loadout player 0: scanner=1 smp=1 pistol=1
+wall=38884 qt=0 equip player 0: pistol, 8 rounds per clip
+wall=38884 qt=0 profile player 0: index=0 name=Online Co-op avatar=0
+wall=38939 qt=56 pad 0 a = 0
+wall=38999 qt=171 online probe t=93678033 role=host me=0 dead=0 hp=100 weapon=4 pos=-10535,-3326,-21213 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10535,-3326,-21213:0:0 1:-10400,-3420,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=39062 qt=234 audio voices=8 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=39062 qt=234 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3307,-21212 yaw=0 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=39062 qt=234 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=105 collidable=1 rideable=1
+wall=39265 qt=334 view 0 viewport=0,0,320,240 eye=-10534,-3119,-21223 frames=367 views=1
+wall=39266 qt=334 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=39384 qt=453 online world t=93678418 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=39384 qt=453 online probe t=93678418 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3274,-21213 other=1 dead=0 weapon=4 pos=-10400,-3346,-21255 mine=0 all 0:-10535,-3274,-21213:0:0 1:-10400,-3346,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=39664 qt=733 online probe t=93678697 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3300,-21213 other=1 dead=0 weapon=4 pos=-10400,-3311,-21255 mine=0 all 0:-10535,-3300,-21213:0:0 1:-10400,-3311,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=39729 qt=797 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3316,-21212 yaw=0 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=39729 qt=797 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=97 collidable=1 rideable=1
+wall=39918 qt=987 online world t=93678951 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=39918 qt=987 online probe t=93678951 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3391,-21213 other=1 dead=0 weapon=4 pos=-10400,-3311,-21255 mine=0 all 0:-10535,-3391,-21213:0:0 1:-10400,-3311,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=40033 qt=1045 command medic (hook set)
+wall=40033 qt=1045 online qa medic: revives whoever goes down
+wall=40153 qt=1162 perf frames=78 in 5015 ms
+wall=40216 qt=1284 online probe t=93679249 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3413,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3413,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=40278 qt=1346 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3397,-21212 yaw=0 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=40278 qt=1346 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=50 collidable=1 rideable=1
+wall=40278 qt=1346 view 0 viewport=0,0,320,240 eye=-10534,-3232,-21224 frames=384 views=1
+wall=40280 qt=1346 bodies view=0 drawn=0 frames=17 others=0 with_body=0
+wall=40518 qt=1587 online world t=93679552 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=40518 qt=1587 online probe t=93679552 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3420,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=40843 qt=1912 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3397,-21212 yaw=0 pitch=0 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=40843 qt=1912 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=50 collidable=1 rideable=1
+wall=40843 qt=1912 online probe t=93679877 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3420,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=41145 qt=2154 pad 0 ry = -19660
+wall=41149 qt=2216 online world t=93680182 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=41149 qt=2216 online probe t=93680182 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3420,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=41202 qt=2216 pad 0 rx = 19660
+wall=41326 qt=2335 pad 0 ls = 1
+wall=41328 qt=2397 view 0 viewport=0,0,320,240 eye=-10533,-3230,-21223 frames=401 views=1
+wall=41330 qt=2397 bodies view=0 drawn=0 frames=17 others=0 with_body=0
+wall=41388 qt=2457 audio voices=7 top=OBJ_BIG_ROUND_COMPUTER_CONSOLE x2
+wall=41388 qt=2457 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10534,-3397,-21212 yaw=-68 pitch=-54 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=41388 qt=2457 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=50 collidable=1 rideable=1
+wall=41445 qt=2457 pad 0 ls = 0
+wall=41448 qt=2516 online probe t=93680481 role=host me=0 dead=0 hp=100 weapon=2 pos=-10535,-3398,-21213 other=1 dead=0 weapon=4 pos=-10400,-3329,-21255 mine=0 all 0:-10535,-3398,-21213:0:0 1:-10400,-3329,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=41508 qt=2516 pad 0 ly = 19660
+wall=41569 qt=2579 pad 0 ry = 0
+wall=41746 qt=2754 pad 0 lx = 19660
+wall=41751 qt=2817 online world t=93680784 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=41751 qt=2817 online probe t=93680784 role=host me=0 dead=0 hp=100 weapon=2 pos=-10525,-3397,-21252 other=1 dead=0 weapon=4 pos=-10400,-3299,-21255 mine=0 all 0:-10525,-3397,-21252:0:0 1:-10400,-3299,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=41811 qt=2817 pad 0 ls = 1
+wall=41905 qt=2973 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10542,-3397,-21284 yaw=-163 pitch=-105 hp=100 weapon=EGL ammo=64 inclip=6 perclip=8 cinema=0
+wall=41905 qt=2973 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=55 collidable=1 rideable=1
+wall=42014 qt=3027 pad 0 rx = 0
+wall=42018 qt=3085 online probe t=93681051 role=host me=0 dead=0 hp=100 weapon=2 pos=-10556,-3398,-21299 other=1 dead=0 weapon=4 pos=-10400,-3332,-21255 mine=0 all 0:-10556,-3398,-21299:0:0 1:-10400,-3332,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=42142 qt=3152 pad 0 ls = 0
+wall=42201 qt=3213 pad 0 rx = -32767
+wall=42260 qt=3272 pad 0 rt = 32767
+wall=42322 qt=3391 online world t=93681355 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=42322 qt=3391 online probe t=93681355 role=host me=0 dead=0 hp=100 weapon=2 pos=-10619,-3398,-21370 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10619,-3398,-21370:0:0 1:-10400,-3420,-21255:0:0 2:-10500,-3339,-21365:0:0
+wall=46279 qt=3391 perf frames=36 in 6126 ms
+wall=46282 qt=3491 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10651,-3398,-21397 yaw=337 pitch=-105 hp=100 weapon=EGL ammo=63 inclip=5 perclip=8 cinema=0
+wall=46282 qt=3491 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=210 collidable=1 rideable=1
+wall=46282 qt=3491 view 0 viewport=0,0,320,240 eye=-10657,-3230,-21405 frames=418 views=1
+wall=46283 qt=3491 bodies view=0 drawn=0 frames=17 others=0 with_body=0
+wall=46677 qt=3691 online probe t=93685711 role=host me=0 dead=0 hp=100 weapon=2 pos=-10666,-3399,-21404 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10666,-3399,-21404:0:0 1:-10400,-3420,-21255:0:0 2:-10300,-3341,-21255:0:0
+wall=46930 qt=3771 pad 0 lx = 0
+wall=47019 qt=3955 online world t=93686052 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=47019 qt=3955 online probe t=93686052 role=host me=0 dead=0 hp=100 weapon=2 pos=-10666,-3398,-21374 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10666,-3398,-21374:0:0 1:-10400,-3420,-21255:0:0 2:-10300,-3285,-21255:0:0
+wall=47287 qt=4055 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3398,-21366 yaw=1137 pitch=-105 hp=100 weapon=EGL ammo=62 inclip=4 perclip=8 cinema=0
+wall=47287 qt=4055 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=203 collidable=1 rideable=1
+wall=47288 qt=4055 view 0 viewport=0,0,320,240 eye=-10676,-3230,-21361 frames=424 views=1
+wall=47290 qt=4055 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=47368 qt=4055 pad 0 rx = 0
+wall=47465 qt=4141 pad 0 y = 1
+wall=47468 qt=4237 online probe t=93686501 role=host me=0 dead=0 hp=100 weapon=2 pos=-10666,-3398,-21343 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10666,-3398,-21343:0:0 1:-10400,-3420,-21255:0:0 2:-10586,-3358,-21393:0:0
+wall=47645 qt=4327 pad 0 ly = 0
+wall=47720 qt=4417 pad 0 y = 0
+wall=47772 qt=4417 pad 0 rs = 1
+wall=47775 qt=4492 online world t=93686809 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=47775 qt=4492 online probe t=93686809 role=host me=0 dead=0 hp=100 weapon=4 pos=-10666,-3398,-21325 other=1 dead=0 weapon=4 pos=-10400,-3420,-21255 mine=0 all 0:-10666,-3398,-21325:0:0 1:-10400,-3420,-21255:0:0 2:-10586,-3358,-21393:0:0
+wall=47848 qt=4492 pad 0 lx = -32767
+wall=47848 qt=4492 pad 0 rt = -32768
+wall=47848 qt=4492 pad 0 x = 1
+wall=47851 qt=4592 audio voices=12 top=EGL_FIRE x2
+wall=47851 qt=4592 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3397,-21325 yaw=1250 pitch=-105 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=47851 qt=4592 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=182 collidable=1 rideable=1
+wall=47916 qt=4592 pad 0 rt = 32767
+wall=48014 qt=4753 online probe t=93687047 role=host me=0 dead=0 hp=100 weapon=4 pos=-10666,-3398,-21395 other=1 dead=0 weapon=4 pos=-10400,-3402,-21255 mine=0 all 0:-10666,-3398,-21395:0:0 1:-10400,-3402,-21255:0:0 2:-10586,-3358,-21393:0:0
+wall=48096 qt=4753 pad 0 rs = 0
+wall=48266 qt=5005 online world t=93687299 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=48267 qt=5005 online probe t=93687300 role=host me=0 dead=0 hp=100 weapon=4 pos=-10648,-3399,-21495 other=1 dead=0 weapon=4 pos=-10400,-3308,-21255 mine=0 all 0:-10648,-3399,-21495:0:0 1:-10400,-3308,-21255:0:0 2:-10586,-3358,-21393:0:0
+wall=48362 qt=5005 pad 0 x = 0
+wall=48366 qt=5105 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10635,-3399,-21524 yaw=1250 pitch=-105 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=48366 qt=5105 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=305 collidable=1 rideable=1
+wall=48367 qt=5105 view 0 viewport=0,0,320,240 eye=-10644,-3231,-21519 frames=436 views=1
+wall=48368 qt=5105 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=48544 qt=5282 online probe t=93687577 role=host me=0 dead=0 hp=100 weapon=4 pos=-10621,-3399,-21559 other=1 dead=0 weapon=4 pos=-10400,-3300,-21247 mine=0 all 0:-10621,-3399,-21559:0:0 1:-10400,-3300,-21247:0:0 2:-10586,-3358,-21393:0:0
+wall=48697 qt=5360 pad 0 ry = -32767
+wall=48845 qt=5582 online world t=93687879 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=48846 qt=5582 online probe t=93687880 role=host me=0 dead=0 hp=100 weapon=4 pos=-10621,-3399,-21559 other=1 dead=0 weapon=4 pos=-10404,-3368,-21175 mine=0 all 0:-10621,-3399,-21559:0:0 1:-10404,-3368,-21175:0:0 2:-10586,-3358,-21393:0:0
+wall=48907 qt=5582 pad 0 ls = 1
+wall=48911 qt=5650 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10621,-3399,-21558 yaw=1250 pitch=-286 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=48911 qt=5650 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=331 collidable=1 rideable=1
+wall=48974 qt=5650 pad 0 ry = 0
+wall=48974 qt=5650 online look: player 1 grenade
+wall=49041 qt=5716 pad 0 lx = 0
+wall=49041 qt=5716 pad 0 ly = -19660
+wall=49041 qt=5716 pad 0 rt = -32768
+wall=49111 qt=5783 pad 0 ls = 0
+wall=49111 qt=5783 online look: player 1 grenade
+wall=49115 qt=5853 online probe t=93688149 role=host me=0 dead=0 hp=100 weapon=4 pos=-10618,-3399,-21561 other=1 dead=0 weapon=4 pos=-10452,-3500,-21079 mine=0 all 0:-10618,-3399,-21561:0:0 1:-10452,-3500,-21079:0:0 2:-10586,-3358,-21393:0:0
+wall=49321 qt=5997 pad 0 ry = -32767
+wall=49383 qt=6063 pad 0 rs = 1
+wall=49386 qt=6126 online world t=93688420 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=49386 qt=6126 online probe t=93688420 role=host me=0 dead=0 hp=100 weapon=4 pos=-10581,-3399,-21566 other=1 dead=0 weapon=4 pos=-10598,-3495,-20994 mine=0 all 0:-10581,-3399,-21566:0:0 1:-10598,-3495,-20994:0:0 2:-10586,-3358,-21393:0:0
+wall=49387 qt=6126 view 0 viewport=0,0,320,240 eye=-10588,-3230,-21560 frames=450 views=1
+wall=49388 qt=6126 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=49484 qt=6219 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10567,-3399,-21566 yaw=1250 pitch=-477 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=49484 qt=6219 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=323 collidable=1 rideable=1
+wall=49543 qt=6219 pad 0 rs = 0
+wall=49677 qt=6353 pad 0 ry = 0
+wall=49680 qt=6420 online probe t=93688714 role=host me=0 dead=0 hp=100 weapon=4 pos=-10540,-3399,-21566 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10540,-3399,-21566:0:0 1:-10606,-3495,-20994:0:0 2:-10586,-3358,-21393:0:0
+wall=49736 qt=6420 pad 0 rx = 19660
+wall=49798 qt=6479 pad 0 a = 1
+wall=49925 qt=6601 pad 0 a = 0
+wall=50008 qt=6746 audio voices=9 top=AMB_ALIEN_SUB_ROOM x2
+wall=50008 qt=6746 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10495,-3317,-21567 yaw=1228 pitch=-649 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=50008 qt=6746 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=328 collidable=1 rideable=1
+wall=50008 qt=6746 online world t=93689042 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=50008 qt=6746 online probe t=93689042 role=host me=0 dead=0 hp=100 weapon=4 pos=-10495,-3317,-21567 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10495,-3317,-21567:0:0 1:-10606,-3495,-20994:0:0 2:-10580,-3360,-21393:0:0
+wall=50266 qt=6954 pad 0 ly = 0
+wall=50269 qt=7009 online probe t=93689302 role=host me=0 dead=0 hp=100 weapon=4 pos=-10459,-3275,-21567 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10459,-3275,-21567:0:0 1:-10606,-3495,-20994:0:0 2:-10572,-3483,-21393:0:0
+wall=50336 qt=7009 online partner weapon event
+wall=50414 qt=7077 pad 0 rx = 0
+wall=50418 qt=7157 view 0 viewport=0,0,320,240 eye=-10504,-3113,-21562 frames=465 views=1
+wall=50419 qt=7157 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=50473 qt=7157 online partner weapon event
+wall=50594 qt=7215 online partner weapon event
+wall=50599 qt=7315 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10491,-3311,-21567 yaw=1195 pitch=-649 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=50599 qt=7315 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=329 collidable=1 rideable=1
+wall=50599 qt=7315 online world t=93689632 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=50599 qt=7315 online probe t=93689632 role=host me=0 dead=0 hp=100 weapon=4 pos=-10491,-3312,-21567 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10491,-3312,-21567:0:0 1:-10606,-3495,-20994:0:0 2:-10391,-3285,-21567:0:0
+wall=50653 qt=7315 pad 0 a = 1
+wall=50722 qt=7375 pad 0 b = 1
+wall=50723 qt=7375 online partner weapon event
+wall=50820 qt=7443 pad 0 a = 0
+wall=50879 qt=7542 pad 0 b = 0
+wall=50880 qt=7542 online partner weapon event
+wall=50883 qt=7601 online probe t=93689916 role=host me=0 dead=0 hp=100 weapon=4 pos=-10461,-3398,-21567 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10461,-3398,-21567:0:0 1:-10606,-3495,-20994:0:0 2:-10493,-3257,-21567:0:0
+wall=51201 qt=7701 pad 0 rb = 1
+wall=51202 qt=7701 online partner weapon event
+wall=51290 qt=7774 perf frames=56 in 5011 ms
+wall=51292 qt=7774 online partner weapon event
+wall=51296 qt=7863 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10453,-3398,-21567 yaw=1195 pitch=-649 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=51296 qt=7863 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=320 collidable=1 rideable=1
+wall=51296 qt=7863 online world t=93690329 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=51296 qt=7863 online probe t=93690329 role=host me=0 dead=0 hp=100 weapon=4 pos=-10454,-3398,-21567 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10454,-3398,-21567:0:0 1:-10606,-3495,-20994:0:0 2:-10589,-3310,-21567:0:0
+wall=51379 qt=7863 pad 0 lx = 19660
+wall=51442 qt=7952 pad 0 rb = 0
+wall=51443 qt=7952 online partner weapon event
+wall=51445 qt=8015 view 0 viewport=0,0,320,240 eye=-10457,-3230,-21552 frames=476 views=1
+wall=51447 qt=8015 bodies view=0 drawn=0 frames=11 others=0 with_body=0
+wall=51545 qt=8015 online partner weapon event
+wall=51548 qt=8115 online probe t=93690581 role=host me=0 dead=0 hp=100 weapon=4 pos=-10440,-3398,-21544 other=1 dead=0 weapon=4 pos=-10606,-3495,-20994 mine=0 all 0:-10440,-3398,-21544:0:0 1:-10606,-3495,-20994:0:0 2:-10589,-3398,-21567:0:0
+wall=52063 qt=8115 pad 0 rx = 32767
+wall=53131 qt=8315 view 0 viewport=0,0,320,240 eye=-10403,-3230,-21458 frames=479 views=1
+wall=53133 qt=8315 bodies view=0 drawn=0 frames=3 others=0 with_body=0
+wall=53211 qt=8315 pad 0 x = 1
+wall=53218 qt=8403 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10366,-3398,-21382 yaw=902 pitch=-649 hp=100 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=53218 qt=8403 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=187 collidable=1 rideable=1
+wall=53218 qt=8403 online look: player 1 weapon=6 mutant=0 light=0
+wall=53218 qt=8403 online world t=93692251 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=53218 qt=8403 online probe t=93692251 role=host me=0 dead=0 hp=100 weapon=4 pos=-10367,-3398,-21382 other=1 dead=0 weapon=6 pos=-10606,-3495,-20994 mine=0 all 0:-10367,-3398,-21382:0:0 1:-10606,-3495,-20994:0:0 2:-10402,-3358,-21476:0:0
+wall=53387 qt=8491 pad 0 rb = 1
+wall=53475 qt=8661 online probe t=93692509 role=host me=0 dead=0 hp=100 weapon=4 pos=-10377,-3398,-21341 other=1 dead=0 weapon=6 pos=-10606,-3495,-20994 mine=0 all 0:-10377,-3398,-21341:0:0 1:-10606,-3495,-20994:0:0 2:-10301,-3393,-21476:0:0
+wall=53551 qt=8661 pad 0 y = 1
+wall=53552 qt=8661 pad 0 rb = 0
+wall=53801 qt=8843 pad 0 rx = 0
+wall=53801 qt=8843 pad 0 y = 0
+wall=53806 qt=8924 audio voices=29 top=EXPLOSION_DEBRIS_IMPACT x15
+wall=53806 qt=8924 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10416,-3397,-21326 yaw=-287 pitch=-649 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=53806 qt=8924 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=113 collidable=1 rideable=1
+wall=53806 qt=8924 online world t=93692840 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=53806 qt=8924 online probe t=93692840 role=host me=0 dead=0 hp=100 weapon=6 pos=-10417,-3398,-21326 other=1 dead=0 weapon=6 pos=-10616,-3498,-21040 mine=0 all 0:-10417,-3398,-21326:0:0 1:-10616,-3498,-21040:0:0 2:-10299,-3393,-21477:0:0
+wall=54198 qt=8924 pad 0 x = 0
+wall=54199 qt=8924 online look: player 1 melee
+wall=54199 qt=8924 online look: player 1 melee
+wall=54204 qt=9024 view 0 viewport=0,0,320,240 eye=-10426,-3230,-21343 frames=487 views=1
+wall=54205 qt=9024 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=54283 qt=9024 pad 0 lx = 0
+wall=54365 qt=9186 online probe t=93693399 role=host me=0 dead=0 hp=100 weapon=6 pos=-10444,-3398,-21341 other=1 dead=0 weapon=6 pos=-10667,-3486,-21302 mine=0 all 0:-10444,-3398,-21341:0:0 1:-10667,-3486,-21302:0:0 2:-10296,-3393,-21477:0:0
+wall=54636 qt=9459 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10443,-3397,-21341 yaw=-287 pitch=-649 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=54636 qt=9459 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=107 collidable=1 rideable=1
+wall=54636 qt=9459 online world t=93693669 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=54636 qt=9459 online probe t=93693669 role=host me=0 dead=0 hp=100 weapon=6 pos=-10444,-3398,-21341 other=1 dead=0 weapon=6 pos=-10667,-3499,-21408 mine=0 all 0:-10444,-3398,-21341:0:0 1:-10667,-3499,-21408:0:0 2:-10296,-3393,-21477:0:0
+wall=54701 qt=9459 pad 0 rt = 32767
+wall=54963 qt=9607 pad 0 ly = -32767
+wall=55044 qt=9783 online probe t=93694077 role=host me=0 dead=0 hp=100 weapon=6 pos=-10465,-3397,-21303 other=1 dead=0 weapon=6 pos=-10667,-3499,-21408 mine=0 all 0:-10465,-3397,-21303:0:0 1:-10667,-3499,-21408:0:0 2:-10296,-3393,-21477:0:0
+wall=55112 qt=9783 pad 0 rx = -19660
+wall=55268 qt=9955 view 0 viewport=0,0,320,240 eye=-10509,-3230,-21221 frames=499 views=1
+wall=55269 qt=9955 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=55333 qt=10023 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10533,-3398,-21176 yaw=-273 pitch=-649 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=55333 qt=10023 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=80 collidable=1 rideable=1
+wall=55404 qt=10093 online world t=93694438 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=55404 qt=10093 online probe t=93694438 role=host me=0 dead=0 hp=100 weapon=6 pos=-10553,-3399,-21139 other=1 dead=0 weapon=6 pos=-10667,-3499,-21431 mine=0 all 0:-10553,-3399,-21139:0:0 1:-10667,-3499,-21431:0:0 2:-10296,-3393,-21477:0:0
+wall=55541 qt=10163 pad 0 rt = -32768
+wall=55620 qt=10234 pad 0 rx = 0
+wall=55689 qt=10313 pad 0 b = 1
+wall=55694 qt=10382 online probe t=93694727 role=host me=0 dead=0 hp=100 weapon=6 pos=-10629,-3401,-20983 other=1 dead=0 weapon=6 pos=-10667,-3499,-21460 mine=0 all 0:-10629,-3401,-20983:0:0 1:-10667,-3499,-21460:0:0 2:-10296,-3393,-21477:0:0
+wall=55762 qt=10382 pad 0 ry = -32767
+wall=55762 qt=10382 pad 0 lt = 32767
+wall=55838 qt=10527 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10665,-3402,-20904 yaw=-249 pitch=-711 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=55838 qt=10527 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=382 collidable=1 rideable=1
+wall=55908 qt=10527 pad 0 ry = 0
+wall=55908 qt=10527 pad 0 lt = -32768
+wall=55908 qt=10527 pad 0 b = 0
+wall=56022 qt=10701 online world t=93695056 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=56023 qt=10701 online probe t=93695056 role=host me=0 dead=0 hp=100 weapon=6 pos=-10666,-3358,-20833 other=1 dead=0 weapon=6 pos=-10667,-3498,-21512 mine=0 all 0:-10666,-3358,-20833:0:0 1:-10667,-3498,-21512:0:0 2:-10296,-3393,-21477:0:0
+wall=56091 qt=10701 pad 0 b = 1
+wall=56091 qt=10701 pad 0 rs = 1
+wall=56239 qt=10849 pad 0 lt = 32767
+wall=56239 qt=10849 pad 0 b = 0
+wall=56316 qt=10923 perf frames=39 in 5026 ms
+wall=56316 qt=10923 pad 0 rs = 0
+wall=56317 qt=10923 online look: player 2 grenade
+wall=56322 qt=11000 online probe t=93695355 role=host me=0 dead=0 hp=100 weapon=6 pos=-10666,-3358,-20833 other=1 dead=0 weapon=6 pos=-10667,-3496,-21567 mine=0 all 0:-10666,-3358,-20833:0:0 1:-10667,-3496,-21567:0:0 2:-10296,-3393,-21477:0:0
+wall=56322 qt=11000 view 0 viewport=0,0,320,240 eye=-10662,-3183,-20842 frames=513 views=1
+wall=56324 qt=11000 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=56388 qt=11067 audio voices=35 top=EXPLOSION_DEBRIS_IMPACT x19
+wall=56388 qt=11067 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3357,-20832 yaw=-249 pitch=-774 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=56388 qt=11067 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=451 collidable=1 rideable=1
+wall=56450 qt=11067 pad 0 lt = -32768
+wall=56525 qt=11134 online look: player 2 grenade
+wall=56603 qt=11280 online world t=93695637 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=56603 qt=11280 online probe t=93695637 role=host me=0 dead=0 hp=100 weapon=6 pos=-10666,-3358,-20833 other=1 dead=0 weapon=6 pos=-10667,-3496,-21567 mine=0 all 0:-10666,-3358,-20833:0:0 1:-10667,-3496,-21567:0:0 2:-10296,-3393,-21477:0:0
+wall=56745 qt=11360 pad 0 lb = 1
+wall=56807 qt=11430 pad 0 ly = 0
+wall=56867 qt=11547 online probe t=93695900 role=host me=0 dead=0 hp=100 weapon=6 pos=-10667,-3358,-20833 other=1 dead=0 weapon=6 pos=-10667,-3496,-21567 mine=0 all 0:-10667,-3358,-20833:0:0 1:-10667,-3496,-21567:0:0 2:-10296,-3393,-21477:0:0
+wall=56937 qt=11617 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10667,-3357,-20832 yaw=-249 pitch=-774 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=56937 qt=11617 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=451 collidable=1 rideable=1
+wall=57087 qt=11681 pad 0 lb = 0
+wall=57164 qt=11845 online world t=93696198 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=57164 qt=11845 online probe t=93696198 role=host me=0 dead=0 hp=100 weapon=6 pos=-10667,-3358,-20833 other=1 dead=0 weapon=6 pos=-10667,-3497,-21540 mine=0 all 0:-10667,-3358,-20833:0:0 1:-10667,-3497,-21540:0:0 2:-10296,-3393,-21477:0:0
+wall=57225 qt=11845 online partner weapon event
+wall=57406 qt=11908 pad 0 a = 1
+wall=57410 qt=12008 view 0 viewport=0,0,320,240 eye=-10663,-3190,-20842 frames=527 views=1
+wall=57411 qt=12008 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=57537 qt=12134 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10667,-3302,-20832 yaw=-249 pitch=-774 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=57537 qt=12134 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=459 collidable=1 rideable=1
+wall=57537 qt=12134 online probe t=93696571 role=host me=0 dead=0 hp=100 weapon=6 pos=-10667,-3303,-20833 other=1 dead=0 weapon=6 pos=-10656,-3435,-21411 mine=0 all 0:-10667,-3303,-20833:0:0 1:-10656,-3435,-21411:0:0 2:-10305,-3393,-21481:0:0
+wall=57602 qt=12134 pad 0 x = 1
+wall=57671 qt=12204 pad 0 a = 0
+wall=57786 qt=12386 online world t=93696820 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=57786 qt=12386 online probe t=93696820 role=host me=0 dead=0 hp=100 weapon=6 pos=-10667,-3240,-20833 other=1 dead=0 weapon=6 pos=-10592,-3374,-21305 mine=0 all 0:-10667,-3240,-20833:0:0 1:-10592,-3374,-21305:0:0 2:-10319,-3393,-21489:0:0
+wall=57891 qt=12443 pad 0 x = 0
+wall=58437 qt=12652 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10567,-3243,-20832 yaw=-249 pitch=-774 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=58437 qt=12652 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=450 collidable=1 rideable=1
+wall=58437 qt=12652 online probe t=93697471 role=host me=0 dead=0 hp=100 weapon=6 pos=-10567,-3243,-20833 other=1 dead=0 weapon=4 pos=-10667,-3211,-20833 mine=0 all 0:-10567,-3243,-20833:0:0 1:-10667,-3211,-20833:0:0 2:-10322,-3393,-21490:0:0
+wall=58438 qt=12652 view 0 viewport=0,0,320,240 eye=-10562,-3075,-20842 frames=537 views=1
+wall=58439 qt=12652 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=59060 qt=12832 pad 0 rx = -32767
+wall=59064 qt=12932 online look: player 1 weapon=4 mutant=0 light=0
+wall=59064 qt=12932 online world t=93698097 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=59064 qt=12932 online probe t=93698097 role=host me=0 dead=0 hp=100 weapon=6 pos=-10371,-3323,-20852 other=1 dead=0 weapon=4 pos=-10667,-3213,-20833 mine=0 all 0:-10371,-3323,-20852:0:0 1:-10667,-3213,-20833:0:0 2:-10466,-3214,-20833:0:0
+wall=59138 qt=12932 pad 0 lx = 19660
+wall=59138 qt=12932 pad 0 x = 1
+wall=59429 qt=13087 online partner weapon event
+wall=59437 qt=13187 audio voices=27 top=EXPLOSION_DEBRIS_IMPACT x14
+wall=59437 qt=13187 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3402,-20863 yaw=203 pitch=-774 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=59437 qt=13187 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=404 collidable=1 rideable=1
+wall=59437 qt=13187 online probe t=93698470 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3403,-20863 other=1 dead=0 weapon=4 pos=-10667,-3293,-20833 mine=0 all 0:-10381,-3403,-20863:0:0 1:-10667,-3293,-20833:0:0 2:-10443,-3254,-20833:0:0
+wall=59439 qt=13187 bodies view=0 drawn=0 frames=6 others=0 with_body=0
+wall=59528 qt=13187 online partner weapon event
+wall=59533 qt=13285 view 0 viewport=0,0,320,240 eye=-10425,-3239,-20874 frames=544 views=1
+wall=60117 qt=13285 online partner weapon event
+wall=60223 qt=13485 online world t=93699256 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=60223 qt=13485 online probe t=93699256 role=host me=0 dead=0 hp=100 weapon=6 pos=-10441,-3405,-20841 other=1 dead=0 weapon=4 pos=-10667,-3492,-20833 mine=0 all 0:-10441,-3405,-20841:0:0 1:-10667,-3492,-20833:0:0 2:-10323,-3392,-20833:0:0
+wall=60294 qt=13485 pad 0 rx = 0
+wall=60294 qt=13485 pad 0 x = 0
+wall=60295 qt=13485 online partner weapon event
+wall=60898 qt=13564 pad 0 ry = -19660
+wall=60898 qt=13564 online look: player 1 grenade
+wall=60898 qt=13564 online look: player 1 grenade
+wall=60900 qt=13564 online partner weapon event
+wall=60907 qt=13664 view 0 viewport=0,0,320,240 eye=-10451,-3238,-20831 frames=548 views=1
+wall=60910 qt=13664 bodies view=0 drawn=0 frames=5 others=0 with_body=0
+wall=61698 qt=13664 perf frames=36 in 5382 ms
+wall=61698 qt=13664 pad 0 lx = 0
+wall=61706 qt=13764 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10438,-3406,-20833 yaw=982 pitch=-781 hp=100 weapon=SHT ammo=30 inclip=10 perclip=10 cinema=0
+wall=61706 qt=13764 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=421 collidable=1 rideable=1
+wall=61706 qt=13764 online probe t=93700739 role=host me=0 dead=0 hp=100 weapon=6 pos=-10439,-3406,-20833 other=1 dead=0 weapon=4 pos=-10667,-3492,-20833 mine=0 all 0:-10439,-3406,-20833:0:0 1:-10667,-3492,-20833:0:0 2:-10368,-3251,-20833:0:0
+wall=62302 qt=13764 pad 0 ls = 1
+wall=62311 qt=13864 view 0 viewport=0,0,320,240 eye=-10450,-3238,-20831 frames=550 views=1
+wall=62314 qt=13864 bodies view=0 drawn=0 frames=2 others=0 with_body=0
+wall=62397 qt=13864 online partner weapon event
+wall=62760 qt=13954 pad 0 ry = 0
+wall=62760 qt=13954 pad 0 lt = 32767
+wall=62761 qt=13954 online partner weapon event
+wall=62765 qt=14054 online look: player 2 weapon=6 mutant=0 light=0
+wall=62765 qt=14054 online world t=93701799 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=62765 qt=14054 online probe t=93701799 role=host me=0 dead=0 hp=100 weapon=6 pos=-10441,-3406,-20833 other=1 dead=0 weapon=4 pos=-10667,-3491,-20846 mine=0 all 0:-10441,-3406,-20833:0:0 1:-10667,-3491,-20846:0:0 2:-10364,-3304,-20898:0:0
+wall=62862 qt=14054 pad 0 ly = -19660
+wall=62862 qt=14054 pad 0 x = 1
+wall=62862 qt=14054 pad 0 ls = 0
+wall=63070 qt=14154 pad 0 lt = -32768
+wall=63160 qt=14340 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10428,-3406,-20833 yaw=982 pitch=-798 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=63160 qt=14340 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=422 collidable=1 rideable=1
+wall=63160 qt=14340 online probe t=93702193 role=host me=0 dead=0 hp=100 weapon=6 pos=-10428,-3406,-20834 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10428,-3406,-20834:0:0 1:-10541,-3370,-20895:0:0 2:-10364,-3310,-20898:0:0
+wall=63232 qt=14340 pad 0 rt = 32767
+wall=63335 qt=14417 pad 0 x = 0
+wall=63340 qt=14517 view 0 viewport=0,0,320,240 eye=-10433,-3237,-20832 frames=557 views=1
+wall=63342 qt=14517 bodies view=0 drawn=0 frames=7 others=0 with_body=0
+wall=63415 qt=14593 online look: player 2 weapon=8 mutant=0 light=0
+wall=63415 qt=14593 online world t=93702448 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=63415 qt=14593 online probe t=93702448 role=host me=0 dead=0 hp=100 weapon=6 pos=-10423,-3406,-20834 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10423,-3406,-20834:0:0 1:-10541,-3370,-20895:0:0 2:-10363,-3366,-20899:0:0
+wall=63710 qt=14887 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10416,-3405,-20833 yaw=982 pitch=-798 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=63710 qt=14887 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=424 collidable=1 rideable=1
+wall=63710 qt=14887 online probe t=93702744 role=host me=0 dead=0 hp=100 weapon=6 pos=-10416,-3405,-20834 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10416,-3405,-20834:0:0 1:-10541,-3370,-20895:0:0 2:-10360,-3399,-20902:0:0
+wall=63962 qt=15138 online world t=93702996 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=63962 qt=15138 online probe t=93702996 role=host me=0 dead=0 hp=100 weapon=6 pos=-10409,-3405,-20834 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10409,-3405,-20834:0:0 1:-10541,-3370,-20895:0:0 2:-10360,-3399,-20903:0:0
+wall=64204 qt=15305 pad 0 rt = -32768
+wall=64354 qt=15386 online look: player 2 melee
+wall=64358 qt=15486 audio voices=29 top=EXPLOSION_DEBRIS_IMPACT x17
+wall=64358 qt=15486 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10414,-3405,-20833 yaw=982 pitch=-798 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=64358 qt=15486 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=425 collidable=1 rideable=1
+wall=64358 qt=15486 online probe t=93703391 role=host me=0 dead=0 hp=100 weapon=6 pos=-10414,-3405,-20834 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10414,-3405,-20834:0:0 1:-10541,-3370,-20895:0:0 2:-10321,-3368,-20862:0:0
+wall=64358 qt=15486 view 0 viewport=0,0,320,240 eye=-10424,-3237,-20832 frames=569 views=1
+wall=64360 qt=15486 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=64438 qt=15486 pad 0 y = 1
+wall=64438 qt=15486 online look: player 2 melee
+wall=64530 qt=15572 online look: player 2 melee
+wall=64618 qt=15663 pad 0 ls = 1
+wall=64623 qt=15752 online look: player 2 weapon=6 mutant=0 light=0
+wall=64623 qt=15752 online world t=93703657 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=64623 qt=15752 online probe t=93703657 role=host me=0 dead=0 hp=100 weapon=8 pos=-10389,-3405,-20842 other=1 dead=0 weapon=4 pos=-10541,-3370,-20895 mine=0 all 0:-10389,-3405,-20842:0:0 1:-10541,-3370,-20895:0:0 2:-10304,-3273,-20833:0:0
+wall=64943 qt=15752 pad 0 y = 0
+wall=65139 qt=15852 pad 0 ly = 0
+wall=65139 qt=15852 pad 0 ls = 0
+wall=65223 qt=16031 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10396,-3404,-20849 yaw=982 pitch=-798 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=65223 qt=16031 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=413 collidable=1 rideable=1
+wall=65223 qt=16031 online probe t=93704256 role=host me=0 dead=0 hp=100 weapon=8 pos=-10397,-3404,-20850 other=1 dead=0 weapon=4 pos=-10539,-3372,-20894 mine=0 all 0:-10397,-3404,-20850:0:0 1:-10539,-3372,-20894:0:0 2:-10298,-3387,-20838:0:0
+wall=65381 qt=16188 view 0 viewport=0,0,320,240 eye=-10406,-3235,-20848 frames=577 views=1
+wall=65382 qt=16188 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=65450 qt=16188 pad 0 rx = -19660
+wall=65531 qt=16340 online world t=93704565 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=65531 qt=16340 online probe t=93704565 role=host me=0 dead=0 hp=100 weapon=8 pos=-10397,-3404,-20850 other=1 dead=0 weapon=4 pos=-10533,-3378,-20890 mine=0 all 0:-10397,-3404,-20850:0:0 1:-10533,-3378,-20890:0:0 2:-10297,-3387,-20839:0:0
+wall=65690 qt=16413 pad 0 lx = -32767
+wall=65761 qt=16503 pad 0 rb = 1
+wall=65768 qt=16573 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10403,-3401,-20886 yaw=1007 pitch=-798 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=65768 qt=16573 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=376 collidable=1 rideable=1
+wall=65832 qt=16573 online partner weapon event
+wall=65835 qt=16644 online probe t=93704869 role=host me=0 dead=0 hp=100 weapon=8 pos=-10411,-3401,-20928 other=1 dead=0 weapon=4 pos=-10509,-3441,-20859 mine=0 all 0:-10411,-3401,-20928:0:0 1:-10509,-3441,-20859:0:0 2:-10296,-3387,-20839:0:0
+wall=66168 qt=16644 online look: player 1 melee
+wall=66168 qt=16644 online look: player 1 melee
+wall=66283 qt=16744 pad 0 rb = 0
+wall=66371 qt=16926 online look: player 1 weapon=6 mutant=0 light=0
+wall=66371 qt=16926 online world t=93705404 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=66371 qt=16926 online probe t=93705404 role=host me=0 dead=0 hp=100 weapon=6 pos=-10447,-3399,-21093 other=1 dead=0 weapon=6 pos=-10415,-3503,-20833 mine=0 all 0:-10447,-3399,-21093:0:0 1:-10415,-3503,-20833:0:0 2:-10296,-3387,-20839:0:0
+wall=66444 qt=16926 pad 0 y = 1
+wall=66451 qt=17005 view 0 viewport=0,0,320,240 eye=-10468,-3231,-21137 frames=587 views=1
+wall=66452 qt=17005 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=66522 qt=17005 pad 0 rx = 0
+wall=66527 qt=17083 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10469,-3398,-21184 yaw=1049 pitch=-798 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=66527 qt=17083 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=72 collidable=1 rideable=1
+wall=66596 qt=17083 pad 0 y = 0
+wall=66675 qt=17230 online probe t=93705709 role=host me=0 dead=0 hp=100 weapon=8 pos=-10493,-3397,-21270 other=1 dead=0 weapon=6 pos=-10402,-3508,-20833 mine=0 all 0:-10493,-3397,-21270:0:0 1:-10402,-3508,-20833:0:0 2:-10296,-3387,-20839:0:0
+wall=66744 qt=17230 perf frames=42 in 5046 ms
+wall=67012 qt=17563 online world t=93706045 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=67012 qt=17563 online probe t=93706045 role=host me=0 dead=0 hp=100 weapon=8 pos=-10544,-3398,-21463 other=1 dead=0 weapon=6 pos=-10402,-3508,-20833 mine=0 all 0:-10544,-3398,-21463:0:0 1:-10402,-3508,-20833:0:0 2:-10294,-3315,-20844:0:0
+wall=67075 qt=17627 audio voices=28 top=EXPLOSION_DEBRIS_IMPACT x13
+wall=67075 qt=17627 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10554,-3398,-21499 yaw=1049 pitch=-798 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=67075 qt=17627 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=255 collidable=1 rideable=1
+wall=67213 qt=17694 pad 0 lx = 0
+wall=67213 qt=17694 pad 0 a = 1
+wall=67213 qt=17694 pad 0 b = 1
+wall=67291 qt=17768 pad 0 a = 0
+wall=67296 qt=17846 online probe t=93706330 role=host me=0 dead=0 hp=100 weapon=8 pos=-10587,-3362,-21567 other=1 dead=0 weapon=6 pos=-10402,-3508,-20833 mine=0 all 0:-10587,-3362,-21567:0:0 1:-10402,-3508,-20833:0:0 2:-10284,-3265,-20870:0:0
+wall=67364 qt=17846 pad 0 rt = 32767
+wall=67430 qt=17919 pad 0 x = 1
+wall=67493 qt=17985 pad 0 b = 0
+wall=67494 qt=17985 online look: player 1 grenade
+wall=67498 qt=18049 view 0 viewport=0,0,320,240 eye=-10616,-3129,-21563 frames=601 views=1
+wall=67500 qt=18049 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=67555 qt=18049 online look: player 1 grenade
+wall=67559 qt=18110 online look: player 2 weapon=4 mutant=0 light=0
+wall=67559 qt=18110 online world t=93706593 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=67559 qt=18110 online probe t=93706593 role=host me=0 dead=0 hp=100 weapon=8 pos=-10610,-3286,-21565 other=1 dead=0 weapon=6 pos=-10402,-3508,-20833 mine=0 all 0:-10610,-3286,-21565:0:0 1:-10402,-3508,-20833:0:0 2:-10271,-3293,-20901:0:0
+wall=67623 qt=18176 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10613,-3277,-21563 yaw=1049 pitch=-798 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=67623 qt=18176 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=354 collidable=1 rideable=1
+wall=67759 qt=18240 pad 0 rx = -32767
+wall=67833 qt=18384 online probe t=93706867 role=host me=0 dead=0 hp=100 weapon=8 pos=-10620,-3280,-21559 other=1 dead=0 weapon=6 pos=-10399,-3429,-20833 mine=0 all 0:-10620,-3280,-21559:0:0 1:-10399,-3429,-20833:0:0 2:-10295,-3375,-20949:0:0
+wall=67957 qt=18448 pad 0 x = 0
+wall=68106 qt=18578 pad 0 ly = -19660
+wall=68110 qt=18661 online world t=93707143 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=68110 qt=18661 online probe t=93707143 role=host me=0 dead=0 hp=100 weapon=8 pos=-10623,-3350,-21555 other=1 dead=0 weapon=6 pos=-10351,-3385,-20833 mine=0 all 0:-10623,-3350,-21555:0:0 1:-10351,-3385,-20833:0:0 2:-10433,-3413,-21043:0:0
+wall=68173 qt=18661 pad 0 ry = -19660
+wall=68177 qt=18728 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10623,-3378,-21555 yaw=2166 pitch=-798 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=68177 qt=18728 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=330 collidable=1 rideable=1
+wall=68241 qt=18728 pad 0 rt = -32768
+wall=68323 qt=18796 online look: player 2 grenade
+wall=68397 qt=18878 pad 0 rx = 0
+wall=68402 qt=18952 online probe t=93707435 role=host me=0 dead=0 hp=100 weapon=8 pos=-10622,-3398,-21559 other=1 dead=0 weapon=6 pos=-10286,-3387,-20919 mine=0 all 0:-10622,-3398,-21559:0:0 1:-10286,-3387,-20919:0:0 2:-10574,-3470,-21136:0:0
+wall=68470 qt=18952 pad 0 ry = 0
+wall=68470 qt=18952 pad 0 rs = 1
+wall=68471 qt=18952 online look: player 2 grenade
+wall=68543 qt=19092 view 0 viewport=0,0,320,240 eye=-10611,-3233,-21553 frames=616 views=1
+wall=68546 qt=19092 bodies view=0 drawn=0 frames=15 others=0 with_body=0
+wall=68609 qt=19092 pad 0 a = 1
+wall=68687 qt=19164 pad 0 rs = 0
+wall=68692 qt=19242 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10621,-3362,-21559 yaw=-1175 pitch=-870 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=68692 qt=19242 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=334 collidable=1 rideable=1
+wall=68692 qt=19242 online world t=93707726 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=68692 qt=19242 online probe t=93707726 role=host me=0 dead=0 hp=100 weapon=8 pos=-10622,-3363,-21559 other=1 dead=0 weapon=6 pos=-10246,-3386,-21072 mine=0 all 0:-10622,-3363,-21559:0:0 1:-10246,-3386,-21072:0:0 2:-10658,-3496,-21192:0:0
+wall=68764 qt=19242 pad 0 a = 0
+wall=68909 qt=19396 pad 0 ls = 1
+wall=68989 qt=19541 online probe t=93708022 role=host me=0 dead=0 hp=100 weapon=8 pos=-10622,-3227,-21559 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10622,-3227,-21559:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=69059 qt=19541 pad 0 ls = 0
+wall=69060 qt=19541 online partner weapon event
+wall=69259 qt=19786 audio voices=22 top=GRENADEBOUNCECONCRETE x6
+wall=69259 qt=19786 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10631,-3253,-21564 yaw=-1175 pitch=-870 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=69259 qt=19786 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=371 collidable=1 rideable=1
+wall=69324 qt=19848 online world t=93708357 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:0:-8050,-3455,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:0:-8725,-3455,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=69324 qt=19848 online probe t=93708357 role=host me=0 dead=0 hp=100 weapon=8 pos=-10641,-3249,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10641,-3249,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=69563 qt=20084 view 0 viewport=0,0,320,240 eye=-10656,-3083,-21561 frames=629 views=1
+wall=69565 qt=20084 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=69631 qt=20084 command wake (hook set)
+wall=69631 qt=20084 online world qa wake: id=3
+wall=69631 qt=20084 online world qa wake: id=1
+wall=69631 qt=20084 pad 0 ry = 32767
+wall=69636 qt=20161 online probe t=93708670 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=69774 qt=20238 pad 0 lb = 1
+wall=69780 qt=20304 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3250,-21566 yaw=-1175 pitch=-746 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=69780 qt=20304 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=387 collidable=1 rideable=1
+wall=69841 qt=20304 pad 0 ry = 0
+wall=69934 qt=20454 online world t=93708967 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:107 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=69934 qt=20454 online probe t=93708967 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=70074 qt=20523 pad 0 rx = 19660
+wall=70074 qt=20523 pad 0 lb = 0
+wall=70325 qt=20687 pad 0 ly = 0
+wall=70337 qt=20787 online probe t=93709371 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=70419 qt=20787 online look: player 2 melee
+wall=70428 qt=20880 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3250,-21566 yaw=-1198 pitch=-689 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=70428 qt=20880 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=387 collidable=1 rideable=1
+wall=70517 qt=20880 online look: player 2 melee
+wall=70628 qt=21078 online world t=93709662 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:69 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=70628 qt=21078 online probe t=93709662 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10658,-3496,-21192:0:0
+wall=70629 qt=21078 view 0 viewport=0,0,320,240 eye=-10657,-3083,-21561 frames=641 views=1
+wall=70631 qt=21078 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=70816 qt=21178 pad 0 rx = 0
+wall=70918 qt=21365 online probe t=93709952 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=6 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10662,-3496,-21187:0:0
+wall=71099 qt=21465 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10666,-3250,-21566 yaw=-1230 pitch=-689 hp=100 weapon=other ammo=18 inclip=6 perclip=6 cinema=0
+wall=71099 qt=21465 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=387 collidable=1 rideable=1
+wall=71190 qt=21465 online look: player 2 grenade
+wall=71287 qt=21565 pad 0 rx = -19660
+wall=71294 qt=21662 online look: player 1 weapon=4 mutant=0 light=0
+wall=71294 qt=21662 online world t=93710328 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:69 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=71294 qt=21662 online probe t=93710328 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=4 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10667,-3496,-21161:0:0
+wall=71400 qt=21662 pad 0 rt = 32767
+wall=71400 qt=21662 pad 0 x = 1
+wall=71684 qt=21862 pad 0 lx = 32767
+wall=71684 qt=21862 pad 0 rx = 0
+wall=71685 qt=21862 online look: player 1 melee
+wall=71685 qt=21862 online look: player 2 grenade
+wall=71697 qt=21962 online probe t=93710731 role=host me=0 dead=0 hp=100 weapon=8 pos=-10667,-3251,-21567 other=1 dead=0 weapon=4 pos=-10236,-3377,-21111 mine=0 all 0:-10667,-3251,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10667,-3497,-21155:0:0
+wall=71698 qt=21962 view 0 viewport=0,0,320,240 eye=-10657,-3083,-21561 frames=650 views=1
+wall=71699 qt=21962 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=71777 qt=21962 perf frames=60 in 5033 ms
+wall=71777 qt=21962 pad 0 x = 0
+wall=71779 qt=21962 online look: player 1 melee
+wall=71790 qt=22055 audio voices=46 top=EXPLOSION_DEBRIS_IMPACT x34
+wall=71790 qt=22055 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10638,-3249,-21566 yaw=-1206 pitch=-689 hp=100 weapon=other ammo=17 inclip=5 perclip=6 cinema=0
+wall=71790 qt=22055 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=377 collidable=1 rideable=1
+wall=71878 qt=22055 pad 0 ry = -32767
+wall=71987 qt=22255 online world t=93711020 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:76 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=71987 qt=22255 online probe t=93711020 role=host me=0 dead=0 hp=100 weapon=8 pos=-10578,-3269,-21567 other=1 dead=0 weapon=4 pos=-10236,-3377,-21111 mine=0 all 0:-10578,-3269,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10667,-3498,-21139:0:0
+wall=72082 qt=22255 pad 0 a = 1
+wall=72180 qt=22355 pad 0 ry = 0
+wall=72180 qt=22355 pad 0 rb = 1
+wall=72288 qt=22453 pad 0 ly = -32767
+wall=72288 qt=22453 pad 0 lt = 32767
+wall=72288 qt=22453 pad 0 a = 0
+wall=72297 qt=22553 online probe t=93711330 role=host me=0 dead=0 hp=100 weapon=8 pos=-10487,-3338,-21567 other=1 dead=0 weapon=4 pos=-10236,-3377,-21111 mine=0 all 0:-10487,-3338,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10667,-3498,-21071:0:0
+wall=72389 qt=22553 pad 0 rt = -32768
+wall=72398 qt=22653 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10459,-3381,-21567 yaw=-1206 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=72398 qt=22653 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=320 collidable=1 rideable=1
+wall=72475 qt=22653 pad 0 lt = -32768
+wall=72475 qt=22653 pad 0 rb = 0
+wall=72600 qt=22739 pad 0 x = 1
+wall=72610 qt=22839 online world t=93711643 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8050,-3474,-17775:100:107 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:76 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=72610 qt=22839 online probe t=93711643 role=host me=0 dead=0 hp=100 weapon=6 pos=-10475,-3398,-21567 other=1 dead=0 weapon=4 pos=-10236,-3377,-21111 mine=0 all 0:-10475,-3398,-21567:0:0 1:-10236,-3377,-21111:0:0 2:-10667,-3498,-21060:0:0
+wall=72726 qt=22939 view 0 viewport=0,0,320,240 eye=-10479,-3234,-21562 frames=660 views=1
+wall=72728 qt=22939 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=72817 qt=22939 pad 0 lx = 0
+wall=72817 qt=22939 pad 0 b = 1
+wall=72818 qt=22939 online look: player 2 melee
+wall=72921 qt=23039 online look: player 2 melee
+wall=72929 qt=23139 online probe t=93711963 role=host me=0 dead=0 hp=100 weapon=6 pos=-10557,-3398,-21567 other=1 dead=0 weapon=4 pos=-10296,-3388,-21120 mine=0 all 0:-10557,-3398,-21567:0:0 1:-10296,-3388,-21120:0:0 2:-10667,-3498,-21060:0:0
+wall=73018 qt=23139 pad 0 b = 0
+wall=73018 qt=23139 pad 0 x = 0
+wall=73029 qt=23237 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10606,-3398,-21566 yaw=-1206 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=73029 qt=23237 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=333 collidable=1 rideable=1
+wall=73219 qt=23425 online world t=93712253 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8079,-3471,-17707:100:113 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:76 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=73219 qt=23425 online probe t=93712253 role=host me=0 dead=0 hp=100 weapon=6 pos=-10620,-3398,-21560 other=1 dead=0 weapon=4 pos=-10315,-3306,-21123 mine=0 all 0:-10620,-3398,-21560:0:0 1:-10315,-3306,-21123:0:0 2:-10667,-3498,-21060:0:0
+wall=73482 qt=23693 online probe t=93712516 role=host me=0 dead=0 hp=100 weapon=6 pos=-10620,-3398,-21560 other=1 dead=0 weapon=4 pos=-10366,-3263,-21130 mine=0 all 0:-10620,-3398,-21560:0:0 1:-10366,-3263,-21130:0:0 2:-10667,-3498,-21060:0:0
+wall=73565 qt=23693 pad 0 ly = 0
+wall=73580 qt=23784 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10620,-3398,-21559 yaw=-1206 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=73580 qt=23784 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=332 collidable=1 rideable=1
+wall=73738 qt=23881 pad 0 a = 1
+wall=73738 qt=23881 pad 0 y = 1
+wall=73747 qt=23957 online world t=93712780 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8106,-3470,-17635:100:113 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:76 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=73747 qt=23957 online probe t=93712780 role=host me=0 dead=0 hp=100 weapon=6 pos=-10620,-3398,-21560 other=1 dead=0 weapon=4 pos=-10384,-3282,-21133 mine=0 all 0:-10620,-3398,-21560:0:0 1:-10384,-3282,-21133:0:0 2:-10667,-3498,-21060:0:0
+wall=73747 qt=23957 view 0 viewport=0,0,320,240 eye=-10611,-3230,-21554 frames=671 views=1
+wall=73749 qt=23957 bodies view=0 drawn=0 frames=11 others=0 with_body=0
+wall=73821 qt=23957 pad 0 a = 0
+wall=73824 qt=23957 online partner weapon event
+wall=73955 qt=24040 online look: player 1 reload
+wall=74052 qt=24140 pad 0 y = 0
+wall=74058 qt=24237 online probe t=93713092 role=host me=0 dead=0 hp=100 weapon=6 pos=-10620,-3297,-21560 other=1 dead=0 weapon=4 pos=-10394,-3353,-21135 mine=0 all 0:-10620,-3297,-21560:0:0 1:-10394,-3353,-21135:0:0 2:-10667,-3498,-21060:0:0
+wall=74139 qt=24237 pad 0 rx = -19660
+wall=74146 qt=24324 audio voices=21 top=EXPLOSION_DEBRIS_IMPACT x6
+wall=74146 qt=24324 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10620,-3281,-21559 yaw=-1206 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=74146 qt=24324 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=352 collidable=1 rideable=1
+wall=74362 qt=24541 online world t=93713396 role=host link=1 synced=0 alive=7 actions=18 bad=0 shots=0 hits=0 missing=0 list 1:1:-8175,-3470,-17587:100:113 2:0:-7900,-3455,-17775:100:99 3:1:-8725,-3474,-17675:100:65 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=74362 qt=24541 online probe t=93713396 role=host me=0 dead=0 hp=100 weapon=6 pos=-10620,-3277,-21560 other=1 dead=0 weapon=4 pos=-10399,-3420,-21135 mine=0 all 0:-10620,-3277,-21560:0:0 1:-10399,-3420,-21135:0:0 2:-10639,-3478,-21119:0:0
+wall=74430 qt=24541 pad 0 a = 1
+wall=74509 qt=24615 pad 0 ly = 32767
+wall=74510 qt=24615 pad 0 a = 0
+wall=74656 qt=24835 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10608,-3344,-21553 yaw=-1164 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=74656 qt=24835 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=327 collidable=1 rideable=1
+wall=74656 qt=24835 online probe t=93713689 role=host me=0 dead=0 hp=100 weapon=6 pos=-10609,-3344,-21554 other=1 dead=0 weapon=4 pos=-10399,-3420,-21135 mine=0 all 0:-10609,-3344,-21554:0:0 1:-10399,-3420,-21135:0:0 2:-10642,-3337,-21295:0:0
+wall=74747 qt=24835 pad 0 x = 1
+wall=74756 qt=24933 online world: partner hit A91CA69B:9CCF5C01 damage=400.0 health=100.0 -> 0.0
+wall=74757 qt=24933 view 0 viewport=0,0,320,240 eye=-10580,-3218,-21539 frames=683 views=1
+wall=74758 qt=24933 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=74826 qt=24933 pad 0 rx = 0
+wall=74932 qt=25108 online look: player 1 weapon=2 mutant=0 light=0
+wall=74932 qt=25108 online look: player 2 weapon=2 mutant=0 light=0
+wall=74932 qt=25108 online world t=93713965 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8236,-3469,-17588:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=74932 qt=25108 online probe t=93713965 role=host me=0 dead=0 hp=100 weapon=6 pos=-10502,-3398,-21502 other=1 dead=0 weapon=2 pos=-10401,-3423,-21123 mine=0 all 0:-10502,-3398,-21502:0:0 1:-10401,-3423,-21123:0:0 2:-10648,-3340,-21310:0:0
+wall=75005 qt=25108 pad 0 x = 0
+wall=75256 qt=25367 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10361,-3397,-21437 yaw=-1149 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=75256 qt=25367 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=232 collidable=1 rideable=1
+wall=75256 qt=25367 online probe t=93714289 role=host me=0 dead=0 hp=100 weapon=6 pos=-10361,-3398,-21437 other=1 dead=0 weapon=2 pos=-10405,-3442,-21097 mine=0 all 0:-10361,-3398,-21437:0:0 1:-10405,-3442,-21097:0:0 2:-10667,-3407,-21442:0:0
+wall=75326 qt=25367 pad 0 lx = 19660
+wall=75326 qt=25367 pad 0 rx = -32767
+wall=75427 qt=25446 reload start slot=0 item=6
+wall=75576 qt=25611 pad 0 ly = 0
+wall=75587 qt=25696 online look: player 2 weapon=1 mutant=0 light=0
+wall=75587 qt=25696 online world t=93714620 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8321,-3474,-17592:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=75587 qt=25696 online probe t=93714620 role=host me=0 dead=0 hp=100 weapon=6 pos=-10331,-3397,-21442 other=1 dead=0 weapon=2 pos=-10412,-3509,-21037 mine=0 all 0:-10331,-3397,-21442:0:0 1:-10412,-3509,-21037:0:0 2:-10667,-3440,-21450:0:0
+wall=75664 qt=25696 pad 0 rt = 32767
+wall=75664 qt=25696 pad 0 b = 1
+wall=75868 qt=25960 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10368,-3397,-21459 yaw=304 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=75868 qt=25960 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=247 collidable=1 rideable=1
+wall=75868 qt=25960 online probe t=93714902 role=host me=0 dead=0 hp=100 weapon=6 pos=-10369,-3398,-21459 other=1 dead=0 weapon=2 pos=-10414,-3509,-21003 mine=0 all 0:-10369,-3398,-21459:0:0 1:-10414,-3509,-21003:0:0 2:-10667,-3486,-21437:0:0
+wall=75868 qt=25960 view 0 viewport=0,0,320,240 eye=-10374,-3230,-21468 frames=695 views=1
+wall=75869 qt=25960 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=75947 qt=25960 pad 0 lx = 0
+wall=75947 qt=25960 pad 0 ry = -32767
+wall=75947 qt=25960 pad 0 b = 0
+wall=75947 qt=25960 pad 0 ls = 1
+wall=76032 qt=26048 pad 0 rx = 0
+wall=76119 qt=26133 pad 0 rt = -32768
+wall=76129 qt=26220 online world t=93715163 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8398,-3474,-17591:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=76129 qt=26220 online probe t=93715163 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=2 pos=-10430,-3510,-20958 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10430,-3510,-20958:0:0 2:-10667,-3485,-21354:0:0
+wall=76198 qt=26220 pad 0 ls = 0
+wall=76435 qt=26455 pad 0 ry = 0
+wall=76435 qt=26455 online look: player 2 grenade
+wall=76444 qt=26536 audio voices=36 top=EXPLOSION_DEBRIS_IMPACT x21
+wall=76444 qt=26536 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3397,-21451 yaw=667 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=76444 qt=26536 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=234 collidable=1 rideable=1
+wall=76444 qt=26536 online probe t=93715477 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=2 pos=-10548,-3499,-20870 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10548,-3499,-20870:0:0 2:-10667,-3485,-21354:0:0
+wall=76623 qt=26629 pad 0 y = 1
+wall=76624 qt=26629 online look: player 2 grenade
+wall=76722 qt=26813 online look: player 2 weapon=2 mutant=0 light=0
+wall=76725 qt=26813 online world t=93715756 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8484,-3474,-17586:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=76725 qt=26813 online probe t=93715758 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=2 pos=-10594,-3497,-20873 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10594,-3497,-20873:0:0 2:-10667,-3485,-21354:0:0
+wall=76800 qt=26813 perf frames=55 in 5023 ms
+wall=76800 qt=26813 pad 0 lt = 32767
+wall=76800 qt=26813 pad 0 a = 1
+wall=76894 qt=26901 pad 0 y = 0
+wall=76894 qt=26901 pad 0 rs = 1
+wall=76900 qt=26995 view 0 viewport=0,0,320,240 eye=-10391,-3188,-21456 frames=707 views=1
+wall=76902 qt=26995 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=76972 qt=26995 pad 0 a = 0
+wall=76976 qt=27073 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3326,-21451 yaw=667 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=76976 qt=27073 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=245 collidable=1 rideable=1
+wall=76976 qt=27073 online probe t=93716010 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3327,-21452 other=1 dead=0 weapon=2 pos=-10637,-3492,-20876 mine=0 all 0:-10381,-3327,-21452:0:0 1:-10637,-3492,-20876:0:0 2:-10667,-3485,-21354:0:0
+wall=77070 qt=27073 pad 0 lt = -32768
+wall=77070 qt=27073 pad 0 rs = 0
+wall=77146 qt=27171 pad 0 rx = 32767
+wall=77229 qt=27326 online world t=93716262 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8538,-3474,-17582:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=77229 qt=27326 online probe t=93716262 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3276,-21452 other=1 dead=0 weapon=2 pos=-10638,-3492,-20876 mine=0 all 0:-10381,-3276,-21452:0:0 1:-10638,-3492,-20876:0:0 2:-10667,-3485,-21354:0:0
+wall=77524 qt=27545 pad 0 rx = 0
+wall=77529 qt=27625 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3298,-21451 yaw=-343 pitch=-870 hp=100 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=77529 qt=27625 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=255 collidable=1 rideable=1
+wall=77529 qt=27625 online probe t=93716563 role=host me=0 dead=0 hp=100 weapon=6 pos=-10381,-3298,-21452 other=1 dead=0 weapon=4 pos=-10638,-3492,-20876 mine=0 all 0:-10381,-3298,-21452:0:0 1:-10638,-3492,-20876:0:0 2:-10667,-3393,-21354:0:0
+wall=77690 qt=27716 pad 0 ry = 19660
+wall=77690 qt=27716 pad 0 b = 1
+wall=77691 qt=27716 online partner weapon event
+wall=77817 qt=27791 player damage: PLAYER difficulty=Medium scalar=+0.0% raw=50.00 taken=50.00
+wall=77817 qt=27891 online look: player 1 weapon=4 mutant=0 light=0
+wall=77817 qt=27891 online world t=93716851 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8620,-3474,-17582:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=77817 qt=27891 online probe t=93716851 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3393,-21452 other=1 dead=0 weapon=4 pos=-10638,-3492,-20876 mine=0 all 0:-10381,-3393,-21452:0:0 1:-10638,-3492,-20876:0:0 2:-10667,-3361,-21354:0:0
+wall=78033 qt=27891 pad 0 ry = 0
+wall=78033 qt=27891 pad 0 b = 0
+wall=78041 qt=27991 view 0 viewport=0,0,320,240 eye=-10375,-3230,-21460 frames=719 views=1
+wall=78043 qt=27991 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=78209 qt=27991 online partner weapon event
+wall=78331 qt=28091 online partner weapon event
+wall=78338 qt=28191 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3397,-21451 yaw=-343 pitch=-857 hp=50 weapon=SHT ammo=28 inclip=8 perclip=10 cinema=0
+wall=78338 qt=28191 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=234 collidable=1 rideable=1
+wall=78338 qt=28191 online probe t=93717371 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=4 pos=-10638,-3389,-20876 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10638,-3389,-20876:0:0 2:-10667,-3362,-21354:0:0
+wall=78481 qt=28191 online partner weapon event
+wall=78608 qt=28291 online look: player 1 grenade
+wall=78740 qt=28391 online look: player 1 grenade
+wall=78740 qt=28391 online look: player 2 melee
+wall=78746 qt=28491 online world t=93717780 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8707,-3474,-17593:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=78746 qt=28491 online probe t=93717780 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=4 pos=-10629,-3371,-20930 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10629,-3371,-20930:0:0 2:-10667,-3393,-21354:0:0
+wall=78851 qt=28491 online look: player 2 melee
+wall=78965 qt=28591 pad 0 lt = 32767
+wall=79098 qt=28791 audio voices=39 top=EXPLOSION_DEBRIS_IMPACT x15
+wall=79098 qt=28791 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10381,-3397,-21451 yaw=-343 pitch=-857 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=79098 qt=28791 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=234 collidable=1 rideable=1
+wall=79098 qt=28791 online probe t=93718132 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=4 pos=-10610,-3442,-21049 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10610,-3442,-21049:0:0 2:-10658,-3498,-21492:0:0
+wall=79099 qt=28791 view 0 viewport=0,0,320,240 eye=-10375,-3230,-21460 frames=727 views=1
+wall=79100 qt=28791 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=79226 qt=28791 pad 0 lt = -32768
+wall=79355 qt=28891 pad 0 x = 1
+wall=79480 qt=29091 online world t=93718514 role=host link=1 synced=0 alive=6 actions=18 bad=0 shots=0 hits=1 missing=0 list 1:1:-8781,-3474,-17639:100:113 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=79480 qt=29091 online probe t=93718514 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3398,-21452 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10381,-3398,-21452:0:0 1:-10584,-3499,-21212:0:0 2:-10577,-3499,-21566:0:0
+wall=79573 qt=29091 pad 0 ly = 32767
+wall=79690 qt=29191 online look: player 1 melee
+wall=79797 qt=29291 online look: player 1 melee
+wall=79807 qt=29391 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10365,-3398,-21524 yaw=-343 pitch=-857 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=79807 qt=29391 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=305 collidable=1 rideable=1
+wall=79807 qt=29391 online probe t=93718840 role=host me=0 dead=0 hp=50 weapon=6 pos=-10366,-3398,-21525 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10366,-3398,-21525:0:0 1:-10584,-3499,-21212:0:0 2:-10446,-3511,-21566:0:0
+wall=79913 qt=29391 pad 0 rt = 32767
+wall=79922 qt=29491 online world: partner hit A91CA69B:9CD54801 damage=400.0 health=100.0 -> 0.0
+wall=80015 qt=29491 pad 0 x = 0
+wall=80017 qt=29491 dialog voice BO_Vox_Death01 id=00028180
+wall=80129 qt=29591 pad 0 rx = 19660
+wall=80129 qt=29591 pad 0 rs = 1
+wall=80136 qt=29691 online look: player 2 weapon=4 mutant=0 light=0
+wall=80136 qt=29691 online world t=93719170 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=80136 qt=29691 online probe t=93719170 role=host me=0 dead=0 hp=50 weapon=6 pos=-10395,-3360,-21567 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10395,-3360,-21567:0:0 1:-10584,-3499,-21212:0:0 2:-10444,-3511,-21507:0:0
+wall=80136 qt=29691 view 0 viewport=0,0,320,240 eye=-10388,-3192,-21576 frames=736 views=1
+wall=80137 qt=29691 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=80218 qt=29691 pad 0 ls = 1
+wall=80330 qt=29780 pad 0 rs = 0
+wall=80330 qt=29780 pad 0 lb = 1
+wall=80427 qt=29880 pad 0 rt = -32768
+wall=80427 qt=29880 pad 0 ls = 0
+wall=80436 qt=29977 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10396,-3381,-21567 yaw=-366 pitch=-857 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=80436 qt=29977 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=334 collidable=1 rideable=1
+wall=80436 qt=29977 online probe t=93719469 role=host me=0 dead=0 hp=50 weapon=6 pos=-10397,-3381,-21567 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10397,-3381,-21567:0:0 1:-10584,-3499,-21212:0:0 2:-10414,-3508,-21401:0:0
+wall=80628 qt=30077 pad 0 rx = 0
+wall=80628 qt=30077 pad 0 lb = 0
+wall=80628 qt=30077 pad 0 rb = 1
+wall=80725 qt=30177 pad 0 ry = 32767
+wall=80733 qt=30274 online world t=93719767 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=80736 qt=30274 online probe t=93719770 role=host me=0 dead=0 hp=50 weapon=6 pos=-10381,-3398,-21563 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10381,-3398,-21563:0:0 1:-10584,-3499,-21212:0:0 2:-10402,-3508,-21343:0:0
+wall=80837 qt=30274 pad 0 ly = 0
+wall=80837 qt=30274 pad 0 rb = 0
+wall=80838 qt=30274 online partner weapon event
+wall=80936 qt=30374 pad 0 lx = -19660
+wall=80937 qt=30374 online partner weapon event
+wall=81091 qt=30472 pad 0 ry = 0
+wall=81098 qt=30572 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10378,-3398,-21556 yaw=-383 pitch=-600 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=81098 qt=30572 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=330 collidable=1 rideable=1
+wall=81098 qt=30572 online probe t=93720131 role=host me=0 dead=0 hp=50 weapon=4 pos=-10378,-3398,-21557 other=1 dead=0 weapon=4 pos=-10584,-3499,-21212 mine=0 all 0:-10378,-3398,-21557:0:0 1:-10584,-3499,-21212:0:0 2:-10402,-3508,-21343:0:0
+wall=81210 qt=30572 pad 0 rx = 19660
+wall=81211 qt=30572 online partner weapon event
+wall=81217 qt=30672 view 0 viewport=0,0,320,240 eye=-10365,-3230,-21551 frames=746 views=1
+wall=81218 qt=30672 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=81310 qt=30672 online partner weapon event
+wall=81466 qt=30771 online partner weapon event
+wall=81472 qt=30871 online look: player 1 weapon=6 mutant=0 light=0
+wall=81472 qt=30871 online world t=93720506 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=81472 qt=30871 online probe t=93720506 role=host me=0 dead=0 hp=50 weapon=4 pos=-10361,-3398,-21516 other=1 dead=0 weapon=6 pos=-10584,-3499,-21212 mine=0 all 0:-10361,-3398,-21516:0:0 1:-10584,-3499,-21212:0:0 2:-10402,-3508,-21343:0:0
+wall=81560 qt=30871 pad 0 lx = 0
+wall=81658 qt=30968 pad 0 lt = 32767
+wall=81661 qt=30968 online partner weapon event
+wall=81782 qt=31066 online partner weapon event
+wall=81785 qt=31166 audio voices=28 top=EXPLOSION_DEBRIS_IMPACT x6
+wall=81785 qt=31166 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10355,-3397,-21502 yaw=-423 pitch=-600 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=81785 qt=31166 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=291 collidable=1 rideable=1
+wall=81785 qt=31166 online probe t=93720819 role=host me=0 dead=0 hp=50 weapon=4 pos=-10356,-3398,-21503 other=1 dead=0 weapon=6 pos=-10575,-3499,-21211 mine=0 all 0:-10356,-3398,-21503:0:0 1:-10575,-3499,-21211:0:0 2:-10402,-3439,-21343:0:0
+wall=81866 qt=31166 perf frames=46 in 5066 ms
+wall=81868 qt=31166 online partner weapon event
+wall=82188 qt=31252 pad 0 lt = -32768
+wall=82282 qt=31352 pad 0 rx = 0
+wall=82288 qt=31446 online world t=93721321 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=82288 qt=31446 online probe t=93721321 role=host me=0 dead=0 hp=50 weapon=4 pos=-10356,-3398,-21503 other=1 dead=0 weapon=6 pos=-10559,-3499,-21208 mine=0 all 0:-10356,-3398,-21503:0:0 1:-10559,-3499,-21208:0:0 2:-10417,-3401,-21329:0:0
+wall=82288 qt=31446 view 0 viewport=0,0,320,240 eye=-10348,-3230,-21510 frames=754 views=1
+wall=82292 qt=31446 bodies view=0 drawn=0 frames=8 others=0 with_body=0
+wall=82559 qt=31603 online look: player 2 grenade
+wall=82563 qt=31703 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10355,-3397,-21502 yaw=-434 pitch=-600 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=82564 qt=31703 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=291 collidable=1 rideable=1
+wall=82564 qt=31703 online probe t=93721597 role=host me=0 dead=0 hp=50 weapon=4 pos=-10356,-3398,-21503 other=1 dead=0 weapon=6 pos=-10536,-3499,-21205 mine=0 all 0:-10356,-3398,-21503:0:0 1:-10536,-3499,-21205:0:0 2:-10427,-3439,-21320:0:0
+wall=82711 qt=31778 online look: player 2 grenade
+wall=82849 qt=31922 pad 0 lx = 32767
+wall=82856 qt=31994 online world t=93721890 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=82857 qt=31994 online probe t=93721890 role=host me=0 dead=0 hp=50 weapon=4 pos=-10356,-3398,-21503 other=1 dead=0 weapon=6 pos=-10534,-3499,-21204 mine=0 all 0:-10356,-3398,-21503:0:0 1:-10534,-3499,-21204:0:0 2:-10540,-3500,-21306:0:0
+wall=83084 qt=32220 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10453,-3398,-21566 yaw=-434 pitch=-600 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=83084 qt=32220 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=320 collidable=1 rideable=1
+wall=83189 qt=32220 online look: player 2 melee
+wall=83195 qt=32320 online probe t=93722228 role=host me=0 dead=0 hp=50 weapon=4 pos=-10497,-3399,-21567 other=1 dead=0 weapon=6 pos=-10527,-3499,-21203 mine=0 all 0:-10497,-3399,-21567:0:0 1:-10527,-3499,-21203:0:0 2:-10627,-3499,-21170:0:0
+wall=83350 qt=32398 pad 0 rt = 32767
+wall=83350 qt=32398 pad 0 rs = 1
+wall=83350 qt=32398 online look: player 2 melee
+wall=83358 qt=32481 view 0 viewport=0,0,320,240 eye=-10560,-3231,-21574 frames=767 views=1
+wall=83360 qt=32481 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=83519 qt=32643 online look: player 1 weapon=8 mutant=0 light=0
+wall=83519 qt=32643 online world t=93722553 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=83519 qt=32643 online probe t=93722553 role=host me=0 dead=0 hp=50 weapon=4 pos=-10620,-3399,-21559 other=1 dead=0 weapon=8 pos=-10473,-3506,-21195 mine=0 all 0:-10620,-3399,-21559:0:0 1:-10473,-3506,-21195:0:0 2:-10572,-3497,-20999:0:0
+wall=83608 qt=32643 pad 0 rs = 0
+wall=83617 qt=32740 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10620,-3399,-21558 yaw=-434 pitch=-600 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=83617 qt=32740 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=331 collidable=1 rideable=1
+wall=83836 qt=32931 online probe t=93722870 role=host me=0 dead=0 hp=50 weapon=4 pos=-10621,-3399,-21559 other=1 dead=0 weapon=8 pos=-10434,-3510,-21188 mine=0 all 0:-10621,-3399,-21559:0:0 1:-10434,-3510,-21188:0:0 2:-10570,-3497,-20994:0:0
+wall=83935 qt=32931 pad 0 lx = 0
+wall=84037 qt=33031 pad 0 y = 1
+wall=84139 qt=33131 pad 0 a = 1
+wall=84140 qt=33131 online look: player 2 melee
+wall=84144 qt=33231 online world t=93723178 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=84144 qt=33231 online probe t=93723178 role=host me=0 dead=0 hp=50 weapon=4 pos=-10621,-3399,-21559 other=1 dead=0 weapon=8 pos=-10410,-3509,-21163 mine=0 all 0:-10621,-3399,-21559:0:0 1:-10410,-3509,-21163:0:0 2:-10570,-3497,-20994:0:0
+wall=84241 qt=33231 pad 0 ly = 19660
+wall=84249 qt=33331 audio voices=31 top=EXPLOSION_DEBRIS_IMPACT x17
+wall=84249 qt=33331 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10620,-3354,-21558 yaw=-434 pitch=-600 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=84249 qt=33331 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=334 collidable=1 rideable=1
+wall=84342 qt=33331 pad 0 rx = -32767
+wall=84342 qt=33331 pad 0 a = 0
+wall=84342 qt=33331 pad 0 y = 0
+wall=84529 qt=33431 pad 0 rt = -32768
+wall=84536 qt=33531 online probe t=93723570 role=host me=0 dead=0 hp=50 weapon=6 pos=-10615,-3294,-21563 other=1 dead=0 weapon=6 pos=-10410,-3489,-21151 mine=0 all 0:-10615,-3294,-21563:0:0 1:-10410,-3489,-21151:0:0 2:-10548,-3498,-20940:0:0
+wall=84537 qt=33531 view 0 viewport=0,0,320,240 eye=-10610,-3126,-21572 frames=778 views=1
+wall=84539 qt=33531 bodies view=0 drawn=0 frames=11 others=0 with_body=0
+wall=84901 qt=33831 online look: player 1 weapon=6 mutant=0 light=0
+wall=84901 qt=33831 online world t=93723934 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=84902 qt=33831 online probe t=93723935 role=host me=0 dead=0 hp=50 weapon=6 pos=-10599,-3279,-21567 other=1 dead=0 weapon=6 pos=-10410,-3384,-21151 mine=0 all 0:-10599,-3279,-21567:0:0 1:-10410,-3384,-21151:0:0 2:-10525,-3499,-20881:0:0
+wall=85013 qt=33831 pad 0 x = 1
+wall=85019 qt=33931 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10598,-3294,-21567 yaw=980 pitch=-600 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=85019 qt=33931 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=348 collidable=1 rideable=1
+wall=85223 qt=34124 online probe t=93724256 role=host me=0 dead=0 hp=50 weapon=6 pos=-10608,-3352,-21566 other=1 dead=0 weapon=6 pos=-10461,-3447,-21149 mine=0 all 0:-10608,-3352,-21566:0:0 1:-10461,-3447,-21149:0:0 2:-10506,-3500,-20835:0:0
+wall=85301 qt=34124 pad 0 rx = 0
+wall=85379 qt=34208 online look: player 2 reload
+wall=85514 qt=34385 online world t=93724548 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=85514 qt=34385 online probe t=93724548 role=host me=0 dead=0 hp=50 weapon=6 pos=-10612,-3398,-21535 other=1 dead=0 weapon=6 pos=-10514,-3490,-21147 mine=0 all 0:-10612,-3398,-21535:0:0 1:-10514,-3490,-21147:0:0 2:-10519,-3500,-20834:0:0
+wall=85608 qt=34385 pad 0 x = 0
+wall=85613 qt=34485 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10610,-3398,-21518 yaw=-1745 pitch=-600 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=85613 qt=34485 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=289 collidable=1 rideable=1
+wall=85613 qt=34485 view 0 viewport=0,0,320,240 eye=-10609,-3234,-21506 frames=788 views=1
+wall=85615 qt=34485 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=85712 qt=34485 pad 0 rs = 1
+wall=85823 qt=34585 online partner weapon event
+wall=85829 qt=34685 online probe t=93724863 role=host me=0 dead=0 hp=50 weapon=6 pos=-10607,-3398,-21484 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10607,-3398,-21484:0:0 1:-10650,-3498,-21141:0:0 2:-10575,-3499,-20833:0:0
+wall=85946 qt=34685 online partner weapon event
+wall=86045 qt=34785 pad 0 rt = 32767
+wall=86045 qt=34785 pad 0 rs = 0
+wall=86046 qt=34785 online partner weapon event
+wall=86168 qt=34985 online world t=93725202 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=86171 qt=34985 online probe t=93725205 role=host me=0 dead=0 hp=50 weapon=6 pos=-10602,-3398,-21434 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10602,-3398,-21434:0:0 1:-10650,-3498,-21141:0:0 2:-10609,-3498,-20833:0:0
+wall=86253 qt=34985 pad 0 ry = -32767
+wall=86254 qt=34985 online look: player 1 grenade
+wall=86254 qt=34985 online partner weapon event
+wall=86257 qt=35075 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10600,-3397,-21419 yaw=-1745 pitch=-600 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=86257 qt=35075 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=197 collidable=1 rideable=1
+wall=86373 qt=35075 pad 0 rb = 1
+wall=86374 qt=35075 online partner weapon event
+wall=86470 qt=35175 pad 0 rx = -19660
+wall=86470 qt=35175 online look: player 1 grenade
+wall=86473 qt=35272 online probe t=93725507 role=host me=0 dead=0 hp=50 weapon=6 pos=-10598,-3397,-21386 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10598,-3397,-21386:0:0 1:-10650,-3498,-21141:0:0 2:-10652,-3493,-20833:0:0
+wall=86566 qt=35272 pad 0 ly = 0
+wall=86567 qt=35272 online partner weapon event
+wall=86692 qt=35367 pad 0 a = 1
+wall=86692 qt=35367 pad 0 rb = 0
+wall=86694 qt=35367 online partner weapon event
+wall=86698 qt=35467 view 0 viewport=0,0,320,240 eye=-10593,-3229,-21359 frames=798 views=1
+wall=86700 qt=35467 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=86792 qt=35467 pad 0 ry = 0
+wall=86795 qt=35567 online world t=93725829 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=86795 qt=35567 online probe t=93725829 role=host me=0 dead=0 hp=50 weapon=4 pos=-10596,-3352,-21370 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10596,-3352,-21370:0:0 1:-10650,-3498,-21141:0:0 2:-10666,-3492,-20833:0:0
+wall=86870 qt=35567 perf frames=48 in 5004 ms
+wall=86870 qt=35567 pad 0 rt = -32768
+wall=86870 qt=35567 pad 0 a = 0
+wall=86876 qt=35646 audio voices=37 top=EXPLOSION_DEBRIS_IMPACT x17
+wall=86876 qt=35646 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10596,-3324,-21370 yaw=-1564 pitch=-870 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=86876 qt=35646 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=171 collidable=1 rideable=1
+wall=87056 qt=35822 online probe t=93726089 role=host me=0 dead=0 hp=50 weapon=4 pos=-10596,-3283,-21370 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10596,-3283,-21370:0:0 1:-10650,-3498,-21141:0:0 2:-10664,-3452,-20833:0:0
+wall=87218 qt=35914 pad 0 lt = 32767
+wall=87218 qt=35914 pad 0 lb = 1
+wall=87352 qt=36057 pad 0 lx = -19660
+wall=87352 qt=36057 pad 0 rx = 0
+wall=87352 qt=36057 pad 0 lb = 0
+wall=87354 qt=36121 online world t=93726388 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=87354 qt=36121 online probe t=93726388 role=host me=0 dead=0 hp=50 weapon=4 pos=-10596,-3284,-21370 other=1 dead=0 weapon=6 pos=-10650,-3498,-21141 mine=0 all 0:-10596,-3284,-21370:0:0 1:-10650,-3498,-21141:0:0 2:-10626,-3390,-20833:0:0
+wall=87425 qt=36192 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10597,-3297,-21369 yaw=-1527 pitch=-870 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=87425 qt=36192 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=185 collidable=1 rideable=1
+wall=87542 qt=36257 pad 0 lt = -32768
+wall=87664 qt=36432 online probe t=93726698 role=host me=0 dead=0 hp=50 weapon=4 pos=-10611,-3380,-21363 other=1 dead=0 weapon=6 pos=-10615,-3495,-21003 mine=0 all 0:-10611,-3380,-21363:0:0 1:-10615,-3495,-21003:0:0 2:-10536,-3387,-20833:0:0
+wall=87723 qt=36488 view 0 viewport=0,0,320,240 eye=-10612,-3229,-21350 frames=812 views=1
+wall=87724 qt=36488 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=87838 qt=36548 pad 0 b = 1
+wall=87969 qt=36734 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10653,-3397,-21340 yaw=-1527 pitch=-870 hp=50 weapon=SMP ammo=150 inclip=30 perclip=30 cinema=0
+wall=87969 qt=36734 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=178 collidable=1 rideable=1
+wall=87969 qt=36734 online look: player 2 weapon=8 mutant=0 light=0
+wall=87969 qt=36734 online world t=93727002 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=87969 qt=36734 online probe t=93727003 role=host me=0 dead=0 hp=50 weapon=4 pos=-10654,-3397,-21341 other=1 dead=0 weapon=6 pos=-10629,-3494,-20857 mine=0 all 0:-10654,-3397,-21341:0:0 1:-10629,-3494,-20857:0:0 2:-10497,-3456,-20833:0:0
+wall=88028 qt=36734 pad 0 rt = 32767
+wall=88121 qt=36798 pad 0 ly = -19660
+wall=88219 qt=36891 pad 0 b = 0
+wall=88219 qt=36891 pad 0 x = 1
+wall=88227 qt=36988 online probe t=93727260 role=host me=0 dead=0 hp=50 weapon=4 pos=-10666,-3397,-21339 other=1 dead=0 weapon=6 pos=-10666,-3492,-20834 mine=0 all 0:-10666,-3397,-21339:0:0 1:-10666,-3492,-20834:0:0 2:-10482,-3504,-20833:0:0
+wall=88331 qt=36988 pad 0 rx = 32767
+wall=88332 qt=36988 online look: player 1 melee
+wall=88395 qt=37088 pad 0 lx = 0
+wall=88395 qt=37088 pad 0 ls = 1
+wall=88517 qt=37151 online look: player 1 melee
+wall=88524 qt=37251 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10667,-3397,-21366 yaw=-1636 pitch=-870 hp=50 weapon=SMP ammo=147 inclip=27 perclip=30 cinema=0
+wall=88524 qt=37251 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=203 collidable=1 rideable=1
+wall=88524 qt=37251 online world t=93727558 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=88524 qt=37251 online probe t=93727558 role=host me=0 dead=0 hp=50 weapon=4 pos=-10667,-3397,-21367 other=1 dead=0 weapon=6 pos=-10667,-3428,-20833 mine=0 all 0:-10667,-3397,-21367:0:0 1:-10667,-3428,-20833:0:0 2:-10449,-3511,-20833:0:0
+wall=88623 qt=37251 pad 0 x = 0
+wall=88623 qt=37251 pad 0 ls = 0
+wall=88714 qt=37351 online look: player 1 melee
+wall=88845 qt=37542 online probe t=93727879 role=host me=0 dead=0 hp=50 weapon=4 pos=-10667,-3398,-21405 other=1 dead=0 weapon=6 pos=-10666,-3383,-20833 mine=0 all 0:-10667,-3398,-21405:0:0 1:-10666,-3383,-20833:0:0 2:-10415,-3509,-20833:0:0
+wall=88846 qt=37542 view 0 viewport=0,0,320,240 eye=-10668,-3229,-21395 frames=825 views=1
+wall=88848 qt=37542 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=88937 qt=37542 pad 0 rt = -32768
+wall=89189 qt=37839 audio voices=44 top=EXPLOSION_DEBRIS_IMPACT x18
+wall=89189 qt=37839 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10648,-3397,-21450 yaw=1384 pitch=-870 hp=50 weapon=SMP ammo=144 inclip=24 perclip=30 cinema=0
+wall=89189 qt=37839 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=249 collidable=1 rideable=1
+wall=89189 qt=37839 online world t=93728223 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=89189 qt=37839 online probe t=93728223 role=host me=0 dead=0 hp=50 weapon=4 pos=-10648,-3398,-21451 other=1 dead=0 weapon=6 pos=-10654,-3369,-20833 mine=0 all 0:-10648,-3398,-21451:0:0 1:-10654,-3369,-20833:0:0 2:-10407,-3508,-20833:0:0
+wall=89262 qt=37839 pad 0 rx = 0
+wall=89480 qt=38132 online probe t=93728514 role=host me=0 dead=0 hp=50 weapon=4 pos=-10612,-3398,-21484 other=1 dead=0 weapon=4 pos=-10622,-3415,-20833 mine=0 all 0:-10612,-3398,-21484:0:0 1:-10622,-3415,-20833:0:0 2:-10403,-3508,-20833:0:0
+wall=89714 qt=38277 pad 0 lx = 32767
+wall=89718 qt=38369 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10581,-3398,-21510 yaw=1308 pitch=-870 hp=50 weapon=SMP ammo=144 inclip=24 perclip=30 cinema=0
+wall=89718 qt=38369 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=273 collidable=1 rideable=1
+wall=89803 qt=38452 online look: player 1 weapon=4 mutant=0 light=0
+wall=89803 qt=38452 online world t=93728837 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=89803 qt=38452 online probe t=93728837 role=host me=0 dead=0 hp=50 weapon=4 pos=-10554,-3398,-21508 other=1 dead=0 weapon=4 pos=-10601,-3475,-20833 mine=0 all 0:-10554,-3398,-21508:0:0 1:-10601,-3475,-20833:0:0 2:-10403,-3508,-20833:0:0
+wall=89895 qt=38545 view 0 viewport=0,0,320,240 eye=-10509,-3230,-21484 frames=837 views=1
+wall=89897 qt=38545 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=90084 qt=38735 online probe t=93729117 role=host me=0 dead=0 hp=50 weapon=4 pos=-10393,-3398,-21455 other=1 dead=0 weapon=4 pos=-10594,-3499,-20833 mine=0 all 0:-10393,-3398,-21455:0:0 1:-10594,-3499,-20833:0:0 2:-10402,-3508,-20833:0:0
+wall=90297 qt=38823 pad 0 ly = 0
+wall=90305 qt=38923 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10324,-3396,-21414 yaw=1308 pitch=-870 hp=50 weapon=SMP ammo=144 inclip=24 perclip=30 cinema=0
+wall=90305 qt=38923 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=240 collidable=1 rideable=1
+wall=90385 qt=39005 online look: player 1 weapon=6 mutant=0 light=0
+wall=90385 qt=39005 online world t=93729419 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=90385 qt=39005 online probe t=93729419 role=host me=0 dead=0 hp=50 weapon=4 pos=-10328,-3396,-21381 other=1 dead=0 weapon=6 pos=-10594,-3499,-20833 mine=0 all 0:-10328,-3396,-21381:0:0 1:-10594,-3499,-20833:0:0 2:-10402,-3508,-20833:0:0
+wall=90460 qt=39005 pad 0 y = 1
+wall=90461 qt=39005 online look: player 1 melee
+wall=90528 qt=39087 pad 0 ls = 1
+wall=90529 qt=39087 online look: player 1 melee
+wall=90683 qt=39231 pad 0 y = 0
+wall=90684 qt=39231 pad 0 ls = 0
+wall=90690 qt=39310 online probe t=93729724 role=host me=0 dead=0 hp=50 weapon=6 pos=-10309,-3389,-21288 other=1 dead=0 weapon=6 pos=-10594,-3499,-20833 mine=0 all 0:-10309,-3389,-21288:0:0 1:-10594,-3499,-20833:0:0 2:-10402,-3508,-20833:0:0
+wall=90758 qt=39310 pad 0 lx = 0
+wall=90835 qt=39458 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10281,-3384,-21256 yaw=1308 pitch=-870 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=90835 qt=39458 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=219 collidable=1 rideable=1
+wall=90908 qt=39458 pad 0 ry = 32767
+wall=90913 qt=39534 view 0 viewport=0,0,320,240 eye=-10289,-3215,-21249 frames=849 views=1
+wall=90914 qt=39534 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=90990 qt=39613 online world t=93730024 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=90990 qt=39613 online probe t=93730024 role=host me=0 dead=0 hp=50 weapon=6 pos=-10281,-3384,-21256 other=1 dead=0 weapon=6 pos=-10538,-3499,-20833 mine=0 all 0:-10281,-3384,-21256:0:0 1:-10538,-3499,-20833:0:0 2:-10421,-3509,-20833:0:0
+wall=91073 qt=39613 pad 0 rs = 1
+wall=91271 qt=39800 pad 0 ry = 0
+wall=91271 qt=39800 pad 0 rs = 0
+wall=91277 qt=39896 online probe t=93730311 role=host me=0 dead=0 hp=50 weapon=6 pos=-10281,-3384,-21256 other=1 dead=0 weapon=6 pos=-10485,-3504,-20855 mine=0 all 0:-10281,-3384,-21256:0:0 1:-10485,-3504,-20855:0:0 2:-10464,-3508,-20833:0:0
+wall=91410 qt=39896 pad 0 rx = 32767
+wall=91415 qt=39996 audio voices=14 top=AMB_ALIEN_SUB_ROOM x2
+wall=91415 qt=39996 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10281,-3384,-21256 yaw=1308 pitch=-559 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=91415 qt=39996 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=219 collidable=1 rideable=1
+wall=91590 qt=40168 online look: player 1 weapon=8 mutant=0 light=0
+wall=91590 qt=40168 online world t=93730624 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=91590 qt=40168 online probe t=93730624 role=host me=0 dead=0 hp=50 weapon=6 pos=-10281,-3384,-21256 other=1 dead=0 weapon=8 pos=-10416,-3508,-20906 mine=0 all 0:-10281,-3384,-21256:0:0 1:-10416,-3508,-20906:0:0 2:-10403,-3508,-20833:0:0
+wall=91826 qt=40328 pad 0 rx = 0
+wall=91899 qt=40412 perf frames=60 in 5029 ms
+wall=91904 qt=40486 online probe t=93730938 role=host me=0 dead=0 hp=50 weapon=6 pos=-10281,-3384,-21256 other=1 dead=0 weapon=8 pos=-10402,-3508,-20927 mine=0 all 0:-10281,-3384,-21256:0:0 1:-10402,-3508,-20927:0:0 2:-10488,-3473,-20833:0:0
+wall=91980 qt=40486 pad 0 ly = 19660
+wall=91984 qt=40567 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10281,-3384,-21256 yaw=163 pitch=-559 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=91984 qt=40567 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=219 collidable=1 rideable=1
+wall=91985 qt=40567 view 0 viewport=0,0,320,240 eye=-10284,-3216,-21266 frames=861 views=1
+wall=91986 qt=40567 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=92064 qt=40567 pad 0 rb = 1
+wall=92221 qt=40734 pad 0 rb = 0
+wall=92225 qt=40807 online world t=93731259 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=92225 qt=40807 online probe t=93731259 role=host me=0 dead=0 hp=50 weapon=4 pos=-10292,-3378,-21293 other=1 dead=0 weapon=8 pos=-10402,-3438,-20941 mine=0 all 0:-10292,-3378,-21293:0:0 1:-10402,-3438,-20941:0:0 2:-10638,-3386,-20833:0:0
+wall=92369 qt=40872 pad 0 y = 1
+wall=92451 qt=40955 pad 0 x = 1
+wall=92550 qt=41037 online look: player 2 melee
+wall=92553 qt=41135 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10300,-3331,-21320 yaw=163 pitch=-559 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=92553 qt=41135 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=222 collidable=1 rideable=1
+wall=92553 qt=41135 online probe t=93731587 role=host me=0 dead=0 hp=50 weapon=6 pos=-10300,-3331,-21321 other=1 dead=0 weapon=8 pos=-10402,-3391,-20941 mine=0 all 0:-10300,-3331,-21321:0:0 1:-10402,-3391,-20941:0:0 2:-10667,-3415,-20833:0:0
+wall=92616 qt=41135 pad 0 rt = 32767
+wall=92616 qt=41135 pad 0 x = 0
+wall=92616 qt=41135 pad 0 y = 0
+wall=92765 qt=41273 online look: player 2 melee
+wall=92840 qt=41423 online look: player 1 weapon=9 mutant=0 light=0
+wall=92840 qt=41423 online world t=93731874 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=92840 qt=41423 online probe t=93731874 role=host me=0 dead=0 hp=50 weapon=6 pos=-10312,-3308,-21360 other=1 dead=0 weapon=9 pos=-10402,-3401,-20941 mine=0 all 0:-10312,-3308,-21360:0:0 1:-10402,-3401,-20941:0:0 2:-10652,-3471,-20833:0:0
+wall=92984 qt=41492 pad 0 a = 1
+wall=92988 qt=41570 view 0 viewport=0,0,320,240 eye=-10321,-3136,-21391 frames=874 views=1
+wall=92989 qt=41570 bodies view=0 drawn=0 frames=13 others=0 with_body=0
+wall=93060 qt=41570 pad 0 b = 1
+wall=93064 qt=41647 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10321,-3268,-21392 yaw=163 pitch=-559 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=93064 qt=41647 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=263 collidable=1 rideable=1
+wall=93125 qt=41647 pad 0 a = 0
+wall=93127 qt=41711 online probe t=93732161 role=host me=0 dead=0 hp=50 weapon=6 pos=-10325,-3243,-21403 other=1 dead=0 weapon=9 pos=-10402,-3479,-20941 mine=0 all 0:-10325,-3243,-21403:0:0 1:-10402,-3479,-20941:0:0 2:-10601,-3499,-20833:0:0
+wall=93190 qt=41711 pad 0 rt = -32768
+wall=93256 qt=41776 pad 0 b = 0
+wall=93402 qt=41986 online world t=93732436 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=93402 qt=41986 online probe t=93732436 role=host me=0 dead=0 hp=50 weapon=6 pos=-10337,-3182,-21445 other=1 dead=0 weapon=9 pos=-10402,-3508,-20941 mine=0 all 0:-10337,-3182,-21445:0:0 1:-10402,-3508,-20941:0:0 2:-10592,-3499,-20833:0:0
+wall=93469 qt=41986 pad 0 lt = 32767
+wall=93597 qt=42121 pad 0 lt = -32768
+wall=93599 qt=42183 audio voices=10 top=AMB_ALIEN_SUB_ROOM x2
+wall=93599 qt=42183 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10346,-3185,-21475 yaw=163 pitch=-559 hp=50 weapon=SHT ammo=26 inclip=6 perclip=10 cinema=0
+wall=93599 qt=42183 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=347 collidable=1 rideable=1
+wall=93679 qt=42183 pad 0 ly = 0
+wall=93681 qt=42265 online probe t=93732715 role=host me=0 dead=0 hp=50 weapon=6 pos=-10350,-3198,-21489 other=1 dead=0 weapon=9 pos=-10402,-3508,-20867 mine=0 all 0:-10350,-3198,-21489:0:0 1:-10402,-3508,-20867:0:0 2:-10569,-3499,-20833:0:0
+wall=93740 qt=42265 pad 0 y = 1
+wall=93814 qt=42326 online partner weapon event
+wall=93975 qt=42398 pad 0 rx = -19660
+wall=94073 qt=42498 pad 0 lx = -32767
+wall=94073 qt=42498 pad 0 y = 0
+wall=94077 qt=42595 online look: player 2 weapon=6 mutant=0 light=0
+wall=94077 qt=42595 online world t=93733110 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=94077 qt=42595 online probe t=93733110 role=host me=0 dead=0 hp=50 weapon=8 pos=-10358,-3272,-21517 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10358,-3272,-21517:0:0 1:-10402,-3508,-20834:0:0 2:-10541,-3467,-20833:0:0
+wall=94077 qt=42595 view 0 viewport=0,0,320,240 eye=-10361,-3104,-21526 frames=888 views=1
+wall=94078 qt=42595 bodies view=0 drawn=0 frames=14 others=0 with_body=0
+wall=94193 qt=42695 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10300,-3258,-21534 yaw=180 pitch=-559 hp=50 weapon=other ammo=16 inclip=4 perclip=6 cinema=0
+wall=94193 qt=42695 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=375 collidable=1 rideable=1
+wall=94473 qt=42795 pad 0 rx = 0
+wall=94479 qt=42895 online probe t=93733513 role=host me=0 dead=0 hp=50 weapon=8 pos=-10291,-3259,-21536 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10291,-3259,-21536:0:0 1:-10402,-3508,-20834:0:0 2:-10523,-3409,-20833:0:0
+wall=94576 qt=42895 pad 0 ly = 19660
+wall=94577 qt=42895 pad 0 b = 1
+wall=94577 qt=42895 pad 0 lb = 1
+wall=94734 qt=43073 pad 0 b = 0
+wall=94738 qt=43154 online world t=93733772 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=94738 qt=43154 online probe t=93733772 role=host me=0 dead=0 hp=50 weapon=8 pos=-10300,-3255,-21566 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10300,-3255,-21566:0:0 1:-10402,-3508,-20834:0:0 2:-10506,-3375,-20833:0:0
+wall=94847 qt=43154 pad 0 lb = 0
+wall=94853 qt=43254 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10299,-3254,-21566 yaw=196 pitch=-559 hp=50 weapon=other ammo=16 inclip=4 perclip=6 cinema=0
+wall=94853 qt=43254 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=401 collidable=1 rideable=1
+wall=95011 qt=43412 online probe t=93734044 role=host me=0 dead=0 hp=50 weapon=8 pos=-10300,-3255,-21566 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10300,-3255,-21566:0:0 1:-10402,-3508,-20834:0:0 2:-10499,-3378,-20833:0:0
+wall=95090 qt=43488 view 0 viewport=0,0,320,240 eye=-10301,-3087,-21576 frames=898 views=1
+wall=95091 qt=43488 bodies view=0 drawn=0 frames=10 others=0 with_body=0
+wall=95239 qt=43569 pad 0 rt = 32767
+wall=95332 qt=43733 online world t=93734366 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=95332 qt=43733 online probe t=93734366 role=host me=0 dead=0 hp=50 weapon=8 pos=-10300,-3255,-21566 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10300,-3255,-21566:0:0 1:-10402,-3508,-20834:0:0 2:-10502,-3433,-20833:0:0
+wall=95414 qt=43814 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10299,-3254,-21566 yaw=196 pitch=-559 hp=50 weapon=other ammo=16 inclip=4 perclip=6 cinema=0
+wall=95414 qt=43814 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=401 collidable=1 rideable=1
+wall=95481 qt=43814 pad 0 lx = 0
+wall=95569 qt=43887 pad 0 ry = -32767
+wall=95650 qt=44052 online probe t=93734684 role=host me=0 dead=0 hp=50 weapon=8 pos=-10309,-3253,-21566 other=1 dead=0 weapon=9 pos=-10402,-3508,-20834 mine=0 all 0:-10309,-3253,-21566:0:0 1:-10402,-3508,-20834:0:0 2:-10502,-3498,-20833:0:0
+wall=95716 qt=44052 pad 0 ry = 0
+wall=95922 qt=44192 pad 0 ls = 1
+wall=95924 qt=44192 online partner weapon event
+wall=96003 qt=44292 pad 0 x = 1
+wall=96008 qt=44373 audio voices=16 top=MSN_PROJECTILE_EXPLODE x2
+wall=96008 qt=44373 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10324,-3251,-21566 yaw=196 pitch=-685 hp=50 weapon=other ammo=15 inclip=3 perclip=6 cinema=0
+wall=96008 qt=44373 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=391 collidable=1 rideable=1
+wall=96008 qt=44373 online world t=93735042 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=96008 qt=44373 online probe t=93735042 role=host me=0 dead=0 hp=50 weapon=8 pos=-10325,-3251,-21566 other=1 dead=0 weapon=9 pos=-10401,-3508,-20891 mine=0 all 0:-10325,-3251,-21566:0:0 1:-10401,-3508,-20891:0:0 2:-10502,-3499,-20833:0:0
+wall=96086 qt=44373 pad 0 rt = -32768
+wall=96086 qt=44373 pad 0 ls = 0
+wall=96088 qt=44373 online partner weapon event
+wall=96092 qt=44455 view 0 viewport=0,0,320,240 eye=-10330,-3155,-21577 frames=910 views=1
+wall=96094 qt=44455 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=96203 qt=44455 pad 0 ly = 0
+wall=96310 qt=44655 online probe t=93735344 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3250,-21566 other=1 dead=0 weapon=9 pos=-10401,-3508,-20981 mine=0 all 0:-10332,-3250,-21566:0:0 1:-10401,-3508,-20981:0:0 2:-10502,-3499,-20833:0:0
+wall=96389 qt=44655 pad 0 x = 0
+wall=96593 qt=44905 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10332,-3250,-21566 yaw=196 pitch=-685 hp=50 weapon=other ammo=15 inclip=3 perclip=6 cinema=0
+wall=96593 qt=44905 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=388 collidable=1 rideable=1
+wall=96663 qt=44975 online look: player 1 weapon=10 mutant=0 light=0
+wall=96663 qt=44975 online look: player 2 weapon=8 mutant=0 light=0
+wall=96663 qt=44975 online world t=93735697 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=96663 qt=44975 online probe t=93735697 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3250,-21566 other=1 dead=0 weapon=10 pos=-10401,-3508,-21034 mine=0 all 0:-10332,-3250,-21566:0:0 1:-10401,-3508,-21034:0:0 2:-10502,-3499,-20833:0:0
+wall=96998 qt=45057 perf frames=58 in 5099 ms
+wall=96998 qt=45057 pad 0 a = 1
+wall=97108 qt=45257 online probe t=93736142 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3205,-21566 other=1 dead=0 weapon=10 pos=-10401,-3508,-21155 mine=0 all 0:-10332,-3205,-21566:0:0 1:-10401,-3508,-21155:0:0 2:-10479,-3504,-20860:0:0
+wall=97109 qt=45257 view 0 viewport=0,0,320,240 eye=-10335,-3038,-21576 frames=919 views=1
+wall=97110 qt=45257 bodies view=0 drawn=0 frames=9 others=0 with_body=0
+wall=97173 qt=45257 pad 0 a = 0
+wall=97301 qt=45450 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10332,-3146,-21566 yaw=196 pitch=-685 hp=50 weapon=other ammo=15 inclip=3 perclip=6 cinema=0
+wall=97301 qt=45450 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=438 collidable=1 rideable=1
+wall=97378 qt=45527 online world t=93736412 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=97378 qt=45527 online probe t=93736412 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3134,-21566 other=1 dead=0 weapon=10 pos=-10401,-3508,-21209 mine=0 all 0:-10332,-3134,-21566:0:0 1:-10401,-3508,-21209:0:0 2:-10408,-3509,-20960:0:0
+wall=97441 qt=45527 pad 0 rs = 1
+wall=97688 qt=45656 pad 0 rx = -19660
+wall=97761 qt=45756 pad 0 lt = 32767
+wall=97761 qt=45756 pad 0 rs = 0
+wall=97765 qt=45829 online probe t=93736799 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3140,-21566 other=1 dead=0 weapon=10 pos=-10401,-3508,-21209 mine=0 all 0:-10332,-3140,-21566:0:0 1:-10401,-3508,-21209:0:0 2:-10402,-3508,-21095:0:0
+wall=97913 qt=45898 online partner weapon event
+wall=97916 qt=45980 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10332,-3177,-21566 yaw=214 pitch=-685 hp=50 weapon=other ammo=15 inclip=3 perclip=6 cinema=0
+wall=97916 qt=45980 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=421 collidable=1 rideable=1
+wall=98042 qt=45980 online look: player 2 melee
+wall=98044 qt=46080 online world t=93737077 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=98044 qt=46080 online probe t=93737077 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3215,-21566 other=1 dead=0 weapon=10 pos=-10420,-3509,-21230 mine=0 all 0:-10332,-3215,-21566:0:0 1:-10420,-3509,-21230:0:0 2:-10402,-3508,-21109:0:0
+wall=98177 qt=46080 pad 0 lt = -32768
+wall=98182 qt=46180 view 0 viewport=0,0,320,240 eye=-10336,-3082,-21576 frames=931 views=1
+wall=98183 qt=46180 bodies view=0 drawn=0 frames=12 others=0 with_body=0
+wall=98259 qt=46180 pad 0 rx = 0
+wall=98330 qt=46262 pad 0 rs = 1
+wall=98334 qt=46332 online probe t=93737367 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3250,-21566 other=1 dead=0 weapon=10 pos=-10422,-3509,-21233 mine=0 all 0:-10332,-3250,-21566:0:0 1:-10422,-3509,-21233:0:0 2:-10421,-3510,-21113:0:0
+wall=98398 qt=46332 pad 0 rs = 0
+wall=98495 qt=46493 audio voices=15 top=AMB_ALIEN_SUB_ROOM x2
+wall=98495 qt=46493 player 0 guid=DC9DDC01 slot=0 pad=0 pos=-10332,-3250,-21566 yaw=237 pitch=-685 hp=50 weapon=other ammo=15 inclip=3 perclip=6 cinema=0
+wall=98495 qt=46493 platform 0: on=00000000 support=0 nearest=DDC16C00 at -10500,-3400,-21250 top=5940 dist=388 collidable=1 rideable=1
+wall=98580 qt=46493 pad 0 ls = 1
+wall=98654 qt=46582 online look: player 1 reload
+wall=98658 qt=46656 online world t=93737691 role=host link=1 synced=0 alive=5 actions=18 bad=0 shots=0 hits=2 missing=0 list 2:0:-7900,-3455,-17775:100:99 4:0:-4750,-3455,-17200:100:98 5:0:-3375,-3255,-9600:100:36 6:0:-2750,-3255,-9600:100:36 7:0:-2175,-3255,-9575:100:36
+wall=98658 qt=46656 online probe t=93737691 role=host me=0 dead=0 hp=50 weapon=8 pos=-10332,-3250,-21566 other=1 dead=0 weapon=10 pos=-10426,-3510,-21237 mine=0 all 0:-10332,-3250,-21566:0:0 1:-10426,-3510,-21237:0:0 2:-10431,-3510,-21115:0:0
+wall=98745 qt=46656 online look: player 1 melee
+wall=98846 qt=46747 pad 0 ls = 0
+wall=98847 qt=46747 online look: player 2 melee
+wall=98847 qt=46747 online look: player 1 melee
+wall=98940 qt=46847 pad 0 ry = 32767
+wall=98944 qt=46847 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Debris/debris_meson_lash.cpp:314 expr=[pActorLoco] msg=[]

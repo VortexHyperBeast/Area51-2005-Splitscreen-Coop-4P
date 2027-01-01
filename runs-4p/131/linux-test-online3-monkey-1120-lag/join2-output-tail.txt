@@ -1,0 +1,60 @@
+41.15: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=2147485434263518704 pipeline=GeomSkinForward
+41.15: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=10162177976572936499 pipeline=GeomSkinForward
+41.74: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=5791558899008498799 pipeline=GeomSkinForward
+41.77: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=5889723526882535390 pipeline=GeomSkinForward
+41.80: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=14566372765182051108 pipeline=GeomSkinForward
+41.83: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=11014519541243193094 pipeline=GeomSkinForward
+41.83: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=7779479760768205683 pipeline=ShadowSkinAlphaTwoSidedCaster
+41.83: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=12159054622767124122 pipeline=ShadowSkinAlphaTwoSidedCaster
+44.26: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=4286067610333382305 pipeline=GeomRigidForward
+44.26: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=3854507590672108 pipeline=GeomRigidForward
+44.27: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=4804973033162944388 pipeline=GeomRigidForward
+46.92: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=13163697850265503952 pipeline=GeomRigidForward
+46.96: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=11547441438458895530 pipeline=GeomRigidForward
+50.19: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=3073424775200438022 pipeline=GeomSkinForward
+53.94: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ForwardDecalPipeline key=1347119610648040635 pipeline=ForwardDecalPipeline
+56.66: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ForwardDecalPipeline key=1126176031414763546 pipeline=ForwardDecalPipeline
+58.82: [RENDER][WARNING][GraphicsPipelineCache] prewarA51 pipeline begin: request=147 name='GeomSkinForward' vs=0356b3f9a3839983 ps=985a4f97e4415b69
+A51 pipeline ready: request=147 ms=5.78
+A51 pipeline begin: request=148 name='GeomSkinForward' vs=0356b3f9a3839983 ps=3d55f258f57030d5
+A51 pipeline ready: request=148 ms=7.88
+A51 pipeline begin: request=149 name='GeomSkinForward' vs=29174113f1852853 ps=182fd68a6683b93d
+A51 pipeline ready: request=149 ms=4.99
+A51 pipeline begin: request=150 name='GeomSkinForward' vs=29174113f1852853 ps=7015aa1089a6e6ed
+A51 pipeline ready: request=150 ms=6.75
+A51 pipeline begin: request=151 name='GeomSkinForward' vs=29174113f1852853 ps=fa18eec3b9c1c406
+A51 pipeline ready: request=151 ms=25.26
+A51 pipeline begin: request=152 name='GeomSkinForward' vs=0356b3f9a3839983 ps=878d94d5525a9f48
+A51 pipeline ready: request=152 ms=30.90
+A51 pipeline begin: request=153 name='ForwardDecalPipeline' vs=f01d035e63b33361 ps=6d973ad9f9d96501
+A51 pipeline ready: request=153 ms=1.42
+A51 pipeline begin: request=154 name='CompositePipeline' vs=8b869f0bc5242754 ps=67e7a21ebca8a268
+A51 pipeline begin: request=155 name='CompositePipeline' vs=8b869f0bc5242754 ps=2edbf7d598f7f74b
+A51 pipeline begin: request=156 name='CompositePipeline' vs=8b869f0bc5242754 ps=3a12a063ed8577a4
+A51 pipeline ready: request=155 ms=1.34
+A51 pipeline ready: request=154 ms=3.57
+A51 pipeline ready: request=156 ms=6.85
+A51 pipeline begin: request=158 name='CompositePipeline' vs=8b869f0bc5242754 ps=4e0c2aa3d9ee724a
+A51 pipeline begin: request=157 name='CompositePipeline' vs=8b869f0bc5242754 ps=32f54ab62c7d64fe
+A51 pipeline begin: request=159 name='CompositePipeline' vs=8b869f0bc5242754 ps=4e0c2aa3d9ee724a
+A51 pipeline ready: request=157 ms=1.16
+A51 pipeline ready: request=159 ms=1.49
+A51 pipeline ready: request=158 ms=2.31
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x0000555555662248 in rhandle_base::GetIndex() const ()
+#0  0x0000555555662248 in rhandle_base::GetIndex() const ()
+#1  0x000055555566228c in rsc_mgr::GetPointer(rhandle_base const&) ()
+#2  0x0000555555662236 in rhandle_base::GetPointer() const ()
+#3  0x0000555555742452 in rhandle<anim_group>::GetPointer() const ()
+#4  0x0000555555930a8a in loco_char_anim_player::GetAnimGroup() const ()
+#5  0x00005555557f46e6 in loco_char_anim_player::GetBoneIndex(char const*) const ()
+#6  0x000055555590131e in debris_meson_explosion::lash::AcquireCorpse() ()
+#7  0x00005555559053f8 in debris_meson_explosion::UpdateLashes(float) ()
+#8  0x00005555559040f5 in debris_meson_explosion::AdvanceAttackLogic(float) ()
+#9  0x0000555555903d6e in debris_meson_explosion::OnAdvanceSimulation(float) ()
+#10 0x00005555557ff1f9 in obj_mgr::AdvanceSimulation(float) ()
+#11 0x000055555565d039 in AdvanceSimulation(float) ()
+#12 0x0000555555660e84 in RunGame() ()
+#13 0x0000555555661c48 in AppMain(int, char**) ()
+#14 0x0000555555661ed4 in main ()
