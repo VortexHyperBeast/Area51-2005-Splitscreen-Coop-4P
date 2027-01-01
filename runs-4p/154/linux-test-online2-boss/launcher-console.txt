@@ -1,0 +1,26 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29767 MB, load 1.46, MB per copy: 818+0 515+0 (+ swapped)
+65s free 28897 MB, load 4.10, MB per copy: 1014+0 1327+0 (+ swapped)
+125s free 28911 MB, load 5.91, MB per copy: 992+0 1108+0 (+ swapped)
+185s free 28913 MB, load 6.03, MB per copy: 992+0 1108+0 (+ swapped)
+245s free 29967 MB, load 6.00, MB per copy: 1109+0 (+ swapped)
+306s free 29976 MB, load 4.24, MB per copy: 1061+0 (+ swapped)
+366s free 29958 MB, load 3.53, MB per copy: 1063+0 (+ swapped)
+426s free 29950 MB, load 3.46, MB per copy: 1064+0 (+ swapped)
+486s free 29988 MB, load 3.16, MB per copy: 1063+0 (+ swapped)
+546s free 29957 MB, load 3.37, MB per copy: 1064+0 (+ swapped)
+606s free 29982 MB, load 3.19, MB per copy: 1064+0 (+ swapped)
+one copy ended, the others did not finish in time
+host ended: exit code 1 after 646s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 138:  5308 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 647s
+join crashed: 0
+PASS the guest is back in the lobby by himself: 1 times
+FAIL and then in the game again: 1 times in the level
+PASS both are told that the other is silent: 
+ONLINE: FAIL
+RESULT: FAIL
