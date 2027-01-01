@@ -54,12 +54,12 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
 - Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/Dialogs/CoopChat.cpp` (chat during a level: Enter; `coop_chat::IsWriting()` while the keyboard belongs to it), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
 - Design: the host runs enemies and scripts; joining PCs show puppets, repeat the host's script actions, and send their hits, use button and focus. Up to 4 players, splitscreen and online mixed.
-- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
+- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-skip` (first cutscene), `-boss`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (2027-01-01)
-1. Newest draft: build 145 (v0.95.50, all of Vortex's 2027-01-01 feedback). Vortex tests it by hand; fix what they report in one batch. Last full round: run 133, all green.
+1. The batch after build 145 (chat in levels, cutscenes together and skippable, and the bugs of the owner's first real game online) is in the Windows build after run 156. The owner tests it by hand; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
 2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
 3. Never push workflow changes while a build runs (no release then).
 The hourly restart task belongs to that thread; don't create another.
