@@ -298,6 +298,11 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 #ifdef A51_LOCAL_COOP
     if( m_bCoopMenu )
     {
+        // the title names the mode (owner 2027-01-01); alone it stays "Campaign Menu"
+        m_Label = xwstring( OnlineCoop_IsActive() ? "Online Co-op" : "Splitscreen Co-op" );
+#ifdef A51_LOCAL_COOP_QA
+        qa_bot_Log( "campaign menu title: %s", (const char*)xstring( m_Label ) );
+#endif
         // the Extras page's buttons take over the originals' locks and "new" pulses
         m_bResumeLocked  = DisableCheckpoints;
         m_bLoreLocked    = ( m_pButtonLore->GetFlags()    & ui_win::WF_DISABLED ) != 0;
