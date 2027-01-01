@@ -597,6 +597,30 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
         COOP_HD_LOG( "COOP-HD: colour variant %d, %d texture entries renamed", (int)Variant, (int)nHit );
     }
 
+    // Look 1 (yellow suit) wore the Ramirez face, which has glasses: give it the game's own Cole face
+    // texture instead (same face mesh, another picture), so that no HD skin has glasses.
+    if( Variant == 0 )
+    {
+        static char const* const kCole = "MIL_HAZMAT_FACEINHELMET_COLE[8_0000].xbmp";
+        s32 nHit = 0;
+        for( s32 i = 0; i < pGeom->m_nTextures; i++ )
+            if( x_stristr( &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ], "FaceInHelmet_Ramirez" ) ) nHit++;
+        if( nHit > 0 )
+        {
+            const s32 Add = (s32)std::strlen( kCole ) + 1;
+            char* pNew = new char[ pGeom->m_StringDataSize + Add ];
+            std::memcpy( pNew, pGeom->m_pStringData, pGeom->m_StringDataSize );
+            std::memcpy( pNew + pGeom->m_StringDataSize, kCole, Add );
+            for( s32 i = 0; i < pGeom->m_nTextures; i++ )
+                if( x_stristr( &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ], "FaceInHelmet_Ramirez" ) )
+                    pGeom->m_pTexture[i].FileNameOffset = pGeom->m_StringDataSize;
+            delete[] pGeom->m_pStringData;
+            pGeom->m_pStringData     = pNew;
+            pGeom->m_StringDataSize += Add;
+        }
+        COOP_HD_LOG( "COOP-HD: Ramirez face texture replaced by the Cole face (%d entries)", (int)nHit );
+    }
+
     delete[] pGeom->m_pBone;
     delete[] pGeom->m_pBoneMasks;
     pGeom->m_pBone      = pNewBone;
