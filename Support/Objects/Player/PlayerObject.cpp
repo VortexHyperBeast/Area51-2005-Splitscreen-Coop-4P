@@ -3,6 +3,8 @@
 //  PlayerObject.cpp
 // 
 //==============================================================================
+#include <cstring>
+#include <cstdlib>
 #include "Player.hpp"
 #include "InputMgr/GamePad.hpp"
 #include "GameLib/StatsMgr.hpp"
