@@ -4,7 +4,6 @@
 #   notes  start with "AREA 51 SPLITSCREEN CO-OP", then what changed since the previous
 #          successful build (commit subjects), then the downloads and the automated checks
 #   files  AREA51_SplitscreenCoop_v<version>.zip            (NexusMods drop-in)
-#          AREA51_SplitscreenCoop_v<version>_Standalone.zip (cloud play build with launcher)
 #          AREA51_SplitscreenCoop_v<version>.pdb            (debug symbols)
 # Run by the release job of coop-build.yml (needs GH_TOKEN, GITHUB_REPOSITORY, full git history
 # of coop/stage1 and the branch qa-results fetched as origin/qa-results).
@@ -77,7 +76,6 @@ ${CHANGES}
 ## Downloads
 
 - \`${BASE}.zip\`: the NexusMods drop-in files. Drag everything into your Dreamland-51 game folder and start A51.exe.
-- \`${BASE}_Standalone.zip\`: the cloud play build with its own launcher (extract into a new folder, double-click PLAY-COOP-2-PLAYERS.cmd; it downloads the game data).
 - \`${BASE}.pdb\`: debug symbols, only needed to read a crash report.
 
 ## Automated checks

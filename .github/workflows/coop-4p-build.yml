@@ -885,12 +885,6 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Download the play build
-        uses: actions/download-artifact@v4
-        with:
-          name: A51-coop-stage1-win-x64
-          path: play
-
       - name: Download the debug symbols
         uses: actions/download-artifact@v4
         with:
@@ -904,50 +898,6 @@ jobs:
           name: nexus-package
           path: nexus
         continue-on-error: true
-
-      - name: Assemble the package
-        run: |
-          set -euo pipefail
-          NAME="Area51-Coop-Stage1-win-x64"
-          mkdir -p "dist/$NAME"
-          cp -a play/. "dist/$NAME/"
-          cp tools/coop-play/Setup-Assets.ps1 tools/coop-play/PLAY-COOP-2-PLAYERS.cmd tools/coop-play/PLAY-SINGLE-PLAYER.cmd tools/coop-play/README.txt "dist/$NAME/"
-          # the co-op mod's start screen (the owner's picture)
-          cp -r tools/coop-play/SCREENS "dist/$NAME/"
-
-          # The test results of this very commit, as text, from the results branch.
-          git fetch --quiet --depth 30 origin qa-results:refs/remotes/origin/qa-results || true
-          R="runs-4p/${{ github.run_number }}"
-          show() { git show "origin/qa-results:$1" 2>/dev/null || echo "(not found: $1)"; }
-          {
-            echo "TEST REPORT"
-            echo "==========="
-            echo "Commit ${GITHUB_SHA}"
-            echo "Run    ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo
-            echo "What was tested: the same co-op code as in this package, built as a Linux test build with a bot"
-            echo "that drives two virtual controllers, run with a software renderer. The Windows build in this zip"
-            echo "was built and started in the cloud, but it has not been played with real controllers yet."
-            for m in coop swap single; do
-              echo
-              echo "----- two-controller test, mode: $m -----"
-              show "$R/linux-test-$m/run.txt"
-              show "$R/linux-test-$m/score.txt"
-            done
-            echo
-            echo "----- Windows start-up check (first lines) -----"
-            show "$R/windows-smoke/smoke.txt" | sed -n '1,12p'
-          } > "dist/$NAME/TEST-REPORT.txt"
-
-          for f in "dist/$NAME"/*.cmd "dist/$NAME"/*.ps1 "dist/$NAME"/README.txt "dist/$NAME"/TEST-REPORT.txt; do
-            sed -i 's/\r$//; s/$/\r/' "$f"
-          done
-
-          ZIP="$NAME-run${{ github.run_number }}.zip"
-          (cd dist && zip -q -r -9 "../$ZIP" "$NAME")
-          ls -l "$ZIP"
-          sha256sum "$ZIP" | tee zip.sha256
-          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
 
       - name: Did the game change since the newest test build?
         id: changed
@@ -981,14 +931,16 @@ jobs:
           [ -n "$SMOKE" ] || SMOKE="no result"
           PRE=()
           if [ "$COOP" != "success" ]; then PRE=(--prerelease); fi
-          SUM="$(cut -d' ' -f1 zip.sha256)"
           NEXUS="$(git show "origin/qa-results:runs-4p/${{ github.run_number }}/nexus-smoke/smoke.txt" 2>/dev/null | tr -d '\r' | grep -m1 '^MOD RESULT' | sed 's/^MOD RESULT: //' || true)"
           [ -n "$NEXUS" ] || NEXUS="no result"
           NEXUS_ZIP=(); for z in nexus/*.zip; do [ -f "$z" ] && NEXUS_ZIP+=("$z"); done
+          # Only this zip and the debug file go on the page (owner, 2027-01-01).
+          [ "${#NEXUS_ZIP[@]}" -gt 0 ] || { echo "no mod zip (job NexusMods package), no draft made"; exit 1; }
+          SUM="$(sha256sum "${NEXUS_ZIP[0]}" | cut -d' ' -f1)"
           cat > notes.md <<EOF
-          TEST BUILD (draft, only visible to the owner). Experimental two-player split-screen co-op for the Area 51 (2005) PC port. Not an official release.
+          TEST BUILD (draft, only visible to the owner). Co-op for the Area 51 (2005) PC port, not an official release.
 
-          How to use: download the zip below, extract it into a new folder, double-click PLAY-COOP-2-PLAYERS.cmd. It asks before it downloads the game data (about 1.5 GB). README.txt inside the zip has the details and the known gaps.
+          How to use: download Area51-SplitscreenCoop-v*.zip and drag everything in it into your Dreamland-51 game folder, then start A51.exe. The readme inside has the details. The .pdb is only needed to read a crash report.
 
           Built from commit ${GITHUB_SHA} by this repository's Actions run ${GITHUB_RUN_ID}.
 
@@ -996,10 +948,9 @@ jobs:
           - Two-controller test (Linux test build with a bot, software rendering): ${COOP}
           - Windows start-up check of this exact build (the cloud machine has no graphics card): ${SMOKE}
           - The play build contains no test code (checked in the build job).
+          - The mod zip on a fresh install (dragged into a game folder, A51.exe started alone): ${NEXUS}
 
           The zip contains no game data. SHA-256 of the zip: ${SUM}
-
-          NexusMods package (Area51-SplitscreenCoop-v*.zip): the drop-in files for an existing Dreamland-51 install (A51.exe, SHADERS, SCREENS, readme; no launcher, no test files). Fresh-install check (mod dragged into a game folder, A51.exe started alone): ${NEXUS}
           EOF
           PDB=()
           if [ -f pdb/A51.pdb ]; then PDB=("pdb/A51.pdb#A51-run${{ github.run_number }}.pdb (debug symbols, only needed to read a crash report)"); fi
@@ -1007,7 +958,7 @@ jobs:
           # Test builds are drafts: only the owner (and people with write access) see them.
           # Official versions are published for everyone by the job "official" below.
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "Co-op 4P, build ${{ github.run_number }} (test build)" --notes-file notes.md "${PRE[@]}" "$ZIP" "${NEXUS_ZIP[@]}" "${PDB[@]}"
+            --title "Co-op 4P, build ${{ github.run_number }} (test build)" --notes-file notes.md "${PRE[@]}" "${NEXUS_ZIP[@]}" "${PDB[@]}"
 
           # Older test builds that were published before builds became drafts: make them drafts too.
           gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName,isDraft \
