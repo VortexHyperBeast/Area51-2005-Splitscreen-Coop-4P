@@ -497,6 +497,9 @@ def score_game(host_text, client_text, *more):
     if "online qa endlevel" in host_text:
         res = score_next(host_text, client_text)
         for k, text in enumerate(more):
+            if text.count("online: client level begins") < 2:
+                res += [("late client %d: %s" % (k + 2, n), ok, note) for n, ok, note in score_late(host_text, text)]
+                continue
             res += [("client %d: %s" % (k + 2, n), ok, note) for n, ok, note in score_next(host_text, text) if note != "no enemy to kill"]
         return res
     left = host_text.count("online qa: alone")
@@ -615,6 +618,13 @@ def long_scripts():
             out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)
         out["host-soak"] += ["cmd %d wake" % (12000 + 25000 * k)]
         out["join-soak"] += ["cmd %d killenemy" % (20000 + 25000 * k)]
+    # late: PC 3 joins while the others load the next level, PC 4 when they are in it
+    still = sum((walk(25000 + 12000 * k, 100 if k % 2 else -100) for k in range(18)), [])
+    out["host-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 15000 endlevel", "quit 400000"] + still
+    out["join-late"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 60000 killenemy", "quit 240000"] + still
+    for r in ("join2-late", "join3-late"):
+        out[r] = ["1000 1500 0 rx 0", "cmd 1000 medic", "5000 8000 0 ly 100", "9000 12000 0 ly -100", "13000 14000 0 rt 100", "25000 28000 0 ly 100", "cmd 30000 killenemy",
+                  "38000 41000 0 lx 100", "quit 55000"]
     out["host-campaign"].append("quit 300000")
     out["host-soak"].append("quit 505000")
     return out
@@ -639,6 +649,28 @@ def score_campaign(host_text, client_text, *more):
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
     res.append(("the host's script finished", "script finished" in host_text, ""))
+    return res
+
+
+def score_late(host_text, client_text):
+    """He joined a game that was already in its second level, or just loading it."""
+    res = []
+    add = lambda n, ok, note: res.append((n, bool(ok), note))
+    at = [m for m in re.finditer(r"campaign BeginGame done: players=\d+ level=(\d+)", host_text)]
+    mine = re.findall(r"online: client level begins, level=(\d+)", client_text)
+    add("lands in the level the others are in", at and mine == [at[-1].group(1)], "%s, host in %s" % (" ".join(mine) or "never in", at[-1].group(1) if at else "none"))
+    if not at or not mine:
+        return res
+    ht = host_text[at[-1].start():]
+    h, c = parse(ht), parse(client_text)
+    slot = next((s["me"] for s in c if s["me"] > 0), 1)
+    hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in h if slot in s["all"]]
+    for name, owner, viewer in (("host sees him move", c, hv), ("he sees the host move", h, c)):
+        r = seen(owner, viewer)
+        add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100, str(r))
+    add("he sees everybody", max((len(s["all"]) for s in c), default=0) >= 3, "%d players" % max((len(s["all"]) for s in c), default=0))
+    score_world(ht, client_text, add)
+    add("his script finished", "script finished" in client_text, "")
     return res
 
 

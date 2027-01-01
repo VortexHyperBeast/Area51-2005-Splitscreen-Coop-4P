@@ -17,6 +17,7 @@ ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && R
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
+[ "$KIND" = late ] && TOTAL=2      # the first two begin without the others
 if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
 # QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 20 s
 NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=20
@@ -79,6 +80,14 @@ for ROLE in $ROLES; do
     sleep 15; pkill -KILL -f "$WORK/join/install/A51"; wait "${PIDS[join]}"; mv "$R/a51_qa_bot.log" "$OUT/join-second-bot.log"
     say "cut off, join again"
   fi
+  case "$KIND$ROLE" in latejoin2|latejoin3)
+    [ "$ROLE" = join2 ] && WANT=1 || WANT=2
+    for _ in $(seq 1 400); do
+      [ "$(grep -c 'online qa endlevel\|campaign BeginGame done' "$WORK/host/run/a51_qa_bot.log")" -gt "$WANT" ] && break
+      kill -0 "${PIDS[host]}" 2>/dev/null || break; sleep 1
+    done
+    [ "$ROLE" = join3 ] && sleep 20 ;;
+  esac
   launch
   say "$ROLE started on display :$N"
   if [ "$ROLE" = host ] && [ "$KIND" != lobby ]; then
