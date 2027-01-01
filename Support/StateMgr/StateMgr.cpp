@@ -29,6 +29,7 @@
 #include "Render/Render.hpp"
 #include "Render/Texture.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopLobby.hpp"
 
 #include "Dialogs/dlg_MainMenu.hpp"
 #include "Dialogs/dlg_Settings.hpp"
@@ -3099,6 +3100,7 @@ void state_mgr::EnterMainMenu( void )
 #ifdef A51_LOCAL_COOP
     if( OnlineCoop_IsActive() )
     {
+        coop_lobby::Stop();
         CoopReleaseSecondProfile();
         LocalCoop_SetPlayerCount( 1 );
         OnlineCoop_ActiveRef() = FALSE;
@@ -4131,12 +4133,16 @@ void state_mgr::UpdateCampaignMenu( void )
         // use profile defaults
 #ifdef A51_LOCAL_COOP_QA
         // TEST ONLY: the online host continues his saved campaign (its last checkpoint)
-        if( OnlineCoop_IsActive() && x_getenv( "A51_QA_ONLINE_RESUME" ) )
+        const xbool bWait = OnlineCoop_IsActive() && m_CurrentDialog && !((dlg_campaign_menu*)m_CurrentDialog)->QaLobbyReady();
+        if( bWait && (m_CurrentDialog->GetState() == DIALOG_STATE_ACTIVE) )
+            return;
+        if( !bWait && OnlineCoop_IsActive() && x_getenv( "A51_QA_ONLINE_RESUME" ) )
         {
             m_CampaignType = SM_LOAD_CAMPAIGN_GAME;
             SetState( SM_RESUME_CAMPAIGN );
             return;
         }
+        if( !bWait )
 #endif
         SetState( SM_LEVEL_SELECT );        
     }
@@ -5830,6 +5836,7 @@ void state_mgr::ExitOnlineConnect( void )
 
 void state_mgr::EnterOnlineCoopMenu( void )
 {
+    coop_lobby::Stop();                 // the host came back from his campaign menu or a game
     g_UiMgr->EndDialog( g_UiUserID, TRUE );
     irect mainarea( 116, DIALOG_TOP, 396, DIALOG_BOTTOM );
     m_CurrentDialog = g_UiMgr->OpenDialog( g_UiUserID, "online coop", mainarea, NULL, ui_win::WF_VISIBLE|ui_win::WF_BORDER );
@@ -5866,6 +5873,7 @@ void state_mgr::UpdateOnlineCoopMenu( void )
                 g_PendingConfig.SetPrivateServer( FALSE );
                 g_PendingConfig.SetLanOnly( TRUE );
                 g_PendingConfig.SetCheatsAllowed( TRUE );
+                coop_lobby::Host( LocalCoop_PlayerCount() );
                 SetState( SM_CAMPAIGN_MENU );       // as splitscreen: new game, continue, settings, level select
             }
             else

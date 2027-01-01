@@ -16,6 +16,8 @@
 
 #include "x_types.hpp"
 #include "x_math.hpp"
+#include "x_string.hpp"
+#include "x_color.hpp"
 
 class ui_button;
 
@@ -77,6 +79,12 @@ protected:
     s32         m_StickDir[MAX_INPUTS]; // last left/right of each gamepad (edges)
     s32         m_Drag;                 // input being dragged with the mouse (0 = none)
     s32         m_DragX, m_DragY;
+    enum { MAX_HELP = 8 };
+    s32         m_HelpKey;              // what the help below was made for
+    s32         m_nHelp;
+    xstring     m_HelpText[MAX_HELP];
+    xcolor      m_HelpColor[MAX_HELP];
+    s32         m_HelpLines[MAX_HELP];
     f32         m_Message;              // seconds left of "every player needs an input"
 };
 

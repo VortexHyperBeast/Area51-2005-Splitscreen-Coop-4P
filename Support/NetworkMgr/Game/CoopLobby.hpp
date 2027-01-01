@@ -1,0 +1,84 @@
+//==============================================================================
+//
+//  CoopLobby.hpp
+//
+//  Online Co-op: who is there before the game starts.  The host is in his campaign menu, the
+//  others wait; everyone sees everyone, chooses a body and can write.  Runs on the game's own
+//  socket and port (own packets, told apart by their first four bytes).  No user interface here,
+//  see Dialogs/CoopLobbyPanel.cpp.
+//
+//==============================================================================
+
+#ifndef COOP_LOBBY_HPP
+#define COOP_LOBBY_HPP
+
+#ifdef A51_LOCAL_COOP
+
+#include "x_types.hpp"
+#include "e_Network.hpp"
+
+namespace coop_lobby
+{
+    enum { MAX_PLAYERS = 4, NAME_LENGTH = 20, TEXT_LENGTH = 72, MAX_LINES = 8 };
+    enum link
+    {
+        LINK_NONE,              // no lobby
+        LINK_HOST,              // this PC's own
+        LINK_ASKING,            // no answer yet
+        LINK_IN,
+        LINK_FULL,              // not enough free places (asks on)
+        LINK_CLOSED,            // the host closed it
+        LINK_LOST,              // the host is silent
+    };
+    enum phase { PHASE_MENU, PHASE_STARTING, PHASE_INGAME };
+
+    struct player
+    {
+        char    Name[NAME_LENGTH];
+        s32     Skin;           // 0 to 11
+        s32     Local;          // the how manieth on his PC
+        xbool   bMine;          // plays on this PC
+        xbool   bHost;
+    };
+    struct line
+    {
+        u32     Id;
+        xbool   bNote;          // "... joined"
+        char    Name[NAME_LENGTH];
+        char    Text[TEXT_LENGTH];
+    };
+
+    void            Host            ( s32 nLocal );
+    void            Join            ( const net_address& Host, s32 nLocal );
+    void            Stop            ( void );
+    void            Update          ( f32 DeltaTime );
+    xbool           Receive         ( const net_address& Remote, const void* pData, s32 Length );
+
+    link            Link            ( void );
+    phase           HostPhase       ( void );
+    f32             Silence         ( void );           // seconds since the host's last answer
+    u32             Revision        ( void );           // changes with everything below
+    s32             PlayerCount     ( void );
+    const player&   Player          ( s32 Index );
+    s32             LineCount       ( void );
+    const line&     Line            ( s32 Index );      // oldest first
+
+    void            Say             ( const char* pText );
+    s32             LocalCount      ( void );
+    s32             Skin            ( s32 Local );
+    void            SetSkin         ( s32 Local, s32 Skin );
+
+    // This PC's addresses for the partners to type, named after their network.
+    struct address
+    {
+        char    Label[32];      // "Home network", "Radmin VPN", ...
+        char    IP[20];
+    };
+    s32             Addresses       ( address* pList, s32 Max );
+#ifdef A51_LOCAL_COOP_QA
+    xbool           SelfTest        ( void );
+#endif
+}
+
+#endif // A51_LOCAL_COOP
+#endif // COOP_LOBBY_HPP

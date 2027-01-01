@@ -1,0 +1,514 @@
+//==============================================================================
+//  CoopLobbyPanel.cpp - see CoopLobbyPanel.hpp
+//==============================================================================
+
+#include "Entropy.hpp"
+#include "CoopLobbyPanel.hpp"
+
+#ifdef A51_LOCAL_COOP
+
+#include "UI/ui_font.hpp"
+#include "UI/ui_manager.hpp"
+#include "UI/ui_renderer.hpp"
+#include "UI/ui_dlg_vkeyboard.hpp"
+#include "AudioMgr/AudioMgr.hpp"
+#include "NetworkMgr/Game/CoopLobby.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#include "StateMgr/StateMgr.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
+
+static const xcolor s_Title( 255, 230, 140, 255 );
+static const xcolor s_Body ( 200, 235, 200, 255 );
+static const xcolor s_Dim  ( 140, 175, 140, 255 );
+static const s32    PLAYER_ROW = 30;
+static const s32    MARGIN     = 6;
+
+//==============================================================================
+
+coop_lobby_panel::coop_lobby_panel( void )
+{
+    m_bOn = m_bHost = m_bTyping = m_bTypeDone = m_bTypeOk = m_bTypeAgain = FALSE;
+    m_bShow    = TRUE;
+    m_UserID   = 0;
+    m_Focus    = -1;
+    m_Revision = 0;
+    m_Line     = 16;
+    m_nInfo    = m_nChat = 0;
+    for( s32 i = 0; i < 12; i++ )
+        m_Portrait[i] = -1;
+    m_Dialog.Clear();
+    m_Screen.Clear();
+    m_ListBox.Clear();
+    m_InfoBox.Clear();
+    m_ChatBox.Clear();
+    m_SayBox.Clear();
+    for( s32 i = 0; i < 4; i++ )
+        m_PlayerBox[i].Clear();
+}
+
+coop_lobby_panel::~coop_lobby_panel( void )
+{
+    Kill();
+}
+
+void coop_lobby_panel::Init( s32 UserID, xbool bHost )
+{
+    static const char* const s_Files[12] =
+    {
+        "AVATARS/UI_AVATAR_HAZ_1.XBMP",  "AVATARS/UI_AVATAR_HAZ_2.XBMP",  "AVATARS/UI_AVATAR_HAZ_3.XBMP",  "AVATARS/UI_AVATAR_HAZ_4.XBMP",
+        "AVATARS/UI_AVATAR_SPEC_1.XBMP", "AVATARS/UI_AVATAR_SPEC_2.XBMP", "AVATARS/UI_AVATAR_SPEC_3.XBMP", "AVATARS/UI_AVATAR_SPEC_4.XBMP",
+        "AVATARS/UI_AVATAR_TECH_1.XBMP",  "AVATARS/UI_AVATAR_TECH_2.XBMP",  "AVATARS/UI_AVATAR_TECH_3.XBMP",  "AVATARS/UI_AVATAR_TECH_4.XBMP",
+    };
+    Kill();
+    m_bOn      = TRUE;
+    m_bShow    = TRUE;
+    m_bHost    = bHost;
+    m_UserID   = UserID;
+    m_Focus    = -1;
+    m_Revision = 0;
+    for( s32 i = 0; i < 12; i++ )
+        m_Portrait[i] = g_UiMgr->LoadBitmap( xfs( "lobbyavatar%d", (int)i ), s_Files[i] );
+    TakeSkins();
+}
+
+void coop_lobby_panel::Kill( void )
+{
+    if( !m_bOn )
+        return;
+    m_bOn = FALSE;
+    for( s32 i = 0; i < 12; i++ )
+    {
+        if( m_Portrait[i] != -1 )
+            g_UiMgr->UnloadBitmap( xfs( "lobbyavatar%d", (int)i ) );
+        m_Portrait[i] = -1;
+    }
+}
+
+void coop_lobby_panel::Show( xbool bShow )
+{
+    m_bShow = bShow;
+    if( !bShow )
+        m_Focus = -1;
+}
+
+//==============================================================================
+//  Skins: each player of this PC has a profile that keeps his.
+//==============================================================================
+
+const char* coop_lobby_panel::SkinName( s32 Skin )
+{
+    static const char* const s_Names[12] = { "Hazmat 1",     "Hazmat 2",     "Hazmat 3",     "Hazmat 4",
+                                             "Spec Ops 1",   "Spec Ops 2",   "Spec Ops 3",   "Spec Ops 4",
+                                             "Technician 1", "Technician 2", "Technician 3", "Technician 4" };
+    return IN_RANGE( 0, Skin, 11 ) ? s_Names[Skin] : s_Names[0];
+}
+
+void coop_lobby_panel::TakeSkins( void )
+{
+    g_StateMgr.CoopPrepareSecondProfile();
+    for( s32 i = 0; i < coop_lobby::LocalCount(); i++ )
+    {
+        s32 Skin = g_StateMgr.GetActiveProfile( g_StateMgr.CoopProfileIndexOfSlot( i ) ).GetAvatarID();
+        if( IN_RANGE( 12, Skin, 15 ) )
+            Skin -= 12;                         // no Greys in co-op: that colour's Hazmat
+        coop_lobby::SetSkin( i, IN_RANGE( 0, Skin, 11 ) ? Skin : i );
+    }
+}
+
+void coop_lobby_panel::StoreSkin( s32 Local, s32 Skin )
+{
+    g_StateMgr.GetActiveProfile( g_StateMgr.CoopProfileIndexOfSlot( Local ) ).SetAvatarID( Skin );
+    if( Local == 0 )
+        g_StateMgr.GetPendingProfile().SetAvatarID( Skin );     // the campaign menu's pages save this copy
+    coop_lobby::SetSkin( Local, Skin );
+}
+
+//  Has one of the first Before players this skin?
+xbool coop_lobby_panel::IsTaken( s32 Skin, s32 Before )
+{
+    for( s32 i = 0; (i < Before) && (i < coop_lobby::PlayerCount()); i++ )
+        if( coop_lobby::Player( i ).Skin == Skin )
+            return TRUE;
+    return FALSE;
+}
+
+void coop_lobby_panel::NextSkin( s32 Local )
+{
+    s32 Skin = coop_lobby::Skin( Local );
+    for( s32 Try = 0; Try < 12; Try++ )
+    {
+        Skin = (Skin + 1) % 12;
+        if( !IsTaken( Skin, 4 ) )
+            break;
+    }
+    StoreSkin( Local, Skin );
+    g_StateMgr.CoopSaveProfilesNow();
+}
+
+//==============================================================================
+//  Text
+//==============================================================================
+
+xstring coop_lobby_panel::Wrap( s32 iFont, const char* pText, s32 Width, s32* pLines )
+{
+    ui_font* pFont = g_UiMgr->GetFont( iFont );
+    xstring  Out;
+    char     Row[256];
+    s32      n = 0, Space = -1, nLines = 1;         // Space: the last place to break
+
+    for( const char* p = pText; ; p++ )
+    {
+        const xbool bEnd = (*p == 0) || (*p == '\n');
+        if( !bEnd )
+        {
+            if( *p == ' ' )
+                Space = n;
+            Row[n++] = *p;
+        }
+        Row[n] = 0;
+        irect Size;
+        Size.Clear();
+        if( pFont && n )
+            pFont->TextSize( Size, Row );
+        if( (Size.GetWidth() > Width) && (n > 1) && ((*p != ' ') || bEnd) )
+        {
+            // the word that no longer fits goes to the next line; one without spaces is cut
+            const s32 Cut  = (Space > 0) ? Space : n - 1;
+            const s32 From = (Space > 0) ? Space + 1 : n - 1;
+            char      Rest[256];
+            x_strcpy( Rest, &Row[From] );
+            Row[Cut] = 0;
+            Out += Row;
+            Out += "\n";
+            nLines++;
+            x_strcpy( Row, Rest );
+            n     = x_strlen( Row );
+            Space = -1;
+        }
+        else if( n >= (s32)sizeof(Row) - 1 )
+            break;
+        if( bEnd )
+        {
+            Out += Row;
+            n = 0; Space = -1; Row[0] = 0;
+            if( *p == 0 )
+                break;
+            Out += "\n";
+            nLines++;
+        }
+    }
+    if( pLines )
+        *pLines = nLines;
+    return Out;
+}
+
+void coop_lobby_panel::AddRows( row* pRows, s32& n, s32 Max, const char* pText, xcolor Color )
+{
+    const xstring Text = Wrap( g_UiMgr->FindFont( "small" ), pText, m_ChatBox.GetWidth() - 2 * MARGIN );
+    char          Row[256];
+    s32           k = 0;
+    for( const char* p = (const char*)Text; ; p++ )
+    {
+        if( *p && (*p != '\n') )
+        {
+            if( k < (s32)sizeof(Row) - 1 )
+                Row[k++] = *p;
+            continue;
+        }
+        Row[k] = 0;
+        k      = 0;
+        if( n == Max )                          // the oldest goes
+        {
+            for( s32 i = 1; i < Max; i++ )
+                pRows[i - 1] = pRows[i];
+            n--;
+        }
+        pRows[n].Text    = Row;
+        pRows[n++].Color = Color;
+        if( *p == 0 )
+            break;
+    }
+}
+
+//==============================================================================
+
+void coop_lobby_panel::Layout( const irect& Dialog )
+{
+    const irect Screen = g_UIRenderer.GetViewport().GetLogicalClipBounds();
+    if( (m_Revision == coop_lobby::Revision()) && (Dialog == m_Dialog) && (Screen == m_Screen) )
+        return;
+    m_Revision = coop_lobby::Revision();
+    m_Dialog   = Dialog;
+    m_Screen   = Screen;
+
+    const ui_font* pFont = g_UiMgr->GetFont( g_UiMgr->FindFont( "small" ) );
+    m_Line = pFont ? MAX( 12, pFont->GetLineHeight() + 1 ) : 16;
+
+    // between the menu and the edge of the screen; on a narrow screen over the menu's frame
+    const s32 R = Screen.r - 12;
+    const s32 L = MIN( Dialog.r + 10, R - 180 );
+    const s32 T = Screen.t + 16;
+    const s32 B = Screen.b - 30;                // the button help is below
+
+    m_ListBox.Set( L, T, R, T + m_Line + 4 + 4 * PLAYER_ROW + 4 );
+    for( s32 i = 0; i < 4; i++ )
+        m_PlayerBox[i].Set( L + 2, T + m_Line + 4 + i * PLAYER_ROW, R - 2, T + m_Line + 4 + (i + 1) * PLAYER_ROW );
+    m_ChatBox.Set( L, m_ListBox.b + 6, R, B );  // the width is needed for the texts
+
+    m_nInfo = 0;
+    if( m_bHost )
+    {
+        coop_lobby::address List[4];
+        const s32 n = coop_lobby::Addresses( List, 4 );
+        AddRows( m_Info, m_nInfo, MAX_ROWS, "YOUR ADDRESS", s_Title );
+        for( s32 i = 0; i < n; i++ )
+        {
+            const xstring Row( xfs( "%s: %s", List[i].Label, List[i].IP ) );
+            AddRows( m_Info, m_nInfo, MAX_ROWS, Row, s_Body );
+        }
+        if( n == 0 )
+            AddRows( m_Info, m_nInfo, MAX_ROWS, "No network found.", s_Body );
+        AddRows( m_Info, m_nInfo, MAX_ROWS, "All PCs must be on the same home network or VPN. Join finds this game, or type the address.", s_Dim );
+    }
+    m_InfoBox.Set( L, m_ListBox.b + 6, R, m_ListBox.b + 6 + (m_bHost ? m_nInfo * m_Line + 8 : 0) );
+    m_ChatBox.Set( L, m_bHost ? m_InfoBox.b + 6 : m_ListBox.b + 6, R, B );
+    m_SayBox.Set( L + 4, B - m_Line - 10, R - 4, B - 4 );
+
+    m_nChat = 0;
+    const s32 nRoom = MAX( 1, MIN( (s32)MAX_ROWS, (m_SayBox.t - m_ChatBox.t - m_Line - 6) / m_Line ) );
+    for( s32 i = 0; i < coop_lobby::LineCount(); i++ )
+    {
+        const coop_lobby::line& Said = coop_lobby::Line( i );
+        const xstring           Text( xfs( Said.bNote ? "%s %s" : "%s: %s", Said.Name, Said.Text ) );
+        AddRows( m_Chat, m_nChat, nRoom, Text, Said.bNote ? s_Dim : s_Body );
+    }
+
+#ifdef A51_LOCAL_COOP_QA
+    {
+        // TEST ONLY: does every line fit, and does nothing overlap?
+        s32 Widest = 0;
+        for( s32 i = 0; pFont && (i < m_nInfo + m_nChat); i++ )
+        {
+            irect Size;
+            pFont->TextSize( Size, (i < m_nInfo) ? m_Info[i].Text : m_Chat[i - m_nInfo].Text );
+            Widest = MAX( Widest, Size.GetWidth() );
+        }
+        const xbool bFits = (Widest <= R - L - 2 * MARGIN) && (m_InfoBox.b < m_ChatBox.b) && (m_ChatBox.b <= Screen.b) && (R <= Screen.r) && (nRoom >= 3);
+        qa_bot_Log( "online lobby layout: %s screen=%d,%d,%d,%d menu=%d..%d panel=%d..%d widest=%d of %d info=%d rows chat=%d of %d rows line=%d",
+                    bFits ? "ok" : "BAD", (int)Screen.l, (int)Screen.t, (int)Screen.r, (int)Screen.b, (int)Dialog.l, (int)Dialog.r, (int)L, (int)R,
+                    (int)Widest, (int)(R - L - 2 * MARGIN), (int)m_nInfo, (int)m_nChat, (int)nRoom, (int)m_Line );
+    }
+#endif
+}
+
+//==============================================================================
+
+static void RenderBox( const irect& Box )
+{
+    const xcolor Back( 8, 30, 14, 200 );
+    g_UiMgr->RenderGouraudRect( Box, Back, Back, Back, Back, FALSE );
+    g_UiMgr->RenderRect( Box, xcolor( 79, 160, 80, 255 ), TRUE );
+}
+
+void coop_lobby_panel::Render( const irect& Dialog )
+{
+    if( !m_bOn || !m_bShow || g_UiMgr->IsScreenScaling() )
+        return;
+    Layout( Dialog );
+
+    const s32 iFont = g_UiMgr->FindFont( "small" );
+    const u32 Left  = ui_font::h_left | ui_font::v_top;
+    const s32 L     = m_ListBox.l + MARGIN;
+    const s32 R     = m_ListBox.r - MARGIN;
+    const s32 nHere = coop_lobby::PlayerCount();
+    const xcolor Lit( 79, 214, 60, 96 );
+
+    // the players
+    RenderBox( m_ListBox );
+    g_UiMgr->RenderText( iFont, irect( L, m_ListBox.t + 3, R, m_ListBox.t + 3 + m_Line + 4 ), Left, s_Title, "LOBBY" );
+    g_UiMgr->RenderText( iFont, irect( L, m_ListBox.t + 3, R, m_ListBox.t + 3 + m_Line + 4 ), ui_font::h_right | ui_font::v_top, s_Title,
+                         (const char*)xfs( "%d of 4", (int)nHere ) );
+    for( s32 i = 0; i < 4; i++ )
+    {
+        const irect& Box = m_PlayerBox[i];
+        if( i >= nHere )
+        {
+            g_UiMgr->RenderText( iFont, irect( L, Box.t, R, Box.b ), ui_font::h_left | ui_font::v_center, s_Dim, "free place" );
+            continue;
+        }
+        const coop_lobby::player& P = coop_lobby::Player( i );
+        if( P.bMine && (m_Focus == P.Local) )
+            g_UiMgr->RenderRect( Box, Lit, FALSE );
+        if( m_Portrait[P.Skin] != -1 )
+            g_UiMgr->RenderBitmap( m_Portrait[P.Skin], irect( L, Box.t + 2, L + PLAYER_ROW - 4, Box.b - 2 ) );
+        const irect Text( L + PLAYER_ROW, Box.t, R, Box.t + PLAYER_ROW / 2 + 2 );
+        const irect Below( L + PLAYER_ROW, Box.t + PLAYER_ROW / 2 - 1, R, Box.b + 2 );
+        g_UiMgr->RenderText( iFont, Text, Left | ui_font::clip_ellipsis, P.bMine ? xcolor( 255, 255, 255, 255 ) : s_Body, P.Name );
+        g_UiMgr->RenderText( iFont, Below, Left, s_Dim, SkinName( P.Skin ) );
+        if( P.bMine )
+            g_UiMgr->RenderText( iFont, Below, ui_font::h_right | ui_font::v_top, (m_Focus == P.Local) ? s_Title : s_Dim, "change" );
+        else if( P.bHost )
+            g_UiMgr->RenderText( iFont, Below, ui_font::h_right | ui_font::v_top, s_Dim, "host" );
+    }
+
+    // the addresses
+    if( m_bHost )
+    {
+        RenderBox( m_InfoBox );
+        for( s32 i = 0; i < m_nInfo; i++ )
+            g_UiMgr->RenderText( iFont, irect( L, m_InfoBox.t + 3 + i * m_Line, R, m_InfoBox.t + 7 + (i + 1) * m_Line ), Left, m_Info[i].Color, (const char*)m_Info[i].Text );
+    }
+
+    // the chat
+    RenderBox( m_ChatBox );
+    g_UiMgr->RenderText( iFont, irect( L, m_ChatBox.t + 3, R, m_ChatBox.t + 7 + m_Line ), Left, s_Title, "CHAT" );
+    for( s32 i = 0; i < m_nChat; i++ )
+        g_UiMgr->RenderText( iFont, irect( L, m_ChatBox.t + 3 + (i + 1) * m_Line, R, m_ChatBox.t + 7 + (i + 2) * m_Line ), Left, m_Chat[i].Color, (const char*)m_Chat[i].Text );
+    const xbool bChat = (m_Focus == coop_lobby::LocalCount());
+    g_UiMgr->RenderRect( m_SayBox, bChat ? Lit : xcolor( 0, 0, 0, 120 ), FALSE );
+    g_UiMgr->RenderRect( m_SayBox, bChat ? s_Title : xcolor( 79, 160, 80, 255 ), TRUE );
+    const xbool bPad = (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Gamepad);
+    g_UiMgr->RenderText( iFont, irect( m_SayBox.l + 4, m_SayBox.t, m_SayBox.r - 2, m_SayBox.b ), ui_font::h_left | ui_font::v_center, s_Dim,
+                         (bPad && (m_Focus < 0)) ? "Right: skin and chat" : "Write a message" );
+}
+
+//==============================================================================
+
+void coop_lobby_panel::Update( f32 DeltaTime )
+{
+    (void)DeltaTime;
+    if( !m_bOn )
+        return;
+
+    // no two alike: who came later changes
+    for( s32 i = 0; i < coop_lobby::PlayerCount(); i++ )
+    {
+        const coop_lobby::player P = coop_lobby::Player( i );
+        if( !P.bMine || !IsTaken( P.Skin, i ) )
+            continue;
+        s32 Skin = P.Skin;
+        for( s32 Try = 0; (Try < 12) && IsTaken( Skin, 4 ); Try++ )
+            Skin = (Skin + 1) % 12;
+        StoreSkin( P.Local, Skin );
+    }
+
+    // the typed line; with a keyboard the next one can follow at once
+    if( m_bTyping && m_bTypeDone )
+    {
+        m_bTyping    = FALSE;
+        m_bTypeAgain = m_bTypeOk && (m_Typed.GetLength() > 0) && (g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad);
+        if( m_bTypeOk )
+            coop_lobby::Say( xstring( m_Typed ) );
+    }
+    else if( m_bTypeAgain )
+    {
+        m_bTypeAgain = FALSE;
+        OpenChat();
+    }
+}
+
+void coop_lobby_panel::OpenChat( void )
+{
+    if( m_bTyping || !m_bOn )
+        return;
+    irect r = g_UiMgr->GetUserBounds( m_UserID );
+    ui_dlg_vkeyboard* pKeyboard = (ui_dlg_vkeyboard*)g_UiMgr->OpenDialog( m_UserID, "ui_vkeyboard", r, NULL, ui_win::WF_VISIBLE | ui_win::WF_INPUTMODAL );
+    if( !pKeyboard )
+        return;
+    m_Typed = xwstring( "" );
+    pKeyboard->Configure( FALSE );
+    pKeyboard->ConnectString( &m_Typed, coop_lobby::TEXT_LENGTH );
+    pKeyboard->SetReturn( &m_bTypeDone, &m_bTypeOk );
+    pKeyboard->SetLabel( xwstring( "Write a message" ) );
+    m_bTyping   = TRUE;
+    m_bTypeDone = FALSE;
+    m_bTypeOk   = FALSE;
+}
+
+//  Before the menu goes away by itself (the host has started).
+void coop_lobby_panel::CloseChat( void )
+{
+    if( m_bTyping && !m_bTypeDone )
+        g_UiMgr->EndDialog( m_UserID, TRUE );
+    m_bTyping = m_bTypeAgain = FALSE;
+}
+
+//==============================================================================
+
+xbool coop_lobby_panel::Navigate( ui_navigation Code )
+{
+    if( !m_bOn || !m_bShow )
+        return FALSE;
+    const s32 nRows = coop_lobby::LocalCount() + 1;
+    if( m_Focus < 0 )
+    {
+        if( Code != ui_navigation::Right )
+            return FALSE;
+        m_Focus = 0;
+    }
+    else if( Code == ui_navigation::Left )
+        m_Focus = -1;
+    else if( Code == ui_navigation::Up )
+        m_Focus = MAX( 0, m_Focus - 1 );
+    else if( Code == ui_navigation::Down )
+        m_Focus = MIN( nRows - 1, m_Focus + 1 );
+    g_AudioMgr.Play( "Cusor_Norm" );
+    return TRUE;
+}
+
+xbool coop_lobby_panel::Accept( void )
+{
+    if( !IsFocused() )
+        return FALSE;
+    if( g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Mouse )
+    {
+        m_Focus = -1;                           // a click on the menu
+        return FALSE;
+    }
+    g_AudioMgr.Play( "Select_Norm" );
+    if( m_Focus < coop_lobby::LocalCount() )
+        NextSkin( m_Focus );
+    else
+        OpenChat();
+    return TRUE;
+}
+
+xbool coop_lobby_panel::Cancel( void )
+{
+    if( !IsFocused() )
+        return FALSE;
+    m_Focus = -1;
+    g_AudioMgr.Play( "Backup" );
+    return TRUE;
+}
+
+xbool coop_lobby_panel::Hit( s32 x, s32 y ) const
+{
+    if( !m_bOn || !m_bShow || (m_Revision == 0) )
+        return FALSE;
+    for( s32 i = 0; i < coop_lobby::PlayerCount(); i++ )
+        if( coop_lobby::Player( i ).bMine && m_PlayerBox[i].PointInRect( x, y ) )
+            return TRUE;
+    return m_ChatBox.PointInRect( x, y );
+}
+
+xbool coop_lobby_panel::PointerDown( s32 x, s32 y )
+{
+    if( !Hit( x, y ) )
+        return FALSE;
+    g_AudioMgr.Play( "Select_Norm" );
+    for( s32 i = 0; i < coop_lobby::PlayerCount(); i++ )
+    {
+        if( coop_lobby::Player( i ).bMine && m_PlayerBox[i].PointInRect( x, y ) )
+        {
+            NextSkin( coop_lobby::Player( i ).Local );
+            return TRUE;
+        }
+    }
+    OpenChat();
+    return TRUE;
+}
+
+#endif // A51_LOCAL_COOP

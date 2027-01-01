@@ -106,6 +106,16 @@ struct interface_info
 
 //------------------------------------------------------------------------------
 
+//  An address of this PC with the names of its network adapter (as the system shows them).
+struct net_adapter
+{
+    s32     Address;
+    xbool   IsWireless;
+    char    Name[192];              // "<name>|<description>"
+};
+
+//------------------------------------------------------------------------------
+
 struct net_config_list
 {
     s32     Count;

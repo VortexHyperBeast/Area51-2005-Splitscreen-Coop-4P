@@ -9,6 +9,7 @@
 #include "UI/ui_dialog.hpp"
 #include "NetworkMgr/Match/MatchMgr.hpp"
 #include "CoopSetupPage.hpp"
+#include "CoopLobbyPanel.hpp"
 
 class ui_button;
 class ui_edit;
@@ -37,6 +38,7 @@ public:
     virtual void        OnPointerDown         ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerMove         ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerUp           ( ui_win* pWin, s32 x, s32 y );
+    virtual ui_win*     GetWindowAtXY         ( s32 x, s32 y ) const;       // the lobby is beside the dialog
 
     xbool               IsHosting             ( void ) const { return m_bHosting; }
 
@@ -54,6 +56,10 @@ private:
     void                UpdateSplitLabel      ( void );
     void                Choose                ( s32 What );
     void                SetupAccept           ( s32 Row );
+    void                SetText               ( ui_text* pText, const char* pString );      // broken to fit the menu
+    void                EnterLobby            ( const server_info& Host );
+    void                LeaveLobby            ( const char* pWhy );
+    void                UpdateLobby           ( void );
 
     ui_edit*            m_pAddress;
     ui_text*            m_pInfo;
@@ -65,6 +71,10 @@ private:
     s32                 m_nLocal;               // how many (from the controllers page)
     s32                 m_SetupFor;             // Host or Join, while the controllers page is shown
     coop_setup_page     m_Setup;
+    coop_lobby_panel    m_Lobby;
+    xbool               m_bLobbyPage;           // joined, waiting for the host
+    server_info         m_Target;               // that host
+    s32                 m_QaStep;
     xbool               m_bHosting;
     xbool               m_bResolving;
     f32                 m_SearchTime;

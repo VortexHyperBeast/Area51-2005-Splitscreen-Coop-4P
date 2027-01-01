@@ -38,6 +38,7 @@ void    net_GetStats        ( s64& PacketsSent,
                               f32& ReceiveTime);
                             
 void    net_GetInterfaceInfo( s32 ID, interface_info& Info );
+s32     net_GetAdapters     ( net_adapter* pList, s32 Max );       // the ones in use, IPv4; 0 if the system does not tell
 void    net_ResolveIP       ( s32 IP, char* pStr );
 s32     net_ResolveName     ( const char* pStr);
 void    net_GetConnectStatus (connect_status &Status);

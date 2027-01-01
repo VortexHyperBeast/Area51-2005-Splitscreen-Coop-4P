@@ -2,7 +2,7 @@
 # Online Co-op test: 2 to 4 copies of the game on one machine, one hosts and the others join, each on its
 # own virtual display with its own install (hard links), scored from their logs (coopqa_online.py).
 #   run_online.sh <package-dir> <data-dir> <out-dir>
-# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=next (the host ends the level, all go on) rejoin (the partner leaves, returns, is cut off, returns) restart (one bleeds out) or resume (the host continues a saved game), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
+# env: QA_ONLINE_PLAYERS=2..4, QA_ONLINE_KIND=lobby (all meet in the lobby before the host starts) next (the host ends the level, all go on) rejoin (the partner leaves, returns, is cut off, returns) restart (one bleeds out) or resume (the host continues a saved game), QA_ONLINE_LOCAL=1+3 (players on each PC, splitscreen), QA_WORK, QA_LEVEL_ID (default 1040), QA_MAX_SECONDS (default 2400), QA_GDB=1
 set -uo pipefail
 PKG="$(readlink -f "$1")"; DATA="$(readlink -f "$2")"; mkdir -p "$3"; OUT="$(readlink -f "$3")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -17,6 +17,7 @@ ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && R
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
+if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
 declare -A PIDS XPIDS
 N=120; IDX=0
 for ROLE in $ROLES; do
@@ -68,7 +69,7 @@ for ROLE in $ROLES; do
   fi
   launch
   say "$ROLE started on display :$N"
-  if [ "$ROLE" = host ]; then
+  if [ "$ROLE" = host ] && [ "$KIND" != lobby ]; then
     # the partner joins once the host is in the level
     for _ in $(seq 1 144); do
       grep -q "online probe" "$R/a51_qa_bot.log" 2>/dev/null && break

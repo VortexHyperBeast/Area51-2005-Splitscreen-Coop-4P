@@ -21,10 +21,12 @@
 // Auto include WinSock libs in a .NET build
 #if _MSC_VER >= 1300
 #pragma comment( lib, "ws2_32.lib" )
+#pragma comment( lib, "iphlpapi.lib" )
 #endif
 
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <iphlpapi.h>
 
 #include "e_Network.hpp"
 
@@ -282,7 +284,7 @@ void sys_net_Send  ( net_socket&         Local,
 
 void net_GetInterfaceInfo( s32 id,interface_info &info )
 {
-    INTERFACE_INFO InterfaceList[8];
+    INTERFACE_INFO InterfaceList[64];       // with VPNs and virtual machines a PC easily has more than 8, and then the call fails
     unsigned long nBytesReturned;
     s32 status;
     SOCKET socket;
@@ -342,6 +344,54 @@ void net_GetInterfaceInfo( s32 id,interface_info &info )
     info.Netmask    = ntohl(InterfaceList[id].iiNetmask.AddressIn.sin_addr.S_un.S_addr);
     info.Broadcast  = (info.Address & info.Netmask) | ~info.Netmask;
     info.IsAvailable= TRUE;
+}
+
+//==============================================================================
+
+s32 net_GetAdapters( net_adapter* pList, s32 Max )
+{
+    const ULONG           Flags    = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+    ULONG                 Size     = 32 * 1024;
+    IP_ADAPTER_ADDRESSES* pFirst   = NULL;
+    ULONG                 Result   = ERROR_BUFFER_OVERFLOW;
+    s32                   nFound   = 0;
+
+    for( s32 Try = 0; (Try < 3) && (Result == ERROR_BUFFER_OVERFLOW); Try++ )
+    {
+        if( pFirst )
+            x_free( pFirst );
+        pFirst = (IP_ADAPTER_ADDRESSES*)x_malloc( Size );
+        if( !pFirst )
+            return 0;
+        Result = GetAdaptersAddresses( AF_INET, Flags, NULL, pFirst, &Size );
+    }
+
+    for( IP_ADAPTER_ADDRESSES* p = (Result == NO_ERROR) ? pFirst : NULL; p && (nFound < Max); p = p->Next )
+    {
+        if( p->OperStatus != IfOperStatusUp )
+            continue;
+        for( IP_ADAPTER_UNICAST_ADDRESS* pUni = p->FirstUnicastAddress; pUni && (nFound < Max); pUni = pUni->Next )
+        {
+            const sockaddr_in* pAddr = (const sockaddr_in*)pUni->Address.lpSockaddr;
+            if( !pAddr || (pAddr->sin_family != AF_INET) )
+                continue;
+            net_adapter& A = pList[nFound++];
+            char Name[96] = { 0 }, Description[96] = { 0 };
+            if( p->FriendlyName )
+                WideCharToMultiByte( CP_UTF8, 0, p->FriendlyName, -1, Name, sizeof(Name) - 1, NULL, NULL );
+            if( p->Description )
+                WideCharToMultiByte( CP_UTF8, 0, p->Description, -1, Description, sizeof(Description) - 1, NULL, NULL );
+            Name[sizeof(Name) - 1] = Description[sizeof(Description) - 1] = 0;
+            A.Address    = (s32)ntohl( pAddr->sin_addr.s_addr );
+            A.IsWireless = (p->IfType == IF_TYPE_IEEE80211);
+            x_strcpy( A.Name, Name );
+            x_strcat( A.Name, "|" );
+            x_strncat( A.Name, Description, 95 );
+        }
+    }
+
+    x_free( pFirst );
+    return nFound;
 }
 
 //==============================================================================

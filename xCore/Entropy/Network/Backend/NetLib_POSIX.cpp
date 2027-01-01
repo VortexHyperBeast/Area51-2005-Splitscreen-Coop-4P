@@ -549,6 +549,37 @@ void net_GetInterfaceInfo( s32 ID, interface_info& Info )
 
 //==============================================================================
 
+s32 net_GetAdapters( net_adapter* pList, s32 Max )
+{
+#if defined(TARGET_ANDROID)
+    (void)pList;
+    (void)Max;
+    return 0;
+#else
+    struct ifaddrs* pInterfaces = NULL;
+    s32             nFound      = 0;
+
+    if( getifaddrs( &pInterfaces ) != 0 )
+        return 0;
+
+    for( struct ifaddrs* p = pInterfaces; p && (nFound < Max); p = p->ifa_next )
+    {
+        if( !p->ifa_addr || (p->ifa_addr->sa_family != AF_INET) || !(p->ifa_flags & IFF_UP) )
+            continue;
+        net_adapter& A = pList[nFound++];
+        A.Address    = (s32)ntohl( ((const sockaddr_in*)p->ifa_addr)->sin_addr.s_addr );
+        A.IsWireless = p->ifa_name && (p->ifa_name[0] == 'w') && (p->ifa_name[1] == 'l');
+        x_strncpy( A.Name, p->ifa_name ? p->ifa_name : "", sizeof(A.Name) - 1 );
+        A.Name[sizeof(A.Name) - 1] = 0;
+    }
+
+    freeifaddrs( pInterfaces );
+    return nFound;
+#endif
+}
+
+//==============================================================================
+
 s32 net_ResolveName( const char* pStr )
 {
     struct addrinfo Hints;

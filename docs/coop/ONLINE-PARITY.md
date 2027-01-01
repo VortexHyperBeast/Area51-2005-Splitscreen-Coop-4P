@@ -17,6 +17,7 @@ Written, in test:
 
 To do:
 - Alien orbs: written, follow the host (which turret or tube they power); first test after run 95.
+- Lobby before the game (player list, skins, chat, waiting for the host): built 2026-12-31, mode `online2-lobby`.
 - Leaving, a lost connection and coming back into the running game: mode `online2-rejoin`, passed (run 105).
 - Not planned: adding or removing a splitscreen player on a PC in the middle of an online game. He leaves and joins again with the new number of players.
 - Level sweep: all 19 levels passed (runs 100 and 103).

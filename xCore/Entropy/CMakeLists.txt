@@ -5,7 +5,7 @@
     set( A51_ENTROPY_NETWORK_BACKEND
         "${CMAKE_CURRENT_LIST_DIR}/Network/Backend/NetLib_Windows.cpp"
     )
-    set( A51_ENTROPY_NETWORK_DEPENDENCIES ws2_32 )
+    set( A51_ENTROPY_NETWORK_DEPENDENCIES ws2_32 iphlpapi )
 elseif( CMAKE_SYSTEM_NAME MATCHES "^(Linux|Android)$" )
     set( A51_ENTROPY_INPUT_BACKEND
         "${CMAKE_CURRENT_LIST_DIR}/Input/backend/sdl/input_sdl.cpp"

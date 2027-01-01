@@ -939,6 +939,9 @@ void logic_campaign::Connect( s32 PlayerIndex )
             break;
         Skin = (Skin & ~3) | ((Skin + 1) & 3);
     }
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "online: player %d connects with body %d", (int)PlayerIndex, (int)Skin );
+#endif
 }
 
 //  A free spot about a metre from the leader with floor under it, or his own spot.

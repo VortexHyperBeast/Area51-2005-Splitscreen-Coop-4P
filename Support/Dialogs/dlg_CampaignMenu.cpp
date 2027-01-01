@@ -22,6 +22,7 @@
 
 #include "Configuration/GameConfig.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopLobby.hpp"
 #include "SaveData/SaveDataMgr.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
@@ -366,6 +367,11 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
         }
     }
 
+#ifdef A51_LOCAL_COOP
+    if( OnlineCoop_IsActive() && (coop_lobby::Link() == coop_lobby::LINK_HOST) )
+        m_Lobby.Init( UserID, TRUE );
+#endif
+
     // initialize the screen scaling
     InitScreenScaling( Position );
 
@@ -385,6 +391,9 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
 
 void dlg_campaign_menu::Destroy( void )
 {
+#ifdef A51_LOCAL_COOP
+    m_Lobby.Kill();
+#endif
     ui_dialog::Destroy();
 
     // kill screen wipe
@@ -455,6 +464,7 @@ void dlg_campaign_menu::Render( s32 ox, s32 oy )
         m_Difficulty.RenderHelp( m_CurrPos, "Back to the campaign menu." );
         m_Setup.SetDialogRect( m_CurrPos );
         m_Setup.Render();
+        m_Lobby.Render( m_CurrPos );
     }
 #endif
 
@@ -470,6 +480,12 @@ void dlg_campaign_menu::OnAccept( ui_win* pWin )
     if ( m_State == DIALOG_STATE_ACTIVE )
     {
 #ifdef A51_LOCAL_COOP
+#ifdef A51_LOCAL_COOP_QA
+        if( m_Lobby.IsOn() && x_getenv( "A51_QA_ONLINE_LOBBY" ) )
+            return;                 // TEST ONLY: the bot's blind A must not start the game before the lobby test does
+#endif
+        if( m_Lobby.Accept() )
+            return;
         if( m_bCoopMenu && CoopAccept( pWin ) )
             return;
 #endif
@@ -554,6 +570,8 @@ void dlg_campaign_menu::OnCancel( ui_win* pWin )
     {
 #ifdef A51_LOCAL_COOP
         // co-op pages: back one page (Controllers Swap -> Co-op Settings -> main page)
+        if( m_Lobby.Cancel() )
+            return;
         if( m_bCoopMenu && CoopBack() )
             return;
 #endif
@@ -748,6 +766,10 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
             highLight = 21 + m_Setup.FocusedRow();
         }
+        m_Lobby.Show( m_CoopPage != PAGE_SWAP );    // that page has its help there
+        m_Lobby.Update( DeltaTime );
+        if( m_Lobby.IsFocused() )
+            g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
     }
 #endif
 
@@ -1031,6 +1053,8 @@ xbool dlg_campaign_menu::CoopAccept( ui_win* pWin )
 void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX, xbool WrapY )
 {
     const xbool bLeftRight = (Code == ui_navigation::Left) || (Code == ui_navigation::Right);
+    if( (m_State == DIALOG_STATE_ACTIVE) && (m_Lobby.IsFocused() || (m_CoopPage == PAGE_MAIN) || (m_CoopPage == PAGE_EXTRAS)) && m_Lobby.Navigate( Code ) )
+        return;
     if( m_bCoopMenu && bLeftRight && (m_State == DIALOG_STATE_ACTIVE) )
     {
         // Controllers Swap: left/right on a controller moves that controller's icon (Update)
@@ -1060,10 +1084,67 @@ void dlg_campaign_menu::OnNavigate( ui_win* pWin, ui_navigation Code, s32 Presse
 
 void dlg_campaign_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
 {
-    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && m_Setup.PointerDown( x, y ) )
+    if( m_bCoopMenu && (m_State == DIALOG_STATE_ACTIVE) && (m_Setup.PointerDown( x, y ) || m_Lobby.PointerDown( x, y )) )
         return;
     ui_dialog::OnPointerDown( pWin, x, y );
 }
+
+ui_win* dlg_campaign_menu::GetWindowAtXY( s32 x, s32 y ) const
+{
+    if( (m_State == DIALOG_STATE_ACTIVE) && m_Lobby.Hit( x + m_Position.l, y + m_Position.t ) )
+        return (ui_win*)this;
+    return ui_dialog::GetWindowAtXY( x, y );
+}
+
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY: A51_QA_ONLINE_LOBBY=<n>: the host waits in this menu until n players are there and have
+//  written; closes the lobby and opens it again once; changes his body, answers and then starts.
+//  Without it he starts at once.
+xbool dlg_campaign_menu::QaLobbyReady( void )
+{
+    const char* pWait = x_getenv( "A51_QA_ONLINE_LOBBY" );
+    static s32  s_Step = 0;
+    static s32  s_Frames = 0;
+    if( !pWait || (s_Step == 4) )
+        return TRUE;
+    if( g_UiMgr->IsScreenScaling() || !m_Lobby.IsOn() || (m_State != DIALOG_STATE_ACTIVE) )
+        return FALSE;
+    s_Frames++;
+    s32 nSaid = 0;
+    for( s32 i = 0; i < coop_lobby::LineCount(); i++ )
+        nSaid += !coop_lobby::Line( i ).bNote;
+    const xbool bThere = (coop_lobby::PlayerCount() >= x_atoi( pWait )) && (nSaid > 0);
+    if( (s_Step == 0) && bThere )
+    {
+        coop_lobby::SelfTest();
+        qa_bot_Log( "online lobby host: closes" );
+        s_Step = 1;
+        OnCancel( this );
+    }
+    else if( s_Step == 1 )
+    {
+        OnNavigate( this, ui_navigation::Right, 1, 0 );     // as with a controller: into the lobby, next body, out again
+        const s32 Before = coop_lobby::Skin( 0 );
+        m_Lobby.NextSkin( 0 );
+        const xbool bIn = m_Lobby.IsFocused();
+        OnNavigate( this, ui_navigation::Left, 1, 0 );
+        qa_bot_Log( "online lobby host: focus in=%d out=%d body %d -> %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)Before, (int)coop_lobby::Skin( 0 ) );
+        s_Step = 2;
+    }
+    else if( (s_Step == 2) && bThere )
+    {
+        coop_lobby::Say( "hello from the host, a longer line that has to be broken in two" );
+        s_Step   = 3;
+        s_Frames = 0;
+    }
+    else if( (s_Step == 3) && (s_Frames > 200) )
+    {
+        s_Step = 4;
+        qa_bot_Log( "online lobby host: starts" );
+    }
+    return FALSE;
+}
+#endif
 
 void dlg_campaign_menu::OnPointerMove( ui_win* pWin, s32 x, s32 y )
 {

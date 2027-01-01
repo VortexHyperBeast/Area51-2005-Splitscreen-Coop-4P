@@ -9,6 +9,7 @@
 #include "MatchMgr.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Game/CoopLobby.hpp"
 #include "x_log.hpp"
 #include "Configuration/GameConfig.hpp"
 #include "NetworkMgr/Connection/GameClient.hpp"
@@ -325,10 +326,25 @@ xbool match_mgr::ReceivePacket( net_address& Remote, bitstream& Bitstream )
     if( !m_pSession )
         return FALSE;
 
-    server_info Host;
+    server_info        Host;
+    const server_info* pHost = GetLocalServerInfo( Host );
+
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: a host still in his menus is found too (the partners wait in the lobby).
+    if( !pHost && ( coop_lobby::Link() == coop_lobby::LINK_HOST ) )
+    {
+        Host                 = g_PendingConfig.GetConfig();
+        Host.Players         = coop_lobby::PlayerCount();
+        Host.Version         = g_ServerVersion;
+        Host.Level           = MAX( 1000, MIN( Host.Level, 9000 ) );
+        Host.PasswordEnabled = FALSE;
+        Host.PercentComplete = 0;
+        pHost                = &Host;
+    }
+#endif
 
     return m_pSession->ReceivePacket( Remote, Bitstream.GetDataPtr(),
-                                      Bitstream.GetNBytes(), GetLocalServerInfo( Host ) );
+                                      Bitstream.GetNBytes(), pHost );
 }
 
 //==============================================================================

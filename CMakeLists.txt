@@ -159,6 +159,7 @@ endif()
 if( WIN32 )
     target_link_libraries( a51_build_options INTERFACE
         ws2_32
+        iphlpapi
         user32
         gdi32
         ole32

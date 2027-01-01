@@ -1,0 +1,721 @@
+//==============================================================================
+//
+//  CoopLobby.cpp - see CoopLobby.hpp
+//
+//    HELLO  joining PC -> host, twice a second: who plays there, their bodies, his next chat line
+//    STATE  host -> joining PC, as the answer and on every change: everyone, the last lines, and
+//           whether the game has begun
+//    BYE    joining PC leaves;  CLOSED  the host leaves
+//  Everything is repeated until it has arrived, so a lost packet does no harm.
+//
+//==============================================================================
+
+#include "Entropy.hpp"
+#include "CoopLobby.hpp"
+
+#ifdef A51_LOCAL_COOP
+
+#include <stdlib.h>
+#include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Match/MatchPacket.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
+
+using namespace coop_lobby;
+
+namespace
+{
+    const u32 MAGIC          = 0x4135314B;      // "A51K"
+    const s32 VERSION        = 1;
+    const s32 PACKET_SIZE    = 1300;
+    const f32 INTERVAL       = 0.5f;
+    const f32 MEMBER_TIMEOUT = 15.0f;
+    const f32 HOST_TIMEOUT   = 90.0f;           // he may be loading a level
+    enum { HELLO = 1, STATE, BYE, CLOSED };
+    enum { MAX_MEMBERS = 3, MAX_OUTBOX = 4 };
+
+    struct member                               // host: another PC
+    {
+        xbool       bUsed;
+        net_address Address;
+        u32         Token;
+        s32         nLocal;
+        s32         Skin[MAX_PLAYERS];
+        char        Name[NAME_LENGTH];
+        u32         Heard;                      // his last chat line that arrived
+        f32         Silence;
+    };
+
+    link        s_LinkNow = LINK_NONE;
+    phase       s_Phase   = PHASE_MENU;
+    u32         s_Revision = 1;
+    player      s_Players[MAX_PLAYERS];
+    s32         s_nPlayers = 0;
+    line        s_Lines[MAX_LINES];
+    s32         s_nLines = 0;
+    u32         s_LineId = 0;
+    s32         s_nLocal = 1;
+    s32         s_Skin[MAX_PLAYERS] = { 0, 1, 2, 3 };
+    char        s_Name[NAME_LENGTH];
+    member      s_Members[MAX_MEMBERS];
+    net_address s_Host;
+    u32         s_Token    = 0;
+    char        s_Outbox[MAX_OUTBOX][TEXT_LENGTH];
+    s32         s_nOutbox  = 0;
+    u32         s_Said     = 0;                 // number of the first line in the outbox
+    f32         s_Silence  = 0.0f;
+    f32         s_NextSend = 0.0f;
+    u32         s_SentRevision = 0;
+}
+
+//==============================================================================
+
+//  Only plain characters: the text comes from another PC.
+static void Clean( char* pOut, const char* pText, s32 Size )
+{
+    s32 n = 0;
+    for( ; pText && pText[n] && (n < Size - 1); n++ )
+        pOut[n] = ((pText[n] >= 32) && (pText[n] < 127)) ? pText[n] : '?';
+    pOut[n] = 0;
+}
+
+static void WriteText( match_packet& P, const char* pText )
+{
+    const s32 n = x_strlen( pText );
+    P.Write( n, 1 );
+    for( s32 i = 0; i < n; i++ )
+        P.Write( (byte)pText[i], 1 );
+}
+
+static void ReadText( match_packet& P, char* pOut, s32 Size )
+{
+    char      Raw[256];
+    const s32 n = (s32)P.Read( 1 );
+    for( s32 i = 0; i < n; i++ )
+        Raw[i] = (char)P.Read( 1 );
+    Raw[P.IsValid() ? n : 0] = 0;
+    Clean( pOut, Raw, Size );
+}
+
+static s32 ReadSkin( match_packet& P )
+{
+    const s32 Skin = (s32)P.Read( 1 );
+    return IN_RANGE( 0, Skin, 11 ) ? Skin : 0;
+}
+
+static void Begin( match_packet& P, s32 Type )
+{
+    P.Write( MAGIC, 4 );
+    P.Write( VERSION, 1 );
+    P.Write( Type, 1 );
+}
+
+static void Send( const net_address& To, const byte* pData, const match_packet& P )
+{
+    net_socket& Socket = g_NetworkMgr.GetSocket();
+    if( P.IsValid() && !Socket.IsEmpty() && !To.IsEmpty() )
+        Socket.Send( To, pData, P.GetLength() );
+}
+
+static void SendShort( const net_address& To, s32 Type, u32 Token )
+{
+    byte         Data[16];
+    match_packet P( Data, sizeof(Data) );
+    Begin( P, Type );
+    P.Write( Token, 4 );
+    for( s32 i = 0; i < 3; i++ )                // not answered: a few times
+        Send( To, Data, P );
+}
+
+static void AddLine( const char* pName, const char* pText, xbool bNote )
+{
+    if( s_nLines == MAX_LINES )
+    {
+        for( s32 i = 1; i < MAX_LINES; i++ )
+            s_Lines[i - 1] = s_Lines[i];
+        s_nLines--;
+    }
+    line& L = s_Lines[s_nLines++];
+    L.Id    = ++s_LineId;
+    L.bNote = bNote;
+    Clean( L.Name, pName, sizeof(L.Name) );
+    Clean( L.Text, pText, sizeof(L.Text) );
+    s_Revision++;
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "online lobby line %d: %s: %s", (int)L.Id, L.Name, L.Text );
+#endif
+}
+
+static void AddPlayers( const char* pName, s32 nLocal, const s32* pSkin, xbool bMine, xbool bHost )
+{
+    for( s32 i = 0; (i < nLocal) && (s_nPlayers < MAX_PLAYERS); i++ )
+    {
+        player& P = s_Players[s_nPlayers++];
+        if( nLocal > 1 )
+            x_sprintf( P.Name, "%.15s (%d)", pName, (int)(i + 1) );
+        else
+            x_strcpy( P.Name, pName );
+        P.Skin  = pSkin[i];
+        P.Local = i;
+        P.bMine = bMine;
+        P.bHost = bHost;
+    }
+}
+
+//  Host: the list everyone sees.
+static void BuildPlayers( void )
+{
+    s_nPlayers = 0;
+    AddPlayers( s_Name, s_nLocal, s_Skin, TRUE, TRUE );
+    for( s32 i = 0; i < MAX_MEMBERS; i++ )
+        if( s_Members[i].bUsed )
+            AddPlayers( s_Members[i].Name, s_Members[i].nLocal, s_Members[i].Skin, FALSE, FALSE );
+    s_Revision++;
+}
+
+static void Reset( s32 nLocal )
+{
+    s_Phase    = PHASE_MENU;
+    s_nPlayers = s_nLines = s_nOutbox = 0;
+    s_LineId   = s_Said = 0;
+    s_Silence  = s_NextSend = 0.0f;
+    s_nLocal   = MAX( 1, MIN( nLocal, (s32)MAX_PLAYERS ) );
+    x_memset( s_Members, 0, sizeof(s_Members) );
+    s_Host.Clear();
+    const char* pName = getenv( "COMPUTERNAME" );
+    if( !pName || !pName[0] )
+        pName = getenv( "HOSTNAME" );
+    Clean( s_Name, (pName && pName[0]) ? pName : "Player", 16 );
+    s_Revision++;
+}
+
+//==============================================================================
+
+void coop_lobby::Host( s32 nLocal )
+{
+    Stop();
+    Reset( nLocal );
+    s_LinkNow = LINK_HOST;
+    BuildPlayers();
+}
+
+void coop_lobby::Join( const net_address& Host, s32 nLocal )
+{
+    Stop();
+    Reset( nLocal );
+    s_Host    = Host;
+    s_Token   = (u32)x_GetTime() ^ ((u32)x_rand() << 8);
+    s_LinkNow = LINK_ASKING;
+}
+
+void coop_lobby::Stop( void )
+{
+    if( s_LinkNow == LINK_HOST )
+    {
+        for( s32 i = 0; i < MAX_MEMBERS; i++ )
+            if( s_Members[i].bUsed )
+                SendShort( s_Members[i].Address, CLOSED, s_Members[i].Token );
+    }
+    else if( (s_LinkNow == LINK_IN) || (s_LinkNow == LINK_ASKING) || (s_LinkNow == LINK_FULL) )
+        SendShort( s_Host, BYE, s_Token );
+    s_LinkNow  = LINK_NONE;
+    s_nPlayers = s_nLines = 0;
+    s_Revision++;
+}
+
+//==============================================================================
+
+static void SendState( const member& M, xbool bFull )
+{
+    byte         Data[PACKET_SIZE];
+    match_packet P( Data, sizeof(Data) );
+    Begin( P, STATE );
+    P.Write( M.Token, 4 );
+    P.Write( bFull, 1 );
+    P.Write( s_Phase, 1 );
+    P.Write( M.Heard, 4 );
+    s32 First = s_nLocal;                       // his own places in the list
+    for( const member* p = s_Members; p < &M && !bFull; p++ )
+        First += p->bUsed ? p->nLocal : 0;
+    P.Write( First, 1 );
+    P.Write( s_nLocal, 1 );
+    P.Write( s_nPlayers, 1 );
+    for( s32 i = 0; i < s_nPlayers; i++ )
+    {
+        P.Write( s_Players[i].Skin, 1 );
+        P.Write( s_Players[i].Local, 1 );
+        WriteText( P, s_Players[i].Name );
+    }
+    P.Write( s_nLines, 1 );
+    for( s32 i = 0; i < s_nLines; i++ )
+    {
+        P.Write( s_Lines[i].Id, 4 );
+        P.Write( s_Lines[i].bNote, 1 );
+        WriteText( P, s_Lines[i].Name );
+        WriteText( P, s_Lines[i].Text );
+    }
+    Send( M.Address, Data, P );
+}
+
+static void SendHello( void )
+{
+    byte         Data[256];
+    match_packet P( Data, sizeof(Data) );
+    Begin( P, HELLO );
+    P.Write( s_Token, 4 );
+    P.Write( s_nLocal, 1 );
+    for( s32 i = 0; i < s_nLocal; i++ )
+        P.Write( s_Skin[i], 1 );
+    WriteText( P, s_Name );
+    P.Write( s_nOutbox ? s_Said + 1 : 0, 4 );
+    WriteText( P, s_nOutbox ? s_Outbox[0] : "" );
+    Send( s_Host, Data, P );
+}
+
+//==============================================================================
+
+static void ReceiveHello( const net_address& Remote, match_packet& P )
+{
+    member New;
+    x_memset( &New, 0, sizeof(New) );
+    New.bUsed   = TRUE;
+    New.Address = Remote;
+    New.Token   = (u32)P.Read( 4 );
+    New.nLocal  = (s32)P.Read( 1 );
+    if( !IN_RANGE( 1, New.nLocal, MAX_PLAYERS ) )
+        return;
+    for( s32 i = 0; i < New.nLocal; i++ )
+        New.Skin[i] = ReadSkin( P );
+    ReadText( P, New.Name, 16 );
+    const u32 Number = (u32)P.Read( 4 );
+    char      Text[TEXT_LENGTH];
+    ReadText( P, Text, sizeof(Text) );
+    if( !P.IsComplete() )
+        return;
+
+    member* pMember = NULL;
+    member* pFree   = NULL;
+    for( s32 i = 0; i < MAX_MEMBERS; i++ )
+    {
+        if( s_Members[i].bUsed && (s_Members[i].Address == Remote) )
+            pMember = &s_Members[i];
+        else if( !s_Members[i].bUsed && !pFree )
+            pFree = &s_Members[i];
+    }
+    xbool bChanged = FALSE;
+    if( pMember && ((pMember->Token != New.Token) || (pMember->nLocal != New.nLocal)) )
+    {
+        pMember->bUsed = FALSE;                 // he left and came back
+        pFree    = pMember;
+        pMember  = NULL;
+        bChanged = TRUE;
+    }
+    if( !pMember )
+    {
+        s32 nHere = 0;
+        if( s_Phase == PHASE_INGAME )
+            nHere = GameMgr.GetScore().NConnected;
+        else
+        {
+            nHere = s_nLocal;
+            for( s32 i = 0; i < MAX_MEMBERS; i++ )
+                nHere += s_Members[i].bUsed ? s_Members[i].nLocal : 0;
+        }
+        if( !pFree || (nHere + New.nLocal > MAX_PLAYERS) )
+        {
+            if( bChanged )
+                BuildPlayers();
+            SendState( New, TRUE );
+            return;
+        }
+        pMember  = pFree;
+        *pMember = New;
+        BuildPlayers();
+        if( s_Phase == PHASE_MENU )
+            AddLine( New.Name, "joined", TRUE );
+    }
+    else if( x_memcmp( pMember->Skin, New.Skin, sizeof(New.Skin) ) != 0 )
+    {
+        x_memcpy( pMember->Skin, New.Skin, sizeof(New.Skin) );
+        BuildPlayers();
+    }
+    pMember->Silence = 0.0f;
+    if( Number == pMember->Heard + 1 )
+    {
+        pMember->Heard = Number;
+        if( Text[0] )
+            AddLine( pMember->Name, Text, FALSE );
+    }
+    SendState( *pMember, FALSE );
+}
+
+static void ReceiveState( match_packet& P )
+{
+    if( (u32)P.Read( 4 ) != s_Token )
+        return;
+    const xbool bFull  = (P.Read( 1 ) != 0);
+    const s32   Phase  = (s32)P.Read( 1 );
+    const u32   Heard  = (u32)P.Read( 4 );
+    const s32   First  = (s32)P.Read( 1 );
+    const s32   nHost  = (s32)P.Read( 1 );
+    const s32   nCount = (s32)P.Read( 1 );
+    player      Players[MAX_PLAYERS];
+    line        Lines[MAX_LINES];
+    x_memset( Players, 0, sizeof(Players) );
+    x_memset( Lines, 0, sizeof(Lines) );
+    if( !P.IsValid() || (Phase > PHASE_INGAME) || (nCount > MAX_PLAYERS) )
+        return;
+    for( s32 i = 0; i < nCount; i++ )
+    {
+        Players[i].Skin  = ReadSkin( P );
+        Players[i].Local = (s32)P.Read( 1 );
+        ReadText( P, Players[i].Name, NAME_LENGTH );
+        Players[i].bHost = (i < nHost);
+        Players[i].bMine = !bFull && (i >= First) && (i < First + s_nLocal);
+        if( Players[i].bMine )
+        {
+            Players[i].Local = i - First;
+            Players[i].Skin  = s_Skin[i - First];   // the newest, his answer may be older
+        }
+    }
+    const s32 nLines = (s32)P.Read( 1 );
+    if( !P.IsValid() || (nLines > MAX_LINES) )
+        return;
+    for( s32 i = 0; i < nLines; i++ )
+    {
+        Lines[i].Id    = (u32)P.Read( 4 );
+        Lines[i].bNote = (P.Read( 1 ) != 0);
+        ReadText( P, Lines[i].Name, NAME_LENGTH );
+        ReadText( P, Lines[i].Text, TEXT_LENGTH );
+    }
+    if( !P.IsComplete() )
+        return;
+
+    s_Silence = 0.0f;
+    const link Link = bFull ? LINK_FULL : LINK_IN;
+    if( (Link != s_LinkNow) || (Phase != s_Phase) )
+    {
+        s_LinkNow = Link;
+        s_Phase   = (phase)Phase;
+        s_Revision++;
+    }
+    if( !bFull && s_nOutbox && (Heard == s_Said + 1) )
+    {
+        s_Said++;
+        s_nOutbox--;
+        for( s32 i = 0; i < s_nOutbox; i++ )
+            x_strcpy( s_Outbox[i], s_Outbox[i + 1] );
+        s_NextSend = 0.0f;                      // the next one at once
+    }
+    if( (nCount != s_nPlayers) || (x_memcmp( Players, s_Players, sizeof(Players[0]) * nCount ) != 0) )
+    {
+        x_memcpy( s_Players, Players, sizeof(Players) );
+        s_nPlayers = nCount;
+        s_Revision++;
+    }
+    if( (nLines != s_nLines) || (nLines && (Lines[nLines - 1].Id != s_Lines[nLines - 1].Id)) )
+    {
+        x_memcpy( s_Lines, Lines, sizeof(Lines) );
+        s_nLines = nLines;
+        s_Revision++;
+    }
+}
+
+xbool coop_lobby::Receive( const net_address& Remote, const void* pData, s32 Length )
+{
+    match_packet P( (void*)pData, Length );
+    if( !pData || (Length < 4) || ((u32)P.Read( 4 ) != MAGIC) )
+        return FALSE;
+    const s32 Version = (s32)P.Read( 1 );
+    const s32 Type    = (s32)P.Read( 1 );
+    if( !P.IsValid() || (Version != VERSION) )
+        return TRUE;
+
+    if( s_LinkNow == LINK_HOST )
+    {
+        if( Type == HELLO )
+            ReceiveHello( Remote, P );
+        else if( Type == BYE )
+        {
+            const u32 Token = (u32)P.Read( 4 );
+            for( s32 i = 0; i < MAX_MEMBERS; i++ )
+            {
+                member& M = s_Members[i];
+                if( !M.bUsed || (M.Address != Remote) || (M.Token != Token) )
+                    continue;
+                M.bUsed = FALSE;
+                BuildPlayers();
+                if( s_Phase == PHASE_MENU )
+                    AddLine( M.Name, "left", TRUE );
+            }
+        }
+    }
+    else if( (Remote == s_Host) && ((s_LinkNow == LINK_IN) || (s_LinkNow == LINK_ASKING) || (s_LinkNow == LINK_FULL)) )
+    {
+        if( Type == STATE )
+            ReceiveState( P );
+        else if( (Type == CLOSED) && ((u32)P.Read( 4 ) == s_Token) )
+        {
+            s_LinkNow = LINK_CLOSED;
+            s_Revision++;
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "online lobby: link=5 (closed by the host)" );
+#endif
+        }
+    }
+    return TRUE;
+}
+
+//==============================================================================
+
+void coop_lobby::Update( f32 DeltaTime )
+{
+    if( (s_LinkNow == LINK_NONE) || (s_LinkNow == LINK_CLOSED) || (s_LinkNow == LINK_LOST) )
+        return;
+    DeltaTime   = MIN( DeltaTime, 0.25f );      // a PC that was loading has not waited
+    s_NextSend -= DeltaTime;
+
+    if( s_LinkNow == LINK_HOST )
+    {
+        const phase Phase = !g_NetworkMgr.IsServer() ? PHASE_MENU : GameMgr.GameInProgress() ? PHASE_INGAME : PHASE_STARTING;
+        if( Phase != s_Phase )
+        {
+            s_Phase = Phase;
+            s_Revision++;
+        }
+        for( s32 i = 0; i < MAX_MEMBERS; i++ )
+        {
+            member& M = s_Members[i];
+            M.Silence += DeltaTime;
+            if( M.bUsed && (M.Silence > MEMBER_TIMEOUT) )
+            {
+                M.bUsed = FALSE;
+                BuildPlayers();
+                if( s_Phase == PHASE_MENU )
+                    AddLine( M.Name, "left", TRUE );
+            }
+        }
+        if( s_Revision != s_SentRevision )
+        {
+            s_SentRevision = s_Revision;
+            for( s32 i = 0; i < MAX_MEMBERS; i++ )
+                if( s_Members[i].bUsed )
+                    SendState( s_Members[i], FALSE );
+        }
+    }
+    else
+    {
+        s_Silence += DeltaTime;
+        if( (s_Silence > HOST_TIMEOUT) && (s_LinkNow != LINK_ASKING) )
+        {
+            s_LinkNow = LINK_LOST;
+            s_Revision++;
+        }
+        else if( s_NextSend <= 0.0f )
+        {
+            s_NextSend = INTERVAL;
+            SendHello();
+        }
+    }
+
+#ifdef A51_LOCAL_COOP_QA
+    static u32 s_Logged = 0;
+    if( (s_Logged != s_Revision) && (s_Phase != PHASE_INGAME) )
+    {
+        s_Logged = s_Revision;
+        xstring Who;
+        for( s32 i = 0; i < s_nPlayers; i++ )
+            Who += xfs( " %s=%d%s%s", s_Players[i].Name, (int)s_Players[i].Skin, s_Players[i].bMine ? "/mine" : "", s_Players[i].bHost ? "/host" : "" );
+        qa_bot_Log( "online lobby: link=%d phase=%d lines=%d players=%d%s", (int)s_LinkNow, (int)s_Phase, (int)s_nLines, (int)s_nPlayers, (const char*)Who );
+    }
+#endif
+}
+
+//==============================================================================
+
+link          coop_lobby::Link        ( void )        { return s_LinkNow; }
+phase         coop_lobby::HostPhase   ( void )        { return s_Phase; }
+f32           coop_lobby::Silence     ( void )        { return s_Silence; }
+u32           coop_lobby::Revision    ( void )        { return s_Revision; }
+s32           coop_lobby::PlayerCount ( void )        { return s_nPlayers; }
+const player& coop_lobby::Player      ( s32 Index )   { return s_Players[Index]; }
+s32           coop_lobby::LineCount   ( void )        { return s_nLines; }
+const line&   coop_lobby::Line        ( s32 Index )   { return s_Lines[Index]; }
+s32           coop_lobby::LocalCount  ( void )        { return s_nLocal; }
+s32           coop_lobby::Skin        ( s32 Local )   { return IN_RANGE( 0, Local, MAX_PLAYERS - 1 ) ? s_Skin[Local] : 0; }
+
+void coop_lobby::SetSkin( s32 Local, s32 Skin )
+{
+    if( !IN_RANGE( 0, Local, MAX_PLAYERS - 1 ) || !IN_RANGE( 0, Skin, 11 ) || (s_Skin[Local] == Skin) )
+        return;
+    s_Skin[Local] = Skin;
+    for( s32 i = 0; i < s_nPlayers; i++ )
+        if( s_Players[i].bMine && (s_Players[i].Local == Local) )
+            s_Players[i].Skin = Skin;
+    s_NextSend = 0.0f;
+    s_Revision++;
+}
+
+void coop_lobby::Say( const char* pText )
+{
+    while( pText && (*pText == ' ') )
+        pText++;
+    if( !pText || !pText[0] )
+        return;
+    if( s_LinkNow == LINK_HOST )
+        AddLine( s_Name, pText, FALSE );
+    else if( (s_LinkNow == LINK_IN) && (s_nOutbox < MAX_OUTBOX) )
+    {
+        Clean( s_Outbox[s_nOutbox++], pText, TEXT_LENGTH );
+        s_NextSend = 0.0f;
+    }
+}
+
+//==============================================================================
+//  The addresses, named.  The adapter's own name tells a VPN for certain; where the system does not
+//  give names, some VPNs are known by their address.
+//==============================================================================
+
+enum address_kind { KIND_HOME, KIND_VPN, KIND_OTHER, KIND_VIRTUAL, KIND_USELESS };
+
+static address_kind NameAddress( u32 IP, const char* pAdapter, const char*& pLabel )
+{
+    static const struct { const char* pPart; const char* pLabel; } s_Vpn[] =
+    {
+        { "radmin",     "Radmin VPN" }, { "hamachi",   "Hamachi"   }, { "zerotier", "ZeroTier"   }, { "tailscale", "Tailscale" },
+        { "nordlynx",   "NordVPN"    }, { "nordvpn",   "NordVPN"   }, { "softether", "SoftEther" }, { "wireguard", "WireGuard" },
+        { "openvpn",    "OpenVPN"    }, { "tap-windows", "OpenVPN" }, { "gameranger", "GameRanger" }, { "vpn",     "VPN"       },
+    };
+    static const char* const s_Virtual[] = { "hyper-v", "vethernet", "virtualbox", "vmware", "docker", "wsl", "virbr", "veth" };
+    const u32 A = IP >> 24, B = (IP >> 16) & 255;
+
+    pLabel = "Other network";
+    if( (IP == 0) || (A == 127) || ((A == 169) && (B == 254)) )     // itself, or an adapter without a network
+        return KIND_USELESS;
+    for( s32 i = 0; i < (s32)(sizeof(s_Vpn) / sizeof(s_Vpn[0])); i++ )
+    {
+        if( x_stristr( pAdapter, s_Vpn[i].pPart ) )
+        {
+            pLabel = s_Vpn[i].pLabel;
+            return KIND_VPN;
+        }
+    }
+    for( s32 i = 0; i < (s32)(sizeof(s_Virtual) / sizeof(s_Virtual[0])); i++ )
+    {
+        if( x_stristr( pAdapter, s_Virtual[i] ) )
+        {
+            pLabel = "Virtual machine";
+            return KIND_VIRTUAL;
+        }
+    }
+    if( A == 26 )                         { pLabel = "Radmin VPN"; return KIND_VPN; }
+    if( A == 25 )                         { pLabel = "Hamachi";    return KIND_VPN; }
+    if( (A == 100) && ((B & 192) == 64) ) { pLabel = "Tailscale";  return KIND_VPN; }
+    if( (A == 10) || ((A == 172) && ((B & 240) == 16)) || ((A == 192) && (B == 168)) )
+    {
+        pLabel = "Home network";
+        return KIND_HOME;
+    }
+    return KIND_OTHER;
+}
+
+static s32 NameAddresses( const net_adapter* pAdapters, s32 nAdapters, address* pList, s32 Max )
+{
+    s32 n = 0, nHome = 0;
+    for( s32 i = 0; i < nAdapters; i++ )
+    {
+        const char* pLabel;
+        nHome += (NameAddress( (u32)pAdapters[i].Address, pAdapters[i].Name, pLabel ) == KIND_HOME);
+    }
+    // the home network first, then VPNs, then what is not known; virtual machines only if there is nothing else
+    for( s32 Kind = KIND_HOME; Kind <= KIND_VIRTUAL; Kind++ )
+    {
+        if( (Kind == KIND_VIRTUAL) && (n > 0) )
+            break;
+        for( s32 i = 0; (i < nAdapters) && (n < Max); i++ )
+        {
+            const char* pLabel;
+            if( NameAddress( (u32)pAdapters[i].Address, pAdapters[i].Name, pLabel ) != Kind )
+                continue;
+            xbool bTwice = FALSE;
+            const char* pIP = net_address( pAdapters[i].Address, 0 ).GetStrIP();
+            for( s32 k = 0; k < n; k++ )
+                bTwice |= (x_strcmp( pList[k].IP, pIP ) == 0);
+            if( bTwice )
+                continue;
+            x_strcpy( pList[n].Label, pLabel );
+            if( (Kind == KIND_HOME) && (nHome > 1) )
+                x_strcat( pList[n].Label, pAdapters[i].IsWireless ? " (Wi-Fi)" : " (cable)" );
+            x_strncpy( pList[n].IP, pIP, sizeof(pList[n].IP) - 1 );
+            pList[n].IP[sizeof(pList[n].IP) - 1] = 0;
+            n++;
+        }
+    }
+    return n;
+}
+
+s32 coop_lobby::Addresses( address* pList, s32 Max )
+{
+    net_adapter Adapters[32];
+    x_memset( Adapters, 0, sizeof(Adapters) );
+    s32 n = net_GetAdapters( Adapters, 32 );
+    for( s32 i = 0; (n == 0) && (i < 32); i++ )
+    {
+        interface_info Info;
+        net_GetInterfaceInfo( i, Info );
+        if( !Info.IsAvailable )
+        {
+            // no names from the system: the plain list
+            for( s32 k = 0; k < i; k++ )
+            {
+                net_GetInterfaceInfo( k, Info );
+                Adapters[k].Address = Info.Address;
+            }
+            n = i;
+            break;
+        }
+    }
+    return NameAddresses( Adapters, n, pList, Max );
+}
+
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY: the addresses of a PC like the owner's.
+xbool coop_lobby::SelfTest( void )
+{
+    static const struct { const char* pIP; xbool bWifi; const char* pName; const char* pExpect; } s_Test[] =
+    {
+        { "169.254.83.107", FALSE, "Local Area Connection* 2|Microsoft Wi-Fi Direct Virtual Adapter", "" },
+        { "26.14.232.145",  FALSE, "Radmin VPN|Famatech Radmin VPN Ethernet Adapter",                 "Radmin VPN" },
+        { "192.168.178.54", FALSE, "Ethernet|Realtek Gaming 2.5GbE Family Controller",                "Home network" },
+        { "172.28.0.1",     FALSE, "vEthernet (WSL)|Hyper-V Virtual Ethernet Adapter",                "" },
+        { "10.147.20.5",    FALSE, "ZeroTier One [1234]|ZeroTier Virtual Port",                       "ZeroTier" },
+        { "100.101.1.2",    FALSE, "tailscale0",                                                      "Tailscale" },
+        { "8.8.4.4",        FALSE, "Ethernet 3|Something",                                            "Other network" },
+    };
+    const s32   nTest = (s32)(sizeof(s_Test) / sizeof(s_Test[0]));
+    net_adapter Adapters[nTest];
+    address     List[8];
+    for( s32 i = 0; i < nTest; i++ )
+    {
+        Adapters[i].Address    = net_address( s_Test[i].pIP, 0 ).GetIP();
+        Adapters[i].IsWireless = s_Test[i].bWifi;
+        x_strcpy( Adapters[i].Name, s_Test[i].pName );
+    }
+    const s32 n   = NameAddresses( Adapters, nTest, List, 8 );
+    xbool     bOk = (n == 5) && (x_strcmp( List[0].IP, "192.168.178.54" ) == 0);
+    for( s32 i = 0; i < nTest; i++ )
+    {
+        const char* pGot = "";
+        for( s32 k = 0; k < n; k++ )
+            if( x_strcmp( List[k].IP, s_Test[i].pIP ) == 0 )
+                pGot = List[k].Label;
+        bOk &= (x_strcmp( pGot, s_Test[i].pExpect ) == 0);
+    }
+    qa_bot_Log( "online lobby address test: %s", bOk ? "ok" : "FAILED" );
+    return bOk;
+}
+#endif
+
+#endif // A51_LOCAL_COOP

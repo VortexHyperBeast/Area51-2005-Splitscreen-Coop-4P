@@ -423,9 +423,9 @@ jobs:
           export QA_WORK=/mnt/pack/work
           export QA_GDB=1
           MODE="${{ matrix.mode }}"
-          if [ "${MODE#online}" != "$MODE" ]; then     # Online Co-op: 2 to 4 copies of the game (online<n>[-next|-restart|-resume|-rejoin|-looks|-1+3 (players on each PC)|-<level id>])
+          if [ "${MODE#online}" != "$MODE" ]; then     # Online Co-op: 2 to 4 copies of the game (online<n>[-next|-restart|-resume|-rejoin|-looks|-lobby[-1+2]|-1+3 (players on each PC)|-<level id>])
             BASE="${MODE%%-*}"; export QA_ONLINE_PLAYERS="${BASE#online}"
-            case "$MODE" in *-turret) export QA_ONLINE_KIND=turret QA_LEVEL_ID=1050 ;; *-next|*-restart|*-resume|*-rejoin|*-looks) export QA_ONLINE_KIND="${MODE#*-}" ;; *-*+*) export QA_ONLINE_LOCAL="${MODE#*-}" ;; *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
+            case "$MODE" in *-lobby-*+*) export QA_ONLINE_KIND=lobby QA_ONLINE_LOCAL="${MODE##*-}" ;; *-turret) export QA_ONLINE_KIND=turret QA_LEVEL_ID=1050 ;; *-next|*-restart|*-resume|*-rejoin|*-looks|*-lobby) export QA_ONLINE_KIND="${MODE#*-}" ;; *-*+*) export QA_ONLINE_LOCAL="${MODE#*-}" ;; *-*) export QA_LEVEL_ID="${MODE#*-}" ;; esac
             bash tools/coop-qa/run_online.sh pkg "$DATA_DIR" qa-out 2>&1 | tee -a qa-out/launcher-console.txt
             exit "${PIPESTATUS[0]}"
           fi

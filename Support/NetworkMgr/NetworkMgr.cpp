@@ -20,6 +20,7 @@
 #include "NetLimits.hpp"
 
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Game/CoopLobby.hpp"
 #include "NetworkMgr/Connection/GameState.hpp"
 #include "Configuration/GameConfig.hpp"
 #include "NetworkMgr/Connection/GameServer.hpp"
@@ -240,6 +241,10 @@ void network_mgr::BeginFrame( f32 RealDeltaTime )
             {
                 Used = (BitStream.GetNBytes() < (s32)(3 * sizeof(u16))) ||
                        g_MatchMgr.ReceivePacket( Remote, BitStream );
+#ifdef A51_LOCAL_COOP
+                if( !Used )
+                    Used = coop_lobby::Receive( Remote, BitStream.GetDataPtr(), BitStream.GetNBytes() );
+#endif
                 if( !Used )
                     Used = m_CancelledConnections.ReceivePacket( Remote, BitStream );
 
@@ -264,6 +269,9 @@ void network_mgr::BeginFrame( f32 RealDeltaTime )
                     break;
                 }
             }
+#ifdef A51_LOCAL_COOP
+            coop_lobby::Update( RealDeltaTime );
+#endif
         }
     }
 }

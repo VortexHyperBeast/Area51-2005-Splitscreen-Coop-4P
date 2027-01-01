@@ -395,7 +395,51 @@ def score_looks(host_text, client_text):
     return res
 
 
+LOBBY = re.compile(r"online lobby: link=(\d) phase=(\d) lines=(\d+) players=(\d+)(.*)")
+
+
+def score_lobby(host_text, texts):
+    """Everyone met in the lobby before the host started, and took his body into the game."""
+    res = []
+
+    def add(name, ok, note):
+        res.append((name, bool(ok), note))
+
+    starts = host_text.find("online lobby host: starts")
+    add("host waits in his menu and starts when all are there", starts >= 0, "")
+    add("address names", "online lobby address test: ok" in host_text, "")
+    last = [None] * (1 + len(texts))
+    for i, text in enumerate([host_text[:max(starts, 0)]] + list(texts)):
+        # the last list before the game begins (a host who is playing shows only himself)
+        seen_lists = [m.groups() for m in LOBBY.finditer(text) if m.group(2) == "0" and m.group(1) in "13"]
+        if seen_lists:
+            last[i] = sorted(re.sub(r"/mine|/host", "", x) for x in re.findall(r" (\S+(?: \(\d\))?=\d+(?:/\w+)*)", seen_lists[-1][4]))
+    add("everyone sees the same lobby", last[0] and all(x == last[0] for x in last), " | ".join(str(x) for x in last))
+    bodies = sorted(int(x.split("=")[1]) for x in last[0] or [])
+    add("no two alike", bodies and len(set(bodies)) == len(bodies), str(bodies))
+    game = {int(m.group(1)): int(m.group(2)) for m in re.finditer(r"online: player (\d+) connects with body (\d+)", host_text)}
+    add("the bodies chosen there are worn in the game", bodies and sorted(game.values()) == bodies, "%s in the lobby, %s in the game" % (bodies, game))
+    for i, text in enumerate(texts):
+        who = "player on PC %d" % (i + 2)
+        add(who + " leaves and comes back", "online lobby join: left, still here=0" in text and "online lobby join: focus in=1 out=1 still here=1" in text, "")
+        add(who + " is sent back when the host closes", LOBBY.search(text) and "online lobby: link=5" in text, "")
+        add(who + " reads the host", ": hello from the host, a longer line that has to be broken in two" in host_text and
+            any(m.group(1) == "3" and int(m.group(3)) >= 3 for m in LOBBY.finditer(text)), "")
+    said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
+    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("a second line, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
+    layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
+    bad = [x[1] for x in layouts if x[0] != "ok"]
+    add("texts fit beside the menu", layouts and not bad, bad[0] if bad else "%d checks, e.g. %s" % (len(layouts), layouts[-1][1] if layouts else ""))
+    return res
+
+
 def score(host_text, client_text, *more):
+    if "online lobby host:" in host_text:
+        return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
+    return score_game(host_text, client_text, *more)
+
+
+def score_game(host_text, client_text, *more):
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
     if "manturret:" in client_text:

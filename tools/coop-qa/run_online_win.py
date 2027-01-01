@@ -31,6 +31,7 @@ def main(a):
     roles = ["host", "join", "join2", "join3"][:len(local)]
     say("== level %s, players on each PC %s" % (level, local))
     runs = {}
+    lobby = len(set(local)) > 1         # with splitscreen: all meet in the lobby first, the other run joins a running game
     for i, role in enumerate(roles):
         inst, run = os.path.join(work, role, "install"), os.path.join(work, role, "run")
         shutil.rmtree(os.path.join(work, role), ignore_errors=True)
@@ -51,11 +52,13 @@ def main(a):
                    SDL_AUDIODRIVER="dummy", SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="1", A51_QA_LAZY_PIPELINES="1",
                    A51_QA_ONLINE=role.rstrip("23"), A51_QA_ONLINE_PLAYERS=str(sum(local)), A51_QA_ONLINE_ADDR="127.0.0.1",
                    A51_QA_LEVEL_ID=level, A51_QA_ONLINE_LOCAL=str(local[i]), A51_QA_PADS=str(local[i]))
+        if lobby:
+            env["A51_QA_ONLINE_LOBBY"] = str(sum(local))
         o = open(os.path.join(work, role, "output.txt"), "w")
         p = subprocess.Popen([os.path.join(inst, "A51.exe")], cwd=inst, env=env, stdout=o, stderr=subprocess.STDOUT)
         runs[role] = (p, inst)
         say("%s started" % role)
-        if role == "host":
+        if role == "host" and not lobby:
             t = time.time()
             while time.time() - t < 900 and p.poll() is None and "online probe" not in read(os.path.join(inst, "a51_qa_bot.log")):
                 time.sleep(5)

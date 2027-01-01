@@ -19,6 +19,7 @@
 #include "dlg_PopUp.hpp"
 #include "CoopSetupPage.hpp"
 #include "CoopSettingsPage.hpp"
+#include "CoopLobbyPanel.hpp"
 
 //==============================================================================
 //  DEFINES
@@ -91,6 +92,10 @@ public:
     virtual void        OnPointerDown       ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerUp         ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerMove       ( ui_win* pWin, s32 x, s32 y );
+    virtual ui_win*     GetWindowAtXY       ( s32 x, s32 y ) const;         // the lobby is beside the dialog
+#ifdef A51_LOCAL_COOP_QA
+    xbool               QaLobbyReady        ( void );
+#endif
 #endif
 
 protected:
@@ -132,6 +137,7 @@ protected:
     coop_settings_page  m_Settings;
     coop_difficulty_page m_Difficulty;          // every difficulty option, same row buttons as m_Settings
     coop_setup_page     m_Setup;
+    coop_lobby_panel    m_Lobby;                // Online Co-op: who is there, the host's addresses, chat
     void                CoopShowPage        ( coop_page Page, ui_button* pFocus );
     xbool               CoopAccept          ( ui_win* pWin );
     xbool               CoopBack            ( void );

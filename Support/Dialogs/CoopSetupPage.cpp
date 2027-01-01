@@ -21,6 +21,8 @@
 #include "UI/ui_font.hpp"
 #include "UI/ui_manager.hpp"
 #include "UI/ui_button.hpp"
+#include "UI/ui_renderer.hpp"
+#include "CoopLobbyPanel.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "e_Audio.hpp"
@@ -35,8 +37,7 @@ namespace
                                       xcolor( 90, 220, 110, 255 ) };
     const s32 PREVIEW_T = 72;           // dialog-relative box of the screen preview
     const s32 PREVIEW_B = 186;
-    const s32 PREVIEW_L = 20;
-    const s32 PREVIEW_R = 220;
+    const s32 PREVIEW_W = 200;          // in the middle of the menu, whose width differs
     const s32 ICON_W    = 44;
     const s32 ICON_H    = 22;
     const char* const s_Keys[4] = { "input_p1", "input_p2", "input_p3", "input_p4" };
@@ -62,6 +63,7 @@ coop_setup_page::coop_setup_page( void )
     m_Dialog.Set( 0, 0, 240, 320 );
     m_Drag = m_DragX = m_DragY = 0;
     m_Message = 0.0f;
+    m_HelpKey = m_nHelp = 0;
 }
 
 void coop_setup_page::Init( ui_button* pKbm, ui_button* pPlayers, ui_button* pDone, ui_button* pBack )
@@ -407,7 +409,7 @@ void coop_setup_page::Update( f32 DeltaTime )
 //  Part of the screen preview for Player (absolute UI coordinates).
 irect coop_setup_page::PartRect( s32 Player ) const
 {
-    const s32 L = m_Dialog.l + PREVIEW_L, R = m_Dialog.l + PREVIEW_R;
+    const s32 L = (m_Dialog.l + m_Dialog.r - PREVIEW_W) / 2, R = L + PREVIEW_W;
     const s32 T = m_Dialog.t + PREVIEW_T, B = m_Dialog.t + PREVIEW_B;
     const s32 MX = (L + R) / 2, MY = (T + B) / 2;
     switch( m_Players )
@@ -440,7 +442,7 @@ irect coop_setup_page::IconRect( s32 Input ) const
         if( InputPresent( In ) && !bAssigned )
             n++;
     }
-    const s32 X = m_Dialog.l + 12 + n * (ICON_W + 6);
+    const s32 X = (m_Dialog.l + m_Dialog.r - PREVIEW_W) / 2 + n * (ICON_W + 6);
     const s32 Y = m_Dialog.t + 42;
     return irect( X, Y, X + ICON_W, Y + ICON_H );
 }
@@ -486,76 +488,64 @@ void coop_setup_page::Render( void )
 //  sometimes hidden behind it).
 void coop_setup_page::RenderHelp( void )
 {
-    const s32   iFont = g_UiMgr->FindFont( "small" );
-    ui_font*    pFont = g_UiMgr->GetFont( iFont );
-    const s32   Line  = pFont ? MAX( 12, pFont->GetLineHeight() + 2 ) : 14;
+    const s32    iFont  = g_UiMgr->FindFont( "small" );
+    ui_font*     pFont  = g_UiMgr->GetFont( iFont );
+    const s32    Line   = pFont ? MAX( 12, pFont->GetLineHeight() + 2 ) : 14;
+    const irect  Screen = g_UIRenderer.GetViewport().GetLogicalClipBounds();
 
-    irect Screen;
-    g_UiMgr->GetScreenSize( Screen );
-    s32 L = m_Dialog.r + 16;
-    s32 R = Screen.r - 12;
-    if( (R - L) < 200 )
-    {
-        L = m_Dialog.r + 4;
-        R = MAX( R, L + 200 );
-    }
-    s32 y = m_Dialog.t + 8;
+    // to the edge of the screen; every text is broken to fit
+    const s32 R = Screen.r - 12;
+    const s32 L = MIN( m_Dialog.r + 12, R - 150 );
 
     const xcolor Title( 255, 230, 140, 255 );
     const xcolor Body ( 200, 235, 200, 255 );
     const xcolor Warn ( 255, 120, 100, 255 );
 
-    struct line { const char* pText; xcolor Color; };
-    line Lines[20];
-    s32  n = 0;
-    Lines[n].pText = "PLAYERS AND CONTROLLERS";                  Lines[n++].Color = Title;
-    Lines[n].pText = "Drag an input onto a player,";            Lines[n++].Color = Body;
-    Lines[n].pText = "or press left/right on your";             Lines[n++].Color = Body;
-    Lines[n].pText = "controller. Press a button to";           Lines[n++].Color = Body;
-    Lines[n].pText = "find yours: its icon flashes.";           Lines[n++].Color = Body;
-    Lines[n].pText = "";                                        Lines[n++].Color = Body;
-    Lines[n].pText = "KEYBOARD AND MOUSE (KB+M)";                Lines[n++].Color = Title;
-    if( !m_bKbm )
+    const s32 Key = ((R - L) << 4) | (m_bKbm ? 1 : 0) | (KbmPlays() ? 2 : 0) | (m_bInGame ? 4 : 0) | ((m_Message > 0.0f) ? 8 : 0);
+    if( Key != m_HelpKey )
     {
-        Lines[n].pText = "Now: they control the player";        Lines[n++].Color = Body;
-        Lines[n].pText = "of PAD 1.";                           Lines[n++].Color = Body;
-        Lines[n].pText = "Press \"Pair KB+M\" (under the";     Lines[n++].Color = Body;
-        Lines[n].pText = "players) to give them a player";      Lines[n++].Color = Body;
-        Lines[n].pText = "of their own.";                       Lines[n++].Color = Body;
-    }
-    else
-    {
-        if( KbmPlays() )
+        m_HelpKey = Key;
+        m_nHelp   = 0;
+        auto Add = [&]( const char* pText, xcolor Color )
         {
-            Lines[n].pText = "Now: paired, KB+M is a player.";  Lines[n++].Color = Body;
-        }
+            if( m_nHelp < MAX_HELP )
+            {
+                m_HelpText[m_nHelp]    = coop_lobby_panel::Wrap( iFont, pText, R - L, &m_HelpLines[m_nHelp] );
+                m_HelpColor[m_nHelp++] = Color;
+            }
+        };
+        Add( "PLAYERS AND CONTROLLERS", Title );
+        Add( "Drag an input onto a player, or press left/right on your controller. Press a button to find yours: its icon flashes.\n ", Body );
+        Add( "KEYBOARD AND MOUSE (KB+M)", Title );
+        if( !m_bKbm )
+            Add( "Now: they control the player of PAD 1. Press \"Pair KB+M\" (under the players) to give them a player of their own.", Body );
         else
         {
-            Lines[n].pText = "Now: paired but on no player:";   Lines[n++].Color = Body;
-            Lines[n].pText = "they control PAD 1's player.";    Lines[n++].Color = Body;
+            Add( KbmPlays() ? "Now: paired, KB+M is a player." : "Now: paired but on no player: they control PAD 1's player.", Body );
+            Add( "Left-click: the KB+M icon flashes. Press \"Unpair KB+M\" (under the players) to give them back to the player of PAD 1.", Body );
         }
-        Lines[n].pText = "Left-click: the KB+M icon flashes.";  Lines[n++].Color = Body;
-        Lines[n].pText = "Press \"Unpair KB+M\" (under the";   Lines[n++].Color = Body;
-        Lines[n].pText = "players) to give them back to";       Lines[n++].Color = Body;
-        Lines[n].pText = "the player of PAD 1.";                Lines[n++].Color = Body;
-    }
-    if( m_bInGame )
-    {
-        Lines[n].pText = "";                                                Lines[n++].Color = Body;
-        Lines[n].pText = "Done applies the changes at once.";   Lines[n++].Color = Body;
-    }
-    if( m_Message > 0.0f )
-    {
-        Lines[n].pText = "";                                                Lines[n++].Color = Body;
-        Lines[n].pText = "Every player needs an input.";                    Lines[n++].Color = Warn;
+        if( m_bInGame )
+            Add( " \nDone applies the changes at once.", Body );
+        if( m_Message > 0.0f )
+            Add( " \nEvery player needs an input.", Warn );
     }
 
-    for( s32 i = 0; i < n; i++, y += Line )
+    s32 y = m_Dialog.t + 8;
+    for( s32 i = 0; i < m_nHelp; i++ )
     {
-        if( !Lines[i].pText[0] )
-            continue;
-        g_UiMgr->RenderText( iFont, irect( L, y, R, y + Line + 4 ), ui_font::h_left | ui_font::v_top,
-                             Lines[i].Color, Lines[i].pText );
+        // line by line: the rows keep their distance
+        const char* p = m_HelpText[i];
+        while( p )
+        {
+            const char* pEnd = x_strchr( p, '\n' );
+            char        Row[128];
+            const s32   n = MIN( pEnd ? (s32)(pEnd - p) : x_strlen( p ), (s32)sizeof(Row) - 1 );
+            x_memcpy( Row, p, n );
+            Row[n] = 0;
+            g_UiMgr->RenderText( iFont, irect( L, y, R, y + Line + 4 ), ui_font::h_left | ui_font::v_top, m_HelpColor[i], Row );
+            y += Line;
+            p  = pEnd ? pEnd + 1 : NULL;
+        }
     }
 }
 
