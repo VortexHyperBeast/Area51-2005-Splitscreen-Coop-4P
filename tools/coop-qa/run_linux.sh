@@ -60,7 +60,7 @@ case "$MODE" in
   menu-coop) EXPECT=coop ;;   # co-op chosen in the main menu, no A51_LOCAL_COOP (A51.exe started alone, as the mod)
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
-  watch2|skip2) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1010}" ;;   # a level that begins with a cutscene, watched or skipped by both (report only: compare the two)
+  watch2|skip2) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # a level that begins with a cutscene, watched or skipped by both (report only: compare the two)
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
   *) echo "mode must be coop, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac

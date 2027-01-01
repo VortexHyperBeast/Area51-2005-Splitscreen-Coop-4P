@@ -57,6 +57,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/DestructibleObj.hpp"
 #include "Objects/SuperDestructible.hpp"
 #include "Characters/Character.hpp"
+#include "Characters/MutantTank/Mutant_Tank.hpp"
+#include "CoopLobby.hpp"
 #include "Characters/ActorEffects.hpp"
 #include "ConversationMgr/ConversationMgr.hpp"
 #include "InputMgr/GamePad.hpp"
@@ -1121,7 +1123,7 @@ static coop_puppet* PuppetByID( u16 ID )
     return NULL;
 }
 
-static s32 OtherPCs( void );
+static s32 OtherPlayers( void );
 static const f32 SILENCE_NOTICE = 3.0f;
 
 //==============================================================================
@@ -1459,26 +1461,30 @@ void coop_world::HostReset( void )
     while( s_DeadNonces.size() > 16 )
         s_DeadNonces.erase( s_DeadNonces.begin() );
 
-    const s32 nOthers = OtherPCs();
+    const s32 nOthers = OtherPlayers();
     s_bHold    = (nOthers > 0);
     s_HoldFrom = x_GetTimeSec();
-    COOP_LOG( "online: level begins, %d other PCs", (int)nOthers );
+    COOP_LOG( "online: level begins, %d players on other PCs", (int)nOthers );
 }
 
 //------------------------------------------------------------------------------
 //  The level's start and its cutscenes, together
 
-static s32 OtherPCs( void )
+//  Their players: connected, or still on the way in from the lobby.
+static s32 OtherPlayers( void )
 {
     s32 n = 0;
     if( g_NetworkMgr.IsServer() )
     {
         game_server& Server = g_NetworkMgr.GetServerObject();
         for( s32 i = 0; i < Server.GetMaxClients(); i++ )
-            if( Server.IsClientConnected( i ) && (Server.GetClientPlayerCount( i ) > 0) )
-                n++;
+            if( Server.IsClientConnected( i ) )
+                n += MAX( 0, Server.GetClientPlayerCount( i ) );
     }
-    return n;
+    s32 nLobby = 0;
+    for( s32 i = 0; (coop_lobby::Link() == coop_lobby::LINK_HOST) && (i < coop_lobby::PlayerCount()); i++ )
+        nLobby += coop_lobby::Player( i ).bMine ? 0 : 1;
+    return MAX( n, nLobby );
 }
 
 //  The PCs load at different speeds.  The host's world stands still until they are all in it.
@@ -1491,10 +1497,10 @@ xbool coop_world::HoldStart( void )
         s_bHold = FALSE;
         return FALSE;
     }
-    const s32 nOthers = OtherPCs();
+    const s32 nOthers = OtherPlayers();
     s32       nReady  = 0;
     for( s32 i = 0; i < MAX_PARTNERS; i++ )
-        nReady += (s_Partners[i].Link.Nonce && s_Partners[i].bReady) ? 1 : 0;
+        nReady += (s_Partners[i].Link.Nonce && s_Partners[i].bReady) ? s_Partners[i].nSlots : 0;
     const f64 Waited = x_GetTimeSec() - s_HoldFrom;
     if( (nReady < nOthers) && (Waited < 90.0) )
         return TRUE;
@@ -3547,6 +3553,15 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         }
         if( !pChar )
         {
+#ifdef A51_LOCAL_COOP_QA
+            if( P.bDying )
+            {
+                s32 nNear = 0;
+                for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_CORPSE ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+                    nNear += ((g_ObjMgr.GetObjectBySlot( ID )->GetPosition() - P.State.Pos).LengthSquared() < 800.0f * 800.0f) ? 1 : 0;
+                qa_bot_Log( "online world: enemy %d gone after %.1f s, bodies near: %d", (int)P.ID, P.DyingTime, (int)nNear );
+            }
+#endif
             s_Puppets.erase( s_Puppets.begin() + i );
             continue;
         }
@@ -3701,6 +3716,35 @@ xbool coop_world::QaCommand( const char* pName )
     if( x_strcmp( pName, "chat" ) == 0 )
     {
         coop_chat::QaType( IsHost() ? "All here? GO, 100%!" : "Hello from the LEVEL, a longer line that needs two rows here" );
+        return TRUE;
+    }
+    //  The level's boss: wakes up, and some seconds later dies (the scripts after it follow).
+    if( (x_strcmp( pName, "wakeboss" ) == 0) || (x_strcmp( pName, "killboss" ) == 0) )
+    {
+        std::vector<character*> List;
+        AllCharacters( List );
+        player* pMe = LocalPlayer();
+        s32     n   = 0;
+        for( size_t i = 0; i < List.size(); i++ )
+        {
+            character& Boss = *List[i];
+            if( !Boss.IsKindOf( mutant_tank::GetRTTI() ) || !pMe )
+                continue;
+            n++;
+            qa_bot_Log( "online qa %s: %08X:%08X active=%d state=%d health=%.0f", pName, Boss.GetGuid().GetHigh(), Boss.GetGuid().GetLow(),
+                        (int)Boss.IsActive(), (int)Boss.GetActiveState(), Boss.GetHealth() );
+            Boss.OnActivate( TRUE );
+            Boss.SetIsActive( TRUE );
+            Boss.m_bDoRunLogic = TRUE;
+            if( pName[0] == 'k' )
+            {
+                pain Pain;
+                Pain.SetupResolved( pMe->GetGuid(), Boss.GetGuid(), Boss.GetBBox().GetCenter(), vector3( 0.0f, 0.0f, 1.0f ), PIN_DAMAGE, 300.0f, 1 );
+                Boss.character::TakeDamage( Pain );
+            }
+        }
+        if( n == 0 )
+            qa_bot_Log( "online qa %s: no boss", pName );
         return TRUE;
     }
     if( x_strcmp( pName, "medic" ) == 0 )

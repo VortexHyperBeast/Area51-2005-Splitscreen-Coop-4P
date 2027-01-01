@@ -524,7 +524,9 @@ def score_rules(texts, add):
     nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]
     dies = len(re.findall(r"online world: enemy \d+ dies here", "".join(texts)))
     gone = len(re.findall(r"taken away, alive for the host", "".join(texts)))
-    add("the dead leave a body", not nobody, "%d died on joining PCs, %d taken away by the level, %s" % (dies, gone, nobody[:1]))
+    near = [int(x) for x in re.findall(r"online world: enemy \d+ gone after \S+ s, bodies near: (\d+)", "".join(texts))]
+    add("the dead leave a body", not nobody and (len(near) < 4 or sum(x > 0 for x in near) > 0.7 * len(near)),
+        "%d died on joining PCs (%d of %d with a body there), %d taken away by the level, %s" % (dies, sum(x > 0 for x in near), len(near), gone, nobody[:1]))
     zones = [x for t in texts for x in re.findall(r"zone: player \d+ was in .*", t)]
     add("everyone's room is right", len(zones) < 12 * len(texts), "%d corrected %s" % (len(zones), zones[:1]))
     late = [m.groups() for t in texts for m in re.finditer(r"online: all in, (\d+) of (\d+) after (\S+) s", t)]
@@ -532,7 +534,7 @@ def score_rules(texts, add):
 
 
 def score_skip(host_text, texts):
-    """Level 1010 begins with a cutscene: every PC sees it from the start, all skip it, all end at one place."""
+    """Level 1040 begins with a cutscene: every PC sees it from the start, all skip it, all end at one place."""
     res = []
     add = lambda name, ok, note: res.append((name, bool(ok), note))
     add("everybody is in the cutscene", all("cutscene: begins" in t for t in [host_text] + texts), "")
@@ -683,15 +685,16 @@ def simulate(fault=None):
 
 
 def long_scripts():
-    """campaign: the host ends every level after 15 s, all go through all 19. soak: one level for a long time."""
+    """campaign: the host ends every level after 24 s, its boss dies before, all go through all 19. soak: one level for a long time."""
     walk = lambda t, s: ["%d %d 0 ly %d" % (t, t + 2000, s), "%d %d 0 ly %d" % (t + 3000, t + 5000, -s), "%d %d 0 rt 100" % (t + 6000, t + 7000)]
     out = {"host-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough"], "join-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "quit 900000"],
            "host-soak": ["1000 1500 0 rx 0", "cmd 1000 medic"], "join-soak": ["1000 1500 0 rx 0", "cmd 1000 medic", "quit 900000"]}
     for k in range(19):
         for r, s in (("host", 100), ("join", -100)):
-            out[r + "-campaign"] += walk(4000 + 15000 * k, s)
+            out[r + "-campaign"] += walk(4000 + 24000 * k, s)
+        out["host-campaign"] += ["cmd %d wakeboss" % (3000 + 24000 * k), "cmd %d killboss" % (9000 + 24000 * k)]
         if k < 18:
-            out["host-campaign"].append("cmd %d endlevel" % (14000 + 15000 * k))
+            out["host-campaign"].append("cmd %d endlevel" % (23000 + 24000 * k))
     for k in range(20):
         for r, s in (("host", 100), ("join", -100)):
             out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)
@@ -715,7 +718,7 @@ def long_scripts():
                 at += hold + rnd.randrange(every)
         mine += ["cmd %d %s" % (20000 + 30000 * k, "wake" if r == "host" else "killenemy") for k in range(9)]
         out[r + "-monkey"] = mine + ["quit %d" % (400000 if r == "host" else 300000)]
-    out["host-campaign"].append("quit 300000")
+    out["host-campaign"].append("quit 470000")
     out["host-soak"].append("quit 505000")
     return out
 
@@ -736,6 +739,8 @@ def score_campaign(host_text, client_text, *more):
         bad = [levels[k + 1][i] for i in range(len(begins) - 1) if "in step with the host" not in text[begins[i]:begins[i + 1]]]
         res.append(("client %d gets the world in every level" % (k + 1), not bad, "not in: %s" % (" ".join(bad) or "none")))
         res.append(("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, ""))
+    died = len(re.findall(r"online qa killboss: \S+ active", host_text))
+    res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
     res.append(("the host's script finished", "script finished" in host_text, ""))

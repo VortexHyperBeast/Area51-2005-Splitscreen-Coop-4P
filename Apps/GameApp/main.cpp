@@ -1803,6 +1803,9 @@ void RunGame( void )
                 g_LevelLoader.IsPipelinePrewarmComplete() &&
                 g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE )
             {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                if( !coop_skip::IsSkipping() )      // black anyway: all the time for the steps
+#endif
                 RenderGame();
             }
             // render the pause

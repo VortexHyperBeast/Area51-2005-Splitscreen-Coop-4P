@@ -27,8 +27,8 @@
 namespace
 {
     const f64 IGNORE_FIRST = 0.3;               // a button still in use when the scene begins
-    const f64 FRAME_BUDGET = 0.040;             // seconds of extra steps per frame
-    const f64 GIVE_UP      = 45.0;              // real seconds; the scene then goes on as usual
+    const f64 FRAME_BUDGET = 0.080;             // seconds of extra steps per frame
+    const f64 GIVE_UP      = 75.0;              // real seconds; the scene then goes on as usual
     const f64 TAIL         = 2.0;               // client: to end its own scene after the host's
 
     xbool   s_bScene     = FALSE;
@@ -396,13 +396,15 @@ void coop_skip::Render( const rect& Area )
 
 void coop_skip::RenderHold( void )
 {
-    if( !coop_world::HoldStart() )
+    const xbool bHold = coop_world::HoldStart();
+    if( !bHold && !s_bSkipping )
         return;
     s32 W = 0, H = 0;
     eng_GetRes( W, H );
     const irect Screen( 0, 0, W, H );
     g_UIRenderer.PushScreenSpace( Screen );
-    Line( "Waiting for the other players...", W - W / 24, H - H / 16 );
+    Cover( Screen );
+    Line( bHold ? "Waiting for the other players..." : "Skipping...", W - W / 24, H - H / 16 );
     g_UIRenderer.PopScreenSpace();
 }
 
