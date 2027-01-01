@@ -543,6 +543,7 @@ virtual void            InitLoco                ( void );
         // the multiplayer mesh mask).  Mutated is kept for callers; the HD suit has no mutant meshes, so
         // a mutated actor uses Look -1.  Also usable for net ghosts.  Returns TRUE when an HD suit is in use.
         xbool                   CoopSetHDBody           ( s32 Look, xbool Mutated );
+        xbool                   CoopGhostBody           ( xbool Mutant );       // Online Co-op: a net ghost wears the HD suit of skin ids 12-15 (TRUE: mesh masks set)
         xbool                   m_CoopHDBody    = FALSE;
         s32                     m_CoopHDVariant = 0;    // suit colour in use (0 yellow, 1 blue, 2 red, 3 green)
 #endif

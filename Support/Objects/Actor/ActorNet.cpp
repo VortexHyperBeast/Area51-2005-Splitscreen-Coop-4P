@@ -2136,6 +2136,35 @@ void actor::net_SetTeamBits( u32 TeamBits )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Online Co-op: the body of another PC's player.  Skin ids 12-15 are "HD Hazmat 1-4"; the HD suit has no
+//  mutant meshes, so a mutant ghost wears the multiplayer mutant of the same colour and changes back
+//  afterwards.  Returns TRUE when the masks are set here; FALSE: the caller sets the multiplayer ones.
+xbool actor::CoopGhostBody( xbool Mutant )
+{
+    if( !OnlineCoop_IsActive() || (GetType() != object::TYPE_NET_GHOST) )
+        return FALSE;
+    const s32 Skin = m_Net.Skin;
+    if( (Skin < 12) || (Skin > 15) )
+    {
+        if( m_CoopHDBody )
+            CoopSetHDBody( -1, Mutant );            // an earlier HD body goes
+        return FALSE;
+    }
+    if( !Mutant && CoopSetHDBody( Skin - 12, FALSE ) )
+        return TRUE;
+    CoopSetHDBody( -1, Mutant );
+    s32 Mesh, Texture;
+    GameMgr.GetSkinValues( Skin - 12, Mesh, Texture );
+    s32 Mask = 1 << (Mesh * 2);
+    if( Mutant )
+        Mask <<= 1;
+    m_SkinInst.SetVMeshMask( Mask );
+    m_SkinInst.SetVirtualTexture( Texture << (Mesh * 4) );
+    return TRUE;
+}
+#endif
+
 void actor::net_SetSkin( s32 Skin )
 {
     s32 Mesh;
@@ -2146,6 +2175,9 @@ void actor::net_SetSkin( s32 Skin )
 #ifdef A51_LOCAL_COOP
     // Online Co-op: ids 12-15 are "HD Hazmat 1-4" (a player's own body switches to the HD suit, see
     // player::CoopApplySkin); anyone else shows the Hazmat of the same colour, not a Grey alien.
+    if( OnlineCoop_IsActive() && (GetType() == object::TYPE_NET_GHOST) &&
+        CoopGhostBody( GetAvatarMutationState() == AVATAR_MUTANT ) )
+        return;                                     // HD Hazmat (or its mutant body): done
     if( OnlineCoop_IsActive() && (Skin >= 12) && (Skin <= 15) )
         GameMgr.GetSkinValues( Skin - 12, Mesh, Texture );
     else

@@ -4514,6 +4514,11 @@ void actor::SetSkinVMesh( xbool Mutant )
     }
 #endif
 
+#ifdef A51_LOCAL_COOP
+    if( CoopGhostBody( Mutant ) )                   // Online Co-op: another PC's player in an HD suit
+        return;
+#endif
+
     // Update skin mesh
     virtual_mesh_mask VMeshMask = m_SkinInst.GetVMeshMask();
     u32 Mask = VMeshMask.VMeshMask;
