@@ -25,7 +25,6 @@
 
 #ifndef X_EDITOR
 #include "StateMgr/StateMgr.hpp"
-#include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #endif
 
@@ -1497,19 +1496,9 @@ void weapon_scanner::UpdateScanEffect( void )
         }
 
         // get the point from which the "laser" emits
-        render_state State = m_CurrentRenderState;
-#ifdef A51_LOCAL_COOP
-        // Local co-op: the scan cone is one object that every player sees, but it is placed here with the
-        // owner's own first person weapon, which is near his camera: the partner saw the cone start at the
-        // shoulder while the lasers (drawn per view) start at the hand.  Place it at the third person weapon,
-        // which is where the partner sees the hand.
-        if( LocalCoop_IsActive() && (LocalCoop_PlayerCount() > 1) && (State == RENDER_STATE_PLAYER) &&
-            m_AnimGroup[ RENDER_STATE_NPC ].GetPointer() )
-            State = RENDER_STATE_NPC;
-#endif
-        StartPos = m_AnimPlayer[ State ].GetBonePosition( iBone );
-        matrix4 L2W = m_AnimPlayer[ State ].GetBoneL2W( iBone );
-        L2W.PreTranslate( m_AnimPlayer[ State ].GetBindPosition( iBone ) );
+        StartPos = m_AnimPlayer[ m_CurrentRenderState ].GetBonePosition( iBone );
+        matrix4 L2W = m_AnimPlayer[ m_CurrentRenderState ].GetBoneL2W( iBone );
+        L2W.PreTranslate( m_AnimPlayer[ m_CurrentRenderState ].GetBindPosition( iBone ) );
 
         radian Pitch, Yaw;
 
