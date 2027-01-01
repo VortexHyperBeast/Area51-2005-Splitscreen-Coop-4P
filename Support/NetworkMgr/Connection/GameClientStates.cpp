@@ -39,7 +39,7 @@ void game_client::SetState( client_state NewState )
         ExitState ( m_State  );
         EnterState( NewState );
         m_StateTime = 0.0f;
-        m_Retries   = OnlineCoop_IsActive() ? 20 : 3;   // Online Co-op: the host may be frozen for a while
+        m_Retries   = !OnlineCoop_IsActive() ? 3 : IsLoggedIn() ? 75 : 20;     // Online Co-op: the host may be frozen for a while (shaders: over a minute)
     }
 
     // Tell the connection manager our state changed. This will

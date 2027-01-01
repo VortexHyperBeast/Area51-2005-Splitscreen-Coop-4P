@@ -58,7 +58,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Run 121 (commit `10d4bea6`): lobby tests + Windows draft; fix failures.
+1. Run 121 passed except a second login on Windows (fixed). Run 122: that fix, version check, silence notice, `online2-lag`. Never push workflow changes while a build runs (no release then).
 2. Review the online code for crashes, lost connections, lost progress; then stutter and waiting; then messages and prompts. Batch into one build.
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.
