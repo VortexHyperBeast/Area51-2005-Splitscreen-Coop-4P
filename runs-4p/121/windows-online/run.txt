@@ -1,0 +1,60 @@
+== level 1040, players on each PC [1, 1]
+host started
+host in the level after 15 s
+join started
+host ended: exit code 0 after 267 s
+join ended: exit code 0 after 267 s
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: by address
+PASS host sees the client move: moved 881, seen moving 859, median error 0, 90% 109 (cm, 79 samples)
+PASS client sees the host move: moved 1535, seen moving 1344, median error 0, 90% 50 (cm, 209 samples)
+PASS host sees the client fire: 53 weapon events
+PASS client sees the host fire: 3 weapon events
+PASS client goes down, the host revives him: down: 10.2 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS same enemies alive on both: 58 of 58 samples
+PASS enemies stand in the same places: median 0, 90% 63, worst 347 cm (751 samples, 577 awake, 91% of those in the same animation)
+PASS host's enemies act: 703 shots on the host, 277 shown to the client
+PASS client kills an enemy: 0 of 2 dead on both, 0 hits taken by the host, 2 ignored by protected enemies
+PASS scripted events reach the client: 108 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+PASS broken objects agree: host broke A91CA599:645B9C01 after the client had finished; client broke 2A1C74D9:BE14D801 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: PASS
+RESULT: PASS
+== level 1040, players on each PC [1, 2]
+host started
+join started
+host ended: exit code 0 after 374 s
+join ended: exit code 0 after 374 s
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS everyone sees the same lobby: ['runnervm4wwbs (1)=4', 'runnervm4wwbs (2)=1', 'runnervm4wwbs=2'] | ['runnervm4wwbs (1)=4', 'runnervm4wwbs (2)=1', 'runnervm4wwbs=2']
+PASS no two alike: [1, 2, 4]
+PASS the bodies chosen there are worn in the game: [1, 2, 4] in the lobby, {0: 2, 1: 4, 2: 1} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS texts fit beside the menu: 20 checks, e.g. screen=-56,-10,568,458 menu=116..396 panel=376..556 widest=168 of 168 info=0 rows chat=8 of 12 rows line=18
+PASS host sees the client's new body: online qa nextbody: player 1 body 8
+PASS connected: found by itself
+PASS host sees the client move: moved 1601, seen moving 1504, median error 0, 90% 60 (cm, 108 samples)
+PASS client sees the host move: moved 1689, seen moving 1569, median error 0, 90% 16 (cm, 252 samples)
+PASS host sees the client fire: 13 weapon events
+PASS client sees the host fire: 4 weapon events
+PASS client goes down, the host revives him: down: 5.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS same enemies alive on both: 60 of 60 samples
+PASS enemies stand in the same places: median 4, 90% 61, worst 1984 cm (800 samples, 728 awake, 89% of those in the same animation)
+PASS host's enemies act: 1020 shots on the host, 415 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 130 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke A91CA599:645B9C01 (1), partner too
+PASS both scripts finished: host True, client True
+FAIL joined at the first try: 2 logins
+PASS everyone has his own place: players on each PC: [[0], [1, 2]]
+PASS everyone sees all players: 3, 3
+PASS PC 1 sees player 3 move: moved 1506, seen 1594, median error 0 (108 samples)
+ONLINE: FAIL
+RESULT: FAIL
