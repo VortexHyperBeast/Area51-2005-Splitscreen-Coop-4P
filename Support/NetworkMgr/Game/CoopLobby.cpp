@@ -110,7 +110,7 @@ static void ReadText( match_packet& P, char* pOut, s32 Size )
 static s32 ReadSkin( match_packet& P )
 {
     const s32 Skin = (s32)P.Read( 1 );
-    return IN_RANGE( 0, Skin, 11 ) ? Skin : 0;
+    return IN_RANGE( 0, Skin, 15 ) ? Skin : 0;         // 12-15: HD Hazmat 1-4
 }
 
 static void Begin( match_packet& P, s32 Type )
@@ -642,7 +642,7 @@ s32           coop_lobby::Skin        ( s32 Local )   { return IN_RANGE( 0, Loca
 
 void coop_lobby::SetSkin( s32 Local, s32 Skin )
 {
-    if( !IN_RANGE( 0, Local, MAX_PLAYERS - 1 ) || !IN_RANGE( 0, Skin, 11 ) || (s_Skin[Local] == Skin) )
+    if( !IN_RANGE( 0, Local, MAX_PLAYERS - 1 ) || !IN_RANGE( 0, Skin, 15 ) || (s_Skin[Local] == Skin) )
         return;
     s_Skin[Local] = Skin;
     for( s32 i = 0; i < s_nPlayers; i++ )

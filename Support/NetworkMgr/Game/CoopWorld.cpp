@@ -1821,7 +1821,7 @@ static void UpdateTeam( f32 DeltaTime )
         if( IN_RANGE( 0, Slot, 31 ) )
         {
             MyState( s_Team[ Slot ], i );
-            if( coop_world::IsClient() && IN_RANGE( 0, s_Team[ Slot ].Skin, 11 ) )
+            if( coop_world::IsClient() && IN_RANGE( 0, s_Team[ Slot ].Skin, 15 ) )
                 GameMgr.CoopSkin( Slot ) = s_Team[ Slot ].Skin;     // the host chose it: another player's change must not reset it
         }
     }
@@ -1833,7 +1833,7 @@ static void UpdateTeam( f32 DeltaTime )
         if( !p || (p->GetType() != object::TYPE_NET_GHOST) )
             continue;
         net_ghost&  Ghost = *(net_ghost*)p;
-        if( (M.Age < 0.6f) && IN_RANGE( 0, M.Skin, 11 ) && (M.Skin != Ghost.net_GetSkin()) )
+        if( (M.Age < 0.6f) && IN_RANGE( 0, M.Skin, 15 ) && (M.Skin != Ghost.net_GetSkin()) )
         {
             // he chose another body in the pause menu
             COOP_LOG( "online team: player %d body %d, was %d", (int)i, (int)M.Skin, (int)Ghost.net_GetSkin() );

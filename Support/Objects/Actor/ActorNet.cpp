@@ -2143,6 +2143,13 @@ void actor::net_SetSkin( s32 Skin )
 
     m_Net.Skin = Skin;
 
+#ifdef A51_LOCAL_COOP
+    // Online Co-op: ids 12-15 are "HD Hazmat 1-4" (a player's own body switches to the HD suit, see
+    // player::CoopApplySkin); anyone else shows the Hazmat of the same colour, not a Grey alien.
+    if( OnlineCoop_IsActive() && (Skin >= 12) && (Skin <= 15) )
+        GameMgr.GetSkinValues( Skin - 12, Mesh, Texture );
+    else
+#endif
     GameMgr.GetSkinValues( Skin, Mesh, Texture );
 
     // Mesh 0 - VMeshMask =  1 (or   2 for mutated)   bit 0 (or bit 1)

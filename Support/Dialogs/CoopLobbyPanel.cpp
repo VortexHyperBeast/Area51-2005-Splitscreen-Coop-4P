@@ -114,10 +114,11 @@ void coop_lobby_panel::Show( xbool bShow )
 
 const char* coop_lobby_panel::SkinName( s32 Skin )
 {
-    static const char* const s_Names[12] = { "Hazmat 1",     "Hazmat 2",     "Hazmat 3",     "Hazmat 4",
+    static const char* const s_Names[16] = { "Hazmat 1",     "Hazmat 2",     "Hazmat 3",     "Hazmat 4",
                                              "Spec Ops 1",   "Spec Ops 2",   "Spec Ops 3",   "Spec Ops 4",
-                                             "Technician 1", "Technician 2", "Technician 3", "Technician 4" };
-    return IN_RANGE( 0, Skin, 11 ) ? s_Names[Skin] : s_Names[0];
+                                             "Technician 1", "Technician 2", "Technician 3", "Technician 4",
+                                             "HD Hazmat 1",  "HD Hazmat 2",  "HD Hazmat 3",  "HD Hazmat 4" };
+    return IN_RANGE( 0, Skin, 15 ) ? s_Names[Skin] : s_Names[0];
 }
 
 void coop_lobby_panel::TakeSkins( void )
@@ -126,9 +127,7 @@ void coop_lobby_panel::TakeSkins( void )
     for( s32 i = 0; i < coop_lobby::LocalCount(); i++ )
     {
         s32 Skin = g_StateMgr.GetActiveProfile( g_StateMgr.CoopProfileIndexOfSlot( i ) ).GetAvatarID();
-        if( IN_RANGE( 12, Skin, 15 ) )
-            Skin -= 12;                         // no Greys in co-op: that colour's Hazmat
-        coop_lobby::SetSkin( i, IN_RANGE( 0, Skin, 11 ) ? Skin : i );
+        coop_lobby::SetSkin( i, IN_RANGE( 0, Skin, 15 ) ? Skin : i );      // 12-15: HD Hazmat 1-4
     }
 }
 
@@ -152,9 +151,9 @@ xbool coop_lobby_panel::IsTaken( s32 Skin, s32 Before )
 void coop_lobby_panel::NextSkin( s32 Local )
 {
     s32 Skin = coop_lobby::Skin( Local );
-    for( s32 Try = 0; Try < 12; Try++ )
+    for( s32 Try = 0; Try < 16; Try++ )
     {
-        Skin = (Skin + 1) % 12;
+        Skin = LocalCoop_SkinListAt( LocalCoop_SkinListPos( Skin ) + 1 );      // the list order: HD Hazmat 1-4 first, then the 12 bodies
         if( !IsTaken( Skin, 4 ) )
             break;
     }
@@ -497,8 +496,8 @@ void coop_lobby_panel::Update( f32 DeltaTime )
         if( !P.bMine || !IsTaken( P.Skin, i ) )
             continue;
         s32 Skin = P.Skin;
-        for( s32 Try = 0; (Try < 12) && IsTaken( Skin, 4 ); Try++ )
-            Skin = (Skin + 1) % 12;
+        for( s32 Try = 0; (Try < 16) && IsTaken( Skin, 4 ); Try++ )
+            Skin = LocalCoop_SkinListAt( LocalCoop_SkinListPos( Skin ) + 1 );
         StoreSkin( P.Local, Skin );
     }
 
