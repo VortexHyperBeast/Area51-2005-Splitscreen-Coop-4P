@@ -18,8 +18,8 @@ SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW 
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
 if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
-# QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 8 s
-NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=8
+# QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 20 s
+NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=20
 [ "$KIND" = cut ] && { QA_ONLINE_LAG=1; CUT_AT='[1-9][0-9][0-9][0-9][0-9]'; CUT_S=110; }     # much longer than the game waits (40 s, more on a slow machine)
 if [ -n "${QA_ONLINE_LAG:-}" ]; then
   sudo modprobe sch_netem 2>/dev/null || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null 2>&1; sudo modprobe sch_netem; }

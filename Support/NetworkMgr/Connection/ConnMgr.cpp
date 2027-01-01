@@ -981,7 +981,7 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
         return;
 
     if( (pkHighestAck < -1) || (pkHighestAck > m_LastSeqSent) ||
-        ((s64)pkHighestAck - m_LastAckReceived > ACKBITS) )
+        (((s64)pkHighestAck - m_LastAckReceived > ACKBITS) && !OnlineCoop_IsActive()) )
     {
         BitStream.SetReadError();
         return;
@@ -1025,7 +1025,7 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
 
     // Check if sequence number is outside the known window
     if( ((s32)pkSeqNum <= m_LastSeqReceived) ||
-        ((s32)pkSeqNum  > m_LastSeqReceived+128) )
+        (((s32)pkSeqNum  > m_LastSeqReceived+128) && !OnlineCoop_IsActive()) )     // Online Co-op: after a long cut the numbers are far ahead
     {
         // bad packet
         m_PacketsUnusable++;
@@ -1043,12 +1043,12 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
         // Shift up ack bits so all packets between new and last have zeros
         {
             s32 ShiftAmt = pkSeqNum - m_LastSeqReceived;
-            if( ShiftAmt >= 128 )
+            if( (ShiftAmt >= 128) && !OnlineCoop_IsActive() )
                 LOG_ERROR( "conn_mgr::ProcessGameData(holy crap!)",
                            "ShiftAmt: %d - BOGUS!!!!!",
                             ShiftAmt );
         }
-        m_AckBits.ShiftLeft( pkSeqNum - m_LastSeqReceived );
+        m_AckBits.ShiftLeft( MIN( pkSeqNum - m_LastSeqReceived, ACKBITS ) );
 
         // Mark this packet as being received
         m_AckBits.Set( 0 );
@@ -1068,7 +1068,7 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
         for( s32 i = m_LastAckReceived + 1; i <= pkHighestAck; i++ )
         {
             s32 Shift = pkHighestAck - i;
-            HandlePacketNotify( i, pkAckBits.Bit(Shift) );
+            HandlePacketNotify( i, (Shift < ACKBITS) && pkAckBits.Bit(Shift) );
         }
 
         m_LastAckReceived = pkHighestAck;
@@ -1461,6 +1461,13 @@ s32 conn_mgr::GetSessionID( void )
 
 //==============================================================================
 
+f32 conn_mgr::GetMinShipInterval( void )
+{
+    return OnlineCoop_IsActive() ? COOP_SHIP_INTERVAL : MIN_SHIP_INTERVAL;
+}
+
+//==============================================================================
+
 f32 conn_mgr::GetShipInterval(void)
 {
     return m_PacketShipInterval;
@@ -1472,13 +1479,15 @@ void conn_mgr::UpdateShipInterval( f32 DeltaTime )
 {
     f32 interval;
 
-    
+    // Online Co-op: 20 a second between friends' PCs, so that the others move smoothly.
+    const f32 MinInterval = GetMinShipInterval();
+    const f32 MaxInterval = OnlineCoop_IsActive() ? MIN_SHIP_INTERVAL : MAX_SHIP_INTERVAL;
     interval = (m_LastPing / 2.0f) / 1000.0f;
 
-    if (interval < MIN_SHIP_INTERVAL)
-        interval = MIN_SHIP_INTERVAL;
-    if (interval > MAX_SHIP_INTERVAL)
-        interval = MAX_SHIP_INTERVAL;
+    if (interval < MinInterval)
+        interval = MinInterval;
+    if (interval > MaxInterval)
+        interval = MaxInterval;
 
     f32 const Adjustment = SHIP_INTERVAL_ADJUSTMENT_RATE * DeltaTime;
     if( interval < m_PacketShipInterval )
@@ -1492,7 +1501,7 @@ void conn_mgr::UpdateShipInterval( f32 DeltaTime )
 
     if (m_LastPing > 600.0f)
     {
-        m_PacketShipInterval = MIN_SHIP_INTERVAL;
+        m_PacketShipInterval = MIN_SHIP_INTERVAL;      // (also Online Co-op: a bad line gets 10)
     }
 }
 

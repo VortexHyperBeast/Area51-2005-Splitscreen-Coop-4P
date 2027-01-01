@@ -65,6 +65,7 @@ const   f32                 COOP_ALIVE_TIMEOUT      = 40.0f;    // Online Co-op:
 // interval of 100ms.
 const   f32                 MAX_SHIP_INTERVAL       = (1.0f /  4.0f);
 const   f32                 MIN_SHIP_INTERVAL       = (1.0f / 10.0f);
+const   f32                 COOP_SHIP_INTERVAL      = (1.0f / 20.0f);      // Online Co-op
 // Default ship interval of 100ms
 const   f32                 DEFAULT_SHIP_INTERVAL   = MIN_SHIP_INTERVAL;
 const   f32                 HEARTBEAT_INTERVAL      = 0.5f;                            
@@ -201,6 +202,7 @@ public:
         f32                 GetPing                 ( void );
         f32                 GetPacketLoss           ( void );
         f32                 GetShipInterval         ( void );
+static  f32                 GetMinShipInterval      ( void );
         net_address&        GetAddress              ( void )        { return m_RemoteAddress; };
         f32                 GetConnectTime          ( void )        { return (f32)x_TicksToSec( x_GetTime()-m_ConnectTime );  };
         void                ResetTimeouts           ( void );

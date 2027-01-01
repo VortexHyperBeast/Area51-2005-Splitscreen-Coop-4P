@@ -697,7 +697,7 @@ exit_reason game_server::Update( f32 DeltaTime )
         // ship at least once per MIN_SHIP_INTERVAL, so this is the maximum
         // aggregate rate that the per-client ship timers can request.
         //
-        f32 const PacketRate = nClients / MIN_SHIP_INTERVAL;
+        f32 const PacketRate = nClients / conn_mgr::GetMinShipInterval();
         m_PacketSendBudget += DeltaTime * PacketRate;
 
         // Keep the bucket bounded so a long stall cannot release an unbounded
