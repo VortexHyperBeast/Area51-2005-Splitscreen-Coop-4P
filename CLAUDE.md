@@ -57,10 +57,10 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
-### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Runs 128 and 129 are good: all levels, 2 to 4 PCs, bad connections, both Windows games, the whole campaign in one game, long sessions. Joining later is good too (run 130). Newest good draft: build 132 (v0.95.37), random buttons on all levels pass. Never push workflow changes while a build runs (no release then).
-2. Waiting: joining PCs keep the level loaded when everyone goes back to a checkpoint (in run 133, the full round). Stutter cannot be measured in the cloud (software renderer).
-3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
+### Next steps (2027-01-01)
+1. Run 133, the full round, is all green. Newest good draft: build 133 (v0.95.38). Vortex plays it by hand on two PCs (test list in the thread); fix what they report in one batch.
+2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
+3. Never push workflow changes while a build runs (no release then).
 The hourly restart task belongs to that thread; don't create another.
 
 ## Splitscreen stability (thread "Make splitscreen stable and smooth", branch `claude/project-thread-f2k6bf`)
