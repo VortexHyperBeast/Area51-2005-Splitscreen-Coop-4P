@@ -495,6 +495,20 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
     CoopHD_SeamStats( pGeom, "after" );
 }
 
+
+// QA: list what a suit offers (virtual meshes, virtual textures, textures), so that the looks of the
+// campaign soldiers can be matched without the game files being readable here.
+static void CoopHD_Dump( skin_geom* pGeom, char const* pLabel )
+{
+    COOP_HD_LOG( "COOP-HD-DUMP file %s: %d bones, %d meshes", pLabel, (int)pGeom->m_nBones, (int)pGeom->m_nMeshes );
+    for( s32 i = 0; i < pGeom->m_nVirtualMeshes; i++ )
+        COOP_HD_LOG( "COOP-HD-DUMP %s vmesh %d %s (lods %d)", pLabel, (int)i, &pGeom->m_pStringData[ pGeom->m_pVirtualMeshes[i].NameOffset ], (int)pGeom->m_pVirtualMeshes[i].nLODs );
+    for( s32 i = 0; i < pGeom->m_nVirtualTextures; i++ )
+        COOP_HD_LOG( "COOP-HD-DUMP %s vtex %d %s mask %x", pLabel, (int)i, &pGeom->m_pStringData[ pGeom->m_pVirtualTextures[i].NameOffset ], (unsigned)pGeom->m_pVirtualTextures[i].MaterialMask );
+    for( s32 i = 0; i < pGeom->m_nTextures; i++ )
+        COOP_HD_LOG( "COOP-HD-DUMP %s tex %d %s", pLabel, (int)i, &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ] );
+}
+
 static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, const skin_geom* pMP )
 {
     skin_geom* pGeom = NULL;
@@ -534,21 +548,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
             pNewMasks[m].Weights[j] = pGeom->m_pBoneMasks[m].Weights[ Source[j] >= 0 ? Source[j] : 0 ];
     }
 
-    // QA: list what the suit offers (virtual meshes, virtual textures, textures), so that the looks of
-    // the campaign soldiers can be matched without the game files being readable here.
-    {
-        for( s32 i = 0; i < pGeom->m_nVirtualMeshes; i++ )
-            COOP_HD_LOG( "COOP-HD-DUMP vmesh %d %s (lods %d)", (int)i, &pGeom->m_pStringData[ pGeom->m_pVirtualMeshes[i].NameOffset ], (int)pGeom->m_pVirtualMeshes[i].nLODs );
-        for( s32 i = 0; i < pGeom->m_nVirtualTextures; i++ )
-            COOP_HD_LOG( "COOP-HD-DUMP vtex %d %s mask %x", (int)i, &pGeom->m_pStringData[ pGeom->m_pVirtualTextures[i].NameOffset ], (unsigned)pGeom->m_pVirtualTextures[i].MaterialMask );
-        for( s32 i = 0; i < pGeom->m_nMaterials; i++ )
-        {
-            const geom::material& M = pGeom->m_pMaterial[i];
-            (void)M;
-        }
-        for( s32 i = 0; i < pGeom->m_nTextures; i++ )
-            COOP_HD_LOG( "COOP-HD-DUMP tex %d %s", (int)i, &pGeom->m_pStringData[ pGeom->m_pTexture[i].FileNameOffset ] );
-    }
+    CoopHD_Dump( pGeom, "main" );
 
     // Parent tables (campaign 59-bone order and avatar order; parents come first).
     static const s32 CampParent[59] = { -1,0,1,2,3, 2,5,6,7, 2,9,10, 0,12,13, 0,15,16,
@@ -679,6 +679,34 @@ struct skin_geom_loader : public rsc_loader
             }
             delete pMP;
             if( bMounted ) g_IOFSMgr.UnmountFileSystem( kSuitFS );
+
+            // QA: list the other campaign hazmat suits (Last Stand has the Delta team), once
+            static xbool s_bDumped = FALSE;
+            if( !s_bDumped && Variant == 0 && getenv( "A51_COOP_HD_DUMP" ) )
+            {
+                s_bDumped = TRUE;
+                static char const* const kOther[][2] = {
+                    { "LEVELS\\CAMPAIGN\\LASTSTND\\RESOURCE", "NPC_MIL_HAZMAT_01_LEVELBLUE_SL2.skingeom" },
+                    { "LEVELS\\CAMPAIGN\\ONEOFTHM\\RESOURCE", "NPC_MIL_HAZMAT_03_ILLUMINATI_LOAD0-0.skingeom" },
+                    { "LEVELS\\CAMPAIGN\\GETBIG\\RESOURCE",   "NPC_MIL_HAZMAT_01_LEVELBLUE_SL1-3.skingeom" },
+                    { "LEVELS\\CAMPAIGN\\HOTZONE\\RESOURCE",  "NPC_MIL_HAZMAT_01_LEVELBLUE_SL1-1.skingeom" },
+                    { "LEVELS\\CAMPAIGN\\SEARCH\\RESOURCE",   "NPC_MIL_HAZMAT_01_LEVELBLUE_SL1-2.skingeom" },
+                    { "LEVELS\\CAMPAIGN\\UNDRGRND\\RESOURCE", "NPC_MIL_HAZMAT_01_LEVELBLUE_SL0-5.skingeom" } };
+                for( s32 o = 0; o < 6; o++ )
+                {
+                    const xbool bM = ( g_IOFSMgr.GetFileSystemIndex( kOther[o][0] ) < 0 ) ? g_IOFSMgr.MountFileSystem( kOther[o][0], 3 ) : FALSE;
+                    X_FILE* pF = x_fopen( kOther[o][1], "rb" );
+                    if( pF )
+                    {
+                        skin_geom* pG = NULL; xstring er;
+                        if( geom_file::LoadSkin( pF, pG, er ) && pG ) CoopHD_Dump( pG, kOther[o][1] );
+                        delete pG;
+                        x_fclose( pF );
+                    }
+                    else COOP_HD_LOG( "COOP-HD-DUMP file %s not found", kOther[o][1] );
+                    if( bM ) g_IOFSMgr.UnmountFileSystem( kOther[o][0] );
+                }
+            }
 
             // The resource manager wants an open file to close afterwards: any small one will do.
             Fp = x_fopen( "MP_AVATAR_BIND.skingeom", "rb" );
