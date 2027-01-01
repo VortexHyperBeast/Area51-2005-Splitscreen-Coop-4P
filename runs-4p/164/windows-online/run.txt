@@ -1,0 +1,97 @@
+== level 1040, players on each PC [1, 1]
+host started
+host in the level after 10 s
+join started
+host ended: exit code 0 after 278 s
+join ended: exit code 0 after 278 s
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'runnervm4wwbs  1 of 4')]
+PASS host sees the client move: moved 2086, seen moving 2016, median error 0, 90% 75 (cm, 147 samples)
+PASS client sees the host move: moved 1766, seen moving 1754, median error 0, 90% 39 (cm, 380 samples)
+PASS host sees the client fire: 9 weapon events
+PASS client sees the host fire: 6 weapon events
+PASS client goes down, the host revives him: down: 3.7 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 95 of 95 samples
+PASS enemies stand in the same places: median 0, 90% 50, worst 681 cm (1242 samples, 1033 awake, 92% of those in the same animation)
+PASS host's enemies act: 2 shots on the host, 505 shown to the client
+PASS client kills an enemy: 1 of 2 dead on both, 1 hits taken by the host, 7 ignored by protected enemies
+PASS scripted events reach the client: 78 on the host since he joined, 0 missed, 46 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke AE5A899C:6A2AD001 (1), partner too
+PASS players scan each other across PCs: ['0 scans', '4 scans']
+FAIL the blue box is seen on the other PCs: [[('1', 'Player')], []]
+FAIL the host's message in the level reaches the others: [False]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [32, 44] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('728', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-99,-38,611,486 width=300
+PASS everyone is on the soldiers' side: 157 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['400.0'], the host's own ['10.00', '34.00'], cries of pain 6, without the fix: {('refused', 'none'): 34, ('refused', 'yes'): 6}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 17 died on joining PCs (17 of 17 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
+== level 1040, players on each PC [1, 2]
+host started
+join started
+host ended: exit code 0 after 354 s
+join ended: exit code 0 after 354 s
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS the home address is covered until clicked: 000: no home network here
+PASS another version of the mod is named: 
+PASS everyone sees the same lobby: ['runnervm4ww (1)=4', 'runnervm4ww (2)=1', 'runnervm4wwbs=2'] | ['runnervm4ww (1)=4', 'runnervm4ww (2)=1', 'runnervm4wwbs=2']
+PASS no two alike: [1, 2, 4]
+PASS the bodies chosen there are worn in the game: [1, 2, 4] in the lobby, {0: 2, 1: 4, 2: 1} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS the chat's bar lets go after each message: 
+FAIL the longest home address fits with (hide): [(193, 168)]
+PASS typed in the chat's bar and sent at once: messages sent per PC: [1, 3]
+PASS texts fit beside the menu: 21 checks, e.g. screen=-56,-10,568,458 menu=116..396 panel=376..556 widest=161 of 168 info=0 rows chat=9 of 12 rows line=18
+PASS host sees the client's new body: online qa nextbody: player 1 body 8
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'runnervm4wwbs  1 of 4'), ('0', 'runnervm4wwbs  3 of 4')]
+PASS host sees the client move: moved 3155, seen moving 2558, median error 0, 90% 46 (cm, 399 samples)
+PASS client sees the host move: moved 911, seen moving 911, median error 0, 90% 33 (cm, 564 samples)
+PASS host sees the client fire: 8 weapon events
+PASS client sees the host fire: 6 weapon events
+PASS client goes down, the host revives him: down: 3.9 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 203 of 204 samples
+PASS enemies stand in the same places: median 2, 90% 85, worst 676 cm (2526 samples, 2158 awake, 84% of those in the same animation)
+PASS host's enemies act: 1313 shots on the host, 902 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 174 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS broken objects agree: host broke A91CA599:645B9801 (1), partner too; client broke 2A1C74D9:BE14D801 (1), partner too
+FAIL players scan each other across PCs: ['3 scans', '10 scans'] WRONG [('WRONG', 'Player'), ('WRONG', 'Player'), ('WRONG', 'Player')]
+FAIL the blue box is seen on the other PCs: [[('1', 'NetGhost')], []]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [0, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('476', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=426 area=-472,-38,984,502 width=300
+PASS everyone is on the soldiers' side: 322 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 15, without the fix: {('refused', 'none'): 31, ('refused', 'yes'): 9}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 34 died on joining PCs (34 of 34 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 2 of 2 after 3.7 s
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [1, 2]]
+PASS everyone sees all players: 3, 3
+PASS PC 1 sees player 3 move: moved 2461, seen 2779, median error 0 (399 samples)
+ONLINE: FAIL
+RESULT: FAIL
