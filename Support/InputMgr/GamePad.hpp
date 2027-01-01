@@ -177,7 +177,11 @@ public:
     static  const char* GetLogicalIDEnum    ( void );
     static  logical_id  GetLogicalIDByName  ( const char* pName );
 
+    const keyboard_bindings& GetKeyboardBindings( void ) const  { return m_KeyboardBindings; }
+
 protected:
+
+    keyboard_bindings   m_KeyboardBindings;     // as applied
 
     void                OnInitialize    ( void );
     virtual void        OnActionValue   ( s32 ActionID, f32 Value );
@@ -313,6 +317,9 @@ private:
 //=========================================================================
 
 input_gadget input_GetPromptGadget( const xwchar* pToken, input_platform Platform );
+
+// Puts the key or button names of a local player in place of {Input:RELOAD} and the like.
+void input_ExpandPrompts( xwstring& Text, s32 PlayerIndex );
 
 //=========================================================================
 // GLOBAL STATE

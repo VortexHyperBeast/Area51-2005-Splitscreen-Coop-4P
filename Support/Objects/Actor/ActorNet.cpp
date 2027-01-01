@@ -2102,6 +2102,17 @@ void actor::net_SetTeamBits( u32 TeamBits )
         m_NetDirtyBits |= TEAM_BITS_BIT;
         m_NetTeamBits   = TeamBits;
 
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: in the campaign every player is on the player's side, on every PC.  The
+        // multiplayer teams would make him an enemy of the soldiers.
+        if( OnlineCoop_IsActive() )
+        {
+            SetFaction( FACTION_PLAYER_NORMAL );
+            SetFriendFlags( FACTION_PLAYER_NORMAL | FACTION_NEUTRAL | FACTION_MILITARY | FACTION_WORKERS );
+            return;
+        }
+#endif
+
         // Deal with the faction system.
         switch( TeamBits )
         {

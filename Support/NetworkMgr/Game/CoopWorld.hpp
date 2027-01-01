@@ -56,6 +56,10 @@ public:
     static void     Send            ( conn_mgr& Conn, f32 DeltaTime );
     static void     Receive         ( conn_mgr& Conn, netstream& Stream );
 
+    // the room he is in, by the floor below him: a wrong one shows an empty world
+    static xbool    ZoneIsWrong     ( actor& Actor, s32& Zone1, s32& Zone2 );
+    static xbool    FixZone         ( actor& Actor );               // TRUE: it was wrong
+    static void     WatchZones      ( f32 DeltaTime );              // also in splitscreen
     // who is who
     static xbool    IsHost          ( void );
     static xbool    InLevel         ( void );                       // the joining PC has begun the level
@@ -68,6 +72,12 @@ public:
     static s32      PlayerCount     ( void );                       // in the game now
     static xbool    TellChat        ( const char* pName, const char* pText );   // to every other PC; FALSE: no connection yet
 
+    // cutscenes and the level's start (CoopSkip.cpp)
+    static void     TellSkipVote    ( s32 Slot );                               // client: my player wants to skip
+    static void     TellSkip        ( s32 nVotes, s32 nNeeded, xbool bGo );     // host
+    static s32      SkipVoters      ( s32* pSlots );                            // host: whose vote counts
+    static xbool    HostInCinema    ( void );                                   // client
+    static xbool    HoldStart       ( void );                                   // host: not every PC has loaded the level
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC
     static xbool    AnyoneElseUp    ( class player& Me );
@@ -90,6 +100,8 @@ public:
     static xbool    IsPuppet        ( character& Char );                    // no own thinking (client, alive)
     static xbool    BlockShot       ( character& Char );                    // client: only the host decides when he fires
     static void     OnHostShot      ( character& Char, xbool bPrimary );
+    static void     OnHostDeath     ( character& Char );                    // host: he dies now, even if his body is there at once
+    static void     OnPinned        ( character& Char, guid Killer );       // killed without his own death (tendrils, meson cannon)
     static xbool    FilterDamage    ( character& Char, const pain& Pain );  // TRUE: do not apply it here
     static xbool    BlockSpawn      ( u32 AttrBits, s32 ObjectType );       // client: enemies and pickups come from the host
     static void     OnHostSpawn     ( guid Guid, const char* pTemplate );

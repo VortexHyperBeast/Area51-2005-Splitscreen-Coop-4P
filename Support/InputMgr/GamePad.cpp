@@ -13,6 +13,7 @@
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
 #include "StateMgr/StateMgr.hpp"
 #include "Dialogs/CoopChat.hpp"
+#include "Dialogs/CoopSkip.hpp"
 #endif
 
 //=========================================================================
@@ -1050,6 +1051,8 @@ void ingame_pad::ApplyKeyboardBindings( const keyboard_bindings& InBindings )
     if( !KeyboardBindingsAreValid( Bindings ) )
         return;
 
+    m_KeyboardBindings = Bindings;
+
     // Replace only keyboard bindings; gamepad mappings remain registered.
     for( s32 Action = 0; Action < KEYBOARD_ACTION_COUNT; Action++ )
     {
@@ -1207,6 +1210,38 @@ game_input::game_input( void )
 }
 
 //=========================================================================
+//  The first player can have the keyboard and a controller: the hints name the one used last.
+
+static xbool s_bPadUsedLast[MAX_LOCAL_PLAYERS] = { FALSE };
+
+static void NoteLastDevice( const input_snapshot& Snapshot, s32 PlayerIndex, s32 DeviceID )
+{
+    static const input_gadget s_Buttons[] =
+    {
+        INPUT_XBOX_BTN_A, INPUT_XBOX_BTN_B, INPUT_XBOX_BTN_X, INPUT_XBOX_BTN_Y, INPUT_XBOX_BTN_WHITE, INPUT_XBOX_BTN_BLACK,
+        INPUT_XBOX_BTN_L_STICK, INPUT_XBOX_BTN_R_STICK, INPUT_XBOX_STICK_LEFT_X, INPUT_XBOX_STICK_LEFT_Y,
+        INPUT_XBOX_STICK_RIGHT_X, INPUT_XBOX_STICK_RIGHT_Y, INPUT_XBOX_L_TRIGGER, INPUT_XBOX_R_TRIGGER,
+    };
+    if( DeviceID != 0 )
+    {
+        s_bPadUsedLast[PlayerIndex] = (DeviceID > 0);
+        return;
+    }
+    for( const keyboard_key_definition& Key : s_KeyboardKeys )
+        if( Snapshot.WasPressed( Key.Key ) )
+        {
+            s_bPadUsedLast[PlayerIndex] = FALSE;
+            return;
+        }
+    for( input_gadget Button : s_Buttons )
+        if( x_abs( Snapshot.GetValue( Button, DeviceID ) ) > 0.5f )
+        {
+            s_bPadUsedLast[PlayerIndex] = TRUE;
+            return;
+        }
+}
+
+//=========================================================================
 
 xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
 {
@@ -1216,6 +1251,7 @@ xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
     if( coop_chat::Update( Snapshot, DeltaTime, Context == INGAME_CONTEXT ) )
         g_Input.MuteKeyboardAndMouse();         // somebody writes
+    coop_skip::Update( g_Input.GetFrameSnapshot(), Context == INGAME_CONTEXT );
 #endif
 
     // All action maps consume the same captured snapshot for this frame.
@@ -1228,6 +1264,7 @@ xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
 #endif
         m_Players[i].SetActiveContext( PlayerContext );
         m_Players[i].Sample( Snapshot, DeltaTime );
+        NoteLastDevice( Snapshot, i, m_Players[i].GetDeviceID() );
     }
 
     for( s32 i = 0; i < frontend_input::MAX_CONTROLLERS; i++ )
@@ -1355,6 +1392,111 @@ input_gadget input_GetPromptGadget( const xwchar* pToken, input_platform Platfor
 
     const mapping_definition* pMapping = FindPromptLogicalMapping( *pPrompt, Platform );
     return pMapping ? pMapping->GadgetID : INPUT_UNDEFINED;
+}
+
+//=========================================================================
+
+//  The name of what does this action: a key of his own bindings, or a button.
+static xwstring GetActionName( s32 LogicalID, s32 PlayerIndex, xbool bPad )
+{
+    static const struct { input_gadget Gadget; const char* pName; } s_Names[] =
+    {
+        { INPUT_XBOX_BTN_A,         "A"             },
+        { INPUT_XBOX_BTN_B,         "B"             },
+        { INPUT_XBOX_BTN_X,         "X"             },
+        { INPUT_XBOX_BTN_Y,         "Y"             },
+        { INPUT_XBOX_BTN_WHITE,     "LB"            },
+        { INPUT_XBOX_BTN_BLACK,     "RB"            },
+        { INPUT_XBOX_L_TRIGGER,     "LT"            },
+        { INPUT_XBOX_R_TRIGGER,     "RT"            },
+        { INPUT_XBOX_BTN_L_STICK,   "left stick"    },
+        { INPUT_XBOX_BTN_R_STICK,   "right stick"   },
+        { INPUT_XBOX_BTN_UP,        "D-pad up"      },
+        { INPUT_XBOX_BTN_DOWN,      "D-pad down"    },
+        { INPUT_XBOX_BTN_LEFT,      "D-pad left"    },
+        { INPUT_XBOX_BTN_RIGHT,     "D-pad right"   },
+        { INPUT_XBOX_BTN_START,     "Start"         },
+        { INPUT_XBOX_BTN_BACK,      "Back"          },
+    };
+    if( bPad )
+    {
+        const mapping_definition* pMapping = FindLogicalMapping( s_GameplayMappings, LogicalID, INPUT_PLATFORM_XBOX );
+        for( s32 i = 0; pMapping && (i < CountOf( s_Names )); i++ )
+            if( s_Names[i].Gadget == pMapping->GadgetID )
+                return xwstring( s_Names[i].pName );
+        return xwstring( "" );
+    }
+
+    const ingame_pad::keyboard_bindings& Bindings = g_GameInput[ PlayerIndex ].GetKeyboardBindings();
+    for( s32 Action = 0; Action < ingame_pad::KEYBOARD_ACTION_COUNT; Action++ )
+    {
+        if( s_KeyboardActions[Action].LogicalID != LogicalID )
+            continue;
+        for( s32 Slot = 0; Slot < ingame_pad::KEYBOARD_SLOT_COUNT; Slot++ )
+            if( Bindings.Keys[Action][Slot] != INPUT_UNDEFINED )
+                return ingame_pad::GetKeyboardKeyLabel( (input_gadget)Bindings.Keys[Action][Slot] );
+    }
+    switch( LogicalID )
+    {
+    case ingame_pad::ACTION_PRIMARY:
+    case ingame_pad::ACTION_FIRE_PARASITES:     return xwstring( "left mouse button" );
+    case ingame_pad::ACTION_SECONDARY:
+    case ingame_pad::ACTION_FIRE_CONTAGION:     return xwstring( "right mouse button" );
+    case ingame_pad::ACTION_CYCLE_LEFT:
+    case ingame_pad::ACTION_CYCLE_RIGHT:        return xwstring( "mouse wheel" );
+    default:                                    return xwstring( "" );
+    }
+}
+
+//=========================================================================
+
+static xwstring GetPromptText( const xwstring& Token, s32 PlayerIndex, xbool bPad )
+{
+    const prompt_definition* pPrompt = FindPromptToken( (const xwchar*)Token );
+    if( !pPrompt )
+        return Token;
+
+    if( pPrompt->Map == prompt_map::Gameplay )
+    {
+        xwstring Name = GetActionName( pPrompt->LogicalID, PlayerIndex, bPad );
+        if( PromptTokenMatches( (const xwchar*)Token, "LEAN" ) )
+            Name = Name + xwstring( " / " ) + GetActionName( ingame_pad::LEAN_RIGHT, PlayerIndex, bPad );
+        return Name.GetLength() ? Name : Token;
+    }
+    if( pPrompt->Map == prompt_map::System )
+        return xwstring( bPad ? "Start" : "Esc" );
+
+    switch( pPrompt->LogicalID )
+    {
+    case frontend_pad::UI_SELECT:   return xwstring( bPad ? "A" : "Enter" );
+    case frontend_pad::UI_BACK:     return xwstring( bPad ? "B" : "Esc" );
+    case frontend_pad::UI_DELETE:   return xwstring( bPad ? "X" : "Delete" );
+    case frontend_pad::UI_ACTIVATE: return xwstring( bPad ? "Y" : "Space" );
+    case frontend_pad::UI_HELP:     return xwstring( bPad ? "Start" : "Esc" );
+    default:                        return Token;
+    }
+}
+
+//=========================================================================
+
+void input_ExpandPrompts( xwstring& Text, s32 PlayerIndex )
+{
+    if( !IN_RANGE( 0, PlayerIndex, MAX_LOCAL_PLAYERS - 1 ) )
+        return;
+
+    const xwstring Open( "{Input:" );
+    s32 Start = Text.Find( Open );
+    while( Start != -1 )
+    {
+        const s32 End = Text.Find( (xwchar)'}', Start );
+        if( End == -1 )
+            return;
+        const s32      From  = Start + Open.GetLength();
+        const xwstring Name  = GetPromptText( Text.Mid( From, End - From ), PlayerIndex, s_bPadUsedLast[PlayerIndex] );
+        const xwstring After = Text.Mid( End + 1, Text.GetLength() - End - 1 );
+        Text  = Text.Left( Start ) + Name + After;
+        Start = Text.Find( Open, Start + Name.GetLength() );
+    }
 }
 
 //=========================================================================

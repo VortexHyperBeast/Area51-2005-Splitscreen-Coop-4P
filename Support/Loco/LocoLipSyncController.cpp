@@ -11,6 +11,7 @@
 #include "AudioMgr/AudioMgr.hpp"
 #include "ConversationMgr/ConversationMgr.hpp"
 #include "Obj_mgr/obj_mgr.hpp"
+#include "Dialogs/CoopSkip.hpp"
 
 
 //=========================================================================
@@ -137,7 +138,11 @@ void loco_lip_sync_controller::Advance( f32 nSeconds, vector3&  DeltaPos, radian
         m_bIsBlendingOut = TRUE;
     }
     // Is sound playing?        
-    else if( m_Timer.IsVoiceValid() )
+    else if( m_Timer.IsVoiceValid()
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+             || (coop_skip::IsSkipping() && (m_AnimFlags & loco::ANIM_FLAG_CINEMA))     // silent, but the scene still leads
+#endif
+           )
     {
         // Turn relative mode on for full body cinema
         if(     ( m_AnimFlags & loco::ANIM_FLAG_CINEMA )

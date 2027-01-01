@@ -205,6 +205,17 @@ static void UpdateStartSurfaceHold( const guid* pGuids, s32 nPlayers, f32 DeltaT
 
 void logic_campaign::AdvanceTime( f32 DeltaTime )
 {
+#ifdef A51_LOCAL_COOP
+    if( coop_world::HoldStart() )           // the level has not begun yet, only the others arrive
+    {
+#ifdef A51_LOCAL_COOP_QA
+        ArmQaBot( DeltaTime );
+        qa_bot_Tick( DeltaTime );
+#endif
+        OnlineAdvance( DeltaTime );
+        return;
+    }
+#endif
     // Level Select: every 2 s for the first minute, any player without a
     // weapon gets the level's starting weapons (the level's own start-up, the
     // spawn and checkpoints can empty the inventory after the start).

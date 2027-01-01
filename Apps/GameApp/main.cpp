@@ -34,6 +34,7 @@
 #include "NetworkMgr/Game/GameMgr.hpp"
 #ifdef A51_LOCAL_COOP
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "Dialogs/CoopSkip.hpp"
 #endif
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
@@ -447,6 +448,16 @@ void AdvanceSimulation( f32 DeltaTime )
     LogThreadDebugStats( DeltaTime );
     #endif
     #endif
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Online Co-op: a level begins when every PC has loaded it, so nobody misses its first scene.
+    if( coop_world::HoldStart() )
+    {
+        g_NetworkMgr.AdvanceSimulation( DeltaTime );
+        return;
+    }
+    coop_world::WatchZones( DeltaTime );
+#endif
 
     if( ShouldAdvanceWorld() )
     {
@@ -1738,6 +1749,11 @@ void RunGame( void )
                 if( SimulationDeltaSeconds > 0.0f )
                 {
                     AdvanceSimulation( SimulationDeltaSeconds );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                    // a skipped cutscene: many small steps, so its scripts run as when it is watched
+                    while( (g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE) && coop_skip::NextStep() )
+                        AdvanceSimulation( 1.0f / 15.0f );
+#endif
                     StartupSimulationTime += SimulationDeltaSeconds;
                 }
 
@@ -1791,6 +1807,9 @@ void RunGame( void )
             }
             // render the pause
             g_StateMgr.Render();
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            coop_skip::RenderHold();
+#endif
 
             // Some extra stuff...
             {

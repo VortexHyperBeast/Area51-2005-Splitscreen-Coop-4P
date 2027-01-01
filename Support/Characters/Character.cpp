@@ -64,6 +64,7 @@
 #include "Objects/AlienGlob.hpp"
 #include "Characters/Scientist/FriendlyScientist.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "Dialogs/CoopSkip.hpp"
 
 xbool SPLIT_LONG_LOS = FALSE;
 const f32 k_VerySmallNumber = 0.00000001f;
@@ -5300,6 +5301,20 @@ void character::UpdateVoice( f32 DeltaTime )
         }
         return;
     }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    // Co-op: in a skipped cutscene a line is over at once, and so is what waits for it.
+    if( coop_skip::IsSkipping() && g_AudioMgr.IsValidVoiceIdCached( m_VoiceID ) )
+    {
+        if( !m_VoiceStarted )
+        {
+            m_VoiceStarted               = TRUE;
+            m_TimeWaitingForVoiceToStart = 0.0f;
+        }
+        g_AudioMgr.Release( m_VoiceID, 0.0f );
+        return;
+    }
+#endif
 
     // If we have waited too long to play the voice then kill it.
     if( m_TimeWaitingForVoiceToStart >= k_MaxTimeWaitingForVoiceStart &&

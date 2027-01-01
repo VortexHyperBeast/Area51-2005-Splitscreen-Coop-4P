@@ -24,6 +24,7 @@
 #include "Objects/ParticleEmiter.hpp"
 #include "Objects/Corpse.hpp"
 #include "Objects/NetGhost.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #if !defined(X_EDITOR)
 #include "NetworkMgr/NetworkMgr.hpp"
 #endif
@@ -1412,6 +1413,10 @@ void weapon_mutation::CreateCorpse( actor *pActor )
         pRightTendril->SetCorpseGuid(m_CorpseGuid);
     }
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( pActor->IsKindOf( character::GetRTTI() ) )
+        coop_world::OnPinned( *(character*)pActor, GetParentGuid() );
+#endif
     pActor->OnKill();
 }
 

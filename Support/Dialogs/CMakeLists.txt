@@ -59,6 +59,7 @@
         "${CMAKE_CURRENT_LIST_DIR}/dlg_OnlineConnect.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/CoopLobbyPanel.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/CoopChat.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/CoopSkip.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/dlg_OnlineCoop.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/dlg_OnlineHost.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/dlg_OnlineHostOptions.cpp"
