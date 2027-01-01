@@ -1,0 +1,60 @@
+A51 pipeline begin: request=527 name='CompositePipeline' vs=8b869f0bc5242754 ps=67e7a21ebca8a268
+A51 pipeline begin: request=528 name='CompositePipeline' vs=8b869f0bc5242754 ps=2edbf7d598f7f74b
+A51 pipeline begin: request=529 name='CompositePipeline' vs=8b869f0bc5242754 ps=3a12a063ed8577a4
+A51 pipeline ready: request=528 ms=1.43
+A51 pipeline ready: request=527 ms=2.74
+A51 pipeline ready: request=529 ms=5.28
+A51 pipeline begin: request=530 name='GeomSkinForward' vs=cf6743107e51adaf ps=6757849984ffa607
+A51 pipeline ready: request=530 ms=3.57
+A51 pipeline begin: request=531 name='GeomSkinForward' vs=c48e4ce65766458a ps=732967319607a910
+A51 pipeline ready: request=531 ms=2.53
+csPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=9455919057951520465 pipeline=ShadowSkinAlphaSingleSidedCaster
+322.07: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=13163697850265503952 pipeline=GeomRigidForward
+322.11: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=11547441438458895530 pipeline=GeomRigidForward
+322.11: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=9166957681150279061 pipeline=ShadowRigidOpaqueTwoSidedCaster
+322.11: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=13546532543149197500 pipeline=ShadowRigidOpaqueTwoSidedCaster
+324.79: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ForwardDecalPipeline key=11109420801942446757 pipeline=ForwardDecalPipeline
+325.24: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=10673298511866037186 pipeline=GeomRigidForward
+325.25: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=6307208278972579026 pipeline=GeomRigidForward
+325.25: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=15384831409246086100 pipeline=GeomRigidForward
+325.49: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=PrimitivePipeline key=9708796594121905033 pipeline=PrimitivePipeline
+326.39: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=11189236009592355642 pipeline=GeomRigidForward
+326.39: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=1600087813199189090 pipeline=GeomRigidForward
+326.39: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=462313280116711096 pipeline=GeomRigidForward
+330.90: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=15416489069309253865 pipeline=GeomSkinForward
+331.22: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=11014519541243193094 pipeline=GeomSkinForward
+334.25: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=6497970153890592529 pipeline=GeomSkinForward
+335.34: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=2359072934662610770 pipeline=GeomRigidForward
+335.91: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=14566372765182051108 pipeline=GeomSkinForward
+335.94: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=3073424775200438022 pipeline=GeomSkinForward
+335.97: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=1658647632719319309 pipeline=GeomSkinForward
+335.97: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=5698052665707524695 pipeline=GeomSkinForward
+337.91: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=3128063705730459954 pipeline=GeomSkinForward
+337.91: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=6156873952086787818 pipeline=GeomSkinForward
+337.95: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=14037227089944991540 pipeline=GeomSkinForward
+337.99: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=12486901727448231899 pipeline=GeomSkinForward
+338.02: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=9119579598173426326 pipeline=GeomSkinForward
+338.03: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=15406902170553937485 pipeline=GeomSkinForward
+364.86: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=6016150989535742822 pipeline=GeomSkinForward
+364.86: [RENDER][WARNING][GrapA51 pipeline begin: request=532 name='GeomSkinForward' vs=c48e4ce65766458a ps=a54f0b88accb0509
+A51 pipeline ready: request=532 ms=2.49
+A51 pipeline begin: request=533 name='GeomSkinForward' vs=601da9382f0252de ps=ed6a257d0b19ec7c
+A51 pipeline ready: request=533 ms=2.73
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x0000555555662248 in rhandle_base::GetIndex() const ()
+#0  0x0000555555662248 in rhandle_base::GetIndex() const ()
+#1  0x000055555566228c in rsc_mgr::GetPointer(rhandle_base const&) ()
+#2  0x0000555555662236 in rhandle_base::GetPointer() const ()
+#3  0x0000555555742452 in rhandle<anim_group>::GetPointer() const ()
+#4  0x0000555555930a8a in loco_char_anim_player::GetAnimGroup() const ()
+#5  0x00005555557f46e6 in loco_char_anim_player::GetBoneIndex(char const*) const ()
+#6  0x000055555590131e in debris_meson_explosion::lash::AcquireCorpse() ()
+#7  0x00005555559053f8 in debris_meson_explosion::UpdateLashes(float) ()
+#8  0x00005555559040f5 in debris_meson_explosion::AdvanceAttackLogic(float) ()
+#9  0x0000555555903d6e in debris_meson_explosion::OnAdvanceSimulation(float) ()
+#10 0x00005555557ff1f9 in obj_mgr::AdvanceSimulation(float) ()
+#11 0x000055555565d039 in AdvanceSimulation(float) ()
+#12 0x0000555555660e84 in RunGame() ()
+#13 0x0000555555661c48 in AppMain(int, char**) ()
+#14 0x0000555555661ed4 in main ()

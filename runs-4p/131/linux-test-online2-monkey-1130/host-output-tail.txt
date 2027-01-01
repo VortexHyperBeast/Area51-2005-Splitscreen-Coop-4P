@@ -1,0 +1,60 @@
+A51 pipeline ready: request=138 ms=16.67
+A51 pipeline begin: request=141 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=bc3a3e098c7b77d1
+A51 pipeline ready: request=141 ms=37.07
+A51 pipeline begin: request=142 name='GeomSkinForward' vs=0356b3f9a3839983 ps=a6ab48d1ea08dc18
+A51 pipeline ready: request=142 ms=40.34
+as too late cache=ShadowRigidOpaqueSingleSidedCaster key=7779479760768205683 pipeline=ShadowSkinAlphaTwoSidedCaster
+103.51: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=12159054622767124122 pipeline=ShadowSkinAlphaTwoSidedCaster
+109.32: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=3104620946187380868 pipeline=GeomSkinForward
+120.41: Unload level tool 8.05msInitializing HUD
+120.70: GraphicsPipelineCache: queued=0 native=119 elapsed=24.45ms failed=0
+120.84: GraphicsPipelineCache: queued=0 native=119 elapsed=24.30ms failed=0
+134.90: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=5598499111507454179 pipeline=GeomRigidForward
+134.90: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=2035875978288294668 pipeline=GeomRigidForward
+134.90: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=11597990506349016043 pipeline=GeomRigidForward
+140.68: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=7035919009234341484 pipeline=GeomRigidForward
+140.91: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=9166957681150279061 pipeline=ShadowRigidOpaqueTwoSidedCaster
+140.91: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ShadowRigidOpaqueSingleSidedCaster key=13546532543149197500 pipeline=ShadowRigidOpaqueTwoSidedCaster
+147.32: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=2270324805675344508 pipeline=GeomRigidForward
+155.74: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=16972948451102507742 pipeline=GeomSkinForward
+155.77: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=9165371644296103922 pipeline=GeomSkinForward
+155.80: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=1093050140735132594 pipeline=GeomSkinForward
+175.80: Unload level tool 14.57msInitializing HUD
+175.96: GraphicsPipelineCache: queued=0 native=129 elapsed=23.57ms failed=0
+176.08: GraphicsPipelineCache: queued=0 native=129 elapsed=32.37ms failed=0
+212.34: Unload level tool 16.92msInitializing HUD
+212.53: GraphicsPipelineCache: queued=0 native=129 elapsed=27.52ms failed=0
+212.64: GraphicsPipelineCache: queued=0 native=129 elapsed=23.97ms failed=0
+291.35: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=1069931992152644647 pipeline=GeomSkinForward
+304.41: Unload level tool 19.02msInitializing HUD
+304.62: GraphicsPipelineCache: queued=0 native=130 elapsed=23.25ms failed=0
+304.73: GraphicsPipelineCache: queued=0 native=130 elapsed=24.28ms failed=0
+322.93: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomSkinForward key=10559899081475693580 pipeline=GeomSkinForward
+331.59: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=12015466115663833348 pipeline=GeomRigidForward
+331.60: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=12881635645881438797 pipeline=GeomRigidForward
+344.76: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=ForwardDecalPipeline key=11109420801942446757 pipeline=ForwardDecalPipeline
+345.04: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=11189236009592355642 pipeline=GeomRigidForward
+345.04: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=1600087813199189090 pipeline=GeomRigidForward
+345.04: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=462313280116711096 pipeline=GeomRigidForward
+354.61: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too late cache=GeomRigidForward key=2359072934662610770 pipeline=GeomRigidForward
+354.65: [RENDER][WARNING][GraphicsPipelineCache] prewarm was too lateA51 pipeline begin: request=143 name='GeomSkinForward' vs=29174113f1852853 ps=7015aa1089a6e6ed
+A51 pipeline ready: request=143 ms=4.55
+A51 pipeline begin: request=144 name='GeomRigidForward' vs=e06befc6c7f4c4cd ps=06651cd5a7c84e62
+A51 pipeline ready: request=144 ms=46.11
+
+Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+0x0000555555ab375e in actor::net_Grenade() ()
+#0  0x0000555555ab375e in actor::net_Grenade() ()
+#1  0x0000555555ab09da in actor::net_AcceptUpdate(update const&) ()
+#2  0x0000555555ab659a in net_ghost::net_AcceptUpdate(update const&) ()
+#3  0x0000555555b344b2 in net_actor_update::Apply(netobj&) const ()
+#4  0x0000555555b1e812 in update_mgr::AcceptUpdates(bitstream&) ()
+#5  0x0000555555b27901 in conn_mgr::ProcessManagerData(netstream&) ()
+#6  0x0000555555b26d92 in conn_mgr::ProcessGameData(netstream&) ()
+#7  0x0000555555b254b4 in conn_mgr::ReceivePacket(netstream&) ()
+#8  0x0000555555b23068 in client_proxy::ReceivePacket(netstream&) ()
+#9  0x0000555555b2b4f8 in game_server::ReceivePacket(net_address const&, netstream&) ()
+#10 0x0000555555b1738a in network_mgr::BeginFrame(float) ()
+#11 0x0000555555660e2e in RunGame() ()
+#12 0x0000555555661c48 in AppMain(int, char**) ()
+#13 0x0000555555661ed4 in main ()

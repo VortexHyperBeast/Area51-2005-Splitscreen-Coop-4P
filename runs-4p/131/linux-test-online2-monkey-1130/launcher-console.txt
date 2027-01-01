@@ -1,0 +1,28 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 5 probe lines
+join started on display :121
+5s free 29650 MB, load 2.03, MB per copy: 837+0 513+0 (+ swapped)
+65s free 29208 MB, load 5.20, MB per copy: 1050+0 1043+0 (+ swapped)
+125s free 28787 MB, load 4.82, MB per copy: 1178+0 1250+0 (+ swapped)
+185s free 28658 MB, load 5.57, MB per copy: 1231+0 1291+0 (+ swapped)
+246s free 28631 MB, load 6.63, MB per copy: 1259+0 1292+0 (+ swapped)
+306s free 28591 MB, load 6.55, MB per copy: 1279+0 1305+0 (+ swapped)
+366s free 29691 MB, load 5.82, MB per copy: 1538+0 (+ swapped)
+host ended: exit code 0 after 381s
+host crashed: 1
+join ended: exit code 0 after 381s
+join crashed: 1
+PASS host sees client 1 move: {'n': 363, 'median': 16.492422502470642, 'p90': 112.01785571952357, 'own': 12039.170112594971, 'view': 12043.050859313018}
+PASS client 1 sees the host move: {'n': 391, 'median': 0.0, 'p90': 104.1393297462587, 'own': 8285.802375147503, 'view': 8296.25915699359}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 17 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 161 of 161 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 284 cm (2653 samples, 763 awake, 95% of those in the same animation)
+PASS client 1: host's enemies act: 132 shots on the host, 132 shown to the client
+FAIL client 1: client kills an enemy: 4 of 6 dead on both, 5 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 23 on the host since he joined, 0 missed, 92 past ones replayed, 5 not found here
+FAIL client 1: script finished: 
+ONLINE: FAIL
+RESULT: FAIL
