@@ -28,11 +28,10 @@ public:
         ROW_BLEEDOUT,
         ROW_REVIVE_TIME,
         ROW_REVIVE_HEALTH,
-        ROW_SWAP,
         ROW_BACK,
         ROWS
     };
-    enum result { RESULT_CHANGED, RESULT_SWAP, RESULT_BACK, RESULT_NONE };
+    enum result { RESULT_CHANGED, RESULT_BACK, RESULT_NONE };
 
                 coop_settings_page  ( void );
 
@@ -43,7 +42,7 @@ public:
     ui_button*  RowButton           ( s32 Row ) const { return m_pRow[Row]; }
     void        UpdateLabels        ( void );
     // A on a row (Direction +1) or left/right on a setting (-1/+1).  Settings are written to
-    // a51_coop.cfg at once; Controllers Swap and Back are for the host dialog to act on.
+    // a51_coop.cfg at once; Back is for the host dialog to act on.
     result      Change              ( s32 Row, s32 Direction );
     // One or two lines under the dialog about the focused row.
     void        RenderHelp          ( const irect& Dialog, const char* pBackHelp ) const;

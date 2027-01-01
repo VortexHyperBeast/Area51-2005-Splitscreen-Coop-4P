@@ -49,10 +49,6 @@ enum campaign_menu_controls
     IDC_CAMPAIGN_MENU_X_BACK,
     IDC_CAMPAIGN_MENU_SET_ROW0,
     IDC_CAMPAIGN_MENU_SET_LAST = IDC_CAMPAIGN_MENU_SET_ROW0 + 6,
-    IDC_CAMPAIGN_MENU_SETUP_KBM,
-    IDC_CAMPAIGN_MENU_SETUP_PLAYERS,
-    IDC_CAMPAIGN_MENU_SETUP_DONE,
-    IDC_CAMPAIGN_MENU_SETUP_BACK,
     IDC_CAMPAIGN_MENU_COOP_DIFFICULTY,      // the game's Campaign Difficulty (player 1's profile)
 #endif
 };
@@ -91,8 +87,6 @@ public:
     virtual void        OnNavigate          ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
     virtual void        OnPointerDown       ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnDelete         ( ui_win* pWin );
-    virtual void        OnPointerUp         ( ui_win* pWin, s32 x, s32 y );
-    virtual void        OnPointerMove       ( ui_win* pWin, s32 x, s32 y );
     virtual ui_win*     GetWindowAtXY       ( s32 x, s32 y ) const;         // the lobby is beside the dialog
 #ifdef A51_LOCAL_COOP_QA
     xbool               QaLobbyReady        ( void );
@@ -122,7 +116,7 @@ protected:
 #ifdef A51_LOCAL_COOP
     // Splitscreen Co-op layout: New / Resume / Edit Profile / Co-op Settings / Extras, and the
     // Extras page Level Select / Databank / Secrets / Bonus Content / Back.
-    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_SWAP, PAGE_DIFFICULTY };
+    enum coop_page { PAGE_MAIN, PAGE_EXTRAS, PAGE_SETTINGS, PAGE_DIFFICULTY };
     enum { COOP_BUTTONS = 7 };
     xbool               m_bCoopMenu;            // the co-op layout is in use
     coop_page           m_CoopPage;
@@ -137,7 +131,6 @@ protected:
     void                CoopChangeDifficulty( s32 Direction );
     coop_settings_page  m_Settings;
     coop_difficulty_page m_Difficulty;          // every difficulty option, same row buttons as m_Settings
-    coop_setup_page     m_Setup;
     coop_lobby_panel    m_Lobby;                // Online Co-op: who is there, the host's addresses, chat
     void                CoopShowPage        ( coop_page Page, ui_button* pFocus );
     xbool               CoopAccept          ( ui_win* pWin );

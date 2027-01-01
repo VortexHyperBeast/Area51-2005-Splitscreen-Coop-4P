@@ -213,8 +213,40 @@ void ui_button::Render( s32 ox, s32 oy )
         irect Shadow = r;
         Shadow.Translate( 1, 1 );
 
-        m_pManager->RenderText( FontID, Shadow, justFlags, TextColor2, m_Label );
-        m_pManager->RenderText( FontID, r, justFlags, TextColor1, m_Label );
+        const s32 iPercent = m_useSmallText ? -1 : m_Label.Find( (xwchar)'%' );
+        if( (iPercent > 0) && (justFlags & ui_font::h_center) )
+        {
+            // the large font's percent sign is unreadable: that one from the small font
+            const s32      SmallID = m_pManager->FindFont( "small" );
+            const s32      nAfter  = m_Label.GetLength() - iPercent - 1;
+            const xwstring Before( m_Label.Left( iPercent ) );
+            const xwstring Sign( "%" );
+            const xwstring After( (nAfter > 0) ? m_Label.Right( nAfter ) : xwstring( "" ) );
+            irect          Size[3];
+            for( s32 i = 0; i < 3; i++ )
+                Size[i].Clear();
+            m_pManager->TextSize( FontID,  Size[0], Before, Before.GetLength() );
+            m_pManager->TextSize( SmallID, Size[1], Sign, 1 );
+            if( nAfter > 0 )
+                m_pManager->TextSize( FontID, Size[2], After, nAfter );
+            const s32 x0    = (r.l + r.r - Size[0].GetWidth() - Size[1].GetWidth() - Size[2].GetWidth() - 1) / 2;
+            const s32 x1    = x0 + Size[0].GetWidth() + 1;
+            const s32 x2    = x1 + Size[1].GetWidth();
+            const u32 Flags = ui_font::h_left | ui_font::v_center;
+            for( s32 i = 1; i >= 0; i-- )
+            {
+                const xcolor Color = i ? TextColor2 : TextColor1;
+                m_pManager->RenderText( FontID,  irect( x0 + i, r.t + i, r.r + 80, r.b + i ), Flags, Color, Before );
+                m_pManager->RenderText( SmallID, irect( x1 + i, r.t + i, r.r + 80, r.b + i ), Flags, Color, Sign );
+                if( nAfter > 0 )
+                    m_pManager->RenderText( FontID, irect( x2 + i, r.t + i, r.r + 80, r.b + i ), Flags, Color, After );
+            }
+        }
+        else
+        {
+            m_pManager->RenderText( FontID, Shadow, justFlags, TextColor2, m_Label );
+            m_pManager->RenderText( FontID, r, justFlags, TextColor1, m_Label );
+        }
 
 
         // Render children

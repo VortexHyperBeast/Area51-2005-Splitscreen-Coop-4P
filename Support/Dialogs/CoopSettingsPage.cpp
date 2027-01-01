@@ -87,7 +87,6 @@ void coop_settings_page::UpdateLabels( void )
             case ROW_BLEEDOUT:      x_sprintf( Text, "Bleed-out time: %d s", (int)(Rules.BleedoutSec + 0.5f) );     break;
             case ROW_REVIVE_TIME:   x_sprintf( Text, "Revive time: %d s", (int)(Rules.ReviveSec + 0.5f) );          break;
             case ROW_REVIVE_HEALTH: x_sprintf( Text, "Revive health: %d%%", (int)(Rules.ReviveHealthPct + 0.5f) );  break;
-            case ROW_SWAP:          x_strcpy( Text, LocalCoop_IsActive() ? "Controllers Swap..." : "Controllers Swap: 2+ players here" );                                        break;
             default:                x_strcpy( Text, "Back" );                                                       break;
         }
         m_pRow[Row]->SetLabel( xwstring( (const char*)Text ) );
@@ -114,8 +113,6 @@ coop_settings_page::result coop_settings_page::Change( s32 Row, s32 Direction )
             LocalCoop_SetConfigValue( "revive_health_percent",
                 CoopNextChoice( s_ReviveHealthChoices, (s32)(sizeof(s_ReviveHealthChoices) / sizeof(s32)), Rules.ReviveHealthPct, Direction ) );
             break;
-        case ROW_SWAP:
-            return LocalCoop_IsActive() ? RESULT_SWAP : RESULT_NONE;     // Online Co-op with one player here
         case ROW_BACK:
             return RESULT_BACK;
         default:
@@ -133,11 +130,10 @@ void coop_settings_page::RenderHelp( const irect& Dialog, const char* pBackHelp 
         return;
     static const char* const s_Help[ROWS][2] =
     {
-        { "On: a player with no health goes down",        "and the partner can revive him. Off: checkpoint." },
+        { "On: at no health you go down and a partner",   "can revive you. Off: back to the checkpoint." },
         { "How long a downed player waits for help",      "before the checkpoint restarts." },
         { "How long the partner holds USE to revive.",    "" },
         { "Health a revived player gets back.",           "" },
-        { "Which controller plays which part of",        "the screen, and keyboard and mouse." },
         { "",                                             "" },
     };
     const char* pLines[2] = { s_Help[Row][0], s_Help[Row][1] };
@@ -291,9 +287,9 @@ void coop_difficulty_page::RenderHelp( const irect& Dialog, const char* pBackHel
     const xbool bRealistic = ( m_Campaign == 3 );
     static const char* const s_Help[ROWS][2] =
     {
-        { "Damage you take, ammo and drops.",             "Realistic Co-op: Medium, 100% health, more enemies." },
-        { "Co-op enemy and boss health: Easy 100%,",           "Normal 150%, Hard 200% (+25% per player past 2)." },
-        { "Extra enemies at their own spots, this much",  "more for each player after the first." },
+        { "Damage you take, ammo and drops.",             "Realistic Co-op: Medium with more enemies." },
+        { "Bosses too. Easy 100%, Normal 150%,",          "Hard 200%, +25% per player past 2." },
+        { "More enemies, at their own spots,",            "for each player after the first." },
         { "Most extra enemies alive at once",             "for each player after the first." },
         { "Boss health added for each player.",           "" },
         { "Damage a boss does to you.",                   "" },
@@ -305,8 +301,10 @@ void coop_difficulty_page::RenderHelp( const irect& Dialog, const char* pBackHel
     if( ( Row == ROW_ENEMY_HEALTH ) && bRealistic )
     {
         pLines[0] = "Realistic Co-op: enemies have 100% health.";
-        pLines[1] = "Pick Easy, Medium or Hard above to choose it.";
+        pLines[1] = "Pick Easy, Medium or Hard to choose it.";
     }
+    else if( ( Row == ROW_CAMPAIGN ) && OnlineCoop_IsActive() )
+        pLines[1] = "";                         // no Realistic Co-op online
     else if( ( Row >= ROW_EXTRA ) && ( Row <= ROW_BOSS_DAMAGE ) && !bRealistic )
         pLines[1] = "Used only on Realistic Co-op.";
     const s32   iFont = g_UiMgr->FindFont( "small" );
