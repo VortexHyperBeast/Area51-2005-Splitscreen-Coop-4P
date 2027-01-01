@@ -1,0 +1,44 @@
+selftest: good run True, faults missed: none
+host started on display :120
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+5s free 49834 MB, load 1.01, MB per copy: 362+0 378+0 421+0 375+0 (+ swapped)
+65s free 48136 MB, load 9.30, MB per copy: 943+0 509+0 929+0 842+0 (+ swapped)
+125s free 47316 MB, load 9.61, MB per copy: 1541+0 509+0 969+0 995+0 (+ swapped)
+185s free 47277 MB, load 10.78, MB per copy: 1597+0 509+0 945+0 1005+0 (+ swapped)
+246s free 49367 MB, load 9.00, MB per copy: 1466+0 509+0 (+ swapped)
+306s free 49331 MB, load 7.49, MB per copy: 1510+0 524+0 (+ swapped)
+366s free 48678 MB, load 6.10, MB per copy: 1508+0 1075+0 (+ swapped)
+426s free 48657 MB, load 6.10, MB per copy: 1538+0 1094+0 (+ swapped)
+486s free 48655 MB, load 6.34, MB per copy: 1536+0 1094+0 (+ swapped)
+546s free 48661 MB, load 6.79, MB per copy: 1537+0 1094+0 (+ swapped)
+one copy ended, the others did not finish in time
+tools/coop-qa/run_online.sh: line 108:  4622 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 597s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 108:  4645 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 597s
+join crashed: 0
+join2 ended: exit code 1 after 597s
+join2 crashed: 0
+join3 ended: exit code 1 after 597s
+join3 crashed: 0
+Traceback (most recent call last):
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 576, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 565, in main
+    return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 438, in score
+    return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 454, in score_game
+    h, c = parse(host_text), parse(client_text)
+                             ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 65, in parse
+    slot, pos, dead, down = item.split(":")
+    ^^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 4, got 2)
+RESULT: FAIL
