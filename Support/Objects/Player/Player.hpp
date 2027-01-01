@@ -751,11 +751,8 @@ public:
             void        CoopFollowCinema            ( player& Leader );
             void        CoopApplySkin               ( void );
             s32         CoopSkinId                  ( void );
-            xbool       CoopSetBody                 ( xbool HD, s32 Colour );
             void        CoopSetMutant               ( xbool Mutant );   // the multiplayer mutant body while mutated, the chosen body again afterwards
             xbool       m_CoopMutated = FALSE;
-            xbool       m_CoopHDBody = FALSE;
-            s32         m_CoopHDVariant = 0;         // suit colour in use (0 yellow, 1 blue, 2 red, 3 green)             // experimental hazmat HD body in use
             void        CoopUpdate                  ( f32 DeltaTime );
             // Downed / revive (local co-op).
             xbool       CoopIsDowned                ( void ) const { return m_CoopDowned; }
