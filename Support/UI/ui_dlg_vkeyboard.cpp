@@ -806,10 +806,23 @@ void ui_typed_keys::Reset( void )
     m_Repeat = -1;
     m_Timer  = 0.0f;
     m_bFresh = TRUE;
+    input_ClearText();
 }
 
 s32 ui_typed_keys::Read( char* pOut, s32 Max, f32 DeltaTime )
 {
+    // The system's text: capitals, signs and repeat are right for every keyboard.  The keys
+    // themselves only where it gives none.
+    const s32 nText = input_ReadText( pOut, Max );
+    if( input_IsTextOn() )
+    {
+        for( s32 k = 0; k < s_PCKeyMapCount; k++ )
+            m_bDown[k] = IsKeyDown( s_PCKeyMap[k].Key );
+        m_Repeat = -1;
+        m_bFresh = FALSE;
+        return nText;
+    }
+
     const xbool bShift = IsKeyDown( INPUT_KBD_LSHIFT ) || IsKeyDown( INPUT_KBD_RSHIFT );
     s32         n      = 0;
     ASSERT( s_PCKeyMapCount <= MAX_KEYS );

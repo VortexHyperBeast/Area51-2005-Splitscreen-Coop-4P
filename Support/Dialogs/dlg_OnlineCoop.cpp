@@ -935,7 +935,7 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
             OnNavigate( this, ui_navigation::Right, 1, 0 );
             const xbool bIn = m_Lobby.IsFocused();
             OnCancel( this );
-            m_Lobby.QaType( "hello\na second line, 100% plain: <b>? {x}\n" );
+            m_Lobby.QaType( "hello\nA Second LINE, 100% plain: <b>? {x}\n" );
             qa_bot_Log( "online lobby join: focus in=%d out=%d still here=%d body %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)m_bLobbyPage, (int)coop_lobby::Skin( 0 ) );
         }
         return;

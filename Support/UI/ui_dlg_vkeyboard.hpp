@@ -23,8 +23,8 @@ extern ui_win* ui_dlg_vkeyboard_factory( s32 UserID, ui_manager* pManager, ui_ma
 class ui_vkString;
 class ui_control;
 
-//  What is typed on the physical keyboard.  Every key that goes down counts, also while another one
-//  is still held; the last one repeats.
+//  What is typed on the physical keyboard, as the system delivers it (input_ReadText).  Without
+//  that, every key that goes down counts, also while another one is still held; the last one repeats.
 class ui_typed_keys
 {
 public:

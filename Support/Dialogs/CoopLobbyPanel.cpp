@@ -472,17 +472,19 @@ void coop_lobby_panel::Update( f32 DeltaTime )
     if( m_bWriting )
     {
         char Typed[8];
-        s32  n = m_Keys.Read( Typed, 8, DeltaTime );
+        const s32 n = m_Keys.Read( Typed, 8, DeltaTime );
+        xbool     bEnter = FALSE;
 #ifdef A51_LOCAL_COOP_QA
         if( m_QaNext < m_QaKeys.GetLength() )
         {
-            Typed[0] = m_QaKeys.GetAt( m_QaNext++ );
-            n        = 1;
-            if( Typed[0] == '\n' )
-            {
-                SendLine();
-                n = 0;
-            }
+            // as if the system had delivered it: read in the next frame
+            const char Key[2] = { m_QaKeys.GetAt( m_QaNext++ ), 0 };
+            if( Key[0] == '\n' )
+                bEnter = TRUE;
+            else if( input_IsTextOn() )
+                input_PushText( Key );
+            else
+                m_QaNext--;                     // not on yet
         }
 #endif
         for( s32 i = 0; i < n; i++ )
@@ -493,6 +495,8 @@ void coop_lobby_panel::Update( f32 DeltaTime )
                 g_AudioMgr.Play( "InvalidEntry" );
             m_Say[m_nSay] = 0;
         }
+        if( bEnter )
+            SendLine();
     }
 }
 

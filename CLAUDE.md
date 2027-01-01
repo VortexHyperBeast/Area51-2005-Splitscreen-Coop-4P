@@ -33,7 +33,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 
 ## Current state (2026-12-21)
 - Only official 4P release: v0.79 "Stable build" (commit `14b85ae0`); rollback v0.56 (`a367ba87e`). itch.io package in project files (`itch-release/`).
-- PR #1: removes Realistic Co-op (buggy, enemies stuck; owner request 2026-12-15) into `coop/4player`. Open. Don't re-add extra-enemy copies without asking.
+- PR #1: removes Realistic Co-op (owner request 2026-12-15, again 2027-01-01: no extra enemies) into `coop/4player`. Open; already in the online branch, which also has Boss health and Boss damage on the Difficulty page for every difficulty. Don't re-add extra-enemy copies without asking.
 - PR #2: Monitors page (Nucleus-style multi-monitor: spanning borderless window, per-monitor layouts, P1-P4 slot assignment, portrait, optional refresh matching), based on PR #1. Open; not yet tested on real hardware (owner has 2 landscape + 1 portrait).
 - Note `coop/4player` still contains Realistic Co-op until #1 merges.
 
@@ -43,6 +43,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Test-tool gaps: 4-view screenshot capture, "targeted" list.
 - Nexus: add VERSIONINFO + manifest to A51.exe (file was quarantined for containing an .exe).
 - Later (Vortex 2026-12-31): upgrade the models to HD models, as its own separate build so nothing else can break; details in project memory `todo-later.md`.
+- Later (Vortex 2027-01-01): a custom difficulty (extra enemies and the like), when it can be made to work well.
 - Ideas (not started): copy/reset on controls tracker, respawn instead of checkpoint reload, end-of-level stats, co-op performance setting, online co-op.
 
 ## Known bugs (on hold by owner)

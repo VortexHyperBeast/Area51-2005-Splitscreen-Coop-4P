@@ -1036,6 +1036,30 @@ void HandleMouseButtonEvent( SDL_Event const& Event )
 
 //==============================================================================
 
+//  Typed text is asked for only while a text box is open.
+static
+void UpdateTextInput( void )
+{
+    SDL_Window* const pWindow = sdleng_WindowGetSDLWindow();
+    xbool const       bWanted = input_WantsText();
+    if( !pWindow || (bWanted == input_IsTextOn()) )
+    {
+        return;
+    }
+
+    if( bWanted )
+    {
+        input_SetTextOn( SDL_StartTextInput( pWindow ) ? TRUE : FALSE );
+    }
+    else
+    {
+        SDL_StopTextInput( pWindow );
+        input_SetTextOn( FALSE );
+    }
+}
+
+//==============================================================================
+
 static
 void HandleWindowEvent( void* pContext, SDL_Event const& Event, SDL_WindowID WindowID )
 {
@@ -1074,6 +1098,13 @@ void HandleWindowEvent( void* pContext, SDL_Event const& Event, SDL_WindowID Win
         case SDL_EVENT_KEY_UP:
         {
             HandleKeyboardEvent( Event );
+            break;
+        }
+
+        case SDL_EVENT_TEXT_INPUT:
+        {
+            if( input_IsTextOn() )
+                input_PushText( Event.text.text );
             break;
         }
 
@@ -1814,6 +1845,7 @@ public:
 
     xbool CaptureFrameInput( input_event_buffer& Events ) override
     {
+        UpdateTextInput();
         u32 const StartTime = (u32)SDL_GetTicks();
         Events.BeginCapture( StartTime );
         ClearRelativeState();

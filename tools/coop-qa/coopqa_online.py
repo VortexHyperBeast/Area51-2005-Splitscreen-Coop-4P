@@ -479,7 +479,7 @@ def score_lobby(host_text, texts):
         add(who + " reads the host", ": hello from the host, a longer line that has to be broken in two" in host_text and
             any(m.group(1) == "3" and int(m.group(3)) >= 3 for m in LOBBY.finditer(text)), "")
     said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
-    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("a second line, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
+    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
     sent = [len(re.findall(r"online lobby bar: sent \d+ letters", t)) for t in [host_text, *texts]]
     add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= 2 for n in sent[1:]), "messages sent per PC: %s" % sent)
     layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
