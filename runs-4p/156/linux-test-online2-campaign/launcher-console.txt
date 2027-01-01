@@ -1,0 +1,52 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29630 MB, load 1.51, MB per copy: 838+0 512+0 (+ swapped)
+66s free 28527 MB, load 2.95, MB per copy: 1344+0 1439+0 (+ swapped)
+126s free 28320 MB, load 3.83, MB per copy: 1430+0 1505+0 (+ swapped)
+186s free 28190 MB, load 3.97, MB per copy: 1395+0 1481+0 (+ swapped)
+246s free 28208 MB, load 4.44, MB per copy: 1242+0 1292+0 (+ swapped)
+307s free 28061 MB, load 4.96, MB per copy: 1462+0 1690+0 (+ swapped)
+367s free 28046 MB, load 4.62, MB per copy: 1446+0 1591+0 (+ swapped)
+427s free 28025 MB, load 5.63, MB per copy: 1510+0 1674+0 (+ swapped)
+488s free 28020 MB, load 6.46, MB per copy: 1512+0 1675+0 (+ swapped)
+548s free 28021 MB, load 9.29, MB per copy: 1308+0 1456+0 (+ swapped)
+608s free 28036 MB, load 9.66, MB per copy: 1310+0 1459+0 (+ swapped)
+669s free 28024 MB, load 9.96, MB per copy: 1298+0 1461+0 (+ swapped)
+729s free 27940 MB, load 7.25, MB per copy: 1467+0 1732+0 (+ swapped)
+789s free 27941 MB, load 6.24, MB per copy: 1543+0 1714+0 (+ swapped)
+850s free 27908 MB, load 6.25, MB per copy: 1570+0 1726+0 (+ swapped)
+910s free 27903 MB, load 5.21, MB per copy: 1376+0 1541+0 (+ swapped)
+971s free 27626 MB, load 4.73, MB per copy: 1599+0 1901+0 (+ swapped)
+1031s free 27484 MB, load 5.41, MB per copy: 1672+0 1998+0 (+ swapped)
+1091s free 27415 MB, load 6.06, MB per copy: 1690+0 2080+0 (+ swapped)
+1152s free 27410 MB, load 5.71, MB per copy: 1684+0 2040+0 (+ swapped)
+1212s free 27411 MB, load 6.79, MB per copy: 1693+0 2043+0 (+ swapped)
+1272s free 27413 MB, load 6.44, MB per copy: 1473+0 1994+0 (+ swapped)
+1333s free 27405 MB, load 6.45, MB per copy: 1664+0 1815+0 (+ swapped)
+1393s free 27401 MB, load 5.74, MB per copy: 1675+0 2045+0 (+ swapped)
+1453s free 27438 MB, load 7.65, MB per copy: 1483+0 1815+0 (+ swapped)
+1514s free 27411 MB, load 9.59, MB per copy: 1483+0 1815+0 (+ swapped)
+1574s free 27428 MB, load 10.23, MB per copy: 1483+0 1815+0 (+ swapped)
+1634s free 27433 MB, load 7.74, MB per copy: 1653+0 1985+0 (+ swapped)
+1695s free 27430 MB, load 7.01, MB per copy: 1493+0 1994+0 (+ swapped)
+1755s free 27434 MB, load 5.38, MB per copy: 1655+0 2024+0 (+ swapped)
+1815s free 27503 MB, load 5.56, MB per copy: 1461+0 1765+0 (+ swapped)
+1876s free 29251 MB, load 5.71, MB per copy: 1762+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1896s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 145:  4899 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1896s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 39 used, the host started 39, 37 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('0', '0', '0'), ('0', '0', '0'), ('1', '0', '0'), ('1', '0', '0'), ('3', '1', '1'), ('10', '2', '2'), ('5', '3', '3'), ('8', '8', '4'), ('18', '10', '4'), ('11', '5', '4'), ('9', '8', '4'), ('14', '8', '4'), ('2', '2', '2'), ('2', '0', '0'), ('8', '3', '3'), ('13', '10', '4'), ('8', '6', '4')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: PASS
+RESULT: PASS
