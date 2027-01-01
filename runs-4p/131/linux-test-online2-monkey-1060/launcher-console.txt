@@ -1,0 +1,31 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29258 MB, load 1.57, MB per copy: 987+0 514+0 (+ swapped)
+65s free 28701 MB, load 4.29, MB per copy: 989+0 1266+0 (+ swapped)
+125s free 28697 MB, load 4.98, MB per copy: 996+0 1274+0 (+ swapped)
+185s free 28693 MB, load 5.98, MB per copy: 1007+0 1229+0 (+ swapped)
+246s free 28679 MB, load 5.66, MB per copy: 990+0 1253+0 (+ swapped)
+306s free 28672 MB, load 6.66, MB per copy: 1018+0 1252+0 (+ swapped)
+366s free 28657 MB, load 6.76, MB per copy: 1019+0 1264+0 (+ swapped)
+426s free 28660 MB, load 6.14, MB per copy: 995+0 1260+0 (+ swapped)
+486s free 28662 MB, load 6.40, MB per copy: 995+0 1263+0 (+ swapped)
+546s free 30023 MB, load 6.08, MB per copy: 997+0 (+ swapped)
+host ended: exit code 1 after 591s
+host crashed: 0
+join ended: exit code 1 after 591s
+join crashed: 0
+PASS host sees client 1 move: {'n': 725, 'median': 24.515301344262525, 'p90': 119.70797801316336, 'own': 3296.380135845986, 'view': 3279.647694494029}
+PASS client 1 sees the host move: {'n': 1011, 'median': 15.0, 'p90': 112.25862995778988, 'own': 2905.8824821386015, 'view': 2914.955402746327}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 23 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 294 of 294 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 1, worst 261 cm (5333 samples, 2009 awake, 91% of those in the same animation)
+PASS client 1: host's enemies act: 352 shots on the host, 352 shown to the client
+PASS client 1: client kills an enemy: 9 of 9 dead on both, 9 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 357 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS client 1: script finished: 
+ONLINE: PASS
+RESULT: PASS
