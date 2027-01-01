@@ -1,0 +1,20 @@
+# HD player body (experimental, branch claude/project-thread-9u3lbv)
+
+Own branch and build, separate from coop/4player. Players use the campaign hazmat suit instead of the multiplayer avatar.
+
+## How it works
+- `Support/Render/SkinGeom.cpp`: virtual resource `COOP_HD_BODY.skingeom`. Loads `NPC_MIL_HAZMAT_01_LEVELBLUE_SL0-1.skingeom` (only visible while its DFS folder `LEVELS\CAMPAIGN\DREAMLND\RESOURCE` is mounted, so the loader mounts it briefly), folds the 59 campaign bones onto the 19 bones of MP_AVATAR.anim (18 + B_Flag), remaps the bone palette, rigid bodies, masks, mesh nBones=19. Nothing written to disk, no game data in the repo.
+- `PlayerObject.cpp` (`PrepLocalCoopAvatar`, `CoopApplySkin`): HD body on by default (`A51_COOP_HD=0` off). vmesh mask per slot: body + helmet (9) + face-in-helmet + gear (tank). Virtual meshes: 0 BODY, 1-3 FACE_IN_HELMET Crispy/McCan/Ramirez, 4-7 GEAR Crispy/CrispyHead/McCann/Ramirez, 8-11 HEAD Crispy/HELMET/McCann/Ramirez, 12 HELMET_InHand.
+- QA: `tools/coop-qa/run_linux.sh coop-hd | coop4-hd` (coop4-hd: 4 players, 1280x720, `hdface` command teleports P2 2.5 m ahead of P1 and both face each other). Screenshots kept in draft release `hd-shots-<run>-<mode>`. Log lines `COOP-HD` in `runs-4p/<N>/linux-test-*/coop-hd.txt`.
+- Dispatch: `gh api -X POST .../workflows/coop-4p-build.yml/dispatches -f ref=claude/project-thread-9u3lbv -f 'inputs[linux_only]=true' -f 'inputs[modes]=["coop4-hd"]'`. A dispatch cancels a running build on the same ref.
+
+## State (2027-01-01)
+- Works in the cloud (2P and 4P pass, no asserts). Tank seen (orange/yellow stripes, biohazard). Head/helmet/face not yet confirmed in a clear front view (check 2 running, run after d1be4baf).
+- Windows test build: run 117 (commit ea5ff9ac), draft release v0.95.x test build. Vortex found: head and tank missing (fixed in that build: masks), shotgun front hand flat (fingers).
+
+## Next steps (in order)
+1. Confirm head/helmet/face from the front view shots; fix masks if wrong.
+2. Hands: MP skeleton has no finger bones, campaign hand mesh is open. Bake a gripping curl into vertices weighted to finger/thumb bones (geom bone local bind in geom::bone gives joint positions).
+3. Three more colours: look for team-colour textures (`MIL_Hazmat_Team_*`, see qa-results models/5 hazmat-textures.tsv); a material texture swap per slot, otherwise hue shift at runtime. No game textures in repo.
+4. Review all MP animations on the HD body (run, strafe, crouch, jump, aim and reload per weapon, melee, grenade, death, mutant), list what the bot could not see.
+5. New Windows test build for Vortex; ROG Allies are in use: never use them.
