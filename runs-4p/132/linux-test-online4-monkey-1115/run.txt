@@ -1,0 +1,49 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+host ended: exit code 1 after 633s
+host crashed: 0
+join ended: exit code 1 after 633s
+join crashed: 0
+join2 ended: exit code 1 after 633s
+join2 crashed: 0
+join3 ended: exit code 1 after 633s
+join3 crashed: 0
+PASS host sees client 1 move: {'n': 937, 'median': 36.235341863986875, 'p90': 137.20058308913997, 'own': 4188.443744399583, 'view': 4072.525138043963}
+PASS client 1 sees the host move: {'n': 1004, 'median': 26.832815729997478, 'p90': 120.50726119201282, 'own': 4182.1089177590775, 'view': 4169.175218193642}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 20 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 392 of 392 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 61 cm (7840 samples, 5951 awake, 99% of those in the same animation)
+PASS client 1: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 1: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 1: scripted events reach the client: 54 on the host since he joined, 0 missed, 17 past ones replayed, 1 not found here
+PASS client 1: script finished: 
+PASS host sees client 2 move: {'n': 886, 'median': 34.23448553724738, 'p90': 128.05467582247826, 'own': 3453.546872419716, 'view': 3461.7143151912464}
+PASS client 2 sees the host move: {'n': 1005, 'median': 25.0, 'p90': 113.17243480636087, 'own': 4133.984760494407, 'view': 4123.225679004243}
+PASS client 2: one login, never back in the menus: 
+PASS client 2: client gets the host's world: 20 characters, 0 of them unknown here
+PASS client 2: every packet is understood: broken ones at: none
+PASS client 2: same enemies alive on both: 371 of 371 samples
+PASS client 2: enemies stand in the same places: median 0, 90% 0, worst 144 cm (7420 samples, 5656 awake, 99% of those in the same animation)
+PASS client 2: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 2: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 2: scripted events reach the client: 54 on the host since he joined, 0 missed, 17 past ones replayed, 1 not found here
+PASS client 2: script finished: 
+PASS host sees client 3 move: {'n': 755, 'median': 34.0, 'p90': 134.24231821597837, 'own': 2626.4908147564497, 'view': 2644.1802132229946}
+PASS client 3 sees the host move: {'n': 1026, 'median': 20.0, 'p90': 109.04127658827184, 'own': 4178.437746335346, 'view': 4166.251792678882}
+PASS client 3: one login, never back in the menus: 
+PASS client 3: client gets the host's world: 20 characters, 0 of them unknown here
+PASS client 3: every packet is understood: broken ones at: none
+PASS client 3: same enemies alive on both: 382 of 382 samples
+PASS client 3: enemies stand in the same places: median 0, 90% 0, worst 69 cm (7640 samples, 5457 awake, 99% of those in the same animation)
+PASS client 3: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 3: client kills an enemy: 0 of 9 dead on both, 0 hits taken by the host, 27 ignored by protected enemies
+PASS client 3: scripted events reach the client: 46 on the host since he joined, 0 missed, 17 past ones replayed, 1 not found here
+PASS client 3: script finished: 
+ONLINE: PASS
+RESULT: PASS
