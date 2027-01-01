@@ -15,6 +15,7 @@ python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 # online<n>-skip: all meet in the lobby, the host starts a level that begins with a cutscene, everybody skips it
 [ "$KIND" = monkey ] || export A51_QA_SKIP=-1
+[ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
 [ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1040 A51_QA_SKIP=6000; }
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)

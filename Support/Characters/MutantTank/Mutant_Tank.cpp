@@ -608,7 +608,7 @@ void mutant_tank::OnEvent( const event& Event )
             ( (x_strcmp( GenericEvent.GenericType, "SmashCanister" ) == 0) || (x_strcmp( GenericEvent.GenericType, "ShieldLaunch" ) == 0) ) )
         {
 #ifdef A51_LOCAL_COOP_QA
-            qa_bot_Log( "online world: boss event %s left to the host", GenericEvent.GenericType );
+            qa_bot_Log( "online world: boss event %s left to the host (canister %d)", GenericEvent.GenericType, (int)m_Attack.m_iDestCanister );
 #endif
             return;
         }

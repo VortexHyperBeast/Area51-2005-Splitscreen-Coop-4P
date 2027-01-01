@@ -572,6 +572,8 @@ def score_game(host_text, client_text, *more):
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
+    if KIND == "boss":
+        return score_boss(host_text, client_text, *more)
     if host_text.count("online qa endlevel") > 1:
         return score_campaign(host_text, client_text, *more)
     if max([int(x) for x in re.findall(r" qt=(\d{6,}) ", host_text[-3000:])] or [0]) > 450000:
@@ -705,6 +707,10 @@ def long_scripts():
         out["join-campaign"] += ["cmd %d press" % (15000 + 24000 * k)]
         if k < 18:
             out["host-campaign"].append("cmd %d endlevel" % (23000 + 24000 * k))
+    # boss: everybody stands beside the last levels' boss for a minute, then he dies
+    out["host-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 6000 wakeboss", "cmd 20000 wakeboss", "cmd 35000 wakeboss", "cmd 65000 killboss", "quit 95000"]
+    for r in ("join", "join2", "join3"):
+        out[r + "-boss"] = ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "cmd 15000 hit", "cmd 25000 hit", "cmd 45000 hit", "quit 400000"]
     for k in range(20):
         for r, s in (("host", 100), ("join", -100)):
             out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)
@@ -759,6 +765,17 @@ def score_campaign(host_text, client_text, *more):
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
     res.append(("the host's script finished", "script finished" in host_text, ""))
+    return res
+
+
+def score_boss(host_text, *more):
+    res = [("the boss is there and dies on the host", "online qa killboss: " in host_text and re.search(r"killboss: \S+ active", host_text) is not None,
+            str(re.findall(r"online qa killboss: .*", host_text)[:1]))]
+    for k, text in enumerate(more):
+        events = re.findall(r"online world: boss event (\w+) left to the host \(canister (-?\d+)\)", text)
+        res.append(("client %d sees him die and plays on" % (k + 1), "dies here" in text and "script finished" not in text[:200],
+                    "deaths %d, events that wrote over his data before: %s, hits %d" % (text.count("dies here"), events[:6], text.count("online qa hit: on"))))
+        res.append(("client %d stays to the end" % (k + 1), "SM_ONLINE_LOGIN -> SM_START_GAME" in text and "online: broken packet" not in text, ""))
     return res
 
 

@@ -408,6 +408,7 @@ static xbool                            s_bScanned          = FALSE;    // host:
 static xbool                            s_bApplyingDamage   = FALSE;
 static xbool                            s_bHold             = FALSE;    // host: the level waits for the other PCs
 static f64                              s_HoldFrom          = 0.0;
+static s32                              s_nHoldFor          = 0;        // that many players; 0: whoever is connected
 
 //  Who is down, and who is reviving whom: each PC tells about its own player, the host passes it on.
 struct coop_member
@@ -1474,6 +1475,7 @@ void coop_world::HostReset( void )
 
     const s32 nOthers = OtherPlayers();
     s_bHold    = (nOthers > 0);
+    s_nHoldFor = nOthers;
     s_HoldFrom = x_GetTimeSec();
     COOP_LOG( "online: level begins, %d players on other PCs", (int)nOthers );
 }
@@ -1508,8 +1510,13 @@ xbool coop_world::HoldStart( void )
         s_bHold = FALSE;
         return FALSE;
     }
-    const s32 nOthers = OtherPlayers();
-    s32       nReady  = 0;
+    //  From the lobby they connect only now: count them until they are there (or stay away for 45 s).
+    s32 nOthers = OtherPlayers();
+    if( nOthers >= s_nHoldFor )
+        s_nHoldFor = 0;
+    else if( x_GetTimeSec() - s_HoldFrom < 45.0 )
+        nOthers = s_nHoldFor;
+    s32 nReady = 0;
     for( s32 i = 0; i < MAX_PARTNERS; i++ )
         nReady += (s_Partners[i].Link.Nonce && s_Partners[i].bReady) ? s_Partners[i].nSlots : 0;
     const f64 Waited = x_GetTimeSec() - s_HoldFrom;
@@ -3876,7 +3883,39 @@ xbool coop_world::QaCommand( const char* pName )
             }
         }
         if( n == 0 )
+        {
             qa_bot_Log( "online qa %s: no boss", pName );
+            for( s32 i = 0; pMe && (pName[0] == 'w') && (i < g_TemplateStringMgr.GetCount()); i++ )
+            {
+                std::string Name = g_TemplateStringMgr.GetString( i );
+                for( size_t c = 0; c < Name.size(); c++ )
+                    Name[c] = (char)x_toupper( Name[c] );
+                if( (Name.find( "THETA" ) == std::string::npos) && (Name.find( "TANK" ) == std::string::npos) && (Name.find( "BOSS" ) == std::string::npos) )
+                    continue;
+                const guid Made = (n == 0) ? g_TemplateMgr.CreateSingleTemplate( g_TemplateStringMgr.GetString( i ), pMe->GetPosition() + vector3( 0.0f, 10.0f, 300.0f ),
+                                                                                 radian3( R_0, R_0, R_0 ), pMe->GetZone1(), pMe->GetZone2() ) : guid( 0 );
+                object* pMade = g_ObjMgr.GetObjectByGuid( Made );
+                const xbool bBoss = pMade && pMade->IsKindOf( mutant_tank::GetRTTI() );
+                n += bBoss ? 1 : 0;
+                qa_bot_Log( "online qa boss template: %s%s", Name.c_str(), bBoss ? ", made one" : "" );
+            }
+        }
+        else if( (pName[0] == 'w') && (x_getenv( "A51_QA_BOSS" ) != NULL) )
+        {
+            // everybody to him: a real fight until killboss
+            for( size_t i = 0; i < List.size(); i++ )
+            {
+                if( !List[i]->IsKindOf( mutant_tank::GetRTTI() ) )
+                    continue;
+                const vector3 At = List[i]->GetPosition() + vector3( 0.0f, 10.0f, 500.0f );
+                pMe->Teleport( At, R_0, R_0, static_cast<zone_mgr::zone_id>( List[i]->GetZone1() ), static_cast<zone_mgr::zone_id>( List[i]->GetZone2() ),
+                               PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                for( s32 s = 0; s < 32; s++ )
+                    if( IsRemotePlayer( ActorOfSlot( s ) ) )
+                        PlacePartner( s, At + vector3( 150.0f, 0.0f, 0.0f ), R_0, List[i]->GetZone1(), List[i]->GetZone2() );
+                break;
+            }
+        }
         return TRUE;
     }
     //  Uses up to four consoles and panels of the level, as a press of the button beside them does.
