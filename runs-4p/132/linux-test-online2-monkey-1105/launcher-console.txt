@@ -1,0 +1,34 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 1 probe lines
+join started on display :121
+5s free 29657 MB, load 2.18, MB per copy: 828+0 515+0 (+ swapped)
+65s free 28587 MB, load 5.10, MB per copy: 1286+0 1363+0 (+ swapped)
+125s free 28448 MB, load 5.57, MB per copy: 1352+0 1416+0 (+ swapped)
+185s free 28329 MB, load 6.09, MB per copy: 1234+0 1208+0 (+ swapped)
+246s free 28172 MB, load 6.11, MB per copy: 1455+0 1575+0 (+ swapped)
+306s free 28161 MB, load 6.61, MB per copy: 1457+0 1574+0 (+ swapped)
+366s free 28129 MB, load 6.83, MB per copy: 1493+0 1601+0 (+ swapped)
+426s free 28065 MB, load 6.61, MB per copy: 1542+0 1608+0 (+ swapped)
+486s free 27990 MB, load 5.74, MB per copy: 1575+0 1625+0 (+ swapped)
+546s free 27919 MB, load 6.37, MB per copy: 1594+0 1670+0 (+ swapped)
+607s free 27916 MB, load 6.37, MB per copy: 1597+0 1680+0 (+ swapped)
+667s free 27899 MB, load 6.75, MB per copy: 1599+0 1684+0 (+ swapped)
+727s free 29694 MB, load 4.97, MB per copy: 1599+0 (+ swapped)
+host ended: exit code 1 after 752s
+host crashed: 0
+join ended: exit code 1 after 752s
+join crashed: 0
+PASS host sees client 1 move: {'n': 793, 'median': 7.615773105863909, 'p90': 107.56393447619885, 'own': 3054.580822306066, 'view': 3046.8875922816715}
+PASS client 1 sees the host move: {'n': 919, 'median': 8.246211251235321, 'p90': 91.28526715741155, 'own': 2963.5532726779184, 'view': 2985.828528231318}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 11 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 296 of 296 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 0, worst 145 cm (2874 samples, 850 awake, 94% of those in the same animation)
+PASS client 1: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client 1: client kills an enemy: 9 of 9 dead on both, 7 hits taken by the host, 2 ignored by protected enemies
+PASS client 1: scripted events reach the client: 203 on the host since he joined, 0 missed, 18 past ones replayed, 0 not found here
+PASS client 1: script finished: 
+ONLINE: PASS
+RESULT: PASS
