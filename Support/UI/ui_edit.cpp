@@ -41,6 +41,7 @@ ui_win* ui_edit_factory( s32 UserID, ui_manager* pManager, const irect& Position
 ui_edit::ui_edit( void )
 {
     m_bName = TRUE;
+    m_bSoft = FALSE;
 }
 
 //=========================================================================
@@ -75,7 +76,7 @@ void ui_edit::Render( s32 ox, s32 oy )
     // Only render is visible
     if( m_Flags & WF_VISIBLE )
     {
-        s32 const State = GetVisualState( IsActive() );
+        s32 const State = (m_bSoft && !(m_Flags & WF_DISABLED)) ? CS_NORMAL : GetVisualState( IsActive() );
         xcolor const TextColor = (m_Flags & WF_DISABLED)
                                ? XCOLOR_GREY
                                : xcolor( 255, 252, 204, 255 );

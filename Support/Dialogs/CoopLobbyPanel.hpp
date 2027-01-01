@@ -18,6 +18,7 @@
 #include "x_math.hpp"
 #include "x_string.hpp"
 #include "UI/ui_manager.hpp"
+#include "UI/ui_dlg_vkeyboard.hpp"
 
 class ui_font;
 
@@ -38,12 +39,17 @@ public:
     xbool       Navigate            ( ui_navigation Code );         // right goes in, left comes back out
     xbool       Accept              ( void );
     xbool       Cancel              ( void );
+    xbool       Delete              ( void );
     xbool       Hit                 ( s32 x, s32 y ) const;         // something to click (screen coordinates)
     xbool       PointerDown         ( s32 x, s32 y );
     xbool       IsFocused           ( void ) const { return m_bOn && m_bShow && (m_Focus >= 0); }
 
-    void        OpenChat            ( void );
+    void        OpenChat            ( void );                       // keyboard: type in the bar; controller: the on-screen keyboard
     void        CloseChat           ( void );
+    static void RenderBand          ( const irect& Box );           // the menus' soft light, for a part that is chosen
+#ifdef A51_LOCAL_COOP_QA
+    void        QaType              ( const char* pText );          // TEST ONLY: typed in the bar, one key a frame
+#endif
     static void NextSkin            ( s32 Local );                  // the next one nobody has; saved
     static const char* SkinName     ( s32 Skin );                   // "Hazmat 1"
 
@@ -54,6 +60,9 @@ private:
     enum { MAX_ROWS = 32 };
     struct row { xstring Text; xcolor Color; };
 
+    void        SendLine            ( void );
+    void        StopWriting         ( void );
+    xbool       IsPointedAt         ( const irect& Box ) const;     // the mouse is over it
     void        Layout              ( const irect& Dialog );
     void        AddRows             ( row* pRows, s32& n, s32 Max, const char* pText, xcolor Color );
     static void TakeSkins           ( void );                       // the players' saved ones
@@ -79,7 +88,14 @@ private:
     xbool       m_bTyping;
     xbool       m_bTypeDone;
     xbool       m_bTypeOk;
-    xbool       m_bTypeAgain;
+    xbool       m_bWriting;         // in the bar
+    char        m_Say[72];
+    s32         m_nSay;
+    ui_typed_keys m_Keys;
+#ifdef A51_LOCAL_COOP_QA
+    xstring     m_QaKeys;
+    s32         m_QaNext;
+#endif
     xwstring    m_Typed;
 };
 

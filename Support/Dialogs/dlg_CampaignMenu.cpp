@@ -766,6 +766,9 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
             g_UiMgr->SetScreenHighlight( m_Setup.RowButton( m_Setup.FocusedRow() )->GetPosition() );
             highLight = 21 + m_Setup.FocusedRow();
         }
+    }
+    if( m_bCoopMenu )                               // whatever is lit: a typed message must not wait
+    {
         m_Lobby.Show( m_CoopPage != PAGE_SWAP );    // that page has its help there
         m_Lobby.Update( DeltaTime );
         if( m_Lobby.IsFocused() )
@@ -1089,6 +1092,12 @@ void dlg_campaign_menu::OnPointerDown( ui_win* pWin, s32 x, s32 y )
     ui_dialog::OnPointerDown( pWin, x, y );
 }
 
+void dlg_campaign_menu::OnDelete( ui_win* pWin )
+{
+    if( !m_Lobby.Delete() )
+        ui_dialog::OnDelete( pWin );
+}
+
 ui_win* dlg_campaign_menu::GetWindowAtXY( s32 x, s32 y ) const
 {
     if( (m_State == DIALOG_STATE_ACTIVE) && m_Lobby.Hit( x + m_Position.l, y + m_Position.t ) )
@@ -1133,11 +1142,11 @@ xbool dlg_campaign_menu::QaLobbyReady( void )
     }
     else if( (s_Step == 2) && bThere )
     {
-        coop_lobby::Say( "hello from the host, a longer line that has to be broken in two" );
+        m_Lobby.QaType( "hello from the host, a longer line that has to be broken in two\n" );
         s_Step   = 3;
         s_Frames = 0;
     }
-    else if( (s_Step == 3) && (s_Frames > 200) )
+    else if( (s_Step == 3) && (s_Frames > 300) )
     {
         s_Step = 4;
         qa_bot_Log( "online lobby host: starts" );

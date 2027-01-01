@@ -40,6 +40,7 @@ public:
     virtual void            Render                  ( s32 ox=0, s32 oy=0 );
 
     virtual void            OnAccept               ( ui_win* pWin );
+    void                    UseSoftHighlight        ( xbool bSoft ) { m_bSoft = bSoft; }    // only the menu's own light band
     void                    SetLabelWidth           ( s32 Width );
     void                    SetBufferSize           ( s32 BufferSize );
     void                    SetVirtualKeyboardTitle ( const xwstring& Title );
@@ -51,6 +52,7 @@ protected:
     s32             m_BufferSize;
     xwstring        m_VirtualKeyboardTitle;
     xwstring        m_Placeholder;
+    xbool           m_bSoft;
     xbool           m_bName;  // Whether this dialogue exists to enter in a name (as opposed to a password).
 
 };

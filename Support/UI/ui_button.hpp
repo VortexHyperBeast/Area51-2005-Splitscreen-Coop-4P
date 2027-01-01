@@ -52,6 +52,7 @@ public:
     s32             GetData                 ( void )                    { return m_Data; }
 
     void            UseSmallText            ( const xbool useSmall )    { m_useSmallText = useSmall;    }
+    void            UseSoftHighlight        ( const xbool useSoft )     { m_useSoftHighlight = useSoft; }   // small text: only the menu's own light band
     void            UseNativeColor          ( const xbool useNative )   { m_useNativeColor = useNative; }
     void            SetButtonStyle          ( button_style Style )      { m_ButtonStyle = Style;        }
 
@@ -68,6 +69,7 @@ protected:
 
     xbool           m_useSmallText;
     xbool           m_useNativeColor;
+    xbool           m_useSoftHighlight;
     xbool           m_bPulseOn;
     xbool           m_bPulseUp;
     f32             m_PulseRate;

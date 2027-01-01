@@ -29,7 +29,12 @@ static const s32    MARGIN     = 6;
 
 coop_lobby_panel::coop_lobby_panel( void )
 {
-    m_bOn = m_bHost = m_bTyping = m_bTypeDone = m_bTypeOk = m_bTypeAgain = FALSE;
+    m_bOn = m_bHost = m_bTyping = m_bTypeDone = m_bTypeOk = m_bWriting = FALSE;
+    m_Say[0]   = 0;
+    m_nSay     = 0;
+#ifdef A51_LOCAL_COOP_QA
+    m_QaNext   = 0;
+#endif
     m_bShow    = TRUE;
     m_UserID   = 0;
     m_Focus    = -1;
@@ -78,6 +83,7 @@ void coop_lobby_panel::Kill( void )
     if( !m_bOn )
         return;
     m_bOn = FALSE;
+    StopWriting();
     for( s32 i = 0; i < 12; i++ )
     {
         if( m_Portrait[i] != -1 )
@@ -90,7 +96,10 @@ void coop_lobby_panel::Show( xbool bShow )
 {
     m_bShow = bShow;
     if( !bShow )
+    {
         m_Focus = -1;
+        StopWriting();
+    }
 }
 
 //==============================================================================
@@ -327,6 +336,25 @@ static void RenderBox( const irect& Box )
     g_UiMgr->RenderRect( Box, xcolor( 79, 160, 80, 255 ), TRUE );
 }
 
+//  As the band behind the chosen row of a menu: brightest in the middle, slowly pulsing.
+void coop_lobby_panel::RenderBand( const irect& Box )
+{
+    const s32    Middle = (Box.t + Box.b) / 2;
+    const xcolor Edge( 210, 235, 205, 0 );
+    const xcolor Lit ( 210, 235, 205, (u8)(56 + g_UiMgr->GetHighlightAlpha()) );
+    g_UiMgr->RenderGouraudRect( irect( Box.l, Box.t, Box.r, Middle ), Edge, Lit, Lit, Edge, FALSE );
+    g_UiMgr->RenderGouraudRect( irect( Box.l, Middle, Box.r, Box.b ), Lit, Edge, Edge, Lit, FALSE );
+}
+
+xbool coop_lobby_panel::IsPointedAt( const irect& Box ) const
+{
+    if( m_bTyping || (g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Mouse) )
+        return FALSE;
+    s32 x, y;
+    g_UiMgr->GetMousePos( m_UserID, x, y );
+    return Box.PointInRect( x, y );
+}
+
 void coop_lobby_panel::Render( const irect& Dialog )
 {
     if( !m_bOn || !m_bShow || g_UiMgr->IsScreenScaling() )
@@ -338,7 +366,6 @@ void coop_lobby_panel::Render( const irect& Dialog )
     const s32 L     = m_ListBox.l + MARGIN;
     const s32 R     = m_ListBox.r - MARGIN;
     const s32 nHere = coop_lobby::PlayerCount();
-    const xcolor Lit( 79, 214, 60, 96 );
 
     // the players
     RenderBox( m_ListBox );
@@ -354,8 +381,9 @@ void coop_lobby_panel::Render( const irect& Dialog )
             continue;
         }
         const coop_lobby::player& P = coop_lobby::Player( i );
-        if( P.bMine && (m_Focus == P.Local) )
-            g_UiMgr->RenderRect( Box, Lit, FALSE );
+        const xbool bLit = P.bMine && ((m_Focus == P.Local) || IsPointedAt( Box ));
+        if( bLit )
+            RenderBand( Box );
         if( m_Portrait[P.Skin] != -1 )
             g_UiMgr->RenderBitmap( m_Portrait[P.Skin], irect( L, Box.t + 2, L + PLAYER_ROW - 4, Box.b - 2 ) );
         const irect Text( L + PLAYER_ROW, Box.t, R, Box.t + PLAYER_ROW / 2 + 2 );
@@ -363,7 +391,7 @@ void coop_lobby_panel::Render( const irect& Dialog )
         g_UiMgr->RenderText( iFont, Text, Left | ui_font::clip_ellipsis, P.bMine ? xcolor( 255, 255, 255, 255 ) : s_Body, P.Name );
         g_UiMgr->RenderText( iFont, Below, Left, s_Dim, SkinName( P.Skin ) );
         if( P.bMine )
-            g_UiMgr->RenderText( iFont, Below, ui_font::h_right | ui_font::v_top, (m_Focus == P.Local) ? s_Title : s_Dim, "change" );
+            g_UiMgr->RenderText( iFont, Below, ui_font::h_right | ui_font::v_top, bLit ? s_Title : s_Dim, "change" );
         else if( P.bHost )
             g_UiMgr->RenderText( iFont, Below, ui_font::h_right | ui_font::v_top, s_Dim, "host" );
     }
@@ -381,19 +409,42 @@ void coop_lobby_panel::Render( const irect& Dialog )
     g_UiMgr->RenderText( iFont, irect( L, m_ChatBox.t + 3, R, m_ChatBox.t + 7 + m_Line ), Left, s_Title, "CHAT" );
     for( s32 i = 0; i < m_nChat; i++ )
         g_UiMgr->RenderText( iFont, irect( L, m_ChatBox.t + 3 + (i + 1) * m_Line, R, m_ChatBox.t + 7 + (i + 2) * m_Line ), Left, m_Chat[i].Color, (const char*)m_Chat[i].Text );
-    const xbool bChat = (m_Focus == coop_lobby::LocalCount());
-    g_UiMgr->RenderRect( m_SayBox, bChat ? Lit : xcolor( 0, 0, 0, 120 ), FALSE );
+    const xbool bChat = m_bWriting || (m_Focus == coop_lobby::LocalCount()) || IsPointedAt( m_ChatBox );
+    const irect Text( m_SayBox.l + 4, m_SayBox.t, m_SayBox.r - 4, m_SayBox.b );
+    g_UiMgr->RenderRect( m_SayBox, xcolor( 0, 0, 0, 120 ), FALSE );
+    if( bChat )
+        RenderBand( m_SayBox );
     g_UiMgr->RenderRect( m_SayBox, bChat ? s_Title : xcolor( 79, 160, 80, 255 ), TRUE );
-    const xbool bPad = (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Gamepad);
-    g_UiMgr->RenderText( iFont, irect( m_SayBox.l + 4, m_SayBox.t, m_SayBox.r - 2, m_SayBox.b ), ui_font::h_left | ui_font::v_center, s_Dim,
-                         (bPad && (m_Focus < 0)) ? "Right: skin and chat" : "Write a message" );
+    if( !m_bWriting )
+    {
+        const xbool bPad = (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Gamepad);
+        g_UiMgr->RenderText( iFont, Text, ui_font::h_left | ui_font::v_center, bChat ? s_Body : s_Dim,
+                             (bPad && (m_Focus < 0)) ? "Right: skin and chat" : "Write a message" );
+        return;
+    }
+
+    // the end of the line, with the cursor behind it
+    ui_font*    pFont = g_UiMgr->GetFont( iFont );
+    const char* pShow = m_Say;
+    irect       Size;
+    Size.Clear();
+    for( ; pFont && *pShow; pShow++ )
+    {
+        pFont->TextSize( Size, pShow );
+        if( Size.GetWidth() <= Text.GetWidth() - 4 )
+            break;
+    }
+    if( !*pShow )
+        Size.Clear();
+    g_UiMgr->RenderText( iFont, Text, ui_font::h_left | ui_font::v_center, xcolor( 255, 255, 255, 255 ), pShow );
+    if( x_fmod( g_UiMgr->GetAlphaTime() * 2.0f, 1.0f ) < 0.6f )
+        g_UiMgr->RenderRect( irect( Text.l + Size.GetWidth() + 1, m_SayBox.t + 5, Text.l + Size.GetWidth() + 2, m_SayBox.b - 5 ), s_Title, FALSE );
 }
 
 //==============================================================================
 
 void coop_lobby_panel::Update( f32 DeltaTime )
 {
-    (void)DeltaTime;
     if( !m_bOn )
         return;
 
@@ -409,25 +460,88 @@ void coop_lobby_panel::Update( f32 DeltaTime )
         StoreSkin( P.Local, Skin );
     }
 
-    // the typed line; with a keyboard the next one can follow at once
+    // the on-screen keyboard's line
     if( m_bTyping && m_bTypeDone )
     {
-        m_bTyping    = FALSE;
-        m_bTypeAgain = m_bTypeOk && (m_Typed.GetLength() > 0) && (g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad);
+        m_bTyping = FALSE;
         if( m_bTypeOk )
             coop_lobby::Say( xstring( m_Typed ) );
     }
-    else if( m_bTypeAgain )
+
+    // the bar
+    if( m_bWriting )
     {
-        m_bTypeAgain = FALSE;
-        OpenChat();
+        char Typed[8];
+        s32  n = m_Keys.Read( Typed, 8, DeltaTime );
+#ifdef A51_LOCAL_COOP_QA
+        if( m_QaNext < m_QaKeys.GetLength() )
+        {
+            Typed[0] = m_QaKeys.GetAt( m_QaNext++ );
+            n        = 1;
+            if( Typed[0] == '\n' )
+            {
+                SendLine();
+                n = 0;
+            }
+        }
+#endif
+        for( s32 i = 0; i < n; i++ )
+        {
+            if( m_nSay < MIN( (s32)sizeof(m_Say), (s32)coop_lobby::TEXT_LENGTH ) - 1 )
+                m_Say[m_nSay++] = Typed[i];
+            else
+                g_AudioMgr.Play( "InvalidEntry" );
+            m_Say[m_nSay] = 0;
+        }
     }
+}
+
+//  Backspace comes from the menu, which also repeats it.
+xbool coop_lobby_panel::Delete( void )
+{
+    if( !m_bOn || !m_bWriting )
+        return FALSE;
+    if( m_nSay > 0 )
+        m_Say[--m_nSay] = 0;
+    return TRUE;
+}
+
+//  Enter: the message goes out and the bar stays open for the next one; with nothing typed it closes.
+void coop_lobby_panel::SendLine( void )
+{
+    if( m_nSay == 0 )
+    {
+        StopWriting();
+        m_Focus = -1;
+        return;
+    }
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "online lobby bar: sent %d letters", (int)m_nSay );
+#endif
+    coop_lobby::Say( m_Say );
+    m_Say[0] = 0;
+    m_nSay   = 0;
+}
+
+void coop_lobby_panel::StopWriting( void )
+{
+    m_bWriting = FALSE;
+    m_Say[0]   = 0;
+    m_nSay     = 0;
 }
 
 void coop_lobby_panel::OpenChat( void )
 {
-    if( m_bTyping || !m_bOn )
+    if( m_bTyping || m_bWriting || !m_bOn || !m_bShow )
         return;
+    if( g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad )
+    {
+        StopWriting();
+        m_bWriting = TRUE;
+        m_Focus    = coop_lobby::LocalCount();
+        m_Keys.Reset();
+        return;
+    }
     irect r = g_UiMgr->GetUserBounds( m_UserID );
     ui_dlg_vkeyboard* pKeyboard = (ui_dlg_vkeyboard*)g_UiMgr->OpenDialog( m_UserID, "ui_vkeyboard", r, NULL, ui_win::WF_VISIBLE | ui_win::WF_INPUTMODAL );
     if( !pKeyboard )
@@ -442,12 +556,25 @@ void coop_lobby_panel::OpenChat( void )
     m_bTypeOk   = FALSE;
 }
 
+#ifdef A51_LOCAL_COOP_QA
+void coop_lobby_panel::QaType( const char* pText )
+{
+    StopWriting();
+    m_bWriting = TRUE;
+    m_Focus    = coop_lobby::LocalCount();
+    m_Keys.Reset();
+    m_QaKeys   = pText;
+    m_QaNext   = 0;
+}
+#endif
+
 //  Before the menu goes away by itself (the host has started).
 void coop_lobby_panel::CloseChat( void )
 {
     if( m_bTyping && !m_bTypeDone )
         g_UiMgr->EndDialog( m_UserID, TRUE );
-    m_bTyping = m_bTypeAgain = FALSE;
+    m_bTyping = FALSE;
+    StopWriting();
 }
 
 //==============================================================================
@@ -456,6 +583,12 @@ xbool coop_lobby_panel::Navigate( ui_navigation Code )
 {
     if( !m_bOn || !m_bShow )
         return FALSE;
+    if( m_bWriting )
+    {
+        if( g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad )
+            return TRUE;
+        StopWriting();                          // he took the controller
+    }
     const s32 nRows = coop_lobby::LocalCount() + 1;
     if( m_Focus < 0 )
     {
@@ -477,6 +610,12 @@ xbool coop_lobby_panel::Accept( void )
 {
     if( !IsFocused() )
         return FALSE;
+    if( m_bWriting && (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Keyboard) )
+    {
+        SendLine();
+        return TRUE;
+    }
+    StopWriting();
     if( g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Mouse )
     {
         m_Focus = -1;                           // a click on the menu
@@ -494,6 +633,7 @@ xbool coop_lobby_panel::Cancel( void )
 {
     if( !IsFocused() )
         return FALSE;
+    StopWriting();
     m_Focus = -1;
     g_AudioMgr.Play( "Backup" );
     return TRUE;

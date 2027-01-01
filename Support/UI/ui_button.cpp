@@ -67,6 +67,7 @@ xbool ui_button::Create( s32 UserID, ui_manager* pManager, const irect& Position
     // Initialize flags
     m_useSmallText   = FALSE;
     m_useNativeColor = FALSE;
+    m_useSoftHighlight = FALSE;
     m_bPulseOn       = FALSE;
     m_bPulseUp       = FALSE;
     m_PulseRate      = 1024.0f;
@@ -145,7 +146,7 @@ void ui_button::Render( s32 ox, s32 oy )
         }
         else if( m_useSmallText )
         {
-            if( RenderHighlight )
+            if( RenderHighlight && !m_useSoftHighlight )
             {
                 TextColor1 = xcolor(0,0,0,255);
                 TextColor2 = xcolor(0,0,0,0);

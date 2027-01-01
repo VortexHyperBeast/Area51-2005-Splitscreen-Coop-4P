@@ -20,6 +20,7 @@
 
 #include "dlg_MainMenu.hpp"
 #include "CoopSetupPage.hpp"
+#include "CoopLobbyPanel.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "StringMgr/StringMgr.hpp"
 #include "Configuration/GameConfig.hpp"
@@ -259,7 +260,7 @@ void dlg_main_menu::Destroy( void )
 // up to 0.95 (build 90 = 0.90), then stays at 0.95 with a patch number (build 96 = 0.95.1,
 // build 97 = 0.95.2, ...), as the owner asked.  On the Splitscreen Co-op page the owner's thank-you lines
 // follow underneath (both pages, owner request).  Not shown anywhere else.
-static const char* const s_KofiText[3] = { "Consider supporting me on my ", "Kofi", " page!" };
+static const char* const s_KofiText[3] = { "on my ", "Kofi", " page!" };
 static const char* const s_KofiURL     = "https://ko-fi.com/vortexhyperbeast";
 static irect             s_KofiRect( 0, 0, 0, 0 );      // where the line was drawn last (logical screen coordinates)
 static xbool             s_bKofiFocused = FALSE;
@@ -281,7 +282,7 @@ static void RenderKofiLine( s32 iFont, ui_font* pFont, const irect& Row )
 
     s_KofiRect.Set( Row.l - 4, Row.t - 2, xLast + 4, Row.b );
     if( s_bKofiFocused )
-        g_UiMgr->RenderRect( s_KofiRect, xcolor( 79, 214, 60, 96 ), FALSE );
+        coop_lobby_panel::RenderBand( s_KofiRect );
     const xcolor Text( 200, 235, 200, 255 );
     const xcolor Gold = s_bKofiFocused ? xcolor( 255, 240, 130, 255 ) : xcolor( 255, 190, 40, 255 );
     const u32    Flags = ui_font::h_left | ui_font::v_top;
@@ -306,7 +307,7 @@ void LocalCoop_RenderMenuBanner( xbool bThanks )
         "",
         "by VortexHyperBeast.",
         "",
-        "",
+        "Consider supporting me",         // the rest is below; one line would touch the menu
     };
     const s32   iFont  = g_UiMgr->FindFont( "small" );
     const irect Screen = g_UIRenderer.GetViewport().GetLogicalClipBounds();

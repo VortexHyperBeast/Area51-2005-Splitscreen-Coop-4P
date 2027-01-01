@@ -37,6 +37,7 @@ public:
     virtual void        OnUpdate              ( ui_win* pWin, f32 DeltaTime );
     virtual void        OnNavigate            ( ui_win* pWin, ui_navigation Code, s32 Presses, s32 Repeats, xbool WrapX = FALSE, xbool WrapY = FALSE );
     virtual void        OnPointerDown         ( ui_win* pWin, s32 x, s32 y );
+    virtual void        OnDelete         ( ui_win* pWin );
     virtual void        OnPointerMove         ( ui_win* pWin, s32 x, s32 y );
     virtual void        OnPointerUp           ( ui_win* pWin, s32 x, s32 y );
     virtual ui_win*     GetWindowAtXY         ( s32 x, s32 y ) const;       // the lobby is beside the dialog

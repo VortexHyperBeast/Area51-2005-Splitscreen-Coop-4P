@@ -174,11 +174,15 @@ xbool dlg_online_coop::Create( s32                       UserID,
     FindChildByID( IDC_OC_HOST      )->SetLabel( xwstring( "Host" ) );
     FindChildByID( IDC_OC_JOIN      )->SetLabel( xwstring( "Join" ) );
     ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSmallText( TRUE );
+    ((ui_button*)FindChildByID( IDC_OC_NAME ))->UseSoftHighlight( TRUE );
     FindChildByID( IDC_OC_BACK      )->SetLabel( xwstring( "Back" ) );
     FindChildByID( IDC_OC_CONNECT   )->SetLabel( xwstring( "Connect to IP" ) );
     FindChildByID( IDC_OC_JOIN_BACK )->SetLabel( xwstring( "Back" ) );
     for( s32 i = 0; i < MAX_FOUND; i++ )
+    {
         ((ui_button*)FindChildByID( IDC_OC_FOUND0 + i ))->UseSmallText( TRUE );
+        ((ui_button*)FindChildByID( IDC_OC_FOUND0 + i ))->UseSoftHighlight( TRUE );
+    }
 
     // only for a problem; the host's addresses are in his lobby (CoopLobbyPanel.cpp)
     m_pInfo = (ui_text*)FindChildByID( IDC_OC_INFO );
@@ -197,6 +201,7 @@ xbool dlg_online_coop::Create( s32                       UserID,
 
     m_pAddress = (ui_edit*)FindChildByID( IDC_OC_ADDRESS );
     m_pAddress->Configure( FALSE );
+    m_pAddress->UseSoftHighlight( TRUE );
     m_pAddress->SetBufferSize( MATCH_ENDPOINT_LENGTH );
     m_pAddress->SetVirtualKeyboardTitle( xwstring( "IP address of the host" ) );
     m_pAddress->SetPlaceholder( xwstring( "Type the host's IP" ) );
@@ -484,6 +489,12 @@ void dlg_online_coop::OnPointerDown( ui_win* pWin, s32 x, s32 y )
 {
     if( (m_State != DIALOG_STATE_ACTIVE) || (!m_Setup.PointerDown( x, y ) && !m_Lobby.PointerDown( x, y )) )
         ui_dialog::OnPointerDown( pWin, x, y );
+}
+
+void dlg_online_coop::OnDelete( ui_win* pWin )
+{
+    if( !m_Lobby.Delete() )
+        ui_dialog::OnDelete( pWin );
 }
 
 ui_win* dlg_online_coop::GetWindowAtXY( s32 x, s32 y ) const
@@ -833,12 +844,18 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
         UpdateScreenScaling( DeltaTime );
     g_UiMgr->UpdateGlowBar( DeltaTime );
 
+    // the light band: on the row under the mouse, otherwise on the chosen one
+    ui_win* pLit = NULL;
     for( s32 i = IDC_OC_SPLIT; i <= IDC_OC_LAST; i++ )
     {
         ui_win* pControl = FindChildByID( i );
-        if( (pControl->GetFlags() & WF_VISIBLE) && ((ui_control*)pControl)->IsFocused() )
-            g_UiMgr->SetScreenHighlight( pControl->GetPosition() );
+        if( !(pControl->GetFlags() & WF_VISIBLE) || (pControl->GetFlags() & WF_STATIC) )
+            continue;
+        if( pControl->IsHovered() || (!pLit && pControl->IsFocused()) )
+            pLit = pControl;
     }
+    if( pLit )
+        g_UiMgr->SetScreenHighlight( pLit->GetPosition() );
 
     if( m_Lobby.IsFocused() )
         g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
@@ -918,8 +935,7 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
             OnNavigate( this, ui_navigation::Right, 1, 0 );
             const xbool bIn = m_Lobby.IsFocused();
             OnCancel( this );
-            coop_lobby::Say( "hello" );
-            coop_lobby::Say( "a second line, 100% plain: <b>? {x}" );
+            m_Lobby.QaType( "hello\na second line, 100% plain: <b>? {x}\n" );
             qa_bot_Log( "online lobby join: focus in=%d out=%d still here=%d body %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)m_bLobbyPage, (int)coop_lobby::Skin( 0 ) );
         }
         return;
