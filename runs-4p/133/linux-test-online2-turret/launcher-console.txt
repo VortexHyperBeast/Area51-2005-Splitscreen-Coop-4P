@@ -1,0 +1,19 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29301 MB, load 2.02, MB per copy: 1185+0 515+0 (+ swapped)
+65s free 28570 MB, load 4.44, MB per copy: 1321+0 1375+0 (+ swapped)
+125s free 28529 MB, load 5.60, MB per copy: 1330+0 1425+0 (+ swapped)
+186s free 29868 MB, load 6.18, MB per copy: 1472+0 (+ swapped)
+host ended: exit code 1 after 226s
+host crashed: 0
+join ended: exit code 1 after 226s
+join crashed: 0
+PASS client gets into a turret: 
+PASS host shows him in it: online turret: player 1 is in 5C26D801, arm lifted=1
+PASS host sees him leave: online turret: player 1 is out of 5C26D801
+PASS host sees the client move: {'n': 219, 'median': 0.0, 'p90': 26.0, 'own': 7066.609017060446, 'view': 7066.476208125235}
+PASS both scripts finished: 
+ONLINE: PASS
+RESULT: PASS
