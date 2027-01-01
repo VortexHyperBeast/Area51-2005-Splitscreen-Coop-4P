@@ -59,7 +59,7 @@ Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (2027-01-01)
-1. The batch after build 145 (chat in levels, cutscenes together and skippable, and the bugs of the owner's first real game online) is in the Windows build after run 156. The owner tests it by hand; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
+1. The batch after build 145 (chat in levels, cutscenes together and skippable, and the bugs of the owner's first real game online) is in build 157 (v0.95.62). The owner tests it by hand; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
 2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
 3. Never push workflow changes while a build runs (no release then).
 The hourly restart task belongs to that thread; don't create another.

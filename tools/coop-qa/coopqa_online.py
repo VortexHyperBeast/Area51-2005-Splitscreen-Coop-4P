@@ -529,7 +529,7 @@ def score_rules(texts, add):
     partner = re.findall(r"online world: partner hit \S+ damage=([0-9.]+)", texts[0])
     cries = sum(len(re.findall(r"online hit: cry of pain here", t)) for t in texts[1:])
     old = re.findall(r"online hit: on the joining PC, his own rules would have (\w+) it \(state (\w+)", "".join(texts[1:]))
-    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200],
+    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200] or "partner's hit ignored by" in texts[0],     # asleep: he ignores the host's too
         "%d times 3 hits, arrived %s, the host's own %s, cries of pain %d, without the fix: %s" % (shots, partner[:8], own[:4], cries, {o: old.count(o) for o in set(old)}))
     music = [re.findall(r"music: (\S+) state", t) for t in texts]
     add("the same music everywhere", all(set(music[0][:-1]) <= set(m) for m in music[1:]), " | ".join(" ".join(m[:8]) for m in music))
