@@ -127,7 +127,11 @@ void coop_lobby_panel::TakeSkins( void )
     for( s32 i = 0; i < coop_lobby::LocalCount(); i++ )
     {
         s32 Skin = g_StateMgr.GetActiveProfile( g_StateMgr.CoopProfileIndexOfSlot( i ) ).GetAvatarID();
-        coop_lobby::SetSkin( i, IN_RANGE( 0, Skin, 15 ) ? Skin : i );      // 12-15: HD Hazmat 1-4
+        //  Until a player has chosen a body in a lobby, his is "HD Hazmat" 1 to 4 (12-15), his number on his PC.
+        const xbool bPicked = LocalCoop_ConfigF32( "lobby_skin_picked", NULL, 0.0f ) > 0.5f;
+        if( !bPicked || !IN_RANGE( 0, Skin, 15 ) )
+            Skin = 12 + (i & 3);
+        coop_lobby::SetSkin( i, Skin );
     }
 }
 
@@ -158,6 +162,7 @@ void coop_lobby_panel::NextSkin( s32 Local )
             break;
     }
     StoreSkin( Local, Skin );
+    LocalCoop_SetConfigValue( "lobby_skin_picked", 1 );         // from now on his choice is kept
     g_StateMgr.CoopSaveProfilesNow();
 }
 
@@ -394,8 +399,11 @@ void coop_lobby_panel::Render( const irect& Dialog )
         const xbool bLit = P.bMine && ((m_Focus == P.Local) || IsPointedAt( Box ));
         if( bLit )
             RenderBand( Box );
-        if( m_Portrait[P.Skin] != -1 )
-            g_UiMgr->RenderBitmap( m_Portrait[P.Skin], irect( L, Box.t + 2, L + PLAYER_ROW - 4, Box.b - 2 ) );
+        const s32 Picture = (P.Skin >= 12) ? (P.Skin - 12) : P.Skin;      // HD Hazmat N: the picture of Hazmat N, marked "HD"
+        if( IN_RANGE( 0, Picture, 11 ) && (m_Portrait[Picture] != -1) )
+            g_UiMgr->RenderBitmap( m_Portrait[Picture], irect( L, Box.t + 2, L + PLAYER_ROW - 4, Box.b - 2 ) );
+        if( P.Skin >= 12 )
+            g_UiMgr->RenderText( iFont, irect( L, Box.t + 2, L + PLAYER_ROW - 6, Box.b - 2 ), ui_font::h_right | ui_font::v_bottom, xcolor( 255, 230, 90, 255 ), "HD" );
         const irect Text( L + PLAYER_ROW, Box.t, R, Box.t + PLAYER_ROW / 2 + 2 );
         const irect Below( L + PLAYER_ROW, Box.t + PLAYER_ROW / 2 - 1, R, Box.b + 2 );
         g_UiMgr->RenderText( iFont, Text, Left | ui_font::clip_ellipsis, P.bMine ? xcolor( 255, 255, 255, 255 ) : s_Body, P.Name );
