@@ -1,0 +1,31 @@
+mode=realistic4 expect=coopn window=640x360 cycles=3 max=3300s startup-gate=1200s
+host: Linux 7.0.0-1018-aws x86_64, 4 cpus
+install ready (7 shader packages)
+wrote /mnt/pack/work/realistic4/script.txt for 4 players
+running under gdb
+game started, pid 4560
+game ended: exit code 1 after 968s (124 = stopped by timeout, 137/143 = killed, 139 = crash)
+game output: 6168 lines, a51_qa_bot.log: 13180 lines
+screenshots taken: 181
+coopqa shots: 181 lines written to /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/shots.txt
+cutscene sound: dialog lines started: 518 (0 could not start), stop calls: 2677
+  stream AMB_STRM_BATTLE_FAR                      x3
+  voice  Mutant1_PainGrunt                        x1
+  voice  Mutant1_Vox_Evade                        x6
+  voice  Mutant1_Vox_Idle                         x49
+  voice  Mutant1_Vox_Leapspawn                    x2
+  voice  Mutant1_Vox_MeleeAttack01                x21
+  voice  Mutant1_Vox_ReactRage                    x2
+  voice  Mutant1_Vox_ReactSound                   x13
+  voice  Mutant1_Vox_Run                          x341
+  voice  Mutant1_Vox_Walk                         x80
+voices in use: max 48 (top MUTANT1_FOOTFALL_HEEL_CONCRETE x12), last 8
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (13180 lines)
+ PASS        startup           level 1050, 4 players, samples per player [325, 325, 325, 325]
+ INFO        n_players         players recreated by a checkpoint reload: player 1: guids ['00000003', '0000055C', '00000AFC']  (info)
+ PASS        pads              P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ PASS        asserts           the game hit no assertion
+ PASS        enemy_health      15 hits scaled to 100% (4 players)
+ PASS        realistic_extras  62 extra enemies at the level's spawns, last: extra 20 (NPC - Grunt, copy) at (-3300 420 -1200), 1 extras alive, 10 enemies woke  (info)
+RESULT: PASS
+RESULT: PASS
