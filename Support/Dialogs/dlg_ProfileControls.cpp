@@ -30,6 +30,20 @@ static void CoopTakePageControls( player_profile& Profile )
         g_StateMgr.CoopCtlTakeControls( Profile );
 }
 
+//  Co-op opens this page without Profile Options before it, which used to ask about the toggles
+//  that were changed before a visit to the Mouse, Gamepad or Keyboard page.
+static xbool CoopTogglesUnsaved( const player_profile& Profile )
+{
+    const s32 Index = g_StateMgr.GetPendingProfileIndex();
+    if( (!LocalCoop_IsActive() && !OnlineCoop_IsActive()) || (Index < 0) || (Index >= SM_PROFILE_COUNT) )
+        return FALSE;
+    const player_profile& Saved = g_StateMgr.GetActiveProfile( Index );
+    if( Profile.GetWeaponAutoSwitch() != Saved.GetWeaponAutoSwitch() )
+        return TRUE;
+    return !g_StateMgr.CoopCtlEditing() &&      // (else they are in the device's own set)
+           ((Profile.GetCrouchOn() != Saved.GetCrouchOn()) || (Profile.IsAimToggleEnabled() != Saved.IsAimToggleEnabled()));
+}
+
 //  Co-op: whose control settings this page shows ("Settings for: PAD 2 (Player 3)"), above it.
 static void CoopRenderControlsTracker( const irect& Pos, xbool bCanChange )
 {
@@ -314,7 +328,11 @@ void dlg_profile_controls::OnAccept( ui_win* pWin )
 #ifdef A51_LOCAL_COOP
         g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
 #endif
+#ifdef A51_LOCAL_COOP
+        if( !Profile.HasChanged() && !CoopTogglesUnsaved( Profile ) )
+#else
         if( !Profile.HasChanged() )
+#endif
         {
             g_AudioMgr.Play( "Select_Norm" );
             m_State = DIALOG_STATE_BACK;
@@ -343,7 +361,11 @@ void dlg_profile_controls::OnCancel( ui_win* pWin )
 #ifdef A51_LOCAL_COOP
         g_StateMgr.CoopCtlCommitPage( Profile, m_OriginalProfile );    // co-op: to the device's set
 #endif
+#ifdef A51_LOCAL_COOP
+        if( !Profile.HasChanged() && !CoopTogglesUnsaved( Profile ) )
+#else
         if( !Profile.HasChanged() )
+#endif
         {
             g_AudioMgr.Play( "Backup" );
             m_State = DIALOG_STATE_BACK;

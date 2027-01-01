@@ -450,7 +450,11 @@ inline void player_profile::SetAutosaveOn( xbool AutosaveOn )
 
 inline xbool player_profile::GetAutosaveOn( void ) const
 {
+#ifdef A51_LOCAL_COOP
+    return TRUE;        // always (owner 2027-01-01), also for profiles saved with it off; there is no option any more
+#else
     return m_bAutosaveOn;
+#endif
 }
 
 //==============================================================================

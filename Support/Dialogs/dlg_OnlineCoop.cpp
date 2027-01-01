@@ -872,7 +872,7 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
     if( pLit )
         g_UiMgr->SetScreenHighlight( pLit->GetPosition() );
 
-    if( m_Lobby.IsFocused() )
+    if( m_Lobby.IsLit() )
         g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
 
     if( m_State != DIALOG_STATE_ACTIVE )

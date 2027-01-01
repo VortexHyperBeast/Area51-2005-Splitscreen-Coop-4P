@@ -312,8 +312,8 @@ xbool dlg_campaign_menu::Create( s32                        UserID,
             pOld[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
             pOld[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
         }
-        // Edit Profile has no Campaign Difficulty in co-op (it is on this menu): renamed
-        m_pButtonEditProfile->SetLabel( xwstring( "Edit Profiles / Campaign" ) );
+        // Edit Profile has nothing but the controls in co-op, and opens them (owner 2027-01-01)
+        m_pButtonEditProfile->SetLabel( xwstring( "Controls" ) );
         CoopDifficultyLabel();
         // back from Databank, Secrets, Bonus Content or Level Select: on the Extras page again
         CoopOpenAt( g_StateMgr.GetCurrentControl() );
@@ -753,7 +753,7 @@ void dlg_campaign_menu::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     if( m_bCoopMenu )                               // whatever is lit: a typed message must not wait
     {
         m_Lobby.Update( DeltaTime );
-        if( m_Lobby.IsFocused() )
+        if( m_Lobby.IsLit() )
             g_UiMgr->DisableScreenHighlight();      // the lobby lights up instead
     }
 #endif
@@ -1200,7 +1200,7 @@ void dlg_campaign_menu::CoopSelfTest( void )
     // Difficulty page (owner 2026-12-04): every difficulty option in one place
     CM_CHECK( CM_USABLE( m_pCoopDifficulty ) && (x_strcmp( xstring( m_pCoopDifficulty->GetLabel() ), "Difficulty..." ) == 0),
               "main page: Difficulty... usable" );
-    CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Edit Profiles / Campaign" ) == 0, "Edit Profile is named Edit Profiles / Campaign" );
+    CM_CHECK( x_strcmp( xstring( m_pButtonEditProfile->GetLabel() ), "Controls" ) == 0, "Edit Profile is named Controls" );
     CM_CHECK( CoopAccept( m_pCoopDifficulty ) && (m_CoopPage == PAGE_DIFFICULTY) && CM_HIDDEN( m_pButtonNewCampaign ) && (m_Settings.FocusedRow() < 0),
               "Difficulty... opens the Difficulty page" );
     {

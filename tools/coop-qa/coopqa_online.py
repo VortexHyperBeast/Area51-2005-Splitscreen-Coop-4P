@@ -486,6 +486,9 @@ def score_lobby(host_text, texts):
     said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
     add("the host reads everyone", said.count("hello") >= len(texts) and said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
     sent = [len(re.findall(r"online lobby bar: sent \d+ letters", t)) for t in [host_text, *texts]]
+    add("the chat's bar lets go after each message", "still writing=1" not in host_text + "".join(texts) and "still writing=0" in host_text, "")
+    hints = [(int(a), int(b)) for a, b in re.findall(r"online lobby address hint: '.*' (\d+) of (\d+)", host_text)]
+    add("the longest home address fits with (hide)", hints and all(a <= b for a, b in hints), str(hints))
     add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= 2 for n in sent[1:]), "messages sent per PC: %s" % sent)
     layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
     bad = [x[1] for x in layouts if x[0] != "ok"]
@@ -593,6 +596,9 @@ def score_game(host_text, client_text, *more):
         return score_restart(host_text, client_text)
     h, c = parse(host_text), parse(client_text)
     res = []
+    tour = re.search(r"controls tour: ((?:PASS|FAIL).*)", host_text)
+    if tour:
+        res.append(("Controls in the host's menu", tour.group(1).startswith("PASS"), tour.group(1)))
     names = sorted(set(re.findall(r"online: player \d+ is called '(.*?)'", host_text)))
     if any("Tester" in x for x in names):       # Linux: run_online.sh gives each PC its name
         res.append(("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names)))

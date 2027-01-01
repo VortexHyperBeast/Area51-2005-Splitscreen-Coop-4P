@@ -274,10 +274,9 @@ xbool dlg_profile_options::Create( s32                        UserID,
     // Every co-op difficulty option is on the campaign menu's Difficulty page; single player keeps
     // its own here.  (Not in Configure alone: Edit Profiles / Campaign never calls that.)
     m_bCoopNoDifficulty = LocalCoop_IsActive() || OnlineCoop_IsActive();
-    if( m_bCoopNoDifficulty )
+    // Avatar (the co-op menus have skins) and Autosave (always on) are gone: Difficulty moves up.
     {
-        // Autosave moves up into the gap
-        static const s32 s_Up[3] = { IDC_PROFILE_OPTIONS_AUTOSAVE, IDC_PROFILE_AUTOSAVE_BBOX, IDC_PROFILE_AUTOSAVE_SELECT };
+        static const s32 s_Up[3] = { IDC_PROFILE_OPTIONS_DIFFICULTY, IDC_PROFILE_DIFFICULTY_BBOX, IDC_PROFILE_DIFFICULTY_SELECT };
         for( s32 i = 0; i < 3; i++ )
         {
             ui_win* pWin = FindChildByID( s_Up[i] );
@@ -804,6 +803,23 @@ void dlg_profile_options::OnCancel( ui_win* pWin )
 
 //=========================================================================
 
+#ifdef A51_LOCAL_COOP
+//  Owner 2027-01-01: no Multiplayer Avatar and no Autosave Status.
+void dlg_profile_options::CoopHideRows( void )
+{
+    ui_button* const pGone[3] = { m_pButtonAvatar, m_pButtonAutosave, m_bCoopNoDifficulty ? m_pButtonDifficulty : NULL };
+    for( s32 i = 0; i < 3; i++ )
+    {
+        if( !pGone[i] )
+            continue;
+        pGone[i]->SetFlag( ui_win::WF_VISIBLE,  FALSE );
+        pGone[i]->SetFlag( ui_win::WF_DISABLED, TRUE );
+    }
+}
+#endif
+
+//=========================================================================
+
 void dlg_profile_options::OnUpdate ( ui_win* pWin, f32 DeltaTime )
 {
     (void)pWin;
@@ -812,11 +828,7 @@ void dlg_profile_options::OnUpdate ( ui_win* pWin, f32 DeltaTime )
     s32 highLight = -1;
 
 #ifdef A51_LOCAL_COOP
-    if( m_bCoopNoDifficulty && m_pButtonDifficulty )
-    {
-        m_pButtonDifficulty->SetFlag( ui_win::WF_VISIBLE,  FALSE );
-        m_pButtonDifficulty->SetFlag( ui_win::WF_DISABLED, TRUE );
-    }
+    CoopHideRows();
 #endif
 
     // scale window if necessary
@@ -834,6 +846,9 @@ void dlg_profile_options::OnUpdate ( ui_win* pWin, f32 DeltaTime )
 #endif
             m_pButtonAutosave       ->SetFlag(ui_win::WF_VISIBLE, TRUE);
             m_pButtonCreate         ->SetFlag(ui_win::WF_VISIBLE, TRUE);
+#ifdef A51_LOCAL_COOP
+            CoopHideRows();         // before the focus is set
+#endif
 
             s32 iControl = g_StateMgr.GetCurrentControl();
 

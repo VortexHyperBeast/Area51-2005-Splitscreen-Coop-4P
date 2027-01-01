@@ -193,6 +193,10 @@ xbool dlg_pause_main::Create( s32                        UserID,
     m_pButtonSettings   = (ui_button*)  FindChildByID( IDC_PAUSE_MENU_SETTINGS  );
     m_pButtonOptions ->SetFlag(ui_win::WF_VISIBLE, FALSE);    
     m_pButtonSettings->SetFlag(ui_win::WF_VISIBLE, FALSE);    
+#ifdef A51_LOCAL_COOP
+    if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+        m_pButtonOptions->SetLabel( xwstring( "Controls" ) );       // it opens them at once
+#endif
 #endif
 
     for( s32 i = 0; i < 5; i++ )

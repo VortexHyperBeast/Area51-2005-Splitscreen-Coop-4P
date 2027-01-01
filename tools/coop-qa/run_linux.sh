@@ -134,7 +134,7 @@ if [ -n "${TRACE:-}" ]; then export A51_QA_TRACE=1; else unset A51_QA_TRACE; fi
 if [ "${NPLAYERS:-}" = 4 ] && [ "$MODE" != coop4-enemy ] && [ -z "${TRACE:-}" ] && [ -z "${RELOAD:-}" ]; then export A51_QA_SETUP_SELFTEST=1; else unset A51_QA_SETUP_SELFTEST; fi
 if [ "$MODE" = menu-coop ]; then export A51_QA_MENU_COOP=1; else unset A51_QA_MENU_COOP; fi
 # the co-op campaign menu's pages (owner 2026-12-02: Co-op Settings and the Extras page) checked by the game itself
-case "$MODE" in coop|coop4|menu-coop) export A51_QA_CAMPAIGN_MENU_SELFTEST=1; CM_SELFTEST=1 ;; *) unset A51_QA_CAMPAIGN_MENU_SELFTEST; CM_SELFTEST= ;; esac
+case "$MODE" in coop|coop4|menu-coop) export A51_QA_CAMPAIGN_MENU_SELFTEST=1 A51_QA_CONTROLS_TOUR=1; CM_SELFTEST=1 ;; *) unset A51_QA_CAMPAIGN_MENU_SELFTEST A51_QA_CONTROLS_TOUR; CM_SELFTEST= ;; esac
 if [ "$EXPECT" = probe ]; then export A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1010}"; elif [ "$EXPECT" = coopn ] && [ -n "${QA_LEVEL_ID:-}" ]; then export A51_QA_LEVEL_ID="$QA_LEVEL_ID"; else unset A51_QA_LEVEL_ID; fi
 if [ "$MODE" = skip2 ]; then export A51_QA_SKIP=6000; else export A51_QA_SKIP=-1; fi
 if [ "$MODE" = swap ]; then
@@ -283,6 +283,10 @@ if [ -n "${CM_SELFTEST:-}" ]; then
   grep -a "campaign menu selftest" "$OUT/a51_qa_bot.log" | head -40 > "$OUT/campaign-menu.txt"
   say "campaign menu: ${CM_LINE:-no selftest line (the co-op campaign menu never opened)}"
   case "$CM_LINE" in *"selftest: PASS"*) ;; *) FINAL=1 ;; esac
+  # Controls in the campaign menu, used as a player does (owner 2027-01-01)
+  CT_LINE="$(grep -a "controls tour: " "$OUT/a51_qa_bot.log" | tail -n 1)"
+  say "controls: ${CT_LINE:-the page was never opened}"
+  case "$CT_LINE" in *"tour: PASS"*) ;; *) FINAL=1 ;; esac
 fi
 if [ "$MODE" = single ]; then
   # The control twin: the very same log judged as a co-op run must fail.
