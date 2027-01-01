@@ -1,0 +1,35 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29722 MB, load 1.96, MB per copy: 945+0 514+0 (+ swapped)
+65s free 29273 MB, load 4.52, MB per copy: 1016+0 959+0 (+ swapped)
+125s free 28497 MB, load 5.27, MB per copy: 1312+0 1398+0 (+ swapped)
+185s free 28379 MB, load 5.63, MB per copy: 1387+0 1448+0 (+ swapped)
+connection cut for 20 s
+265s free 28364 MB, load 5.72, MB per copy: 1403+0 1459+0 (+ swapped)
+326s free 28283 MB, load 6.05, MB per copy: 1439+0 1493+0 (+ swapped)
+386s free 29842 MB, load 4.05, MB per copy: 1461+0 (+ swapped)
+host ended: exit code 1 after 426s
+host crashed: 0
+join ended: exit code 1 after 426s
+join crashed: 0
+Traceback (most recent call last):
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 621, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 610, in main
+    return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 482, in score
+    return score_game(host_text, client_text, *more)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 493, in score_game
+    return score_next(host_text, client_text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/tools/coop-qa/coopqa_online.py", line 259, in score_next
+    add("names", all(x.startswith("Tester_") for x in names) and len(names) >= 2 + len(more), ", ".join(names))
+                                                                                       ^^^^
+NameError: name 'more' is not defined. Did you mean: 'score'?
+RESULT: FAIL
