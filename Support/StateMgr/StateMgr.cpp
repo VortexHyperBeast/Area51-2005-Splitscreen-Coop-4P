@@ -1436,6 +1436,14 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
     if( State != s_Last )
         s_Frames = 0;
     s_Last = State;
+    if( (State == SM_CAMPAIGN_MENU) && (s_TourStep >= 3) )
+    {
+        // back; at once, as the bot's own presses open the page again
+        const xbool bOk = s_bKept && (s_bAsked == !LocalCoop_IsActive()) && g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn();
+        qa_bot_Log( "controls tour: %s, toggle kept=%d, asked to save=%d, autosave=%d", bOk ? "PASS" : "FAIL", (int)s_bKept, (int)s_bAsked, (int)g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn() );
+        s_TourStep = 99;
+        return FALSE;
+    }
     if( !pDialog || (s_Frames++ < 90) || g_UiMgr->IsScreenScaling() )
         return TRUE;
 
@@ -1467,7 +1475,7 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
             break;
         case 1:
             qa_bot_Log( "controls tour: page '%s'", (const char*)xstring( pDialog->GetLabel() ) );
-            s_bCrouch = pCrouch->IsChecked();
+            s_bCrouch = (pCrouch->IsChecked() != 0);
             pCrouch->SetChecked( !s_bCrouch );
             pDialog->OnAccept( pDialog->FindChildByID( IDC_CONTROLS_GAMEPAD_MENU ) );
             break;
@@ -1475,7 +1483,7 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
             pDialog->OnCancel( pDialog );
             break;
         case 3:
-            s_bKept = (pCrouch->IsChecked() == !s_bCrouch);
+            s_bKept = ((pCrouch->IsChecked() != 0) != s_bCrouch);
             if( LocalCoop_IsActive() )
                 pCrouch->SetChecked( s_bCrouch );       // splitscreen: kept in the pad's own set without a question
             pDialog->OnCancel( pDialog );
@@ -1485,12 +1493,6 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
                 return TRUE;
             }
             break;
-        case 4:
-        {
-            const xbool bOk = s_bKept && (s_bAsked == !LocalCoop_IsActive()) && g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn();
-            qa_bot_Log( "controls tour: %s, toggle kept=%d, asked to save=%d, autosave=%d", bOk ? "PASS" : "FAIL", (int)s_bKept, (int)s_bAsked, (int)g_StateMgr.GetActiveProfile( 0 ).GetAutosaveOn() );
-            break;
-        }
     }
     s_TourStep++;
     s_Frames = 0;
