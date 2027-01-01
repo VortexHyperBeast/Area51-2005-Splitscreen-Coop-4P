@@ -530,7 +530,20 @@ void player::CoopApplySkin( void )
             }
             COOP_HD_LOG( "COOP-HD: player slot %d colour %d", (int)HDSlot, (int)m_CoopHDVariant );
         }
-        m_SkinInst.SetVMeshMask( s_HDMask[ HDSlot & 3 ] );
+        u32 HDMask = s_HDMask[ HDSlot & 3 ];
+#ifdef A51_LOCAL_COOP_QA
+        {   // QA only: A51_HD_MASKS="m0,m1,m2,m3" overrides the per-slot masks (hex), to find which mask hides a body
+            const char* pM = getenv( "A51_HD_MASKS" );
+            if( pM )
+            {
+                const char* q = pM;
+                for( s32 k = 0; k < (HDSlot & 3) && q; k++ ) { q = strchr( q, ',' ); if( q ) q++; }
+                if( q && *q ) HDMask = (u32)strtoul( q, NULL, 16 );
+            }
+        }
+#endif
+        COOP_HD_LOG( "COOP-HD: slot %d vmesh mask 0x%x", (int)HDSlot, (unsigned)HDMask );
+        m_SkinInst.SetVMeshMask( HDMask );
         m_SkinInst.SetVirtualTexture( 0 );
         return;
     }
