@@ -118,7 +118,7 @@ while [ "$(running)" -gt 0 ]; do
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"
-    [ "$KIND" = rejoin ] && [ $(( $(date +%s) - GONE )) -gt 15 ] && { say "the host would go on waiting, stopped"; break; }
+    case "$KIND" in rejoin|campaign|soak) true ;; *) false ;; esac && [ $(( $(date +%s) - GONE )) -gt 15 ] && { say "the host would go on waiting, stopped"; break; }
     [ $(( $(date +%s) - GONE )) -gt 400 ] && { say "one copy ended, the others did not finish in time"; break; }
   fi
 done
@@ -126,7 +126,7 @@ for ROLE in $ROLES; do
   if kill -0 "${PIDS[$ROLE]}" 2>/dev/null; then kill -TERM "${PIDS[$ROLE]}"; pkill -KILL -f "$WORK/$ROLE/install/A51"; fi
   wait "${PIDS[$ROLE]}"; say "$ROLE ended: exit code $? after $(( $(date +%s) - START ))s"
   kill "${XPIDS[$ROLE]}" 2>/dev/null
-  head -c 2000000 "$WORK/$ROLE/run/a51_qa_bot.log" > "$OUT/$ROLE-bot.log" 2>/dev/null || : > "$OUT/$ROLE-bot.log"
+  head -c 6000000 "$WORK/$ROLE/run/a51_qa_bot.log" > "$OUT/$ROLE-bot.log" 2>/dev/null || : > "$OUT/$ROLE-bot.log"
   tail -n 60 "$WORK/$ROLE/run/a51_local_coop_probe.log" > "$OUT/$ROLE-probe.txt" 2>/dev/null
   grep -n -i -E "assert|fatal|received signal|^#[0-9]+ " "$WORK/$ROLE/output.txt" | head -80 > "$OUT/$ROLE-notable.txt"
   tail -n 60 "$WORK/$ROLE/output.txt" > "$OUT/$ROLE-output-tail.txt"

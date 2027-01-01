@@ -53,12 +53,12 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
 - Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
 - Design: the host runs enemies and scripts; joining PCs show puppets, repeat the host's script actions, and send their hits, use button and focus. Up to 4 players, splitscreen and online mixed.
-- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
+- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (Vortex away from 2027-01-01 01:28 UTC for about a day: work on alone, one report at the end, no progress messages)
-1. Run 127 (all 19 levels, 2 PCs) is good. Run 128 (3 and 4 PCs, lag with a 20 s cut, 20 updates a second, quest items, Windows draft) started 04:33 UTC; details in ONLINE-LOG.md. Never push workflow changes while a build runs (no release then).
+1. Run 128 (draft build 128) is good: all levels, 2 to 4 PCs, bad connections, both Windows games. Run 129 tests long sessions (`-campaign`, `-soak`). Never push workflow changes while a build runs (no release then).
 2. Stutter and waiting, then messages and prompts. Batch into one build.
 3. Full online test (all levels, player mixes), merge the tested fixes of the thread "Make splitscreen stable and smooth" into this branch, newest Windows draft, short report with a test list.
 The hourly restart task belongs to that thread; don't create another.

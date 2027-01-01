@@ -488,6 +488,10 @@ def score_game(host_text, client_text, *more):
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
+    if host_text.count("online qa endlevel") > 1:
+        return score_campaign(host_text, client_text, *more)
+    if max([int(x) for x in re.findall(r" qt=(\d{6,}) ", host_text[-3000:])] or [0]) > 450000:
+        return score_soak(host_text, client_text, *more)
     if "online qa endlevel" in host_text:
         res = score_next(host_text, client_text)
         for k, text in enumerate(more):
@@ -594,6 +598,72 @@ def simulate(fault=None):
     return "\n".join(logs["host"]), "\n".join(logs["join"])
 
 
+def long_scripts():
+    """campaign: the host ends every level after 15 s, all go through all 19. soak: one level for a long time."""
+    walk = lambda t, s: ["%d %d 0 ly %d" % (t, t + 2000, s), "%d %d 0 ly %d" % (t + 3000, t + 5000, -s), "%d %d 0 rt 100" % (t + 6000, t + 7000)]
+    out = {"host-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough"], "join-campaign": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1500 tough", "quit 900000"],
+           "host-soak": ["1000 1500 0 rx 0", "cmd 1000 medic"], "join-soak": ["1000 1500 0 rx 0", "cmd 1000 medic", "quit 900000"]}
+    for k in range(19):
+        for r, s in (("host", 100), ("join", -100)):
+            out[r + "-campaign"] += walk(4000 + 15000 * k, s)
+        if k < 18:
+            out["host-campaign"].append("cmd %d endlevel" % (14000 + 15000 * k))
+    for k in range(20):
+        for r, s in (("host", 100), ("join", -100)):
+            out[r + "-soak"] += walk(3000 + 25000 * k + (0 if r == "host" else 4000), s if k % 2 else -s)
+        out["host-soak"] += ["cmd %d wake" % (12000 + 25000 * k)]
+        out["join-soak"] += ["cmd %d killenemy" % (20000 + 25000 * k)]
+    out["host-campaign"].append("quit 300000")
+    out["host-soak"].append("quit 505000")
+    return out
+
+
+SCRIPTS.update(long_scripts())
+
+
+def score_campaign(host_text, client_text, *more):
+    res = []
+    levels = [re.findall(r"campaign BeginGame done: players=\d+ level=(\d+)", host_text)]
+    for text in (client_text,) + more:
+        levels.append(re.findall(r"online: client level begins, level=(\d+)", text))
+    res.append(("the host goes through the whole campaign", len(set(levels[0])) == 19, "%d levels: %s" % (len(set(levels[0])), " ".join(levels[0]))))
+    for k, mine in enumerate(levels[1:]):
+        res.append(("client %d follows through every level" % (k + 1), mine == levels[0], "%d levels: %s" % (len(set(mine)), " ".join(mine))))
+    for k, text in enumerate((client_text,) + more):
+        begins = [m.start() for m in re.finditer(r"online: client level begins", text)] + [len(text)]
+        bad = [levels[k + 1][i] for i in range(len(begins) - 1) if "in step with the host" not in text[begins[i]:begins[i + 1]]]
+        res.append(("client %d gets the world in every level" % (k + 1), not bad, "not in: %s" % (" ".join(bad) or "none")))
+        res.append(("client %d: one login, never back in the menus" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, ""))
+    broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
+    res.append(("every packet is understood", not broken, str(broken)))
+    res.append(("the host's script finished", "script finished" in host_text, ""))
+    return res
+
+
+def score_soak(host_text, client_text, *more):
+    """After a long time everything still has to work: only the last part counts."""
+    h, res = parse(host_text), []
+    t0 = h[-1]["t"] - 120000 if h else 0
+
+    def late(text):
+        m = next((m for m in PROBE.finditer(text) if int(m.group(1)) > t0), None)
+        return text[m.start():] if m else ""
+    add = lambda n, ok, note: res.append((n, bool(ok), note))
+    ht = late(host_text)
+    for k, text in enumerate((client_text,) + more):
+        ct = late(text) + "in step with the host"
+        c, hv = parse(ct), parse(ht)
+        slot = next((s["me"] for s in c if s["me"] > 0), 1)
+        hv = [dict(s, other=slot, odead=s["all"][slot][1], opos=s["all"][slot][0]) for s in hv if slot in s["all"]]
+        for name, owner, viewer in (("host still sees client %d move" % (k + 1), c, hv), ("client %d still sees the host move" % (k + 1), parse(ht), c)):
+            r = seen(owner, viewer)
+            add(name, r and r["own"] > 100 and r["view"] > 0.5 * r["own"] and r["median"] < 100, str(r))
+        add("client %d is still connected" % (k + 1), text.count("SM_ONLINE_LOGIN -> SM_START_GAME") == 1, "")
+        score_world(ht, ct, lambda n, ok, note: add("client %d: %s" % (k + 1, n), ok or note == "no enemy to kill", note))
+    add("the host's script finished", "script finished" in host_text, "%d s played" % ((h[-1]["t"] - h[0]["t"]) // 1000 if h else 0))
+    return res
+
+
 def splitscreen(n):
     """What players 2 to n of one PC do, on their own controllers."""
     out = []
@@ -607,8 +677,10 @@ def splitscreen(n):
 def main(a):
     if a[:1] == ["gen"]:
         if a[1] not in SCRIPTS:
+            if a[1].endswith(("-campaign", "-soak")):
+                a[1] = "join-" + a[1].split("-")[1]
             extra = a[1].endswith("-restart")           # nobody may revive the one who bleeds out
-            a[1] = a[1].split("-")[0]
+            a[1] = a[1] if a[1] in SCRIPTS else a[1].split("-")[0]
             if extra:
                 SCRIPTS[a[1]] = [x for x in SCRIPTS[a[1]] if "medic" not in x]
         with open(a[2], "w") as f:
