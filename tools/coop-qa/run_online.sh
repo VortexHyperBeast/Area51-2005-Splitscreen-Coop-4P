@@ -18,6 +18,15 @@ SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW 
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
 if [ "${#LOCAL[@]}" -gt 0 ]; then TOTAL=0; for x in "${LOCAL[@]}"; do TOTAL=$((TOTAL + x)); done; SIZE=640x360; fi
 if [ "$KIND" = lobby ]; then export A51_QA_ONLINE_LOBBY=$TOTAL; else unset A51_QA_ONLINE_LOBBY; fi      # all meet in the lobby, the host starts then
+# QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 8 s
+NETEM="delay 40ms 10ms loss 2%"
+if [ -n "${QA_ONLINE_LAG:-}" ]; then
+  sudo modprobe sch_netem 2>/dev/null || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null 2>&1; sudo modprobe sch_netem; }
+  # only the game's own packets (UDP), not the virtual displays
+  sudo tc qdisc add dev lo root handle 1: prio && sudo tc qdisc add dev lo parent 1:3 handle 30: netem $NETEM &&
+    sudo tc filter add dev lo parent 1: protocol ip u32 match ip protocol 17 0xff flowid 1:3 || { say "no bad connection on this machine"; say "RESULT: FAIL"; exit 1; }
+  say "bad connection: $NETEM"
+fi
 declare -A PIDS XPIDS
 N=120; IDX=0
 for ROLE in $ROLES; do
@@ -97,6 +106,10 @@ while [ "$(running)" -gt 0 ]; do
   sleep 5
   FREE=$(awk '/^MemAvailable:/{m=$2} /^SwapFree:/{s=$2} END{print int((m+s)/1024)}' /proc/meminfo)
   TICK=$((${TICK:-0} + 1)); [ $((TICK % 12)) = 1 ] && echo "$(( $(date +%s) - START ))s free ${FREE} MB, load $(cut -d' ' -f1 /proc/loadavg), MB per copy: $(for p in $(pgrep -f '^/.*install/A51'); do awk '/^VmRSS/{r=$2} /^VmSwap/{s=$2} END{printf "%d+%d ", r/1024, s/1024}' /proc/$p/status; done)(+ swapped)" | tee -a "$OUT/machine.txt"
+  if [ -n "${QA_ONLINE_LAG:-}" ] && [ -z "${CUT:-}" ] && grep -q "qt=[4-9][0-9][0-9][0-9][0-9] " "$WORK/join/run/a51_qa_bot.log" 2>/dev/null; then
+    CUT=1; sudo tc qdisc change dev lo parent 1:3 handle 30: netem loss 100%; sleep 8
+    sudo tc qdisc change dev lo parent 1:3 handle 30: netem $NETEM; say "connection cut for 8 s"
+  fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then

@@ -318,6 +318,7 @@ void dlg_online_coop::UpdateLobby( void )
     switch( coop_lobby::Link() )
     {
         case coop_lobby::LINK_CLOSED:   LeaveLobby( "The host has closed the lobby." );     return;
+        case coop_lobby::LINK_VERSION:  LeaveLobby( coop_lobby::VersionText() );            return;
         case coop_lobby::LINK_LOST:     LeaveLobby( "The host no longer answers." );        return;
         case coop_lobby::LINK_ASKING:
             pText = (coop_lobby::Silence() < 8.0f) ? "Connecting to the host..." :

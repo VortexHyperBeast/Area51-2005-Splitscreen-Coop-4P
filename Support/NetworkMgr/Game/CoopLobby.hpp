@@ -29,6 +29,7 @@ namespace coop_lobby
         LINK_FULL,              // not enough free places (asks on)
         LINK_CLOSED,            // the host closed it
         LINK_LOST,              // the host is silent
+        LINK_VERSION,           // the host has another version of the mod
     };
     enum phase { PHASE_MENU, PHASE_STARTING, PHASE_INGAME };
 
@@ -56,6 +57,7 @@ namespace coop_lobby
 
     link            Link            ( void );
     phase           HostPhase       ( void );
+    const char*     VersionText     ( void );           // LINK_VERSION, for the player
     f32             Silence         ( void );           // seconds since the host's last answer
     u32             Revision        ( void );           // changes with everything below
     s32             PlayerCount     ( void );

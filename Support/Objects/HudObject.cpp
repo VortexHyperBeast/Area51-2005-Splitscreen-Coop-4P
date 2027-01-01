@@ -678,6 +678,20 @@ static void CoopRenderDownedLines( const rect& View, const char* pLine1, xcolor 
 static void CoopRenderDownedOnline( player* pSelf, const rect& View )
 {
     char Line1[64], Line2[90];
+    s32  Silent;
+    if( coop_world::SilentPartner( Silent ) )
+    {
+        // the connection or the other PC hangs; the game goes on here
+        const char* pWho = IN_RANGE( 0, Silent, 31 ) ? GameMgr.GetScore().Player[ Silent ].NName : "";
+        x_strncpy( Line2, pWho[0] ? (const char*)xfs( "Waiting for %s...", pWho ) : (Silent < 0) ? "Waiting for the host..." : "Waiting for your partner...", 89 );
+        Line2[89] = 0;
+        const s32 Y = (s32)( View.Min.Y + (View.Max.Y - View.Min.Y) * 0.16f );
+        irect Rect( (s32)x_floor( View.Min.X ), Y, (s32)x_ceil( View.Max.X ), Y + 30 );
+        xwchar Text[96];
+        x_wstrcpy( Text, (const xwchar*)((xwstring)Line2) );
+        xcolor Color( 255, 200, 40, 255 );
+        RenderLine( Text, Rect, 255, Color, 1, ui_font::h_center|ui_font::v_center, TRUE );
+    }
     if( pSelf->CoopIsDowned() )
     {
         if( pSelf->CoopReviveProgress() > 0.0f )

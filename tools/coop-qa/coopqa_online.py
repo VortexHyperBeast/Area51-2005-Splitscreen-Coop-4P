@@ -408,6 +408,7 @@ def score_lobby(host_text, texts):
     starts = host_text.find("online lobby host: starts")
     add("host waits in his menu and starts when all are there", starts >= 0, "")
     add("address names", "online lobby address test: ok" in host_text, "")
+    add("another version of the mod is named", "online lobby version test: ok" in host_text, "")
     last = [None] * (1 + len(texts))
     for i, text in enumerate([host_text[:max(starts, 0)]] + list(texts)):
         # the last list before the game begins (a host who is playing shows only himself)

@@ -28,7 +28,12 @@ using namespace coop_lobby;
 namespace
 {
     const u32 MAGIC          = 0x4135314B;      // "A51K"
-    const s32 VERSION        = 1;
+    const s32 VERSION        = 2;
+#if defined(A51_COOP_BUILD)
+    const s32 BUILD          = A51_COOP_BUILD;  // all PCs need the same one
+#else
+    const s32 BUILD          = 0;
+#endif
     const s32 PACKET_SIZE    = 1300;
     const f32 INTERVAL       = 0.5f;
     const f32 MEMBER_TIMEOUT = 15.0f;
@@ -68,6 +73,7 @@ namespace
     f32         s_Silence  = 0.0f;
     f32         s_NextSend = 0.0f;
     u32         s_SentRevision = 0;
+    s32         s_HostBuild = 0;
 }
 
 //==============================================================================
@@ -109,6 +115,7 @@ static void Begin( match_packet& P, s32 Type )
 {
     P.Write( MAGIC, 4 );
     P.Write( VERSION, 1 );
+    P.Write( BUILD, 2 );
     P.Write( Type, 1 );
 }
 
@@ -425,9 +432,23 @@ xbool coop_lobby::Receive( const net_address& Remote, const void* pData, s32 Len
     if( !pData || (Length < 4) || ((u32)P.Read( 4 ) != MAGIC) )
         return FALSE;
     const s32 Version = (s32)P.Read( 1 );
+    const s32 Build   = (s32)P.Read( 2 );
     const s32 Type    = (s32)P.Read( 1 );
-    if( !P.IsValid() || (Version != VERSION) )
+    if( !P.IsValid() )
         return TRUE;
+    if( (Version != VERSION) || (Build != BUILD) )
+    {
+        // Another version of the mod: the joining PC says so instead of waiting for ever.
+        if( (s_LinkNow == LINK_HOST) && (Version >= 2) && (Type == HELLO) )
+            SendShort( Remote, CLOSED, 0 );
+        else if( (Remote == s_Host) && ((s_LinkNow == LINK_ASKING) || (s_LinkNow == LINK_IN) || (s_LinkNow == LINK_FULL)) )
+        {
+            s_HostBuild = (Version >= 2) ? Build : 0;
+            s_LinkNow   = LINK_VERSION;
+            s_Revision++;
+        }
+        return TRUE;
+    }
 
     if( s_LinkNow == LINK_HOST )
     {
@@ -468,7 +489,7 @@ xbool coop_lobby::Receive( const net_address& Remote, const void* pData, s32 Len
 
 void coop_lobby::Update( f32 DeltaTime )
 {
-    if( (s_LinkNow == LINK_NONE) || (s_LinkNow == LINK_CLOSED) || (s_LinkNow == LINK_LOST) )
+    if( (s_LinkNow == LINK_NONE) || (s_LinkNow == LINK_CLOSED) || (s_LinkNow == LINK_LOST) || (s_LinkNow == LINK_VERSION) )
         return;
     DeltaTime   = MIN( DeltaTime, 0.25f );      // a PC that was loading has not waited
     s_NextSend -= DeltaTime;
@@ -532,6 +553,17 @@ void coop_lobby::Update( f32 DeltaTime )
 //==============================================================================
 
 link          coop_lobby::Link        ( void )        { return s_LinkNow; }
+const char*   coop_lobby::VersionText ( void )
+{
+    static char s_Text[2][16];
+    static char s_Line[160];
+    const s32 Builds[2] = { s_HostBuild, BUILD };
+    for( s32 i = 0; i < 2; i++ )                // as on the main menu
+        x_strcpy( s_Text[i], (Builds[i] == 0) ? "another" : (Builds[i] <= 95) ? (const char*)xfs( "v0.%02d", (int)Builds[i] ) :
+                                                                                (const char*)xfs( "v0.95.%d", (int)Builds[i] - 95 ) );
+    x_sprintf( s_Line, "The host has version %s of this mod, this PC has %s. All PCs need the same version.", s_Text[0], s_Text[1] );
+    return s_Line;
+}
 phase         coop_lobby::HostPhase   ( void )        { return s_Phase; }
 f32           coop_lobby::Silence     ( void )        { return s_Silence; }
 u32           coop_lobby::Revision    ( void )        { return s_Revision; }
@@ -710,6 +742,27 @@ xbool coop_lobby::SelfTest( void )
         bOk &= (x_strcmp( pGot, s_Test[i].pExpect ) == 0);
     }
     qa_bot_Log( "online lobby address test: %s", bOk ? "ok" : "FAILED" );
+
+    // an answer from a host with the next version of the mod
+    {
+        const link        Link  = s_LinkNow;
+        const net_address Host  = s_Host;
+        byte              Data[16];
+        match_packet      P( Data, sizeof(Data) );
+        P.Write( MAGIC, 4 );
+        P.Write( VERSION, 1 );
+        P.Write( BUILD + 1, 2 );
+        P.Write( CLOSED, 1 );
+        P.Write( 0, 4 );
+        s_Host    = net_address( "10.0.0.1", 3658 );
+        s_LinkNow = LINK_ASKING;
+        const xbool bTaken = Receive( s_Host, Data, P.GetLength() );
+        const xbool bSeen  = bTaken && (s_LinkNow == LINK_VERSION) && (s_HostBuild == BUILD + 1);
+        qa_bot_Log( "online lobby version test: %s: %s", bSeen ? "ok" : "FAILED", VersionText() );
+        s_LinkNow = Link;
+        s_Host    = Host;
+        bOk      &= bSeen;
+    }
     return bOk;
 }
 #endif

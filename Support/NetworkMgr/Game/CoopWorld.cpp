@@ -351,6 +351,7 @@ struct coop_partner
     f32         FocusTime;
     f32         LastUse;                // his button set off a script
     f32         NoPlayer;               // seconds without his players
+    f32         Silence;                // seconds since his last packet
     u32         ReadyMask;              // his players who have caught up, not yet reported
 
     void Reset( u32 Nonce, conn_mgr* pNewConn )
@@ -360,7 +361,7 @@ struct coop_partner
         nSlots    = 0;
         Focus[0]  = Focus[1] = Focus[2] = 0;
         FocusTime = LastUse = -100.0f;
-        NoPlayer  = 0.0f;
+        NoPlayer  = Silence = 0.0f;
         ReadyMask = 0;
         for( s32 i = 0; i < 64; i++ )
             ButtonTime[i] = -1.0f;
@@ -404,6 +405,7 @@ struct coop_member
 static coop_member                      s_Team[32];
 static f32                              s_MyReviveTime[4];          // for each player of this PC
 static s32                              s_MyReviving[4];
+static f32                              s_HostSilence       = 0.0f;     // client: seconds since the host's last packet
 static xbool                            s_bHostCinema       = FALSE;    // client: the host watches a cutscene
 static xbool                            s_bSawCinema        = FALSE;    // client: a cutscene ran, for either
 static f32                              s_CinemaOver        = 0.0f;     // client: seconds since it ended for the host
@@ -1299,6 +1301,7 @@ static void ResetAll( void )
         s_MyReviving[i]     = -1;
         s_CinemaMismatch[i] = 0.0f;
     }
+    s_HostSilence    = 0.0f;
     s_bHostCinema    = FALSE;
     s_bSawCinema     = FALSE;
     s_CinemaOver     = 0.0f;
@@ -1900,6 +1903,7 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
     else if( !s_bInLevel || (Nonce != s_Link.Nonce) )
         return;
 
+    (pPartner ? pPartner->Silence : s_HostSilence) = 0.0f;
     coop_link& Link = pPartner ? pPartner->Link : s_Link;
     Link.Acked( Ack );
     if( !Link.ReadEvents( R ) )
@@ -2093,6 +2097,35 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
     s_bApplyingDamage = FALSE;
 }
 
+//  A long frame here is not the other PC's fault: it counts little.
+static const f32 SILENCE_NOTICE = 3.0f;
+
+static void TickSilence( f32& Silence, f32 DeltaTime, s32 Slot )
+{
+    const f32 Before = Silence;
+    Silence += MIN( DeltaTime, 0.1f );
+    (void)Before; (void)Slot;
+    if( (Before < SILENCE_NOTICE) && (Silence >= SILENCE_NOTICE) )
+        COOP_LOG( "online: nothing heard from %s for %.0f s", (Slot < 0) ? "the host" : (const char*)xfs( "player %d", (int)Slot ), SILENCE_NOTICE );
+}
+
+xbool coop_world::SilentPartner( s32& Slot )
+{
+    Slot = -1;
+    if( IsClient() )
+        return s_HostSilence >= SILENCE_NOTICE;
+    for( s32 i = 0; IsHost() && (i < MAX_PARTNERS); i++ )
+    {
+        const coop_partner& P = s_Partners[i];
+        if( P.Link.Nonce && (P.Silence >= SILENCE_NOTICE) && (P.NoPlayer == 0.0f) )
+        {
+            Slot = P.Slots[0];
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 void coop_world::HostAdvance( f32 DeltaTime )
 {
     s_Clock += DeltaTime;
@@ -2119,6 +2152,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
             P.Reset( 0, NULL );
             continue;
         }
+        TickSilence( P.Silence, DeltaTime, P.Slots[0] );
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
@@ -3043,6 +3077,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     if( !s_bInLevel )
         return;
     s_Clock += DeltaTime;
+    TickSilence( s_HostSilence, DeltaTime, -1 );
 
     // what the player does, for the host's scripts
     for( s32 i = 0; i < 64; i++ )
