@@ -1,0 +1,60 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+join3 started on display :123
+host ended: exit code 1 after 432s
+host crashed: 0
+join ended: exit code 1 after 432s
+join crashed: 0
+join2 ended: exit code 1 after 432s
+join2 crashed: 0
+join3 ended: exit code 1 after 432s
+join3 crashed: 0
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: by address
+PASS host sees the client move: moved 2643, seen moving 2707, median error 0, 90% 75 (cm, 194 samples)
+PASS client sees the host move: moved 751, seen moving 799, median error 0, 90% 25 (cm, 231 samples)
+PASS host sees the client fire: 0 weapon events
+PASS client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 8.5 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 57 of 57 samples
+PASS enemies stand in the same places: median 0, 90% 35, worst 712 cm (1277 samples, 396 awake, 80% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 3 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 137 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS broken objects agree: host broke 8E897F5E:31605C01 (1), partner too; client broke 1926015A:40D5DC01 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [1], [2], [3]]
+PASS everyone sees all players: 4, 4, 4, 4
+PASS PC 3 sees player 1 move: moved 751, seen 2622, median error 0 (240 samples)
+PASS PC 4 sees player 1 move: moved 751, seen 766, median error 0 (231 samples)
+PASS PC 3 sees player 2 move: moved 2643, seen 2707, median error 0 (290 samples)
+PASS PC 4 sees player 2 move: moved 2643, seen 2707, median error 0 (289 samples)
+PASS PC 1 sees player 3 move: moved 2481, seen 2482, median error 0 (192 samples)
+PASS PC 2 sees player 3 move: moved 2480, seen 2496, median error 0 (291 samples)
+PASS PC 4 sees player 3 move: moved 2481, seen 2496, median error 0 (290 samples)
+PASS PC 1 sees player 4 move: moved 1301, seen 1359, median error 0 (192 samples)
+PASS PC 2 sees player 4 move: moved 1304, seen 1359, median error 0 (293 samples)
+PASS PC 3 sees player 4 move: moved 1301, seen 1359, median error 0 (294 samples)
+PASS player 3: client gets the host's world: 23 characters, 0 of them unknown here
+PASS player 3: every packet is understood: broken ones at: none
+PASS player 3: same enemies alive on both: 57 of 57 samples
+PASS player 3: enemies stand in the same places: median 0, 90% 33, worst 719 cm (1271 samples, 394 awake, 84% of those in the same animation)
+PASS player 3: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS player 3: client kills an enemy: 1 of 1 dead on both, 3 hits taken by the host, 0 ignored by protected enemies
+PASS player 3: scripted events reach the client: 138 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS player 3 finished: True
+PASS player 4: client gets the host's world: 23 characters, 0 of them unknown here
+PASS player 4: every packet is understood: broken ones at: none
+PASS player 4: same enemies alive on both: 58 of 58 samples
+PASS player 4: enemies stand in the same places: median 0, 90% 33, worst 1157 cm (1300 samples, 404 awake, 84% of those in the same animation)
+PASS player 4: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS player 4: scripted events reach the client: 137 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS player 4 finished: True
+ONLINE: PASS
+RESULT: PASS
