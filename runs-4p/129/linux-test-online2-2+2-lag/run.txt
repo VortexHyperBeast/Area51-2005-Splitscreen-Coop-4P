@@ -1,0 +1,34 @@
+selftest: good run True, faults missed: none
+bad connection: delay 40ms 10ms loss 2%
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+connection cut for 20 s
+host ended: exit code 1 after 291s
+host crashed: 0
+join ended: exit code 1 after 291s
+join crashed: 0
+PASS names: Tester_host (1), Tester_host (2), Tester_join (1), Tester_join (2)
+PASS host sees the client's new body: online qa nextbody: player 2 body 6
+PASS connected: found by itself
+PASS host sees the client move: moved 1624, seen moving 1777, median error 0, 90% 115 (cm, 179 samples)
+PASS client sees the host move: moved 1840, seen moving 1840, median error 0, 90% 60 (cm, 273 samples)
+PASS host sees the client fire: 17 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 6.5 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 62 of 66 samples
+PASS enemies stand in the same places: median 0, 90% 96, worst 2771 cm (855 samples, 711 awake, 79% of those in the same animation)
+PASS host's enemies act: 906 shots on the host, 503 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 2 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 131 on the host since he joined, 0 missed, 16 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke A91CA599:645B9C01 (1), partner too
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0, 1], [2, 3]]
+PASS everyone sees all players: 4, 4
+PASS PC 2 sees player 2 move: moved 895, seen 895, median error 0 (273 samples)
+PASS PC 1 sees player 4 move: moved 1479, seen 1469, median error 0 (179 samples)
+ONLINE: PASS
+RESULT: PASS
