@@ -50,3 +50,12 @@ Fault (Vortex's PC): belly/crotch cloth stretched into a skirt over one thigh, t
 2. Torso weights copied from the multiplayer body (method m, v0.95.71): worse on the PC.
 3. Bind-position retarget: no-op (positions identical). Bind rotations compared (run 169): identical within 0.1 deg for all real bones, so the bone maths equals the multiplayer body's. The fault is therefore weights/mesh or a machine difference.
 Next: diagnostic build v0.95.77 (hashes of the built suit, posed matrices in a51_local_coop_probe.log, variants per skin: 1 m, 2 none, 3 g, 4 r stiff). Compare hashes cloud vs PC before any further weight guess.
+
+## Open list for the next HD build (batch rule, Vortex 2027-01-02: collect everything, one build, then test again)
+- Waist fault on the real PC (diagnostic v0.95.77 + Windows test package, hashes/matrices compare).
+- Mutants for all four HD skins and an old Hazmat skin: check switch, death, checkpoint, level change while mutated.
+- Soldier looks A/B/C (yellow helmet, radio pack vs blue tank), yellow helmet vtex check.
+- Scan light/cone start near the hand for partners (two-instance idea), HD skins scan like the others.
+- HD Hazmat 5 (Delta team, Last Stand suit): needs a skin id outside 0-15, "HD" text, mutant body.
+- Online partners: net_ghost uses actor::CoopSetHDBody (voice/combined thread), HD skins first in the lobby.
+- Cole face only on look 0; check glasses on the others.
