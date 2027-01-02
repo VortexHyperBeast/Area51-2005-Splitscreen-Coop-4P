@@ -854,12 +854,6 @@ static irect LocalCoop_ViewRect( s32 i, s32 n, s32 XRes, s32 YRes )
 {
     const s32 MX = XRes / 2;
     const s32 MY = YRes / 2;
-#ifdef A51_LOCAL_COOP_QA
-    // TEST ONLY: two views side by side, for test copies in wide, low windows (owner 2027-01-02)
-    static const xbool s_bSideBySide = (getenv( "A51_QA_SIDE_BY_SIDE" ) != NULL);
-    if( (n == 2) && s_bSideBySide )
-        return (i == 0) ? irect( 0, 0, MX, YRes ) : irect( MX, 0, XRes, YRes );
-#endif
     switch( n )
     {
         case 2:  return (i == 0) ? irect( 0, 0, XRes, MY ) : irect( 0, MY, XRes, YRes );
@@ -1008,9 +1002,6 @@ void RenderGame( void )
             }
         #endif
 
-        #ifdef A51_LOCAL_COOP_QA
-            if( LocalCoop_ViewRect( 0, 2, XRes, YRes ).b < YRes )
-        #endif
             if( !g_StateMgr.IsPaused() && eng_Begin( "Kill last rect" ) )
             {
                 g_UIRenderer.DrawRect( irect( 0,YRes/2-2,XRes,YRes/2+2 ), XCOLOR_BLACK );

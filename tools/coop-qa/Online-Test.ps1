@@ -14,8 +14,8 @@
     -ShotEvery 15      seconds between two series of pictures (0 = none), from the games' own windows only
     -ShotSeries 6      pictures in a series, all copies at the same moment
     -ShotGap 200       ms between two of them
-    -Size 800x450      window size of each copy (default: two copies one above the other over the whole width,
-                       three or four in quarters; two players on one copy are shown side by side)
+    -Size 800x450      window size of each copy (default: two copies side by side over the whole height,
+                       three or four in quarters)
     -Sound             with sound (off otherwise)
     -Work <folder>     default: <game>\..\online_test  (must be on the same drive as the game)
 #>
@@ -146,7 +146,6 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_SCRIPT'] = $Script
     $E['A51_QA_MAX_SECONDS'] = [string][int]($Minutes * 60)
     $E['A51_QA_WINDOW'] = $R.Size
-    $E['A51_QA_SIDE_BY_SIDE'] = '1'
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })
     $E['A51_QA_ONLINE_PLAYERS'] = [string]$Total
     if( -not $Again ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
@@ -206,12 +205,12 @@ function Run-Test($Test) {
     New-Item -ItemType Directory -Force $Out | Out-Null
     $Total = ($Test.Players | Measure-Object -Sum).Sum
     $Roles = @('host','join','join2','join3')
-    $Cols = if( $Test.Players.Count -eq 2 -and -not $Size ) { 1 } else { 2 }
+    $Cols = 2; $Rows = if( $Test.Players.Count -eq 2 ) { 1 } else { 2 }
     if( $Size ) { $W, $H = $Size.Split('x') | ForEach-Object { [int]$_ } }
     else {
         $W = 1600; $H = 900
         if( $OnWindows ) { $W = [OnlineTestWin]::GetSystemMetrics(16); $H = [OnlineTestWin]::GetSystemMetrics(17) }      # the desktop without the taskbar
-        $W = [Math]::Max( 640, [int][Math]::Floor( $W / $Cols ) - 16 ); $H = [Math]::Max( 360, [int][Math]::Floor( $H / 2 ) - 24 )
+        $W = [Math]::Max( 640, [int][Math]::Floor( $W / $Cols ) - 16 ); $H = [Math]::Max( 360, [int][Math]::Floor( $H / $Rows ) - 24 )
     }
     $Runs  = @(); $Notes = @(); $nSeries = 0; $Ok = $true; $nFail = 0
     Say ""; Say "== $($Test.Name)"
