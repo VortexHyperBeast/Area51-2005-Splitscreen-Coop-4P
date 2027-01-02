@@ -20,6 +20,8 @@
     -ShotGap 200       ms between two of them
     -Size 800x450      window size of each copy (default: two copies side by side over the whole height,
                        three or four in quarters)
+    -Slow              for a handheld or another weak PC: windows of 640x360, low graphics, at most 60 pictures a second,
+                       and longer limits (25, 12 and 240 above, pictures every 30 s) unless they are given
     -Sound             with sound (off otherwise)
     -Work <folder>     default: <game>\..\online_test  (must be on the same drive as the game)
 #>
@@ -33,10 +35,18 @@ param(
     [int]$ShotSeries = 6,
     [int]$ShotGap = 200,
     [string]$Size = "",
+    [switch]$Slow,
     [switch]$Sound,
     [string]$Work = ""
 )
 $ErrorActionPreference = 'Stop'
+if( $Slow ) {
+    if( -not $PSBoundParameters.ContainsKey('Minutes') )      { $Minutes = 25 }
+    if( -not $PSBoundParameters.ContainsKey('LevelMinutes') ) { $LevelMinutes = 12 }
+    if( -not $PSBoundParameters.ContainsKey('StuckSeconds') ) { $StuckSeconds = 240 }
+    if( -not $PSBoundParameters.ContainsKey('ShotEvery') )    { $ShotEvery = 30 }
+    if( -not $Size ) { $Size = '640x360' }
+}
 $Pkg   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Game  = (Resolve-Path $Game).Path.TrimEnd('\')
 if( -not $Work ) { $Work = Join-Path (Split-Path -Parent $Game) 'online_test' }
@@ -151,6 +161,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_SCRIPT'] = $Script
     $E['A51_QA_MAX_SECONDS'] = [string][int]($Minutes * 60)
     $E['A51_QA_WINDOW'] = $R.Size
+    if( $Slow ) { $E['A51_QA_LOW'] = '1' }
     if( $Test.Kind -eq 'plain' ) { $E['A51_LOCAL_COOP'] = [string]$n }
     else {
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })

@@ -442,6 +442,12 @@ static f32                              s_MyReviveTime[4];          // for each 
 static s32                              s_MyReviving[4];
 static f32                              s_HostSilence       = 0.0f;     // client: seconds since the host's last packet
 static xbool                            s_bHostCinema       = FALSE;    // client: the host watches a cutscene
+//  The story turns the player into the mutant or back: that means everybody.  Afterwards each one
+//  changes as he likes, unless the level forbids it (then all stay as the host is).
+enum { STORY_SERIAL = 0x1F, STORY_FORM = 0x20, STORY_LOCKED = 0x40, STORY_NOW = 0x80 };
+static u8                               s_Story             = 0;        // host: which change, and to what; client: the host's
+static u8                               s_StoryDone[4];                 // client: the last one each player here has made
+static xbool                            s_bStoryLocked      = FALSE;    // host: a mutant, and he can't change back
 static xbool                            s_bSawCinema        = FALSE;    // client: a cutscene ran, for either
 static f32                              s_CinemaOver        = 0.0f;     // client: seconds since it ended for the host
 static xbool                            s_bFaded            = FALSE;    // client: dark until the next level is there
@@ -1459,6 +1465,9 @@ static void ResetAll( void )
     s_QaPressed.clear();
 #endif
     s_History.clear();
+    s_Story        = 0;
+    s_bStoryLocked = FALSE;
+    x_memset( s_StoryDone, 0, sizeof(s_StoryDone) );
     s_Enemies.clear();
     s_Things.clear();
     s_Surfaces.clear();
@@ -1810,7 +1819,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 34, CLIENT_BYTES = 56 };
+enum { TEAM_BYTES = 35, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1865,6 +1874,7 @@ static void WriteTeam( coop_writer& W )
     player* pMe = LocalPlayer();
     W.U8( (u8)(pMe ? (pMe->CoopMutationBits() | (pMe->IsCinemaRunning() ? 0x80 : 0)) : 0) );
     W.U8( (u8)((s_nHoldReady << 4) | s_nHoldAll) );
+    W.U8( (u8)((s_Story & (STORY_SERIAL | STORY_FORM)) | (s_bStoryLocked ? STORY_LOCKED : 0) | ((pMe && pMe->IsMutated()) ? STORY_NOW : 0)) );
     W.U8( (u8)Slots.size() );
     for( size_t i = 0; i < Slots.size(); i++ )
     {
@@ -1879,10 +1889,12 @@ static void ReadTeam( coop_reader& R )
     if( !R.Bad )
         s_Awareness = Awareness;
     const u8  Bits = R.U8();
-    const u8  Hold = R.U8();
-    const s32 n    = R.U8();
+    const u8  Hold  = R.U8();
+    const u8  Story = R.U8();
+    const s32 n     = R.U8();
     if( !R.Bad )
     {
+        s_Story      = Story;
         s_nHoldReady = Hold >> 4;
         s_nHoldAll   = Hold & 15;
     }
@@ -1911,6 +1923,58 @@ static s32 LinkIndex( const coop_link& Link )
 static xbool StateDue( const coop_enemy& E, const coop_link& Link, f32 Interval )
 {
     return s_Clock - E.SentAt[ LinkIndex( Link ) ] >= Interval;
+}
+
+void coop_world::OnStoryForm( xbool bMutant )
+{
+    if( !IsHost() )
+        return;
+    const s32 Serial = ((s_Story & STORY_SERIAL) % STORY_SERIAL) + 1;       // 1 to 31
+    s_Story = (u8)( Serial | (bMutant ? STORY_FORM : 0) );
+    if( !bMutant )
+        s_bStoryLocked = FALSE;
+    COOP_LOG( "online story: change %d, everybody %s", (int)Serial, bMutant ? "mutant" : "human" );
+}
+
+static void UpdateStory( void )
+{
+    const xbool bHost = coop_world::IsHost();
+    if( bHost )
+    {
+        player* pMe = LocalPlayer();
+        if( pMe && (pMe->CoopMutationBits() & 8) )
+            s_bStoryLocked = FALSE;
+        else if( pMe && !pMe->IsDead() && pMe->IsMutated() && (s_Story & STORY_FORM) )
+            s_bStoryLocked = TRUE;
+    }
+    for( s32 i = 0; i < MIN( LocalCount(), 4 ); i++ )
+    {
+        player* p = LocalPlayer( i );
+        if( !p || p->IsDead() || p->CoopIsDowned() || p->IsCinemaRunning() || p->InTurret() )
+            continue;                                   // as soon as he can
+        xbool bMutant = p->IsMutated();
+        if( bHost )
+            bMutant |= s_bStoryLocked;
+        else
+        {
+            const u8 Serial = s_Story & STORY_SERIAL;
+            if( Serial != s_StoryDone[i] )
+            {
+                s_StoryDone[i] = Serial;
+                if( !(s_Story & STORY_FORM) )
+                    bMutant = FALSE;
+                else if( s_Story & STORY_NOW )          // else he joined later and the host has changed back
+                    bMutant = TRUE;
+            }
+            if( s_Story & STORY_LOCKED )
+                bMutant = TRUE;
+        }
+        if( bMutant != p->IsMutated() )
+        {
+            p->CoopBecome( bMutant );
+            COOP_LOG( "online story: player %d of this PC becomes %s, now mutant=%d", (int)i, bMutant ? "mutant" : "human", (int)p->IsMutated() );
+        }
+    }
 }
 
 //  The bodies of the others who are down, and the host's record of their health.
@@ -2704,6 +2768,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
+    UpdateStory();
     UpdateGunners();
     LogState( DeltaTime );
 #ifdef A51_LOCAL_COOP_QA
@@ -4037,6 +4102,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     ApplySnapshots();
     ScanThings( DeltaTime );
     UpdateTeam( DeltaTime );
+    UpdateStory();
     UpdateGunners();
 
     // Splitscreen on this PC: everyone here watches the same scene as player 1 (as SyncCoopCinema).

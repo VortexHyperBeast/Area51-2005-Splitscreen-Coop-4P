@@ -91,6 +91,7 @@ public:
 
     // hooks: scripts
     static void     OnHostAction    ( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index );
+    static void     OnStoryForm     ( xbool bMutant );                  // a script made the host's player a mutant or human
     static xbool    RemoteButton    ( s32 LogicalID );
     static xbool    RemoteFocus     ( guid FocusObject );
     static void     OnScan          ( s32 Scanner, guid Target );       // a player here scans that (NULL: stops)

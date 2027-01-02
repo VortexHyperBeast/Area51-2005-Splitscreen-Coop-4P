@@ -561,6 +561,17 @@ void player::CoopSetMutationBits( u8 Bits )
     m_bCanToggleMutation            = (Bits & 8) != 0;
 }
 
+void player::CoopBecome( xbool bMutant )
+{
+    if( bMutant )
+    {
+        AddNewWeapon2( INVEN_WEAPON_MUTATION );
+        if( GetMutagen() < 1.0f )
+            SetMutagen( GetMaxMutagen() );
+    }
+    ForceMutationChange( bMutant );
+}
+
 void player::CoopBleedOut( void )
 {
     CoopDownLog( "coop bledout slot=%d t=%.1f", m_LocalSlot, 0.0f );
@@ -637,6 +648,23 @@ void player::CoopUpdate( f32 DeltaTime )
         return;
     }
 #endif
+
+    // The level keeps player 1 a mutant ("One of Them"): so are the others, also after they came back.
+    if( (m_LocalSlot > 0) && !m_bIsMutated && !IsCinemaRunning() && !m_bInTurret )
+    {
+        for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+        {
+            player* pLeader = (player*)g_ObjMgr.GetObjectBySlot( ID );
+            if( pLeader && (pLeader->GetLocalSlot() == 0) && !pLeader->IsDead() && !pLeader->IsCinemaRunning() &&
+                pLeader->IsMutated() && !pLeader->m_bCanToggleMutation )
+            {
+                CoopSetMutationBits( pLeader->CoopMutationBits() );
+                CoopBecome( TRUE );
+                CoopDownLog( "coop story: player %d becomes the mutant too, now %.0f", m_LocalSlot, m_bIsMutated ? 1.0f : 0.0f );
+                break;
+            }
+        }
+    }
 
     // The other local players (2 to 4 in all):
     //   pLeader   player 1 (the level's own player),
@@ -1207,6 +1235,10 @@ xbool player::OnProperty( prop_query& rPropQuery )
     xbool TempForce = FALSE;
     if ( rPropQuery.VarBool( "Player\\Mutation\\Force To Mutant", TempForce ) )
     {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( TempForce && !rPropQuery.IsRead() && (GetLocalSlot() == 0) )
+            coop_world::OnStoryForm( TRUE );
+#endif
         // if we're not mutated, get there
         if ( TempForce && m_Inventory2.HasItem( INVEN_WEAPON_MUTATION ) && !IsMutated() )
         {
@@ -1218,6 +1250,10 @@ xbool player::OnProperty( prop_query& rPropQuery )
 
     if ( rPropQuery.VarBool( "Player\\Mutation\\Force To Human", TempForce ) )
     {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        if( TempForce && !rPropQuery.IsRead() && (GetLocalSlot() == 0) )
+            coop_world::OnStoryForm( FALSE );
+#endif
         // if we're mutant, go human
         if ( TempForce && IsMutated() )
         {

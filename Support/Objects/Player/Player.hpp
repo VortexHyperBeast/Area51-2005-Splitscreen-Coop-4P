@@ -778,6 +778,7 @@ public:
             void        CoopEndCinema               ( void ) { SetCinemaActive( FALSE ); }
             // Mutate / turn back this player only (no property mirroring; tests).
             void        CoopForceMutation           ( xbool bMutate ) { ForceMutationChange( bMutate ); }
+            void        CoopBecome                  ( xbool bMutant );  // the same with what it takes (the ability, mutagen)
 protected:
             void        CoopRevive                  ( void );
             void        CoopBleedOut                ( void );

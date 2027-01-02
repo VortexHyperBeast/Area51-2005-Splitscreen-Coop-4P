@@ -592,6 +592,27 @@ def score_chat(host_text, texts, add):
     add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
 
 
+def score_story(texts):
+    """One of Them (1060): the level makes everybody a mutant at once, and every PC sees all of them so."""
+    notes, ok, seen = [], True, False
+    for k, t in enumerate(texts):
+        for m in re.finditer(r"(?:campaign BeginGame done: players=\d+|online: client level begins,) level=(\d+)", t):
+            if m.group(1) != "1060":
+                continue
+            rest = t[m.end():]
+            rest = rest[:(re.search(r"campaign BeginGame done|client level begins", rest) or re.search(r"\Z", rest)).start()]
+            forms = {}
+            for p, mutant in re.findall(r"online friends: player (\d+) faction=\w+ mutant=(\d)", rest):
+                forms.setdefault(p, []).append(mutant)
+            if not forms or max(len(v) for v in forms.values()) < 4:
+                continue
+            seen = True
+            human = sorted(p for p, v in forms.items() if "1" not in v[:6])      # within the first 18 s
+            ok = ok and not human and len(forms) >= len(texts)
+            notes.append("PC %d: %s" % (k + 1, " ".join("%s:%s" % (p, "".join(v[:6])) for p, v in sorted(forms.items()))))
+    return ("everybody turns into the mutant in One of Them", ok, "; ".join(notes)) if seen else None
+
+
 def score_rules(texts, add):
     scenes = [re.findall(r"cutscene bodies: (hidden|shown again|DRAWN|drawn 100)", x) for x in texts]
     if any("hidden" in s for s in scenes):
@@ -622,6 +643,9 @@ def score_rules(texts, add):
     friends = [m.groups() for t in texts for m in re.finditer(r"online friends: player (\d+) faction=(\w+) mutant=(\d) allies=(\d+) hostile=(\d+) red=(\d+) playersagainst=(\d+)", t)]
     bad = [f for f in friends if f[2] == "0" and (f[1] != "1" or f[4] != "0" or f[5] != "0" or f[6] != "0")]
     add("everyone is on the soldiers' side", friends and not bad, "%d checks, up to %s allies, bad: %s" % (len(friends), max([int(f[3]) for f in friends] or [0]), bad[:2]))
+    story = score_story(texts)
+    if story:
+        add(*story)
     hints = re.findall(r"online hint: (.*)", "".join(texts))
     add("hints name the key", hints and not any("{" in h for h in hints), str(hints[:1]))
     nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]

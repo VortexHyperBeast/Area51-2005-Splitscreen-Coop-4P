@@ -1692,6 +1692,13 @@ void RunGame( void )
         guid    GUID    = pSettings->GetStartupGuid();
         object* pObject = g_ObjMgr.GetObjectByGuid( GUID );
 
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: a joining PC repeats what the host's startup trigger did ("One of Them": everybody
+        // becomes the mutant), so it has to stay until then.  By itself it does nothing there.
+        if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() )
+            pObject = NULL;
+#endif
+
         // All good?
         if( pObject && pObject->IsKindOf(trigger_ex_object::GetRTTI()) )
         {
