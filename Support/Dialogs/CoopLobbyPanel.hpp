@@ -43,6 +43,7 @@ public:
     xbool       Hit                 ( s32 x, s32 y ) const;         // something to click (screen coordinates)
     xbool       PointerDown         ( s32 x, s32 y );
     xbool       IsFocused           ( void ) const { return m_bOn && m_bShow && (m_Focus >= 0); }
+    xbool       IsWriting           ( void ) const { return m_bWriting; }
     xbool       IsLit               ( void ) const;     // the lobby lights up, not the menu
 
     void        OpenChat            ( void );                       // keyboard: type in the bar; controller: the on-screen keyboard
@@ -97,12 +98,15 @@ private:
     xbool       m_bTypeOk;
     xbool       m_bWriting;         // in the bar
     xbool       m_bSent;            // just sent: the bar let go, Enter opens it again
+    xbool       m_bEnter;           // the key is (still) down
+    xbool       m_bEnterUsed;       // and was the bar's: no button of the menu gets it
     char        m_Say[72];
     s32         m_nSay;
     ui_typed_keys m_Keys;
 #ifdef A51_LOCAL_COOP_QA
     xstring     m_QaKeys;
     s32         m_QaNext;
+    s32         m_QaHold;           // frames that Enter still stays down
 #endif
     xwstring    m_Typed;
 };

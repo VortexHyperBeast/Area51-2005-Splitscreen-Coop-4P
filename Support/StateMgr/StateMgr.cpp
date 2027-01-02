@@ -30,6 +30,7 @@
 #include "Render/Texture.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/CoopLobby.hpp"
+#include "Dialogs/CoopMovie.hpp"
 
 #include "Dialogs/dlg_MainMenu.hpp"
 #include "Dialogs/dlg_Settings.hpp"
@@ -1866,6 +1867,7 @@ void state_mgr::SetPaused( xbool bPause, s32 PausingController )
 
 //  Players 2 to 4 have their own profiles in slots 1 to 3 ("Splitscreen P2".."P4").
 static xbool s_CoopOtherProfileReady[SM_PROFILE_COUNT] = { FALSE };
+static xbool s_bLobbyMovie    = FALSE;          // the host's movie, seen from the lobby
 static s32   s_OnlineMovieMap = -1;             // Online Co-op: the joining PC's last level with its movie seen
 
 //  Loads the profiles of players 2 to N (LocalCoop_ProfileName) into profile slots 1 to N-1,
@@ -2929,6 +2931,20 @@ void state_mgr::RequestSimpleMovie( const char* pFilename )
 
 //=========================================================================
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Online Co-op, a PC that waits in the lobby: the host's campaign begins with this movie.
+void state_mgr::CoopLobbyMovie( s32 Id )
+{
+    if( m_bSimpleMoviePending || !coop_movie::NameOfId( Id ) )
+        return;
+    s_bLobbyMovie    = TRUE;
+    s_OnlineMovieMap = coop_movie::MapOfId( Id );       // not once more when he loads the level
+    QueueSimpleMovie( SelectBestClip( coop_movie::NameOfId( Id ) ), NULL, FALSE, TRUE );
+}
+
+//=========================================================================
+#endif
+
 void state_mgr::ProcessPendingSimpleMovie( void )
 {
     if( !m_bSimpleMoviePending )
@@ -2943,6 +2959,10 @@ void state_mgr::ProcessPendingSimpleMovie( void )
 
 #ifdef A51_LOCAL_COOP_QA
     qa_bot_Log( "movie begins: %s", (const char*)m_PendingSimpleMovieName );
+#endif
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    coop_movie::Together( !m_bRestoreBackgroundAfterSimpleMovie || s_bLobbyMovie );     // not from the Extras menu
+    s_bLobbyMovie = FALSE;
 #endif
     const xbool bPlayed = PlaySimpleMovie( m_PendingSimpleMovieName );
 #ifdef A51_LOCAL_COOP_QA
@@ -5952,6 +5972,7 @@ void state_mgr::ExitOnlineConnect( void )
 
 void state_mgr::EnterOnlineCoopMenu( void )
 {
+    s_OnlineMovieMap = -1;
     coop_lobby::Stop();                 // the host came back from his campaign menu or a game
     g_UiMgr->EndDialog( g_UiUserID, TRUE );
     irect mainarea( 116, DIALOG_TOP, 396, DIALOG_BOTTOM );

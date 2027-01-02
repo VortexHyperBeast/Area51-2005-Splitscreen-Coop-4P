@@ -7,6 +7,7 @@
 
 #ifdef A51_LOCAL_COOP
 
+#include "e_Input.hpp"
 #include "UI/ui_font.hpp"
 #include "UI/ui_manager.hpp"
 #include "UI/ui_renderer.hpp"
@@ -29,11 +30,11 @@ static const s32    MARGIN     = 6;
 
 coop_lobby_panel::coop_lobby_panel( void )
 {
-    m_bOn = m_bHost = m_bTyping = m_bTypeDone = m_bTypeOk = m_bWriting = m_bSent = FALSE;
+    m_bOn = m_bHost = m_bTyping = m_bTypeDone = m_bTypeOk = m_bWriting = m_bSent = m_bEnter = m_bEnterUsed = FALSE;
     m_Say[0]   = 0;
     m_nSay     = 0;
 #ifdef A51_LOCAL_COOP_QA
-    m_QaNext   = 0;
+    m_QaNext   = m_QaHold = 0;
 #endif
     m_bShow    = TRUE;
     m_UserID   = 0;
@@ -501,10 +502,24 @@ void coop_lobby_panel::Render( const irect& Dialog )
 
 //==============================================================================
 
+//  The bar reads Enter from the keyboard itself.  As the menu's Accept it got lost: after a click
+//  into the bar the joining PC's menu had no button that took it, and with controllers connected it
+//  could count as one of theirs (owner 2027-01-02).
+static xbool IsEnterDown( void )
+{
+    const input_snapshot& Keys = g_Input.GetFrameSnapshot();
+    return Keys.IsPressed( INPUT_KBD_RETURN )      || Keys.WasPressed( INPUT_KBD_RETURN ) ||
+           Keys.IsPressed( INPUT_KBD_NUMPADENTER ) || Keys.WasPressed( INPUT_KBD_NUMPADENTER );
+}
+
 void coop_lobby_panel::Update( f32 DeltaTime )
 {
     if( !m_bOn )
         return;
+    const xbool bEnterDown = IsEnterDown();
+    const xbool bEnter     = bEnterDown && !m_bEnter;
+    m_bEnter      = bEnterDown;
+    m_bEnterUsed &= bEnterDown;
 
     // no two alike: who came later changes
     for( s32 i = 0; i < coop_lobby::PlayerCount(); i++ )
@@ -527,7 +542,9 @@ void coop_lobby_panel::Update( f32 DeltaTime )
     }
 
 #ifdef A51_LOCAL_COOP_QA
-    if( m_bSent && !m_bWriting && (m_QaNext < m_QaKeys.GetLength()) )
+    if( (m_QaHold > 0) && (--m_QaHold == 0) )
+        qa_bot_Key( 28, FALSE );
+    if( (m_QaHold == 0) && !m_bEnter && m_bSent && !m_bWriting && (m_QaNext < m_QaKeys.GetLength()) )
     {
         m_bSent    = FALSE;                     // Enter again
         m_bWriting = TRUE;
@@ -540,14 +557,18 @@ void coop_lobby_panel::Update( f32 DeltaTime )
     {
         char Typed[8];
         const s32 n = m_Keys.Read( Typed, 8, DeltaTime );
-        xbool     bEnter = FALSE;
 #ifdef A51_LOCAL_COOP_QA
-        if( m_QaNext < m_QaKeys.GetLength() )
+        if( m_QaHold > 0 )
+            {}
+        else if( m_QaNext < m_QaKeys.GetLength() )
         {
             // as if the system had delivered it: read in the next frame
             const char Key[2] = { m_QaKeys.GetAt( m_QaNext++ ), 0 };
             if( Key[0] == '\n' )
-                bEnter = TRUE;
+            {
+                m_QaHold = 4;                   // the real key, down for some frames
+                qa_bot_Key( 28, TRUE );
+            }
             else if( input_IsTextOn() )
                 input_PushText( Key );
             else
@@ -563,7 +584,10 @@ void coop_lobby_panel::Update( f32 DeltaTime )
             m_Say[m_nSay] = 0;
         }
         if( bEnter )
+        {
+            m_bEnterUsed = TRUE;
             SendLine();
+        }
     }
 }
 
@@ -610,9 +634,11 @@ void coop_lobby_panel::OpenChat( void )
 {
     if( m_bTyping || m_bWriting || !m_bOn || !m_bShow )
         return;
-    if( g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad )
+    const xbool bEnterDown = IsEnterDown();
+    if( bEnterDown || (g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad) )
     {
         StopWriting();
+        m_bEnter   = bEnterDown;                // the press that opens it doesn't send
         m_bWriting = TRUE;
         m_Focus    = ChatFocus();
         m_Keys.Reset();
@@ -711,8 +737,8 @@ xbool coop_lobby_panel::Navigate( ui_navigation Code )
         return FALSE;
     if( m_bWriting )
     {
-        if( g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad )
-            return TRUE;
+        if( (g_UiMgr->GetInputDevice( m_UserID ) != ui_input_device::Gamepad) || (m_nSay > 0) )
+            return TRUE;                        // a stick that is not quite still must not delete his line
         StopWriting();                          // he took the controller
     }
     m_bSent = FALSE;
@@ -735,11 +761,13 @@ xbool coop_lobby_panel::Navigate( ui_navigation Code )
 
 xbool coop_lobby_panel::Accept( void )
 {
+    if( m_bOn && (m_bWriting || m_bEnterUsed) && IsEnterDown() )
+        return TRUE;                            // Update sends it
     if( !IsFocused() )
         return FALSE;
-    if( m_bWriting && (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Keyboard) )
+    if( m_bWriting && (m_nSay > 0) && (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Gamepad) )
     {
-        SendLine();
+        SendLine();                             // typed on the keyboard, sent with A
         return TRUE;
     }
     StopWriting();

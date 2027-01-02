@@ -82,6 +82,13 @@ namespace coop_lobby
     s32             Skin            ( s32 Local );
     void            SetSkin         ( s32 Local, s32 Skin );
 
+    // The big movies (Dialogs/CoopMovie.cpp): every PC tells the host how many of its players have
+    // pressed, he adds them up.  Who is silent, gone or not there after 15 s holds nobody up.
+    void            MovieBegin      ( s32 Id, s32 nPlayers );
+    xbool           MovieCount      ( s32 nHere, s32& nVotes, s32& nNeeded );   // every frame.  TRUE: all want to go on
+    void            MovieEnd        ( xbool bSkipped );
+    s32             HostMovie       ( void );           // in the lobby: the host's has just begun (told once), or 0
+
     // This PC's addresses for the partners to type, named after their network.
     struct address
     {

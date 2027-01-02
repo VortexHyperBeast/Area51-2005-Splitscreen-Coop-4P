@@ -21,7 +21,6 @@
 #include "Input/backend/sdl/qa_bot.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
-#include "Dialogs/CoopSkip.hpp"
 
 //=========================================================================
 // DATA
@@ -167,9 +166,6 @@ cinema_object::cinema_object(void)
     m_BoundPlayerGuid   = 0;
     m_AudioLength       = 0.0f;
     m_VoiceID           = 0;
-#ifdef A51_LOCAL_COOP
-    m_SilentTime        = -1.0f;
-#endif
     m_Descriptor[0]     = 0; 
 
     m_PositionMarkerIndex = -1;
@@ -1917,30 +1913,6 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
     ASSERT( m_Playback.IsActive() );
     f32 CurrentTime = m_Playback.GetTime();
 
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    // Skipped (CoopSkip.hpp): the voice is the scene's clock.  Wound forward it stays silent, also
-    // when the skip ends before the scene does.
-    if( coop_skip::IsSkipping() && (m_SilentTime < 0.0f) && (m_AudioStatus != AUDIO_STATUS_DONE) &&
-        (g_AudioMgr.GetLengthSeconds( m_Descriptor ) > 0.0f) )
-    {
-        m_SilentTime = (m_AudioStatus == AUDIO_STATUS_PLAYING) ? CurrentTime : 0.0f;
-        if( m_VoiceID )
-            g_ConverseMgr.Stop( m_VoiceID );
-        m_VoiceID     = 0;
-        m_Timer.Stop();
-        m_AudioStatus = AUDIO_STATUS_PLAYING;
-    }
-    const xbool bSilent = (m_SilentTime >= 0.0f) && (m_AudioStatus == AUDIO_STATUS_PLAYING);
-    if( bSilent )
-    {
-        m_SilentTime += DeltaTime;
-        CurrentTime   = m_SilentTime;
-        if( m_SilentTime >= g_AudioMgr.GetLengthSeconds( m_Descriptor ) )
-            m_AudioStatus = AUDIO_STATUS_DONE;
-    }
-    else
-#endif
-
     //==========================================================================
     // Update audio
     //==========================================================================
@@ -2217,9 +2189,6 @@ void cinema_object::Finalize( CinemaPlaybackFinishReason Reason )
     g_ConverseMgr.Stop( m_VoiceID );
     m_Timer.Stop();
     m_VoiceID = 0;
-#ifdef A51_LOCAL_COOP
-    m_SilentTime = -1.0f;
-#endif
     m_AudioStatus = AUDIO_STATUS_OFF;
 
     StopAnims();

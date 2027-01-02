@@ -525,6 +525,9 @@ def score_chat(host_text, texts, add):
 
 
 def score_rules(texts, add):
+    for i, text in enumerate(texts[1:]):
+        name, ok, note = score_anims(text)
+        add("PC %d: %s" % (i + 2, name), ok, note)
     """What splitscreen does by itself: one side, one world, bodies, readable hints, one start."""
     friends = [m.groups() for t in texts for m in re.finditer(r"online friends: player (\d+) faction=(\w+) mutant=(\d) allies=(\d+) hostile=(\d+) red=(\d+) playersagainst=(\d+)", t)]
     bad = [f for f in friends if f[2] == "0" and (f[1] != "1" or f[4] != "0" or f[5] != "0" or f[6] != "0")]
@@ -553,22 +556,32 @@ def score_rules(texts, add):
 
 
 def score_skip(host_text, texts):
-    """Level 1040 begins with a cutscene: every PC sees it from the start, all skip it, all end at one place."""
+    """The campaign's first movie from the lobby: all PCs begin it together, and it ends when everybody has pressed."""
     res = []
     add = lambda name, ok, note: res.append((name, bool(ok), note))
-    add("everybody is in the cutscene", all("cutscene: begins" in t for t in [host_text] + texts), "")
-    lines = [re.findall(r"cutscene line: (.*)", t) for t in [host_text] + texts]
-    add("the line names the key, then counts", all(any("press" in x for x in l) for l in lines) and any("1 of" in x for l in lines for x in l), str(lines)[:300])
-    add("all of them skip", all("cutscene: skipping" in t for t in [host_text] + texts), "")
-    ends = [re.findall(r"cutscene: skip ends \((.*?)\) after (\S+) s, (\d+) steps", t) for t in [host_text] + texts]
-    add("and it ends", all(e and "too long" not in e[0][0] for e in ends), str(ends))
-    state = [re.findall(r"cutscene state: scene 1 skipped=1 .*pos=(-?\d+),(-?\d+),(-?\d+) zone=(\d+) hp=(\d+) weapon=(-?\d+) cinema=(\d)", t) for t in [host_text] + texts]
-    add("everybody plays on", all(s and s[0][6] == "0" and int(s[0][4]) > 0 for s in state), str(state))
-    if all(state):
-        p = [[int(x) for x in s[0][:3]] for s in state]
-        add("together", all(max(abs(a - b) for a, b in zip(q, p[0])) < 1200 for q in p), str(p))
-    score_rules([host_text] + texts, add)
+    every = [host_text] + texts
+    here = [re.findall(r"movie vote: begins, movie (\d), (\d) players here", t) for t in every]
+    add("every PC shows the movie once", all(len(x) == 1 and x[0][0] == "1" for x in here), str(here))
+    total = sum(int(x[0][1]) for x in here if x)
+    lines = [re.findall(r"movie line: (Skip: (\d) of (\d).*)", t) for t in every]
+    add("the line names the key", all(l and "press" in l[0][0] for l in lines), str([l[0][0] for l in lines if l]))
+    add("one press does not end it", all(any(v == "1" for _, v, n in l) for l in lines) and all(int(n) <= total for l in lines for _, v, n in l), " | ".join(",".join(v + "/" + n for _, v, n in l) for l in lines))
+    add("everybody is counted", any(int(n) == total for l in lines[:1] for _, v, n in l), "%d players" % total)
+    ends = [re.findall(r"movie vote: over after (\S+) s, skipped=(\d)", t) for t in every]
+    add("all end it together", all(len(e) == 1 and e[0][1] == "1" for e in ends) and max(float(e[0][0]) for e in ends) - min(float(e[0][0]) for e in ends) < 4, str(ends))
+    add("then all are in the level", all("in step with the host" in t for t in texts), "")
+    late = re.findall(r"online: all in, (\d+) of (\d+) after (\S+) s", host_text)
+    add("the level waits for everyone", late and all(a == b for a, b, c in late), str(late))
     return res
+
+
+def score_anims(text):
+    """Joining PC: its characters do what the host says and nothing of their own."""
+    last = re.findall(r"online anims: (\d+) frames, the host changed (\d+), set here (\d+), jumps (\d+), own ideas (\d+)", text)
+    if not last:
+        return ("characters move as on the host", False, "no count")
+    n, news, sets, jumps, own = (int(x) for x in last[-1])
+    return ("characters move as on the host", own == 0 and sets <= 1.3 * news + 40, "%d frames, %d changes by the host, %d set here, %d jumps, %d own ideas" % (n, news, sets, jumps, own))
 
 
 def score_game(host_text, client_text, *more):
@@ -714,6 +727,7 @@ def simulate(fault=None):
         logs[k].append("online friends: player 1 faction=%s mutant=0 allies=2 hostile=%d red=0 playersagainst=0" % (("8000", 2) if fault == "foe" else ("1", 0)))
         if fault != "nofire":
             logs[k].append("online partner weapon event")
+    logs["join"].append("online anims: 9000 frames, the host changed 120, set here %d, jumps 3, own ideas %d" % ((900, 700) if fault == "anims" else (118, 0)))
     logs["join"].append("script finished")
     return "\n".join(logs["host"]), "\n".join(logs["join"])
 
@@ -904,7 +918,7 @@ def main(a):
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
-        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe") if all(r[1] for r in score(*simulate(f)))]
+        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe", "anims") if all(r[1] for r in score(*simulate(f)))]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

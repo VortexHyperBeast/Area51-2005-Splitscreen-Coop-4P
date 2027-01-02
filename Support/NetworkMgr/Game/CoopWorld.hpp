@@ -72,11 +72,6 @@ public:
     static s32      PlayerCount     ( void );                       // in the game now
     static xbool    TellChat        ( const char* pName, const char* pText );   // to every other PC; FALSE: no connection yet
 
-    // cutscenes and the level's start (CoopSkip.cpp)
-    static void     TellSkipVote    ( s32 Slot );                               // client: my player wants to skip
-    static void     TellSkip        ( s32 nVotes, s32 nNeeded, xbool bGo );     // host
-    static s32      SkipVoters      ( s32* pSlots );                            // host: whose vote counts
-    static xbool    HostInCinema    ( void );                                   // client
     static xbool    HoldStart       ( void );                                   // host: not every PC has loaded the level
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC

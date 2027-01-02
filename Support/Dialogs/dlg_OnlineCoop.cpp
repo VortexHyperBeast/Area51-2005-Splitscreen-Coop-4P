@@ -384,6 +384,12 @@ void dlg_online_coop::UpdateLobby( void )
                     "WAITING FOR THE HOST\n \nThe game begins when the host starts or resumes a campaign. Choose your skin and chat until then.";
             break;
     }
+    if( const s32 Movie = coop_lobby::HostMovie() )     // his campaign begins: watch it with him
+    {
+        m_Lobby.CloseChat();
+        g_StateMgr.CoopLobbyMovie( Movie );
+        return;
+    }
     static const char* s_pShown = NULL;         // broken into lines only when it changes
     if( (s_pShown != pText) || (((ui_text*)FindChildByID( IDC_OC_LOBBY_TEXT ))->GetLabel().GetLength() == 0) )
     {
@@ -747,8 +753,20 @@ void dlg_online_coop::ConnectResult( match_result Result )
 
 void dlg_online_coop::OnAccept( ui_win* pWin )
 {
-    if( (m_State != DIALOG_STATE_ACTIVE) || m_bResolving || (pWin == NULL) || (pWin == (ui_win*)this) )
+    if( (m_State != DIALOG_STATE_ACTIVE) || m_bResolving || (pWin == NULL) )
         return;
+    if( m_bLobbyPage && m_Lobby.IsWriting() && m_Lobby.Accept() )
+        return;
+    if( pWin == (ui_win*)this )                 // after a click into the lobby no button has the focus
+    {
+#ifdef A51_LOCAL_COOP_QA
+        if( getenv( "A51_QA_ONLINE" ) )
+            return;
+#endif
+        if( m_bLobbyPage )
+            m_Lobby.Accept();
+        return;
+    }
 
     const s32 ID = ((ui_control*)pWin)->GetControlID();
 #ifdef A51_LOCAL_COOP_QA
@@ -951,6 +969,7 @@ void dlg_online_coop::OnUpdate( ui_win* pWin, f32 DeltaTime )
             const xbool bIn = m_Lobby.IsFocused();
             OnCancel( this );
             qa_bot_Log( "online lobby join: focus in=%d out=%d still here=%d body %d", (int)bIn, (int)!m_Lobby.IsFocused(), (int)m_bLobbyPage, (int)coop_lobby::Skin( 0 ) );
+            g_UiMgr->SetFocusWindow( m_UserID, this );      // as after a click into the chat
             m_Lobby.QaType( "hello\nA Second LINE, 100% plain: <b>? {x}\n" );
         }
         return;

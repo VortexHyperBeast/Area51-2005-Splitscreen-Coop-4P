@@ -362,6 +362,9 @@ public:
     void                    PlayMovie                       ( const char* pFilename, xbool bResident, xbool bLooped );
     void                    CloseMovie                      ( void );
     void                    RequestSimpleMovie              ( const char* pFilename );
+#ifdef A51_LOCAL_COOP
+    void                    CoopLobbyMovie                  ( s32 Id );
+#endif
     xbool                   HasPendingSimpleMovie           ( void ) const;
     void                    ProcessPendingSimpleMovie       ( void );
 

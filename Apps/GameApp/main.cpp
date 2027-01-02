@@ -34,7 +34,7 @@
 #include "NetworkMgr/Game/GameMgr.hpp"
 #ifdef A51_LOCAL_COOP
 #include "NetworkMgr/Game/CoopWorld.hpp"
-#include "Dialogs/CoopSkip.hpp"
+#include "Dialogs/CoopMovie.hpp"
 #endif
 #include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
@@ -1749,11 +1749,6 @@ void RunGame( void )
                 if( SimulationDeltaSeconds > 0.0f )
                 {
                     AdvanceSimulation( SimulationDeltaSeconds );
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-                    // a skipped cutscene: many small steps, so its scripts run as when it is watched
-                    while( (g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE) && coop_skip::NextStep() )
-                        AdvanceSimulation( 1.0f / 15.0f );
-#endif
                     StartupSimulationTime += SimulationDeltaSeconds;
                 }
 
@@ -1803,15 +1798,12 @@ void RunGame( void )
                 g_LevelLoader.IsPipelinePrewarmComplete() &&
                 g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE )
             {
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-                if( !coop_skip::IsSkipping() )      // black anyway: all the time for the steps
-#endif
                 RenderGame();
             }
             // render the pause
             g_StateMgr.Render();
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-            coop_skip::RenderHold();
+            coop_movie::RenderHold();
 #endif
 
             // Some extra stuff...

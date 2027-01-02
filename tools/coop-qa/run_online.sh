@@ -12,12 +12,12 @@ rm -rf "$WORK"; mkdir -p "$WORK"; : > "$OUT/run.txt"
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
 python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
+case "${QA_ONLINE_LOCAL:-}" in skip-*) QA_LEVEL_ID=skip; QA_ONLINE_LOCAL="${QA_ONLINE_LOCAL#skip-}" ;; esac      # online2-skip-1+2
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
-# online<n>-skip: all meet in the lobby, the host starts a level that begins with a cutscene, everybody skips it
-[ "$KIND" = monkey ] || export A51_QA_SKIP=-1
-[ "$KIND" = campaign ] && export A51_QA_SKIP=4000      # consoles start cutscenes there: skip them
+# online<n>-skip: all meet in the lobby, the host starts the campaign, everybody presses a button to end its movie
+[ "$KIND" = monkey ] || export A51_QA_SKIP=3000      # every player wants to skip a big movie after so many ms
 [ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
-[ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1040 A51_QA_SKIP=6000; }
+[ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1000 A51_QA_SKIP=6000; }
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
