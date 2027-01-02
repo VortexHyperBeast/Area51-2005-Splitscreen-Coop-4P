@@ -2994,6 +2994,25 @@ xbool coop_world::IsPuppet( character& Char )
     return !p || !p->bDying;
 }
 
+//  Asleep for the host: no search for players near him here either.
+xbool coop_world::Resting( character& Char )
+{
+    coop_puppet* p = IsClient() ? PuppetByGuid( Char.GetGuid() ) : NULL;
+    return p && !p->bDying && !(p->State.Flags & ST_ACTIVE) && !InScene( Char.GetLocoPointer() );
+}
+
+void coop_world::PerfInfo( s32& Queue, s32& Silent )
+{
+    Queue  = (s32)(s_Link.Out.size() + s_Link.In.size());
+    Silent = IsClient() ? (s32)(s_HostSilence * 1000.0f) : 0;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce )
+        {
+            Queue += (s32)(s_Partners[i].Link.Out.size() + s_Partners[i].Link.In.size());
+            Silent = MAX( Silent, (s32)(s_Partners[i].Silence * 1000.0f) );
+        }
+}
+
 xbool coop_world::BlockShot( character& Char )
 {
     if( !IsClient() )
@@ -3457,6 +3476,13 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
         Char.m_CurrentWeaponItem = Item;
     }
 
+    //  Asleep on the host, out of sight here and already as he is there: nothing to do.  The joining PC moved every
+    //  character of the level in every frame, the host only those near a player.
+    if( !bScene && !(S.Flags & (ST_ACTIVE | ST_SCENE)) && (Char.TimeSinceVisible() > 1.0f) && !p->bFirst && pLoco && pLoco->IsAnimLoaded() && !p->PendingShots[0] && !p->PendingShots[1] &&
+        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) &&
+        ((pLoco->GetPosition() - S.Pos).LengthSquared() < 4.0f) && (x_abs( x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) ) < DEG_TO_RAD( 2.0f )) )
+        return TRUE;
+
     if( pLoco && pLoco->IsAnimLoaded() )
     {
         loco_char_anim_player& Anim = pLoco->m_Player;
@@ -3508,7 +3534,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
                     else if( x_abs( Off ) > 0.01f )
                         Anim.SetCurrAnimFrame( Anim.GetFrame() + Off * MIN( 1.0f, DeltaTime * 12.0f ) );
                 }
-                else if( bFresh )
+                else if( bFresh && (S.Flags & ST_ACTIVE) )      // asleep there, but seen here: he goes on by himself
                 {
                     // same animation: correct the frame only when it is far off (or it was started again)
                     const anim_info& Info   = Anim.GetAnimInfo();

@@ -63,6 +63,8 @@ public:
     // who is who
     static xbool    IsHost          ( void );
     static xbool    InLevel         ( void );                       // the joining PC has begun the level
+    static void     PerfInfo        ( s32& Queue, s32& Silent );    // events waiting, ms without news (CoopPerf.cpp)
+    static xbool    Resting         ( character& Char );            // joining PC: asleep on the host too
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
     static void     TellGunner      ( class player& Me, const guid* pParts, xbool bEnter );  // pParts: the turret and its 2 extra parts

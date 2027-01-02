@@ -9,6 +9,7 @@
 //==============================================================================
 
 #include "Render/PrimitiveDebug.hpp"
+#include "NetworkMgr/Game/CoopPerf.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "Obj_mgr/obj_mgr.hpp"
 #include "x_stdio.hpp"
@@ -863,6 +864,12 @@ void obj_mgr::AdvanceSimulation( f32 DeltaTime )
             m_ObjectType[i].pDesc->OnBeginLogic() )
         {
             slot_id SlotID =  GetFirst( ( object::type)i );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            object* pPerf = GetObjectBySlot( SlotID );
+            coop_perf::scope Perf( (i == object::TYPE_PLAYER) ? coop_perf::PLAYERS : (i == object::TYPE_NET_GHOST) ? coop_perf::GHOSTS :
+                                   (i == object::TYPE_ANIM_SURFACE) ? coop_perf::SURFACES :
+                                   (pPerf && (pPerf->GetAttrBits() & object::ATTR_CHARACTER_OBJECT)) ? coop_perf::CHARACTERS : coop_perf::OBJECTS );
+#endif
 
             while( SlotID != SLOT_NULL )
             {

@@ -439,6 +439,11 @@ void god::OnAdvanceSimulation( f32 DeltaTime )
                     pCharacter->UpdateViewActivity( DeltaTime, IsVisible );
 
                     // Setup active flag
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                    if( coop_world::Resting( *pCharacter ) )
+                        bShouldBeActive = FALSE;
+                    else
+#endif
                     if (pCharacter->m_pActiveState && pCharacter->m_pActiveState->m_State == character_state::STATE_HOLD)
                     {
                         // Force active if character should be killed now, otherwise force inactive

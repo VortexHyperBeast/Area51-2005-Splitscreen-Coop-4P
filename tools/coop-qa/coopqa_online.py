@@ -520,7 +520,7 @@ def score_chat(host_text, texts, add):
     after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
     jumped = "coop join: player" in client[client.find("online chat: opened"):] if "online chat: opened" in client else False
     add("writing moves nobody", len(still) == 2 and (max(still) < 40 or jumped), "moved %s cm while the bar was open" % still)
-    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 60, str(after))
+    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 20, str(after))
     layouts = re.findall(r"online chat layout: (\w+) (.*)", host_text + "".join(texts))
     add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
 

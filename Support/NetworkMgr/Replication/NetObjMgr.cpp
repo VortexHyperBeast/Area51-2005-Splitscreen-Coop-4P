@@ -427,6 +427,17 @@ void netobj_mgr::DestroyObject( s32 Slot )
         //
 
         m_pObject[ Slot ] = g_ObjMgr.GetObjectBySlot( m_GameSlot[ Slot ] );
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: the level was unloaded before the partner's leaving arrived (the final
+        // version below has always allowed for it).
+        if( !m_pObject[ Slot ] )
+        {
+            m_JustRemoved[ Slot ] = TRUE;
+            m_GameSlot   [ Slot ] = -1;
+            m_pNetObj    [ Slot ] = NULL;
+            return;
+        }
+#endif
         ASSERT( m_pObject[ Slot ] );
 
         m_pNetObj[ Slot ] = m_pObject[ Slot ]->AsNetObj();

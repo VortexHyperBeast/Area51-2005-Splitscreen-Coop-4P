@@ -10,6 +10,7 @@
 //==============================================================================
 
 #include "CollisionMgr.hpp"
+#include "NetworkMgr/Game/CoopPerf.hpp"
 #include "x_stdio.hpp"
 #include "CollisionPrimatives.hpp"
 #include "Obj_mgr/obj_mgr.hpp"
@@ -181,6 +182,7 @@ xbool collision_mgr::fn_CheckCollisions( object::type        ThisType        /*=
 {
     LOG_STAT( k_stats_Collision );
     X_PROFILE_SCOPE_CATEGORY( "Context", "collision_mgr::CheckCollisions" );
+    COOP_PERF( COLLISION );
 
     static xprofile_counter collisionQueries =
         x_GetProfiler().RegisterCounter( "CollisionQueries", "PhysicsCounter" );

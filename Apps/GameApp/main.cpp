@@ -15,6 +15,7 @@
 //==============================================================================
 
 #include "Entropy.hpp"  
+#include "NetworkMgr/Game/CoopPerf.hpp"
 
 #if defined( TARGET_ANDROID )
 #include <SDL3/SDL_main.h>
@@ -380,6 +381,7 @@ void UpdateAudio( f32 DeltaTime )
     STAT_LOGGER( temp, k_stats_Sound );
 
     X_PROFILE_SCOPE_CATEGORY( "Context", "UpdateAudio" );
+    COOP_PERF( SOUND );
 
     #ifdef AUDIO_ENABLE
 
@@ -467,7 +469,10 @@ void AdvanceSimulation( f32 DeltaTime )
         // and or/run out of constraints
         corpse::LimitCount();
         
-        g_PhysicsMgr.Advance( DeltaTime );
+        {
+            COOP_PERF( PHYSICS );
+            g_PhysicsMgr.Advance( DeltaTime );
+        }
         slot_id const HudSlot = g_ObjMgr.GetFirst( object::TYPE_HUD_OBJECT );
         hud_object* pHud = (HudSlot != SLOT_NULL)
                          ? (hud_object*)g_ObjMgr.GetObjectBySlot( HudSlot )
@@ -484,6 +489,7 @@ void AdvanceSimulation( f32 DeltaTime )
         {
             pHud->CommitIconSnapshot();
         }
+        COOP_PERF( SCRIPTS );
         g_AlienGlobMgr.Advance( DeltaTime );
         g_ScriptMgr.Update( DeltaTime );
     }
@@ -496,9 +502,11 @@ void AdvanceSimulation( f32 DeltaTime )
         ((g_StateMgr.IsPaused() == FALSE) || (g_NetworkMgr.IsOnline() == TRUE))
       )
     { 
+        COOP_PERF( SCRIPTS );
         g_TriggerExMgr.OnUpdate( DeltaTime );
     }
 
+    COOP_PERF( COOP );
     g_NetworkMgr.AdvanceSimulation( DeltaTime );
 }
 
@@ -509,6 +517,7 @@ void UpdateFrameServices( f32 FrameDeltaTime )
     // Wall-clock and platform-facing services. These run once per presented
     // frame and must not integrate authoritative world motion.
     X_PROFILE_SCOPE_CATEGORY( "Context", "UpdateFrameServices" );
+    COOP_PERF( SERVICES );
 
     #ifndef X_RETAIL
     g_PolyCache.Update();
@@ -541,6 +550,7 @@ void UpdateRenderServices( f32 FrameDeltaTime )
 {
     // Advance render-side services once per frame.
     X_PROFILE_SCOPE_CATEGORY( "Context", "UpdateRenderServices" );
+    COOP_PERF( EFFECTS );
 
     render::Update( FrameDeltaTime );
     g_TracerMgr.OnUpdate( FrameDeltaTime );
@@ -594,6 +604,7 @@ static xbool BeginTimedFrame( FramePacer& Pacer,
     while( TRUE )
     {
         global_settings const& Settings = g_StateMgr.GetActiveSettings();
+        COOP_PERF( WAIT );
         Pacer.Configure( Settings.GetFrameRateLimit(), eng_GetPresentMode() );
         Pacer.WaitForNextFrame();
 
@@ -1078,6 +1089,9 @@ void RenderGame( void )
         if( (nPlayers > 1) && (nPlayers == nAllPlayers) && g_StateMgr.IsPaused() )
             Scope.ScopeId = 0;
     #endif
+    #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        coop_perf::scope PerfView( coop_perf::VIEW1 + MIN( i, 3 ) );
+    #endif
         render::ScopedRenderView RenderViewScope( Scope );
 
         g_RenderContext.Set( i,                                 // Local slot.
@@ -1183,6 +1197,7 @@ void RenderGame( void )
         }
     #endif
 
+        COOP_PERF( SUBMIT );
         if( !render::EndRenderScope() )
             return;
         pPlayers[i]->SetAsActivePlayer( FALSE );
@@ -1705,6 +1720,9 @@ void RunGame( void )
         {
             break;
         }
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        coop_perf::Frame( g_StateMgr.IsPaused(), g_NetworkMgr.GetLocalPlayerCount() );
+#endif
 
         {
             X_PROFILE_SCOPE_CATEGORY( "Frame", "Frame.Update" );
@@ -1740,7 +1758,10 @@ void RunGame( void )
                     TimeScale = 0.0f;
                 }
 
-                g_NetworkMgr.BeginFrame( FrameDeltaSeconds );
+                {
+                    COOP_PERF( NET );
+                    g_NetworkMgr.BeginFrame( FrameDeltaSeconds );
+                }
                 UpdateFrameServices( FrameDeltaSeconds );
 
                 const f32 SimulationDeltaSeconds = ShouldAdvanceWorld()
@@ -1752,7 +1773,10 @@ void RunGame( void )
                     StartupSimulationTime += SimulationDeltaSeconds;
                 }
 
-                g_NetworkMgr.EndFrame( FrameDeltaSeconds );
+                {
+                    COOP_PERF( NET );
+                    g_NetworkMgr.EndFrame( FrameDeltaSeconds );
+                }
                 UpdateRenderServices( FrameDeltaSeconds );
             }
         }
@@ -1801,7 +1825,10 @@ void RunGame( void )
                 RenderGame();
             }
             // render the pause
-            g_StateMgr.Render();
+            {
+                COOP_PERF( MENU );
+                g_StateMgr.Render();
+            }
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
             coop_movie::RenderHold();
 #endif
@@ -1812,6 +1839,7 @@ void RunGame( void )
                 Stats( FrameDeltaSeconds );
                 #endif // X_RETAIL
             }
+            COOP_PERF( PRESENT );
             if( !render::EndFrame() || !eng_EndFrame() )
             {
                 break;
@@ -1827,6 +1855,9 @@ void RunGame( void )
             break;
         }
     }
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    coop_perf::Flush();
+#endif
     //
     // Was the user in the pause menu - unexpected exit condition.
     //

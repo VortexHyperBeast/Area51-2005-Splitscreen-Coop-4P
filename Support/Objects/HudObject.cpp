@@ -13,6 +13,7 @@
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #ifndef X_EDITOR
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/Game/CoopPerf.hpp"
 #include "Dialogs/CoopChat.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #endif
@@ -605,6 +606,7 @@ void hud_object::OnRender( void )
     if( !pActivePlayer )
         return;
 
+    COOP_PERF( HUD );
     rect ScreenViewDimensions;
     pActivePlayer->GetRenderView().GetViewport( ScreenViewDimensions );
 

@@ -586,6 +586,14 @@ void coop_lobby_panel::Update( f32 DeltaTime )
         if( bEnter )
         {
             m_bEnterUsed = TRUE;
+#ifdef A51_LOCAL_COOP_QA
+            if( m_QaHold == 0 )
+            {
+                const input_snapshot& Keys = g_Input.GetFrameSnapshot();
+                qa_bot_Log( "online lobby bar: an Enter the test didn't press, held=%d was=%d pad=%d", (int)Keys.IsPressed( INPUT_KBD_RETURN ),
+                            (int)Keys.WasPressed( INPUT_KBD_RETURN ), (int)Keys.IsPressed( INPUT_KBD_NUMPADENTER ) );
+            }
+#endif
             SendLine();
         }
     }
