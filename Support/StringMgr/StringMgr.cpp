@@ -270,6 +270,15 @@ const string_table* string_mgr::FindTable( const char* pTableName ) const
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+void string_mgr::QaEachText( void (*pFunction)( const char* pTable, const char* pID, const xwstring& Text ) ) const
+{
+    for( s32 i = 0; i < m_Tables.GetCount(); i++ )
+        for( s32 k = 0; k < m_Tables[i]->m_Entries.GetCount(); k++ )
+            pFunction( m_Tables[i]->m_TableName, m_Tables[i]->m_Entries[k].ID, m_Tables[i]->m_Entries[k].Text );
+}
+#endif
+
 s32 string_mgr::GetStringCount( const char* pTableName )
 {
     const string_table* pTable = FindTable( pTableName );

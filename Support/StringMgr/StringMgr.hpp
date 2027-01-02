@@ -50,6 +50,9 @@ public:
     xbool                   ValidateLocalizedTables
                                             ( x_language Language ) const;
     s32                     GetStringCount  ( const char* pTableName );
+#ifdef A51_LOCAL_COOP_QA
+    void                    QaEachText      ( void (*pFunction)( const char* pTable, const char* pID, const xwstring& Text ) ) const;
+#endif
     const xwstring*         FindString      ( const char* pTableName, const char* pID ) const;
 
     // Retained text must be copied before tables are reloaded.

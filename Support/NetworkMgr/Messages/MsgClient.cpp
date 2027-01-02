@@ -18,6 +18,9 @@
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "Inventory/Inventory2.hpp"
 #include "InputMgr/GamePad.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 //==============================================================================
 //  STORAGE
@@ -138,7 +141,12 @@ void msg_client::DisplayMsg( const msg& Msg )
             s32 Sound;
 
             if( (PlayerSlot != SLOT_NULL) && 
-                Msg.IsValidTarget( Hud.m_PlayerHuds[ HudIndex ].m_NetSlot ) )
+                ( Msg.IsValidTarget( Hud.m_PlayerHuds[ HudIndex ].m_NetSlot )
+#ifdef A51_LOCAL_COOP
+                  // Online Co-op: the level's texts are addressed to player 1, who is on the host's PC.
+                  || ( OnlineCoop_IsActive() && ( Msg.m_MsgID == MSG_GOAL_STRING ) )
+#endif
+                ) )
             {
                 if( (MsgTable[ Msg.m_MsgID ].m_pMsgSound) && !bSoundPlayed )
                 {
@@ -160,6 +168,9 @@ void msg_client::DisplayMsg( const msg& Msg )
                     GetFormattedString( Msg, Hud.m_PlayerHuds[ HudIndex ].m_NetSlot );
 
                 const xwstring& MsgString = Formatted.Text;
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "hud text player %d: %s", (int)Hud.m_PlayerHuds[ HudIndex ].m_NetSlot, (const char*)xstring( MsgString ) );
+#endif
 
                 // If this message is Empty don't display anything!
                 if(  MsgString.GetLength() == 0 )
@@ -308,7 +319,14 @@ inline xbool msg_client::ReplaceArg( const msg&      Msg,
             return FALSE;
 
         InsertColor( TEXT_COLOR, pMessage, CursorPos );
-        InsertString( Msg.m_StringData[ ArgNum ], pMessage, CursorPos );
+        {
+            // The level's own texts come in here: "Press {Input:PARASITE} while mutated".
+            xwstring Text( Msg.m_StringData[ ArgNum ] );
+            const s32 Local = g_NetworkMgr.GetLocalSlot( TargetPlayer );
+            if( Local != -1 )
+                input_ExpandPrompts( Text, Local );
+            InsertString( (const xwchar*)Text, pMessage, CursorPos );
+        }
         break;
 
     case ARG_NUMBER_SIGNED:

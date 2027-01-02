@@ -67,6 +67,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "InputMgr/GamePad.hpp"
 #include "PainMgr/Pain.hpp"
 #include "TemplateMgr/TemplateMgr.hpp"
+#include "StringMgr/StringMgr.hpp"
+#include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/TriggerEx_Actions.hpp"
 #include "TriggerEx/Actions/action_man_turret.hpp"
@@ -2577,8 +2579,8 @@ static void TickMeet( void )
         return;
     s_Done = n;
     const vector3 P = pMe->GetPosition();
-    qa_bot_Log( "picture %lld: level=%d at %.0f,%.0f,%.0f yaw=%.0f pitch=%.0f", (long long)n, (int)g_ActiveConfig.GetLevelID(), P.GetX(), P.GetY(), P.GetZ(),
-                RAD_TO_DEG( pMe->GetYaw() ), RAD_TO_DEG( pMe->GetPitch() ) );
+    qa_bot_Log( "picture %lld: level=%d at %.0f,%.0f,%.0f yaw=%.0f pitch=%.0f eyes=%.0f crouch=%d", (long long)n, (int)g_ActiveConfig.GetLevelID(), P.GetX(), P.GetY(), P.GetZ(),
+                RAD_TO_DEG( pMe->GetYaw() ), RAD_TO_DEG( pMe->GetPitch() ), pMe->GetEyesPosition().GetY() - P.GetY(), (int)pMe->IsCrouching() );
     const size_t nAll = g_NetworkMgr.IsServer() ? s_Enemies.size() : s_Puppets.size();
     for( size_t i = 0; i < nAll; i++ )
     {
@@ -4185,6 +4187,22 @@ void coop_world::ClientAdvance( f32 DeltaTime )
 
 #ifdef A51_LOCAL_COOP_QA
 
+//  Each {Input:...} tag of all loaded texts: is there a key and a button name for it?
+static s32 s_nTags = 0;
+static void QaCheckText( const char* pTable, const char* pID, const xwstring& Text )
+{
+    const xwstring Open( "{Input:" );
+    for( s32 Start = Text.Find( Open ); Start != -1; Start = Text.Find( Open, Start + 1 ) )
+    {
+        const s32 From = Start + Open.GetLength();
+        const s32 End  = Text.Find( (xwchar)'}', From );
+        s_nTags++;
+        const xwstring Token = (End == -1) ? xwstring( "?" ) : Text.Mid( From, End - From );
+        if( (End == -1) || !input_QaPromptKnown( Token, FALSE ) || !input_QaPromptKnown( Token, TRUE ) )
+            qa_bot_Log( "online tag unknown: %s in %s %s", (const char*)xstring( Token ), pTable, pID );
+    }
+}
+
 //  Every half second: who is here and where, by the shared number.
 void coop_world::QaLog( void )
 {
@@ -4226,6 +4244,9 @@ void coop_world::QaLog( void )
             Used += x_sprintf( Line + Used, " %.40s=%d", pObj->GetTypeDesc().GetTypeName(), (int)g_ObjMgr.GetNumInstances( (object::type)t ) );
         }
         qa_bot_Log( "online kinds: level=%d%s", (int)s_KindsLevel, Used ? Line : "" );
+        s_nTags = 0;
+        g_StringTableMgr.QaEachText( QaCheckText );
+        qa_bot_Log( "online tags: %d checked", (int)s_nTags );
     }
 
     // who is whose friend: no ally may take a player for an enemy, and no reticle is red on one
@@ -4268,6 +4289,8 @@ void coop_world::QaLog( void )
                 Text[n] = (char)Hint.GetAt( n );
             Text[n] = 0;
             qa_bot_Log( "online hint: %s", Text );
+            // the same way as a level's hint
+            MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)(const xwchar*)xwstring( "TEST: {Input:PARASITE} while mutated" ) );
         }
     }
 

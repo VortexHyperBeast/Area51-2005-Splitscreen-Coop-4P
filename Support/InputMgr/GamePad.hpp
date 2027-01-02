@@ -321,6 +321,12 @@ input_gadget input_GetPromptGadget( const xwchar* pToken, input_platform Platfor
 // Puts the key or button names of a local player in place of {Input:RELOAD} and the like.
 void input_ExpandPrompts( xwstring& Text, s32 PlayerIndex );
 
+// The same for one tag of the game's controls (RELOAD); empty for the menu's.
+xwstring input_GetActionText( const xwchar* pToken, s32 PlayerIndex );
+#ifdef A51_LOCAL_COOP_QA
+xbool input_QaPromptKnown( const xwstring& Token, xbool bPad );
+#endif
+
 //=========================================================================
 // GLOBAL STATE
 //=========================================================================

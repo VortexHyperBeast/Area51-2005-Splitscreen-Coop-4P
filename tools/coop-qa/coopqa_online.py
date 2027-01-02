@@ -241,6 +241,23 @@ def score_world(host_text, client_text, add):
         (len(live), len(lost), client_text.count("(past)"), here))
 
 
+def finished(host_text, client_text):
+    """The PC script closes the host's window once all joined copies are through: then it must have gone on after them."""
+    if "script finished" in host_text:
+        return True
+    h, c = parse(host_text), parse(client_text)
+    return bool("script finished" in client_text and h and c and h[-1]["t"] > c[-1]["t"] + 8000)
+
+
+def score_texts(texts, add):
+    """Texts on the HUD: no raw {Input:...} tag, and the joining PCs show the level's hints too."""
+    shown = [re.findall(r"hud text player \d+: (.*)", t) for t in texts]
+    raw = sorted({m for s in shown for m in s if "{Input" in m} | {m for t in texts for m in re.findall(r"online tag unknown: (.*)", t)})
+    if any("online tags:" in t for t in texts):
+        add("hints on every PC", all(any("TEST: " in m for m in s) for s in shown), "%s" % [sum("TEST: " in m for m in s) for s in shown])
+    add("no raw key tags in texts", not raw, "; ".join(raw[:4]) or "%s texts shown" % [len(s) for s in shown])
+
+
 def score_things(host_text, client_text, add):
     """Turrets, shields, breakable objects: what one side broke is broken on the other."""
     tried, notes, ok = 0, [], True
@@ -287,8 +304,8 @@ def score_next(host_text, client_text):
     add("client is armed there", any(s["weapon"] >= 0 for s in c), "%d samples" % len(c))
     score_world(ht, ct, add)
     score_things(ht, ct, add)
-    add("both scripts finished", "script finished" in ht and "script finished" in ct,
-        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    add("both scripts finished", finished(ht, ct) and "script finished" in ct,
+        "host %s, client %s" % (finished(ht, ct), "script finished" in ct))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("no second login needed", joins == 1, "%d logins" % joins)
     return res
@@ -371,8 +388,8 @@ def score_restart(host_text, client_text):
             "not enough samples (%d own, %d seen)" % (len(owner), len(viewer)))
     add("both live and are armed", any(s["weapon"] >= 0 and not s["dead"] for s in c) and any(s["weapon"] >= 0 and not s["dead"] for s in h), "")
     score_world(ht, ct, add)
-    add("both scripts finished", "script finished" in ht and "script finished" in ct,
-        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    add("both scripts finished", finished(ht, ct) and "script finished" in ct,
+        "host %s, client %s" % (finished(ht, ct), "script finished" in ct))
     return res
 
 
@@ -386,7 +403,7 @@ def score_turret(host_text, client_text):
     res.append(("host sees him leave", bool(out), out.group(0) if out else "never"))
     r = seen(parse(client_text), parse(host_text))
     res.append(("host sees the client move", bool(r and r["own"] > 100 and r["median"] < 100), str(r)))
-    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    res.append(("both scripts finished", finished(host_text, client_text) and "script finished" in client_text, ""))
     return res
 
 
@@ -494,7 +511,7 @@ def score_looks(host_text, client_text):
     t0 = next((s["t"] for s in parse(client_text[max(k, 0):])), 0)
     during = [s["pos"] for s in parse(host_text) if t0 < s["t"] < t0 + 60000]
     res.append(("the menu of one does not stop the other", k >= 0 and len(during) > 5 and spread(during) > 50, "host moved %.0f meanwhile" % (spread(during) if during else 0)))
-    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    res.append(("both scripts finished", finished(host_text, client_text) and "script finished" in client_text, ""))
     return res
 
 
@@ -846,10 +863,11 @@ def score_game(host_text, client_text, *more):
     if "command chat" in client_text:
         score_chat(host_text, [client_text, *more], add)
     score_rules([host_text, client_text, *more], add)
-    add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
-        "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
+    add("both scripts finished", finished(host_text, client_text) and "script finished" in client_text,
+        "host %s, client %s" % (finished(host_text, client_text), "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("joined at the first try", joins == 1, "%d logins" % joins)
+    score_texts((host_text, client_text, *more), add)
     if more or any(len(s["mine"]) > 1 for s in h + c):
         score_extra(host_text, [client_text, *more], add)
     return res
