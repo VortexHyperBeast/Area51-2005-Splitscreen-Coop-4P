@@ -710,6 +710,66 @@ jobs:
         run: |
           gh release create "hd-qa-win-${{ github.run_number }}" --draft --title "HD body test package for Windows, run ${{ github.run_number }}" --notes "Test package with the bot (no game data). SHA-256: $(cut -d' ' -f1 hdqa-sha256.txt). Commit ${{ github.sha }}. See README.txt inside." "Area51-HD-Test-win-${{ github.run_number }}.zip"
 
+      - name: Software Vulkan (Mesa)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          gh release download --repo pal1000/mesa-dist-win --pattern '*-release-msvc.7z' --dir C:\mesa-dl
+          7z x (Get-ChildItem C:\mesa-dl\*.7z | Select-Object -First 1).FullName -oC:\mesa -y | Out-Null
+          $icd = Get-ChildItem C:\mesa -Recurse -Filter 'lvp_icd*.json' | Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+          if (-not $icd) { throw 'no lavapipe in the Mesa package' }
+          New-Item -Path 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -Force | Out-Null
+          New-ItemProperty -Path 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers' -Name $icd.FullName -Value 0 -PropertyType DWord -Force | Out-Null
+          $loader = Get-ChildItem 'C:\Program Files\Google\Chrome\Application', 'C:\Program Files (x86)\Microsoft\Edge\Application' -Recurse -Filter vulkan-1.dll -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $loader) { throw 'no Vulkan loader' }
+          Copy-Item $loader.FullName hdqa\pkg\ -Force
+          "driver $($icd.FullName), loader $($loader.FullName)"
+
+      - name: Asset Pack
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /c/pack
+          gh release download "$ASSET_TAG" --repo "$ASSET_REPO" --dir /c/pack/dl --clobber
+          7z x /c/pack/dl/*.zip -o'C:\pack\data' -y > /dev/null
+          rm -rf /c/pack/dl
+          ROOT="$(find /c/pack/data -maxdepth 2 -type d -name Main-Assets | head -n 1)"
+          test -d "$ROOT"
+          cp -a "$(dirname "$ROOT")/PC-Textures/." "$ROOT"/
+          echo "DATA_DIR=$(cygpath -w "$ROOT")" >> "$GITHUB_ENV"
+
+      - name: Play the package on this runner (start check, software Vulkan)
+        id: play
+        continue-on-error: true
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force report | Out-Null
+          python -c "import os,shutil; shutil.copytree(os.environ['DATA_DIR'], r'C:\pack\copy', copy_function=os.link)"
+          Copy-Item hdqa\script.txt hdqa\run_hd_test.ps1 C:\pack\ -Force
+          pwsh -File hdqa\run_hd_test.ps1 -GameDir C:\pack\copy -Window 640x360 -MaxSeconds 600 2>&1 | Tee-Object report\run.txt
+          Get-ChildItem C:\pack\copy\hd-test-out-* -ErrorAction SilentlyContinue | Out-Null
+          foreach ($f in "a51_local_coop_probe.log","a51_qa_bot.log","a51_crash.txt") { if (Test-Path "C:\pack\copy\$f") { Get-Content "C:\pack\copy\$f" -TotalCount 400000 | Set-Content "report\$f" -Encoding Ascii } }
+          Select-String -Path C:\pack\copy\a51_local_coop_probe.log -Pattern 'COOP-HD' -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { $_.Line } | Set-Content report\coop-hd-lines.txt -Encoding Ascii
+          $hd = (Get-Content report\coop-hd-lines.txt -ErrorAction SilentlyContinue | Measure-Object).Count
+          "COOP-HD lines in the probe log: $hd" | Tee-Object report\result.txt
+          if ($hd -lt 3) { exit 1 }
+
+      - name: Publish test results (text only)
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p report
+          echo "job status: ${{ job.status }}" >> report/meta.txt
+          bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-hd-play"
+
   nexus-package:
     name: NexusMods package (drop-in files, A51.exe alone)
     needs: windows

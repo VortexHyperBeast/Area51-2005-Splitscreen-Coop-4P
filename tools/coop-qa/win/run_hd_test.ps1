@@ -19,6 +19,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $GameDir = (Resolve-Path $GameDir).Path
 if ($Restore) {
   if (Test-Path "$GameDir\A51.exe.play") { Copy-Item "$GameDir\A51.exe.play" "$GameDir\A51.exe" -Force; "original A51.exe put back" } else { "nothing to restore" }
+  if (Test-Path "$GameDir\SAVES.play") { if (Test-Path "$GameDir\SAVES") { Remove-Item "$GameDir\SAVES" -Recurse -Force }; Rename-Item "$GameDir\SAVES.play" "SAVES"; "original SAVES put back (the test run's own SAVES were removed)" }
   foreach ($c in "a51_coop.cfg","a51_coop_controls.cfg","a51_coop_monitors.cfg") { if (Test-Path "$GameDir\$c.play") { Copy-Item "$GameDir\$c.play" "$GameDir\$c" -Force; "original $c put back" } }
   if (Test-Path "$GameDir\Config.ini.play") { Copy-Item "$GameDir\Config.ini.play" "$GameDir\Config.ini" -Force; "original Config.ini put back" }
   return
@@ -38,6 +39,9 @@ Set-Content -Path "$GameDir\Config.ini" -Value "AutoCampaign=1" -Encoding Ascii 
 foreach ($c in "a51_coop.cfg","a51_coop_controls.cfg","a51_coop_monitors.cfg") {
   if (Test-Path "$GameDir\$c") { if (-not (Test-Path "$GameDir\$c.play")) { Copy-Item "$GameDir\$c" "$GameDir\$c.play" }; Remove-Item "$GameDir\$c" }
 }
+# fresh profile and saves like the cloud test (a resumable campaign would start single player): the copy's SAVES folder is put aside
+if (Test-Path "$GameDir\SAVES.play") { if (Test-Path "$GameDir\SAVES") { Remove-Item "$GameDir\SAVES" -Recurse -Force } }   # the saves of an earlier test run (the original is SAVES.play)
+elseif (Test-Path "$GameDir\SAVES") { Rename-Item "$GameDir\SAVES" "SAVES.play" }
 Copy-Item "$here\script.txt" "$Out\script.txt"
 Remove-Item "$GameDir\a51_qa_bot.log", "$GameDir\a51_local_coop_probe.log" -ErrorAction SilentlyContinue
 
