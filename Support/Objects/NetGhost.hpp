@@ -111,6 +111,10 @@ public:
     virtual void            net_Logic           ( f32 DeltaTime );
     virtual xbool           net_EquipWeapon2    ( inven_item WeaponItem );
 
+#ifdef A51_LOCAL_COOP
+    guid                    CoopCorpse          ( void ) const { return m_CoopCorpse; }
+#endif
+
 //------------------------------------------------------------------------------
 //  DATA
 //------------------------------------------------------------------------------

@@ -753,6 +753,9 @@ public:
             void        CoopUpdate                  ( f32 DeltaTime );
             // Downed / revive (local co-op).
             xbool       CoopIsDowned                ( void ) const { return m_CoopDowned; }
+            guid        CoopCorpse                  ( void ) const { return m_CoopCorpseGuid; }
+     static xbool       CoopHidden                  ( void );           // a cutscene plays on this PC: no player is drawn
+     static xbool       CoopHidesCorpse             ( guid Corpse );    // nor the lying body of one who is down
             xbool       CoopIsFalling               ( void ) const { return m_Physics.IsFalling(); }
             xbool       CoopIsWalking               ( void ) const { return (x_abs( m_fMoveValue ) > 0.2f) || (x_abs( m_fStrafeValue ) > 0.2f); }
             f32         CoopBleedoutLeft            ( void ) const { return m_CoopBleedLeft; }

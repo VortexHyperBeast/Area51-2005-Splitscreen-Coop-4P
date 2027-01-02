@@ -990,6 +990,17 @@ void actor::OnRender( void )
 #ifdef A51_LOCAL_COOP_QA
     if( GetType() == object::TYPE_PLAYER )
         g_QaPlayerBodyDraws++;
+    if( (GetType() == object::TYPE_PLAYER) || (GetType() == object::TYPE_NET_GHOST) )
+    {
+        // after a cutscene somebody must be drawn again, during one nobody
+        static s32  s_nDrawn = 0;
+        static xbool s_bWas  = FALSE;
+        const xbool bHidden  = player::CoopHidden();
+        s_nDrawn = (bHidden != s_bWas) ? 1 : s_nDrawn + 1;
+        s_bWas   = bHidden;
+        if( bHidden ? (s_nDrawn == 1) : (s_nDrawn == 100) )
+            qa_bot_Log( "cutscene bodies: %s", bHidden ? "DRAWN in the scene" : "drawn 100 times" );
+    }
 #endif
 
     // Render
@@ -1058,6 +1069,10 @@ void actor::OnRender( void )
 
 void actor::OnRenderShadowCast( u64 ProjMask )
 {
+#ifdef A51_LOCAL_COOP
+    if( (GetType() == object::TYPE_NET_GHOST) && player::CoopHidden() )
+        return;
+#endif
     #ifndef X_EDITOR
         // If this is a multiplayer game, skip if dead body has been created.
         if( ( m_CorpseGuid ) && ( GameMgr.IsGameMultiplayer() ) )

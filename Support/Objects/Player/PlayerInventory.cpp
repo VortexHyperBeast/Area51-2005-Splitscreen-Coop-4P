@@ -326,6 +326,10 @@ xbool player::GetClosestLoreObjectDist( f32 &ClosestDist )
 
 void player::OnCollectLight( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( CoopHidden() )
+        return;
+#endif
     flashlight_Register( *this );
 }
 

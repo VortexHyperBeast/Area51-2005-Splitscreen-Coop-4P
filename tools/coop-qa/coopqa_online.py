@@ -525,6 +525,10 @@ def score_chat(host_text, texts, add):
 
 
 def score_rules(texts, add):
+    scenes = [re.findall(r"cutscene bodies: (hidden|shown again|DRAWN|drawn 100)", x) for x in texts]
+    if any("hidden" in s for s in scenes):
+        add("no player stands in a cutscene, all are back after it", not any("DRAWN" in s for s in scenes) and all(s.count("shown again") >= s.count("hidden") - 1 for s in scenes) and
+            any("drawn 100" in s[s.index("shown again"):] for s in scenes if "shown again" in s), str([(s.count("hidden"), s.count("shown again"), s.count("drawn 100")) for s in scenes]))
     for i, text in enumerate(texts[1:]):
         name, ok, note = score_anims(text)
         add("PC %d: %s" % (i + 2, name), ok, note)
