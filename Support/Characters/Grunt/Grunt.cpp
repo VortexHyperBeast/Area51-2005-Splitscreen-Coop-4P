@@ -17,6 +17,7 @@
 #include "Debris/debris_mgr.hpp"
 #include "Debris/debris_rigid.hpp"
 #include "GameLib/StatsMgr.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 
 //=========================================================================
 // DEBUG
@@ -232,6 +233,10 @@ xbool grunt::HandleSpecialImpactAnim ( const eHitType hitType )
 {
     if (m_bPlayedRage)
         return FALSE;
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    if( coop_world::IsPuppet( *this ) )
+        return FALSE;       // Online Co-op, joining PC: the host decides when he rages
+#endif
 
     if (hitType == HITTYPE_LIGHT)
     {

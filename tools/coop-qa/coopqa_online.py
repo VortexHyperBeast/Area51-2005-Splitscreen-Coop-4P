@@ -7,6 +7,7 @@
   selftest
 """
 import bisect
+import difflib
 import random
 import re
 import sys
@@ -533,6 +534,9 @@ def score_rules(texts, add):
         scene = score_scenes(texts[0], text)
         if scene:
             add(*scene)
+        kinds = score_enemy_anims(texts[0], text)
+        if kinds:
+            add(*kinds)
         name, ok, note = score_anims(text)
         add("PC %d: %s" % (i + 2, name), ok, note)
     """What splitscreen does by itself: one side, one world, bodies, readable hints, one start."""
@@ -629,6 +633,50 @@ def score_scenes(host_text, client_text):
         print("  scene differs: " + x)
     return ("characters in in-game cutscenes do the same as on the host", n > 0 and lost + anim + frame + place + turn <= 0.05 * n + 1,
             "%d scenes, %d points: %d missing, %d other animation, %d other moment, %d other place, %d turned" % (len(names), n, lost, anim, frame, place, turn))
+
+
+def score_enemy_anims(host_text, client_text):
+    """Every kind of character: the order of animations on the joining PC is the host's."""
+    def read(text):
+        out, level = {}, 0
+        for line in text.splitlines():
+            if "enemy anims: new level" in line:
+                level += 1
+            m = re.search(r"wall=(\d+) .*?enemy anim (\d+) (\S+) (.+) alive=", line)
+            if m:
+                out.setdefault((level, int(m.group(2)), m.group(3)), []).append((int(m.group(1)), m.group(4)))
+        return out
+    h, c = read(host_text), read(client_text)
+    levels = {k[0] for k in h}, {k[0] for k in c}
+    if levels[0] != levels[1]:                       # counted from the first level that has enemies
+        order = [sorted(x) for x in levels]
+        h, c = ({(order[i].index(k[0]),) + k[1:]: v for k, v in d.items()} for i, d in enumerate((h, c)))
+    kinds = {}
+    for k in set(h) & set(c):
+        a, b = h[k], c[k]
+        hn, cn = [x[1] for x in a], [x[1] for x in b]
+        same = difflib.SequenceMatcher(None, hn, cn, autojunk=False).get_matching_blocks()
+        ha, cb = set(), set()
+        for m in same:
+            ha.update(range(m.a, m.a + m.size))
+            cb.update(range(m.b, m.b + m.size))
+        first = min(ha) if ha else len(hn)
+        last = max(ha) if ha else -1                 # before he was known here, or after this PC stopped
+        lost = [i for i in range(first, last) if i not in ha and a[i + 1][0] - a[i][0] > 300]
+        own = [i for i in range(len(cn)) if i not in cb]
+        t = kinds.setdefault(k[2], [0, 0, 0, 0])
+        t[0] += 1
+        t[1] += len(cn)
+        t[2] += len(own)
+        t[3] += len(lost)
+        for i in own[:1]:
+            if t[2] < 4:
+                print("  %s %d: %s only here (host then: %s)" % (k[2], k[1], cn[i], hn[max(0, first):][:6]))
+    if not kinds:
+        return None
+    n, own, lost = (sum(t[i] for t in kinds.values()) for i in (1, 2, 3))
+    return ("each kind of enemy moves as on the host", own <= 0.05 * n + 2 and lost <= 0.08 * n + 2,
+            ", ".join("%s (%d): %d animations, %d not the host's, %d missed" % (k, *t) for k, t in sorted(kinds.items())))
 
 
 def score_game(host_text, client_text, *more):

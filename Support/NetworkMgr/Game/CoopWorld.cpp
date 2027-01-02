@@ -304,6 +304,7 @@ struct coop_state
     s8          Weapon;
     u8          Zone[2];
     std::string Group;                  // the animation's package, when it is not his own
+    u8          Motion;                 // how the animation moves him (MotionBits)
     vector3     ScenePos;               // ST_SCENE: the spot that the cutscene's movement starts from
     radian      SceneYaw;
 };
@@ -1111,6 +1112,25 @@ static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLoop
     }
 }
 
+#ifdef A51_LOCAL_COOP_QA
+//  Test builds: each change of a character's animation, on both PCs, to compare them by kind.
+static s16 s_QaAnim[2048];
+static s32 s_nQaAnimLines = 0;
+
+static void QaAnim( u16 ID, character& Char )
+{
+    loco* pLoco = Char.GetLocoPointer();
+    if( (ID >= 2048) || !pLoco || !pLoco->IsAnimLoaded() || (s_nQaAnimLines > 9000) )
+        return;
+    const s16 Now = (s16)( pLoco->m_Player.GetAnimIndex() + 1 );
+    if( s_QaAnim[ID] == Now )
+        return;
+    s_QaAnim[ID] = Now;
+    s_nQaAnimLines++;
+    qa_bot_Log( "enemy anim %d %s %s alive=%d", (int)ID, Char.GetLogicalName(), pLoco->m_Player.GetCurrAnim().GetAnimName(), (int)(Char.GetHealth() > 0.0f) );
+}
+#endif
+
 static coop_enemy* EnemyByGuid( guid Guid )
 {
     for( size_t i = 0; i < s_Enemies.size(); i++ )
@@ -1464,6 +1484,10 @@ static void ResetAll( void )
         s_FocusLatchTime[i] = 0.0f;
     }
     s_Clock         = 0.0f;
+#ifdef A51_LOCAL_COOP_QA
+    x_memset( s_QaAnim, 0, sizeof(s_QaAnim) );
+    qa_bot_Log( "enemy anims: new level" );
+#endif
     s_nActions = s_nActionsBad = s_nShots = s_nHits = s_nNoTemplate = 0;
     for( s32 i = 0; i < 64; i++ )
         s_ButtonLatch[i] = 0.0f;
@@ -1558,6 +1582,26 @@ void coop_world::ClientReset( void )
 //  NETWORK
 //==============================================================================
 
+//  A character's own logic changes these for the animation it has just started (standing and looking
+//  somewhere: no turning, no steps, no repeat).  Without them the same animation ran differently here.
+static u8 MotionBits( const loco_motion_controller& A )
+{
+    return (u8)( (A.GetAccumYawMotion()    ? 1  : 0) | (A.GetRemoveYawMotion()   ? 2  : 0) |
+                 (A.GetAccumHorizMotion()  ? 4  : 0) | (A.GetRemoveHorizMotion() ? 8  : 0) |
+                 (A.GetAccumVertMotion()   ? 16 : 0) | (A.GetRemoveVertMotion()  ? 32 : 0) | (A.IsLooping() ? 64 : 0) );
+}
+
+static void SetMotionBits( loco_motion_controller& A, u8 Bits )
+{
+    A.SetAccumYawMotion   ( (Bits & 1)  != 0 );
+    A.SetRemoveYawMotion  ( (Bits & 2)  != 0 );
+    A.SetAccumHorizMotion ( (Bits & 4)  != 0 );
+    A.SetRemoveHorizMotion( (Bits & 8)  != 0 );
+    A.SetAccumVertMotion  ( (Bits & 16) != 0 );
+    A.SetRemoveVertMotion ( (Bits & 32) != 0 );
+    A.SetLooping          ( (Bits & 64) != 0 );
+}
+
 //  A cutscene on this PC moves his whole body now.
 static xbool InScene( loco* pLoco )
 {
@@ -1579,6 +1623,7 @@ static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
     W.U16( (u16)S.Anim );
     W.U16( (u16)MINMAX( 0.0f, S.Frame * 16.0f, 65535.0f ) );
     W.U8 ( (u8)MINMAX( 0.0f, S.Rate * 32.0f, 255.0f ) );
+    W.U8 ( S.Motion );
     W.U16( (u16)S.ShootAnim );
     W.U16( (u16)S.MaskAnim );
     W.U8 ( S.Fire[0] );
@@ -1610,6 +1655,7 @@ static u16 ReadStateBytes( coop_reader& R, coop_state& S )
     S.Anim      = (s16)R.U16();
     S.Frame     = R.U16() / 16.0f;
     S.Rate      = R.U8() / 32.0f;
+    S.Motion    = R.U8();
     S.ShootAnim = (s16)R.U16();
     S.MaskAnim  = (s16)R.U16();
     S.Fire[0]   = R.U8();
@@ -1644,6 +1690,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
     S.MoveStyle = 0;
     S.Anim      = S.ShootAnim = S.MaskAnim = -1;
     S.Frame     = S.Rate = 0.0f;
+    S.Motion    = 0;
     S.Fire[0]   = pEnemy ? pEnemy->Fire[0] : 0;
     S.Fire[1]   = pEnemy ? pEnemy->Fire[1] : 0;
     S.Target    = 0;
@@ -1665,6 +1712,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         S.Anim      = (s16)Anim.GetAnimIndex();
         S.Frame     = Anim.GetFrame();
         S.Rate      = Anim.GetCurrAnim().GetRate();
+        S.Motion    = MotionBits( Anim.GetCurrAnim() );
         const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
         const char* pUsed = Anim.GetAnimGroupHandle().GetName();
         if( pOwn && pUsed && pUsed[0] && (x_strcmp( pOwn, pUsed ) != 0) )
@@ -2441,6 +2489,12 @@ void coop_world::HostAdvance( f32 DeltaTime )
     }
     UpdateTeam( DeltaTime );
     UpdateGunners();
+#ifdef A51_LOCAL_COOP_QA
+    for( size_t i = 0; HasPartner() && (i < s_Enemies.size()); i++ )
+        if( character* pChar = s_Enemies[i].bDead ? NULL : FindCharacter( s_Enemies[i].Guid ) )
+            if( pChar->IsActive() && (pChar->GetHealth() > 0.0f) )
+                QaAnim( s_Enemies[i].ID, *pChar );
+#endif
 
     s_ScanTimer -= DeltaTime;
     if( s_ScanTimer <= 0.0f )
@@ -3431,11 +3485,15 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             }
             else if( pGroup && (S.Anim < pGroup->GetNAnims()) )
             {
-                if( (Anim.GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
+                const xbool bFresh = (p->StateAge <= DeltaTime * 1.5f);
+                //  the same one again (a second blow, another hit): from its start, blended, not a jump back
+                const xbool bAgain = bFresh && !(S.Motion & 64) && (S.Rate >= 0.05f) && (S.Frame < 12.0f) && (Anim.GetFrame() > S.Frame + 9.0f);
+                if( bAgain || (Anim.GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
                 {
                     Anim.SetAnim( hGroup, S.Anim, p->bFirst ? 0.0f : 0.15f, S.Rate,
                                   loco::ANIM_FLAG_TURN_OFF_RANDOM_SELECTION | loco::ANIM_FLAG_INTERRUPT_BLEND | loco::ANIM_FLAG_RESTART_IF_SAME_ANIM );
                     Anim.SetCurrAnimFrame( MINMAX( 0.0f, S.Frame, (f32)MAX( 0, Anim.GetAnimInfo().GetNFrames() - 2 ) ) );
+                    SetMotionBits( Anim.GetCurrAnim(), S.Motion );
                     s_nAnimSets++;
                 }
                 else if( S.Rate < 0.05f )
@@ -3450,13 +3508,14 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
                     else if( x_abs( Off ) > 0.01f )
                         Anim.SetCurrAnimFrame( Anim.GetFrame() + Off * MIN( 1.0f, DeltaTime * 12.0f ) );
                 }
-                else if( p->StateAge <= DeltaTime * 1.5f )
+                else if( bFresh )
                 {
                     // same animation: correct the frame only when it is far off (or it was started again)
                     const anim_info& Info   = Anim.GetAnimInfo();
                     const f32        nFrames = (f32)Info.GetNFrames();
                     f32              Off    = x_abs( Anim.GetFrame() - S.Frame );
-                    if( Info.DoesLoop() )
+                    SetMotionBits( Anim.GetCurrAnim(), S.Motion );
+                    if( S.Motion & 64 )
                         Off = MIN( Off, x_abs( nFrames - Off ) );
                     s_nAnimJumps += (Off > 9.0f) ? 1 : 0;
                     if( Off > 9.0f )
@@ -3496,6 +3555,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             Anim.Advance( DeltaTime, Ignored );
 #ifdef A51_LOCAL_COOP_QA
         s_nAnimFrames++;
+        QaAnim( p->ID, Char );
         s_nAnimStray += ((Anim.GetAnimIndex() != Before) && !pLoco->GetLipSyncController().IsPlaying()) ? 1 : 0;
 #endif
 
