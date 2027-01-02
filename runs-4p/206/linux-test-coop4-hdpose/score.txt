@@ -1,0 +1,25 @@
+coopqa_n score: players=4 log=/home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/qa-out/a51_qa_bot.log (14795 lines)
+ PASS        startup       level 1000, 4 players, samples per player [245, 245, 245, 245]
+ PASS        n_players     4 separate player objects
+ PASS        pads          P0 device [0] slot [0]; P1 device [1] slot [1]; P2 device [2] slot [2]; P3 device [3] slot [3]
+ FAIL        no_fall       player [0] fell out of the world
+ PASS        alive         every sample has hp > 0
+ PASS        bot_drove     24 of 24 control changes seen, 4 pads
+ PASS        completed     script played to the end, last sample at 132000ms
+ PASS        walk0         c0: P0 591cm P1 0cm P2 0cm P3 43cm; c1: P0 1710cm P1 0cm P2 0cm P3 0cm
+ PASS        look0         c0: P0 31.5deg P1 0.0deg P2 0.0deg P3 0.0deg; c1: P0 96.4deg P1 0.0deg P2 0.0deg P3 0.0deg
+ PASS        walk1         c0: P0 0cm P1 1498cm P2 0cm P3 0cm; c1: P0 398cm P1 854cm P2 0cm P3 0cm
+ FAIL        look1         another player reacted too (cycle [0]). c0: P0 31.5deg P1 96.2deg P2 0.0deg P3 0.0deg; c1: P0 0.0deg P1 96.2deg P2 0.0deg P3 0.0deg
+ FAIL        walk2         another player reacted too (cycle [0]). c0: P0 957cm P1 0cm P2 1406cm P3 0cm; c1: P0 2268cm P1 0cm P2 18cm P3 0cm
+ PASS        look2         c0: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg; c1: P0 0.0deg P1 0.0deg P2 96.2deg P3 0.0deg
+ FAIL        walk3         another player reacted too (cycle [1]). c0: P0 0cm P1 0cm P2 0cm P3 1496cm; c1: P0 537cm P1 0cm P2 0cm P3 1190cm
+ FAIL        look3         another player reacted too (cycle [0]). c0: P0 96.5deg P1 0.0deg P2 0.0deg P3 96.2deg; c1: P0 0.0deg P1 0.0deg P2 0.0deg P3 96.3deg
+ PASS        walkall       c0: P0 747cm P1 1162cm P2 1193cm P3 1119cm; c1: P0 2498cm P1 1192cm P2 0cm P3 1021cm
+ PASS        layout        4 views [(0, 0, 640, 360), (640, 0, 1280, 360), (0, 360, 640, 720), (640, 360, 1280, 720)] on a 1280x720 screen, 2154 eye samples on their own player
+ PASS        bodies        view 0: bodies drawn in 1015 frames; view 1: bodies drawn in 450 frames; view 2: bodies drawn in 820 frames; view 3: bodies drawn in 986 frames
+ PASS        asserts       the game hit no assertion
+ PASS        revive        player 4 of 4 went down and player 1 revived him after 10000 ms
+ FAIL        scanner       player 1: 3 of 4 scans  (info)
+ PASS        setup_page    moves, drop, keyboard/mouse and save gave the expected inputs (players=4 kbm=1 input=0,2,3,1), count restored
+ INFO        enemy_health  no hit on an enemy in this run  (info)
+RESULT: FAIL (5 failed: no_fall,look1,walk2,walk3,look3; 0 without evidence: -)
