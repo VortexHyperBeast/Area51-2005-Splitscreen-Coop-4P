@@ -14,6 +14,7 @@
 #include "StateMgr/StateMgr.hpp"
 #include "InputMgr/GamePad.hpp"
 #include "Render/Render.hpp"
+#include "Dialogs/CoopMovie.hpp"
 
 //=========================================================================
 // FUNCTIONS
@@ -197,6 +198,9 @@ s32 PlaySimpleMovie( const char* movieName )
         xbool  allowSkip = FALSE;
         xtimer FrameTimer;
         FrameTimer.Start();
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        coop_movie::Begin( movieName );
+#endif
 
         while( !done )
         {
@@ -244,6 +248,14 @@ s32 PlaySimpleMovie( const char* movieName )
                     }
                 }
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                // Co-op: one player alone doesn't end it for everybody.
+                if( coop_movie::IsOn() )
+                {
+                    done = coop_movie::Update( allowSkip );
+                }
+#endif
+
                 if( !anyHeld )
                 {
                     allowSkip = TRUE;
@@ -251,12 +263,19 @@ s32 PlaySimpleMovie( const char* movieName )
             }
 
             Movie.Render();
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+            coop_movie::Render();
+#endif
 
             if( !render::EndFrame() || !eng_EndFrame() )
             {
                 break;
             }
         }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        coop_movie::End();
+#endif
 
         // Submit the final clear frame before closing the movie resources.
         if( eng_BeginFrame() )

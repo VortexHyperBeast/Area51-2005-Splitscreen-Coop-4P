@@ -17,6 +17,7 @@
 #include "Objects/Corpse.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "GameLib/RenderContext.hpp"
+#include "Objects/Player/Player.hpp"
 #include "Objects/Player/PlayerLoco.hpp"
 #include "Characters/Grunt/GruntLoco.hpp"
 #include "TemplateMgr/TemplateMgr.hpp"
@@ -501,6 +502,8 @@ void net_ghost::OnRender( void )
     if( m_bDead )
         return;
 #ifdef A51_LOCAL_COOP
+    if( player::CoopHidden() )
+        return;
     if( m_bCoopDown && (m_CoopCorpse != NULL_GUID) )
         return;
 #endif
@@ -562,7 +565,7 @@ void net_ghost::OnRender( void )
 void net_ghost::OnCollectLight( void )
 {
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    if( !OnlineCoop_IsActive() || m_bDead || m_bCoopDown || m_bCoopSeated || !IsFlashlightOn() )
+    if( !OnlineCoop_IsActive() || m_bDead || m_bCoopDown || m_bCoopSeated || !IsFlashlightOn() || player::CoopHidden() )
         return;
     flashlight_Register( GetPositionWithOffset( OFFSET_EYES ), GetPitch(), GetYaw(), GetGuid() );
 #endif
@@ -572,6 +575,10 @@ void net_ghost::OnCollectLight( void )
 
 void net_ghost::OnRenderTransparent( void )
 {
+#ifdef A51_LOCAL_COOP
+   if( player::CoopHidden() )
+       return;
+#endif
    actor::OnRenderTransparent(); // needed for the actor effects (mutation)
 
    // render weapon

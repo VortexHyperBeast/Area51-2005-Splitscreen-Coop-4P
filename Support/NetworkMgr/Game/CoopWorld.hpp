@@ -63,6 +63,8 @@ public:
     // who is who
     static xbool    IsHost          ( void );
     static xbool    InLevel         ( void );                       // the joining PC has begun the level
+    static void     PerfInfo        ( s32& Queue, s32& Silent );    // events waiting, ms without news (CoopPerf.cpp)
+    static xbool    Resting         ( character& Char );            // joining PC: asleep on the host too
     static xbool    IsClient        ( void );                       // and in the level
     static xbool    IsRemotePlayer  ( object* pObject );            // the partner, on the host
     static void     TellGunner      ( class player& Me, const guid* pParts, xbool bEnter );  // pParts: the turret and its 2 extra parts
@@ -72,11 +74,6 @@ public:
     static s32      PlayerCount     ( void );                       // in the game now
     static xbool    TellChat        ( const char* pName, const char* pText );   // to every other PC; FALSE: no connection yet
 
-    // cutscenes and the level's start (CoopSkip.cpp)
-    static void     TellSkipVote    ( s32 Slot );                               // client: my player wants to skip
-    static void     TellSkip        ( s32 nVotes, s32 nNeeded, xbool bGo );     // host
-    static s32      SkipVoters      ( s32* pSlots );                            // host: whose vote counts
-    static xbool    HostInCinema    ( void );                                   // client
     static xbool    HoldStart       ( void );                                   // host: not every PC has loaded the level
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC

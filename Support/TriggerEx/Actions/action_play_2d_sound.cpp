@@ -12,7 +12,6 @@
 #include "../TriggerEx_Object.hpp"
 #include "AudioMgr/AudioMgr.hpp"
 #include "Audio/audio_stream_controller.hpp"
-#include "Dialogs/CoopSkip.hpp"
 
 extern audio_stream_controller g_ConversationStreamControl;
 
@@ -42,17 +41,6 @@ void action_play_2d_sound::OnActivate ( xbool Flag )
 xbool action_play_2d_sound::Execute ( f32 DeltaTime )
 {
     (void)DeltaTime;
-
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    // Co-op: in a skipped cutscene nobody waits for a voice.
-    if( coop_skip::IsSkipping() )
-    {
-        if( m_VoiceID )
-            g_AudioMgr.Release( m_VoiceID, 0.0f );
-        m_VoiceID = 0;
-        return TRUE;
-    }
-#endif
 
     if (m_VoiceID == 0)
     {

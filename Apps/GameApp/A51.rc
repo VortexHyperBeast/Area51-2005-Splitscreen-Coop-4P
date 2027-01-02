@@ -7,3 +7,39 @@
 #include "A51Resources.hpp"
 
 A51_ICON_RESOURCE_ID ICON "media\\Dreamland51.ico"
+
+//  What this file is (also shown in the file's properties, and read by virus scanners).
+//  The numbers come from CMake: build 164 = 0.95.69.0, as in the menu.
+#ifdef A51_LOCAL_COOP
+#include <winver.h>
+#include "A51Version.h"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     A51_RC_VERSION
+PRODUCTVERSION  A51_RC_VERSION
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "VortexHyperBeast"
+            VALUE "FileDescription",  "Area 51 (2005) Splitscreen and Online Co-op, unofficial mod"
+            VALUE "FileVersion",      A51_RC_VERSION_TEXT
+            VALUE "InternalName",     "A51"
+            VALUE "OriginalFilename", "A51.exe"
+            VALUE "ProductName",      "Area 51 Splitscreen Co-op (mod for Dreamland-51)"
+            VALUE "ProductVersion",   A51_RC_VERSION_TEXT
+            VALUE "Comments",         "https://github.com/VortexHyperBeast/Area51-2005-Splitscreen-Coop-4P"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+#endif

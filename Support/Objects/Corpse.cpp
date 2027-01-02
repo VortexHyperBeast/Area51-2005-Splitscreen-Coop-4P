@@ -666,6 +666,10 @@ xbool corpse::InitializeEditorPlaced( void )
 
 void corpse::OnRenderShadowCast( u64 ProjMask )
 {
+#ifdef A51_LOCAL_COOP
+    if( player::CoopHidesCorpse( GetGuid() ) )
+        return;
+#endif
     // Compute matrices
     u64 LODMask;
     s32 nActiveBones;
@@ -689,6 +693,10 @@ void corpse::OnRenderShadowCast( u64 ProjMask )
 
 void corpse::OnRender( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( player::CoopHidesCorpse( GetGuid() ) )
+        return;
+#endif
 #ifdef X_EDITOR
     // Just render physics if selected and playing the game in the editor
     if( ( g_game_running ) && ( GetAttrBits() & object::ATTR_EDITOR_SELECTED ) )
@@ -762,6 +770,10 @@ void corpse::OnColRender( xbool bRenderHigh )
 
 void corpse::OnRenderTransparent( void )
 {
+#ifdef A51_LOCAL_COOP
+    if( player::CoopHidesCorpse( GetGuid() ) )
+        return;
+#endif
     if( m_pActorEffects )
     {
         f32 Alpha = 1.0f;

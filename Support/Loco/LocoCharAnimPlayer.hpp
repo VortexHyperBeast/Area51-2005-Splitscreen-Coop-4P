@@ -240,6 +240,13 @@ private:
         // Cached matrices vars
         smem_matrix_cache       m_CachedL2Ws;           // Cached matrices
 
+public:
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: the host says what comes next, no own random pick (joining PC's characters).
+        void                    StopChain               ( void )    { m_ChainCycles = -1.0f; }
+#endif
+protected:
+
         // Chain anim vars
         f32                     m_ChainCycles;          // Cycles to play before playing chain anim
         radian                  m_YawDelta;

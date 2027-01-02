@@ -126,6 +126,7 @@ a51_add_project( NetworkMgr STATIC
         "${CMAKE_CURRENT_LIST_DIR}/Game/logic_Campaign.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Game/CoopLobby.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Game/CoopWorld.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/Game/CoopPerf.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Game/logic_DM.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Game/logic_Infect.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Game/logic_TDM.cpp"

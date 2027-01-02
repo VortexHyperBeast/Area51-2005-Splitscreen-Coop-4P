@@ -41,7 +41,7 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Merge/test PR #1, then PR #2 on real monitors.
 - Owner plays special levels (vehicles, turrets, lifts, bosses) and 1110-1130 with 4 players; batch resulting fixes into one build.
 - Test-tool gaps: 4-view screenshot capture, "targeted" list.
-- Nexus: add VERSIONINFO + manifest to A51.exe (file was quarantined for containing an .exe).
+- Nexus and virus scanners: A51.exe has version info and a manifest from the build after 164 on (`Apps/GameApp/A51.rc`, `A51.manifest`; check both in that build's exe). Signing and reporting false alarms: owner decides.
 - Later (Vortex 2026-12-31): upgrade the models to HD models, as its own separate build so nothing else can break; details in project memory `todo-later.md`.
 - Later (Vortex 2027-01-01): a custom difficulty (extra enemies and the like), when it can be made to work well.
 - Ideas (not started): copy/reset on controls tracker, respawn instead of checkpoint reload, end-of-level stats, co-op performance setting, online co-op.
@@ -51,15 +51,15 @@ Also: never touch `D:\Games\AREA-51` or master game code. No game files, tokens 
 - Left hand sometimes freezes during reloads (seen as P1).
 
 ## Online co-op (branch `claude/project-thread-qyeh35`)
-Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
+Bugs are collected in rounds in `docs/coop/BUGS.md` (test everything, fix all in one build, retest; never a build for one bug). Details: `docs/coop/ONLINE-PARITY.md` (what splitscreen has and online needs), `docs/coop/ONLINE-LOG.md` (every run, cause and decision; search it, add one line per run).
 - Code: `Support/Dialogs/dlg_OnlineCoop.cpp` (page), `Support/NetworkMgr/Game/CoopLobby.cpp` + `Support/Dialogs/CoopLobbyPanel.cpp` (lobby, chat), `Support/Dialogs/CoopChat.cpp` (chat during a level: Enter; `coop_chat::IsWriting()` while the keyboard belongs to it), `Support/NetworkMgr/Game/CoopWorld.cpp` (enemies, scripts, lifts, things, revive), `Online*` in `logic_Campaign.cpp` (host, respawn). UDP 3658.
 - Design: the host runs enemies and scripts; joining PCs show puppets, repeat the host's script actions, and send their hits, use button and focus. Up to 4 players, splitscreen and online mixed.
-- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-lag`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-skip` (first cutscene), `-boss`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
+- Tests: `tools/coop-qa/run_online.sh`, `coopqa_online.py`, modes `online<2-4>`, `-next`, `-restart`, `-resume`, `-rejoin`, `-looks`, `-turret`, `-back`, `-cut`, `-crash` (host killed), `-lag` (after any mode), `-lag50/100/200`, `-campaign` (all 19 levels in one game), `-soak` (8 minutes in one level), `-lobby[-1+2]`, `-skip` (everybody skips the first big movie, also `-skip-1+2`), `-boss`, `-1+3` (players per PC), `-<level id>`; `windows_online=true` also plays on a cloud Windows PC. Text results only (public branch).
 - Never dispatch while a run is going on this branch. ROG Allies are off limits.
 - Not testable here, needs a person: real GPU and real network/Radmin, how things look and sound, the Kofi line, movies.
 
 ### Next steps (2027-01-01)
-1. Newest Windows build: 164 (v0.95.69), with everything since build 145. The owner tests it by hand with a second player; fix what they report in one batch. Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
+1. Newest Windows build: 164 (v0.95.69). Played live 2027-01-02: eight points, all worked on in the branch (see ONLINE-LOG.md, last entries; slow frames: ask for `a51_frames.log`, written beside the game), then one Windows draft build (coordinator's go 2027-01-02), its zip, SHA-256 and test list into project files `test-builds/` for the thread "Test Area 51 on main PC". Open: a crash on the joining PC when a boss died (likely cause fixed, no crash file yet).
 2. Merge tested fixes of the thread "Make splitscreen stable and smooth" when there are any. Stutter cannot be measured in the cloud (software renderer).
 3. Never push workflow changes while a build runs (no release then).
 4. Combined build with the HD models (branch `claude/project-thread-9u3lbv`; only when Vortex says both work): skins 12-15 are "HD Hazmat 1-4", list order from `LocalCoop_SkinListAt/Pos` in LocalCoop.hpp. Raise the limit of 12 skins in `CoopLobby.cpp` (SetSkin), `CoopLobbyPanel.cpp` (SkinName, next skin, IsTaken loop) and `CoopWorld.cpp` (team Skin 0-11, QA nextbody), and check that remote bodies draw the HD suit, not the Grey alien.

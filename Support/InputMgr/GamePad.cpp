@@ -13,7 +13,6 @@
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
 #include "StateMgr/StateMgr.hpp"
 #include "Dialogs/CoopChat.hpp"
-#include "Dialogs/CoopSkip.hpp"
 #endif
 
 //=========================================================================
@@ -1251,7 +1250,6 @@ xbool game_input::UpdateFrame( f32 DeltaTime, u32 Context )
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
     if( coop_chat::Update( Snapshot, DeltaTime, Context == INGAME_CONTEXT ) )
         g_Input.MuteKeyboardAndMouse();         // somebody writes
-    coop_skip::Update( g_Input.GetFrameSnapshot(), Context == INGAME_CONTEXT );
 #endif
 
     // All action maps consume the same captured snapshot for this frame.

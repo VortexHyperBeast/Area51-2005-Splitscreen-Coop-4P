@@ -16,6 +16,11 @@
 #include "Objects/HudObject.hpp"
 #include "Objects/LoreObject.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#include "Objects/NetGhost.hpp"
+#if defined(A51_LOCAL_COOP_QA)
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 #include "UI/ui_renderer.hpp"
 #include "StringMgr/StringMgr.hpp"
 #include "e_Audio.hpp"
@@ -43,8 +48,61 @@ extern vector3 g_EventPos;
 extern vector3 g_NewEventPos;
 #endif
 
+#if defined( A51_LOCAL_COOP )
+//  Co-op: the players stand around in the cutscenes and came between the camera and the scene
+//  (owner 2027-01-02).  While one of this PC's players watches one, no player is drawn, and his
+//  weapon, shadow, flashlight and effects aren't either.  Asked anew each time, so nothing has to
+//  be switched back: a death, a checkpoint or a new level can't leave anybody invisible.
+xbool player::CoopHidden( void )
+{
+#ifdef X_EDITOR
+    return FALSE;
+#else
+    xbool bScene = FALSE;
+    if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
+    {
+        for( s32 i = 0; i < g_NetworkMgr.GetLocalPlayerCount(); i++ )
+        {
+            const s32 Slot = g_NetworkMgr.GetLocalPlayerSlot( i );
+            object*   p    = IN_RANGE( 0, Slot, 31 ) ? (object*)NetObjMgr.GetObjFromSlot( Slot ) : NULL;
+            if( p && (p->GetType() == object::TYPE_PLAYER) && !((player*)p)->IsDead() && ((player*)p)->IsCinemaRunning() )
+                bScene = TRUE;
+        }
+    }
+#ifdef A51_LOCAL_COOP_QA
+    static xbool s_bLogged = FALSE;
+    if( bScene != s_bLogged )
+        qa_bot_Log( "cutscene bodies: %s", bScene ? "hidden" : "shown again" );
+    s_bLogged = bScene;
+#endif
+    return bScene;
+#endif
+}
+
+xbool player::CoopHidesCorpse( guid Corpse )
+{
+#ifndef X_EDITOR
+    if( !CoopHidden() )
+        return FALSE;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        object* p = (object*)NetObjMgr.GetObjFromSlot( i );
+        if( p && (p->GetType() == object::TYPE_PLAYER) && (((player*)p)->CoopCorpse() == Corpse) )
+            return TRUE;
+        if( p && (p->GetType() == object::TYPE_NET_GHOST) && (((net_ghost*)p)->CoopCorpse() == Corpse) )
+            return TRUE;
+    }
+#endif
+    return FALSE;
+}
+#endif
+
 void player::OnRenderTransparent(void)
 {
+#if defined( A51_LOCAL_COOP )
+    const xbool bHidden = CoopHidden();
+    if( !bHidden )
+#endif
     actor::OnRenderTransparent();
 
     if( render::GetActiveRenderScopeDesc().Purpose == render::RENDER_VIEW_SCENE_CAPTURE && !IsAvatar() )
@@ -174,7 +232,7 @@ void player::OnRenderTransparent(void)
     // seated in a lifted turret, seen by a partner: the turret weapon is not drawn nor placed in
     // his hands (OnRenderWeapon), so its muzzle flash had no valid place and the renderer stopped
     // the game when he fired (owner 2026-12-01, v0.43 crash)
-    if( m_bInTurret && m_bCoopSeated && IsAvatar() )
+    if( (m_bInTurret && m_bCoopSeated && IsAvatar()) || bHidden )
         pWeapon = NULL;
 #endif
     if( pWeapon )
@@ -333,7 +391,12 @@ void player::OnRender( void )
     // We need to render debug stuff at least, if sniper zoom is enabled
     RenderAimAssistDebugInfo();
 
-    if( RenderSniperZoom()   ||                 // if we're in sniper mode, don't render player arms and such
+    if( 
+#if defined( A51_LOCAL_COOP )
+        // not earlier: GetL2W below turns him in a scene that carries him along (run 173: he faced backwards after it)
+        CoopHidden() ||
+#endif
+        RenderSniperZoom()   ||                 // if we're in sniper mode, don't render player arms and such
         IsCinemaRunning() ||                    // if we are playing a cinematic, don't draw arms
         (m_bHidePlayerArms && !IsAvatar()) )    // Has a trigger or something turned off our arms?
     {
@@ -504,6 +567,10 @@ void player::OnRender( void )
 
 void player::OnRenderShadowCast( u64 ProjMask )
 {
+#if defined( A51_LOCAL_COOP )
+    if( CoopHidden() )
+        return;
+#endif
     if( IsAvatar() )
     {
     #ifndef X_EDITOR

@@ -19,6 +19,10 @@
 #include "x_time.hpp"
 #include "x_profile.hpp"
 
+#ifdef A51_LOCAL_COOP
+s32 g_CoopLatePipelines = 0;            // for CoopPerf.cpp
+#endif
+
 namespace render
 {
 
@@ -600,6 +604,9 @@ render_pipeline* GraphicsPipelineCache::FindOrCreate( const GraphicsPipelineKey&
                     x_GetProfiler().RegisterCounter( "PipelineRuntimeFallbacks", "Renderer" );
                 PipelineRuntimeFallbacks.Add();
                 ++m_nRuntimeMisses;
+#ifdef A51_LOCAL_COOP
+                ++g_CoopLatePipelines;
+#endif
                 RENDER_WARNING( "GraphicsPipelineCache", "prewarm was too late cache=%s key=%llu pipeline=%s",
                                 m_pDebugName, static_cast<unsigned long long>( Key ), Desc.pDebugName );
             }

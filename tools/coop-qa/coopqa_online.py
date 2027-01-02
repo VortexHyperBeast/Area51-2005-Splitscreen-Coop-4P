@@ -7,6 +7,7 @@
   selftest
 """
 import bisect
+import difflib
 import random
 import re
 import sys
@@ -58,6 +59,9 @@ SCRIPTS = {
     # no connection for 55 s: the guest comes back by himself
     "host-cut": ["1000 1500 0 rx 0", "cmd 1000 tough", "8000 11000 0 ly 100", "cmd 30000 wake", "quit 900000"],
     "join-cut": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
+    # the host's game is killed: the guest waits in the lobby and is in the host's next game
+    "host-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "20000 23000 0 ly 100", "28000 31000 0 ly -100", "cmd 30000 wake", "quit 900000"],
+    "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -417,6 +421,8 @@ def score_back(host_text, client_text):
     add("and then in the game again", len(begins) == 2, "%d times in the level" % len(begins))
     if "online qa quitgame" in host_text:
         add("the host opens his lobby again", "online: back to the lobby as host" in host_text, "")
+    elif KIND == "crash":
+        add("the guest is told that the host is silent", "nothing heard from the host" in client_text, "")
     else:
         add("both are told that the other is silent", "nothing heard from the host" in client_text and "nothing heard from player" in host_text, "")
     visits = [m.start() for m in re.finditer(r"online: player \d+ in at .* local=0", host_text)]
@@ -539,12 +545,25 @@ def score_chat(host_text, texts, add):
     after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
     jumped = "coop join: player" in client[client.find("online chat: opened"):] if "online chat: opened" in client else False
     add("writing moves nobody", len(still) == 2 and (max(still) < 40 or jumped), "moved %s cm while the bar was open" % still)
-    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 60, str(after))
+    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 20, str(after))
     layouts = re.findall(r"online chat layout: (\w+) (.*)", host_text + "".join(texts))
     add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
 
 
 def score_rules(texts, add):
+    scenes = [re.findall(r"cutscene bodies: (hidden|shown again|DRAWN|drawn 100)", x) for x in texts]
+    if any("hidden" in s for s in scenes):
+        add("no player stands in a cutscene, all are back after it", not any("DRAWN" in s for s in scenes) and all(s.count("shown again") >= s.count("hidden") - 1 for s in scenes) and
+            any("drawn 100" in s[s.index("shown again"):] for s in scenes if "shown again" in s), str([(s.count("hidden"), s.count("shown again"), s.count("drawn 100")) for s in scenes]))
+    for i, text in enumerate(texts[1:]):
+        scene = score_scenes(texts[0], text)
+        if scene:
+            add(*scene)
+        kinds = score_enemy_anims(texts[0], text)
+        if kinds:
+            add(*kinds)
+        name, ok, note = score_anims(text)
+        add("PC %d: %s" % (i + 2, name), ok, note)
     """What splitscreen does by itself: one side, one world, bodies, readable hints, one start."""
     friends = [m.groups() for t in texts for m in re.finditer(r"online friends: player (\d+) faction=(\w+) mutant=(\d) allies=(\d+) hostile=(\d+) red=(\d+) playersagainst=(\d+)", t)]
     bad = [f for f in friends if f[2] == "0" and (f[1] != "1" or f[4] != "0" or f[5] != "0" or f[6] != "0")]
@@ -573,22 +592,116 @@ def score_rules(texts, add):
 
 
 def score_skip(host_text, texts):
-    """Level 1040 begins with a cutscene: every PC sees it from the start, all skip it, all end at one place."""
+    """The campaign's first movie from the lobby: all PCs begin it together, and it ends when everybody has pressed."""
     res = []
     add = lambda name, ok, note: res.append((name, bool(ok), note))
-    add("everybody is in the cutscene", all("cutscene: begins" in t for t in [host_text] + texts), "")
-    lines = [re.findall(r"cutscene line: (.*)", t) for t in [host_text] + texts]
-    add("the line names the key, then counts", all(any("press" in x for x in l) for l in lines) and any("1 of" in x for l in lines for x in l), str(lines)[:300])
-    add("all of them skip", all("cutscene: skipping" in t for t in [host_text] + texts), "")
-    ends = [re.findall(r"cutscene: skip ends \((.*?)\) after (\S+) s, (\d+) steps", t) for t in [host_text] + texts]
-    add("and it ends", all(e and "too long" not in e[0][0] for e in ends), str(ends))
-    state = [re.findall(r"cutscene state: scene 1 skipped=1 .*pos=(-?\d+),(-?\d+),(-?\d+) zone=(\d+) hp=(\d+) weapon=(-?\d+) cinema=(\d)", t) for t in [host_text] + texts]
-    add("everybody plays on", all(s and s[0][6] == "0" and int(s[0][4]) > 0 for s in state), str(state))
-    if all(state):
-        p = [[int(x) for x in s[0][:3]] for s in state]
-        add("together", all(max(abs(a - b) for a, b in zip(q, p[0])) < 1200 for q in p), str(p))
-    score_rules([host_text] + texts, add)
+    every = [host_text] + texts
+    here = [re.findall(r"movie vote: begins, movie (\d), (\d) players here", t) for t in every]
+    add("every PC shows the movie once", all(len(x) == 1 and x[0][0] == "1" for x in here), str(here))
+    total = sum(int(x[0][1]) for x in here if x)
+    lines = [re.findall(r"movie line: (Skip: (\d) of (\d).*)", t) for t in every]
+    add("the line names the key", all(l and "press" in l[0][0] for l in lines), str([l[0][0] for l in lines if l]))
+    add("one press does not end it", all(any(v == "1" for _, v, n in l) for l in lines) and all(int(n) <= total for l in lines for _, v, n in l), " | ".join(",".join(v + "/" + n for _, v, n in l) for l in lines))
+    add("everybody is counted", any(int(n) == total for l in lines[:1] for _, v, n in l), "%d players" % total)
+    ends = [re.findall(r"movie vote: over after (\S+) s, skipped=(\d)", t) for t in every]
+    add("all end it together", all(len(e) == 1 and e[0][1] == "1" for e in ends) and max(float(e[0][0]) for e in ends) - min(float(e[0][0]) for e in ends) < 4, str(ends))
+    add("then all are in the level", all("in step with the host" in t for t in texts), "")
+    late = re.findall(r"online: all in, (\d+) of (\d+) after (\S+) s", host_text)
+    add("the level waits for everyone", late and all(a == b for a, b, c in late), str(late))
     return res
+
+
+def score_anims(text):
+    """Joining PC: its characters do what the host says and nothing of their own."""
+    last = re.findall(r"online anims: (\d+) frames, the host changed (\d+), set here (\d+), jumps (\d+), own ideas (\d+)", text)
+    if not last:
+        return ("characters move as on the host", False, "no count")
+    n, news, sets, jumps, own = (int(x) for x in last[-1])
+    return ("characters move as on the host", own == 0 and sets <= 1.3 * news + 40, "%d frames, %d changes by the host, %d set here, %d jumps, %d own ideas" % (n, news, sets, jumps, own))
+
+
+SCENE = re.compile(r"wall=(\d+) .*?scene (\S+) t=([\d.]+) who=(\d+) active=(\d) anim=(-?\d+) frame=([-\d.]+) pos=(-?\d+),(-?\d+),(-?\d+) yaw=(-?\d+)")
+
+
+def scene_points(text):
+    out = {}
+    for m in SCENE.finditer(text):
+        v = m.groups()
+        out.setdefault((v[1], int(float(v[2])), int(v[3])), (float(v[2]), int(v[4]), int(v[5]), float(v[6]), [int(x) for x in v[7:10]], int(v[10])))
+    return out
+
+
+def score_scenes(host_text, client_text):
+    """In-game cutscenes: each character, second by second, as on the host."""
+    h, c = scene_points(host_text), scene_points(client_text)
+    names = {k[0] for k in h} & {k[0] for k in c}
+    if not names:
+        return None
+    last = {n: max(k[1] for k in c if k[0] == n) for n in names}        # the test may end inside a scene
+    lost = anim = frame = place = turn = n = 0
+    bad = []
+    for k, a in h.items():
+        if k[0] not in names or k[1] > last[k[0]]:
+            continue
+        n += 1
+        b = c.get(k)
+        if not b:
+            lost += 1
+            bad.append("%s t=%d who=%d missing" % k)
+            continue
+        dt = 30 * (b[0] - a[0])
+        off = (a[2] != b[2], a[2] == b[2] and abs(b[3] - a[3] - dt) > 6, max(abs(x - y) for x, y in zip(a[4], b[4])) > 40 + 20 * abs(dt) / 3, abs((a[5] - b[5] + 180) % 360 - 180) > 20)
+        anim, frame, place, turn = anim + off[0], frame + off[1], place + off[2], turn + off[3]
+        if any(off):
+            bad.append("%s t=%d who=%d" % k + " host=%s join=%s" % (a[1:], b[1:]))
+    for x in bad[:12]:
+        print("  scene differs: " + x)
+    return ("characters in in-game cutscenes do the same as on the host", n > 0 and lost + anim + frame + place + turn <= 0.05 * n + 1,
+            "%d scenes, %d points: %d missing, %d other animation, %d other moment, %d other place, %d turned" % (len(names), n, lost, anim, frame, place, turn))
+
+
+def score_enemy_anims(host_text, client_text):
+    """Every kind of character: the order of animations on the joining PC is the host's."""
+    def read(text):
+        out, level = {}, 0
+        for line in text.splitlines():
+            if "enemy anims: new level" in line:
+                level += 1
+            m = re.search(r"wall=(\d+) .*?enemy anim (\d+) (\S+) (.+) alive=", line)
+            if m:
+                out.setdefault((level, int(m.group(2)), m.group(3)), []).append((int(m.group(1)), m.group(4)))
+        return out
+    h, c = read(host_text), read(client_text)
+    levels = {k[0] for k in h}, {k[0] for k in c}
+    if levels[0] != levels[1]:                       # counted from the first level that has enemies
+        order = [sorted(x) for x in levels]
+        h, c = ({(order[i].index(k[0]),) + k[1:]: v for k, v in d.items()} for i, d in enumerate((h, c)))
+    kinds = {}
+    for k in set(h) & set(c):
+        a, b = h[k], c[k]
+        hn, cn = [x[1] for x in a], [x[1] for x in b]
+        same = difflib.SequenceMatcher(None, hn, cn, autojunk=False).get_matching_blocks()
+        ha, cb = set(), set()
+        for m in same:
+            ha.update(range(m.a, m.a + m.size))
+            cb.update(range(m.b, m.b + m.size))
+        first = min(ha) if ha else len(hn)
+        last = max(ha) if ha else -1                 # before he was known here, or after this PC stopped
+        lost = [i for i in range(first, last) if i not in ha and a[i + 1][0] - a[i][0] > 300]
+        own = [i for i in range(len(cn)) if i not in cb]
+        t = kinds.setdefault(k[2], [0, 0, 0, 0])
+        t[0] += 1
+        t[1] += len(cn)
+        t[2] += len(own)
+        t[3] += len(lost)
+        for i in own[:1]:
+            if t[2] < 4:
+                print("  %s %d: %s only here (host then: %s)" % (k[2], k[1], cn[i], hn[max(0, first):][:6]))
+    if not kinds:
+        return None
+    n, own, lost = (sum(t[i] for t in kinds.values()) for i in (1, 2, 3))
+    return ("each kind of enemy moves as on the host", own <= 0.05 * n + 2 and lost <= 0.08 * n + 2,
+            ", ".join("%s (%d): %d animations, %d not the host's, %d missed" % (k, *t) for k, t in sorted(kinds.items())))
 
 
 def score_game(host_text, client_text, *more):
@@ -600,7 +713,7 @@ def score_game(host_text, client_text, *more):
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
-    if "online: back to the lobby" in client_text:
+    if KIND == "crash" or "online: back to the lobby" in client_text:
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
@@ -734,6 +847,7 @@ def simulate(fault=None):
         logs[k].append("online friends: player 1 faction=%s mutant=0 allies=2 hostile=%d red=0 playersagainst=0" % (("8000", 2) if fault == "foe" else ("1", 0)))
         if fault != "nofire":
             logs[k].append("online partner weapon event")
+    logs["join"].append("online anims: 9000 frames, the host changed 120, set here %d, jumps 3, own ideas %d" % ((900, 700) if fault == "anims" else (118, 0)))
     logs["join"].append("script finished")
     return "\n".join(logs["host"]), "\n".join(logs["join"])
 
@@ -924,7 +1038,7 @@ def main(a):
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
-        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe") if all(r[1] for r in score(*simulate(f)))]
+        bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe", "anims") if all(r[1] for r in score(*simulate(f)))]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

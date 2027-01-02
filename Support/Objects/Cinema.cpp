@@ -21,7 +21,6 @@
 #include "Input/backend/sdl/qa_bot.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
-#include "Dialogs/CoopSkip.hpp"
 
 //=========================================================================
 // DATA
@@ -167,9 +166,6 @@ cinema_object::cinema_object(void)
     m_BoundPlayerGuid   = 0;
     m_AudioLength       = 0.0f;
     m_VoiceID           = 0;
-#ifdef A51_LOCAL_COOP
-    m_SilentTime        = -1.0f;
-#endif
     m_Descriptor[0]     = 0; 
 
     m_PositionMarkerIndex = -1;
@@ -1652,6 +1648,14 @@ void cinema_object::StartAnims( void )
         if( !pObject )
             continue;
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+        for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_AUDIO_DRIVEN_CINEMA ); coop_world::IsClient() && (Slot != SLOT_NULL); Slot = g_ObjMgr.GetNext( Slot ) )
+        {
+            cinema_object* pOther = (cinema_object*)g_ObjMgr.GetObjectBySlot( Slot );
+            if( pOther && (pOther != this) && pOther->m_Playback.IsActive() )
+                pOther->CoopHandOver( CharGuid );
+        }
+#endif
         CinChar.IsPlaying = TRUE;
             
         // Make sure object is active            
@@ -1796,8 +1800,66 @@ void cinema_object::StartAnims( void )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+xbool cinema_object::CoopPlays( guid Object )
+{
+    for( slot_id Slot = g_ObjMgr.GetFirst( object::TYPE_AUDIO_DRIVEN_CINEMA ); Slot != SLOT_NULL; Slot = g_ObjMgr.GetNext( Slot ) )
+    {
+        cinema_object* p = (cinema_object*)g_ObjMgr.GetObjectBySlot( Slot );
+        if( !p || !p->m_Playback.IsActive() )
+            continue;
+        for( s32 i = 0; i < p->m_nCharacters; i++ )
+            if( p->m_Characters[i].IsPlaying && (p->m_Characters[i].CharacterAffecter.GetGuid() == Object) )
+                return TRUE;
+    }
+    return FALSE;
+}
+
+//  Online Co-op, joining PC: the host's script starts the next cutscene when the last one is through
+//  for the host, which may still run here for a moment.  Two of them pulled at the same character,
+//  and the end of the first one stopped him in the second (owner 2027-01-02).
+void cinema_object::CoopHandOver( guid Object )
+{
+    for( s32 i = 0; i < m_nCharacters; i++ )
+        if( m_Characters[i].IsPlaying && (m_Characters[i].CharacterAffecter.GetGuid() == Object) )
+            m_Characters[i].IsPlaying = FALSE;
+}
+
+//------------------------------------------------------------------------------
+#endif
+
 void cinema_object::UpdateAnims( void )
 {
+#if defined( A51_LOCAL_COOP_QA ) && !defined( X_EDITOR )
+    //  Test builds: where everybody is at each second of the scene, to compare the PCs.
+    if( (m_AnimStatus == ANIM_STATUS_PLAYING) && ((s32)m_Playback.GetTime() != (s32)m_Playback.GetPreviousTime()) )
+    {
+        for( s32 i = 0; i < m_nCharacters; i++ )
+        {
+            object* p = g_ObjMgr.GetObjectByGuid( m_Characters[i].CharacterAffecter.GetGuid() );
+            if( !p || !m_Characters[i].IsPlaying )
+                continue;
+            s32 iAnim = -1;
+            f32 Frame = 0.0f;
+            f32 Yaw   = 0.0f;
+            object_ptr<actor> pActor( p->GetGuid() );
+            if( pActor && pActor->GetLocoPointer() )
+            {
+                iAnim = pActor->GetLocoPointer()->m_Player.GetAnimIndex();
+                Frame = pActor->GetLocoPointer()->m_Player.GetFrame();
+                Yaw   = RAD_TO_DEG( pActor->GetLocoPointer()->GetYaw() );
+            }
+            else if( p->GetSimpleAnimPlayer() )
+            {
+                iAnim = p->GetSimpleAnimPlayer()->GetAnimIndex();
+                Frame = p->GetSimpleAnimPlayer()->GetFrame();
+            }
+            const vector3 Pos = p->GetPosition();
+            qa_bot_Log( "scene %s t=%.2f who=%d active=%d anim=%d frame=%.1f pos=%.0f,%.0f,%.0f yaw=%.0f", m_Descriptor, m_Playback.GetTime(),
+                        (int)i, (int)p->IsActive(), (int)iAnim, Frame, Pos.GetX(), Pos.GetY(), Pos.GetZ(), Yaw );
+        }
+    }
+#endif
     // Loop through characters
     for( s32 i=0; i < m_nCharacters; i++ )
     {
@@ -1916,30 +1978,6 @@ void cinema_object::OnAdvanceSimulation( f32 DeltaTime )
     // Should only get in here if active
     ASSERT( m_Playback.IsActive() );
     f32 CurrentTime = m_Playback.GetTime();
-
-#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
-    // Skipped (CoopSkip.hpp): the voice is the scene's clock.  Wound forward it stays silent, also
-    // when the skip ends before the scene does.
-    if( coop_skip::IsSkipping() && (m_SilentTime < 0.0f) && (m_AudioStatus != AUDIO_STATUS_DONE) &&
-        (g_AudioMgr.GetLengthSeconds( m_Descriptor ) > 0.0f) )
-    {
-        m_SilentTime = (m_AudioStatus == AUDIO_STATUS_PLAYING) ? CurrentTime : 0.0f;
-        if( m_VoiceID )
-            g_ConverseMgr.Stop( m_VoiceID );
-        m_VoiceID     = 0;
-        m_Timer.Stop();
-        m_AudioStatus = AUDIO_STATUS_PLAYING;
-    }
-    const xbool bSilent = (m_SilentTime >= 0.0f) && (m_AudioStatus == AUDIO_STATUS_PLAYING);
-    if( bSilent )
-    {
-        m_SilentTime += DeltaTime;
-        CurrentTime   = m_SilentTime;
-        if( m_SilentTime >= g_AudioMgr.GetLengthSeconds( m_Descriptor ) )
-            m_AudioStatus = AUDIO_STATUS_DONE;
-    }
-    else
-#endif
 
     //==========================================================================
     // Update audio
@@ -2217,9 +2255,6 @@ void cinema_object::Finalize( CinemaPlaybackFinishReason Reason )
     g_ConverseMgr.Stop( m_VoiceID );
     m_Timer.Stop();
     m_VoiceID = 0;
-#ifdef A51_LOCAL_COOP
-    m_SilentTime = -1.0f;
-#endif
     m_AudioStatus = AUDIO_STATUS_OFF;
 
     StopAnims();

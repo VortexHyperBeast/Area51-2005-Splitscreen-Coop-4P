@@ -65,7 +65,7 @@ case "$MODE" in
   menu-coop) EXPECT=coop ;;   # co-op chosen in the main menu, no A51_LOCAL_COOP (A51.exe started alone, as the mod)
   coop-descent) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1125}" ;;   # Descent: a train start that works (owner), to compare with The Last Exit
   chain) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1000,1010,1020,1030,1040,1050,1060,1070,1075,1080,1090,1095,1100}" ;;   # Invader again after a level and the main menu (owner's fall): report only
-  watch2|skip2) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # a level that begins with a cutscene, watched or skipped by both (report only: compare the two)
+  watch2) EXPECT=probe; QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" ;;   # a level that begins with a cutscene, watched by both (report only)
   sweep) EXPECT=probe; [ -n "${QA_LEVEL_ID:-}" ] || { echo "sweep needs QA_LEVEL_ID"; exit 2; } ;;   # one level of the all-levels sweep (co-op), report only
   *) echo "mode must be coop, coop-hd, coop4-hd, coop3, coop4, coop3-kbm, coop4-kbm, coop4-enemy, diff2, trace3, trace4, drop2, reload2, reload4, swap, single, coop-l2, single-l2, coop-exit, single-exit, coop-descent, menu-coop, chain or sweep"; exit 2 ;;
 esac
@@ -134,7 +134,7 @@ export A51_QA_WINDOW="$WINDOW"
 export SDL_AUDIODRIVER=dummy
 export SDL_VIDEODRIVER=x11
 export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1
-if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ] || [ "$MODE" = watch2 ] || [ "$MODE" = skip2 ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
+if [ "$MODE" = coop ] || [ "$MODE" = coop-hd ] || [ "$MODE" = swap ] || [ "$MODE" = coop-l2 ] || [ "$MODE" = coop-exit ] || [ "$MODE" = sweep ] || [ "$MODE" = chain ] || [ "$MODE" = coop-descent ] || [ "$MODE" = watch2 ]; then export A51_LOCAL_COOP=2; else unset A51_LOCAL_COOP; fi
 # the 4P line's sweep can run with 3 or 4 players (every level, owner 2026-11-30)
 if [ "$MODE" = sweep ] && [ -n "${SWEEP_PLAYERS:-}" ]; then export A51_LOCAL_COOP="$SWEEP_PLAYERS"; export A51_COOP_PLAYERS="$SWEEP_PLAYERS"; fi
 if [ "$EXPECT" = coopn ]; then export A51_LOCAL_COOP="$NPLAYERS"; fi
@@ -147,7 +147,7 @@ if [ "$MODE" = menu-coop ]; then export A51_QA_MENU_COOP=1; else unset A51_QA_ME
 # the co-op campaign menu's pages (owner 2026-12-02: Co-op Settings and the Extras page) checked by the game itself
 case "$MODE" in coop|coop4|menu-coop) export A51_QA_CAMPAIGN_MENU_SELFTEST=1 A51_QA_CONTROLS_TOUR=1; CM_SELFTEST=1 ;; *) unset A51_QA_CAMPAIGN_MENU_SELFTEST A51_QA_CONTROLS_TOUR; CM_SELFTEST= ;; esac
 if [ "$EXPECT" = probe ]; then export A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1010}"; elif [ "$EXPECT" = coopn ] && [ -n "${QA_LEVEL_ID:-}" ]; then export A51_QA_LEVEL_ID="$QA_LEVEL_ID"; else unset A51_QA_LEVEL_ID; fi
-if [ "$MODE" = skip2 ]; then export A51_QA_SKIP=6000; else export A51_QA_SKIP=-1; fi
+export A51_QA_SKIP=3000      # every player wants to skip a big movie after so many ms
 if [ "$MODE" = swap ]; then
   export A51_COOP_SWAP_PADS=1 A51_COOP_SKIN_P1=6 A51_COOP_SKIN_P2=9
 else

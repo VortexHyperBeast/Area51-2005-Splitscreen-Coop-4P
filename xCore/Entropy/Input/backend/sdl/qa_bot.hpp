@@ -28,6 +28,7 @@ void qa_bot_Quit     ( const char* pWhy );          // ends the script now, as i
 void qa_bot_Tick     ( float DeltaSeconds );        // once per game frame, advances the script clock
 int  qa_bot_ScriptMs ( void );                      // script time in ms since arming, -1 before that
 unsigned qa_bot_WallMs ( void );                    // wall-clock ms since the game started
+void qa_bot_Key       ( int DIKCode, int bDown );  // holds or lets go a key of the keyboard (menus)
 void qa_bot_Log      ( const char* pFormat, ... );  // appends a line to a51_qa_bot.log
 
 // Script lines "cmd <ms> <name>" call this hook once, at that script time, with the name.
@@ -40,6 +41,7 @@ inline void qa_bot_Arm      ( const char* ) {}
 inline void qa_bot_Disarm   ( const char* ) {}
 inline void qa_bot_Quit     ( const char* ) {}
 inline void qa_bot_Tick     ( float )       {}
+inline void qa_bot_Key      ( int, int )    {}
 inline int  qa_bot_ScriptMs ( void )        { return -1; }
 inline unsigned qa_bot_WallMs ( void )      { return 0; }
 typedef void (*qa_bot_command_fn)( const char* pName );

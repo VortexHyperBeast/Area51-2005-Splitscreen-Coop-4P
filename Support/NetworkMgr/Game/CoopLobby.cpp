@@ -5,6 +5,8 @@
 //    HELLO  joining PC -> host, twice a second: who plays there, their bodies, his next chat line
 //    STATE  host -> joining PC, as the answer and on every change: everyone, the last lines, and
 //           whether the game has begun
+//    WATCH  joining PC -> host, four times a second while a big movie plays: how many have pressed
+//    TALLY  host -> joining PC, as the answer: all votes, and whether it is over
 //    BYE    joining PC leaves;  CLOSED  the host leaves
 //  Everything is repeated until it has arrived, so a lost packet does no harm.
 //
@@ -17,6 +19,7 @@
 
 #include <stdlib.h>
 #include "NetworkMgr/NetworkMgr.hpp"
+#include "NetworkMgr/Connection/GameServer.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Match/MatchPacket.hpp"
@@ -40,7 +43,7 @@ namespace
     const f32 INTERVAL       = 0.5f;
     const f32 MEMBER_TIMEOUT = 15.0f;
     const f32 HOST_TIMEOUT   = 90.0f;           // he may be loading a level
-    enum { HELLO = 1, STATE, BYE, CLOSED };
+    enum { HELLO = 1, STATE, BYE, CLOSED, WATCH, TALLY };
     enum { MAX_MEMBERS = 3, MAX_OUTBOX = 4 };
 
     struct member                               // host: another PC
@@ -76,6 +79,24 @@ namespace
     f32         s_NextSend = 0.0f;
     u32         s_SentRevision = 0;
     s32         s_HostBuild = 0;
+
+    // the big movies
+    const f64 WATCH_EVERY   = 0.25;
+    const f64 WATCH_SILENCE = 3.0;
+    const f64 WATCH_ALONE   = 6.0;              // joining PC: no answer for so long, the own players decide
+    const f64 WATCH_ARRIVE  = 15.0;             // the others may begin so much later
+    const f64 WATCH_LATE    = 60.0;             // "it was skipped" is an answer for so long
+    struct watcher { net_address Address; s32 Movie, nPlayers, nVotes; f64 At; };
+    watcher     s_Watchers[MAX_MEMBERS];
+    s32         s_Movie = 0, s_MoviePlayers = 0, s_MovieVotes = 0;
+    f64         s_MovieFrom = -1000.0;
+    s32         s_LastMovie = 0;
+    xbool       s_bLastSkipped = FALSE;
+    f64         s_LastMovieAt = -1000.0;
+    f64         s_WatchNext = 0.0;
+    struct { s32 Movie, nVotes, nNeeded; xbool bGo; f64 At; } s_Tally = { 0, 0, 0, FALSE, -1000.0 };
+    s32         s_HostMovie = 0;                // joining PC in the lobby
+    xbool       s_bHostMovieTold = FALSE;
 }
 
 //==============================================================================
@@ -196,6 +217,9 @@ static void Reset( s32 nLocal )
     s_nLocal   = MAX( 1, MIN( nLocal, (s32)MAX_PLAYERS ) );
     x_memset( s_Members, 0, sizeof(s_Members) );
     s_Host.Clear();
+    x_memset( s_Watchers, 0, sizeof(s_Watchers) );
+    s_Movie = s_LastMovie = s_HostMovie = 0;
+    s_Tally.At = -1000.0;
     x_strcpy( s_Name, MyName() );
     s_Revision++;
 }
@@ -289,6 +313,7 @@ static void SendState( const member& M, xbool bFull )
     P.Write( M.Token, 4 );
     P.Write( bFull, 1 );
     P.Write( s_Phase, 1 );
+    P.Write( (s_Movie && (x_GetTimeSec() - s_MovieFrom < 10.0)) ? s_Movie : 0, 1 );
     P.Write( M.Heard, 4 );
     s32 First = s_nLocal;                       // his own places in the list
     for( const member* p = s_Members; p < &M && !bFull; p++ )
@@ -407,6 +432,7 @@ static void ReceiveState( match_packet& P )
         return;
     const xbool bFull  = (P.Read( 1 ) != 0);
     const s32   Phase  = (s32)P.Read( 1 );
+    const s32   Movie  = (s32)P.Read( 1 );
     const u32   Heard  = (u32)P.Read( 4 );
     const s32   First  = (s32)P.Read( 1 );
     const s32   nHost  = (s32)P.Read( 1 );
@@ -444,6 +470,11 @@ static void ReceiveState( match_packet& P )
         return;
 
     s_Silence = 0.0f;
+    if( Movie != s_HostMovie )
+    {
+        s_HostMovie      = Movie;
+        s_bHostMovieTold = FALSE;
+    }
     const link Link = bFull ? LINK_FULL : LINK_IN;
     if( (Link != s_LinkNow) || (Phase != s_Phase) )
     {
@@ -473,6 +504,162 @@ static void ReceiveState( match_packet& P )
     }
 }
 
+//==============================================================================
+//  The big movies
+
+static xbool IsMovieHost( void )
+{
+    return OnlineCoop_IsActive() && ((s_LinkNow == LINK_HOST) || g_NetworkMgr.IsServer());
+}
+
+//  Host: the votes for this movie.
+static xbool Tally( s32 Movie, s32& nVotes, s32& nNeeded )
+{
+    const f64 Now = x_GetTimeSec();
+    nVotes = nNeeded = 0;
+    if( s_Movie == Movie )
+    {
+        nVotes  = s_MovieVotes;
+        nNeeded = s_MoviePlayers;
+    }
+    else if( s_LastMovie != Movie )
+        nNeeded = LocalCoop_PlayerCount();      // his own begins in a moment
+    for( s32 i = 0; i < MAX_MEMBERS; i++ )
+    {
+        const watcher& W = s_Watchers[i];
+        if( (W.Movie != Movie) || (Now - W.At > WATCH_SILENCE) )
+            continue;
+        nVotes  += W.nVotes;
+        nNeeded += W.nPlayers;
+    }
+    if( (s_Movie == Movie) && (Now - s_MovieFrom < WATCH_ARRIVE) )
+    {
+        // who is in the lobby or in the game but doesn't see it yet
+        s32 nAll = (s_LinkNow == LINK_HOST) ? s_nPlayers : 0;
+        if( g_NetworkMgr.IsServer() )
+        {
+            game_server& Server = g_NetworkMgr.GetServerObject();
+            s32          n      = LocalCoop_PlayerCount();
+            for( s32 i = 0; i < Server.GetMaxClients(); i++ )
+                if( Server.IsClientConnected( i ) )
+                    n += MAX( 0, Server.GetClientPlayerCount( i ) );
+            nAll = MAX( nAll, n );
+        }
+        nNeeded = MAX( nNeeded, MIN( nAll, (s32)MAX_PLAYERS ) );
+    }
+    if( (s_LastMovie == Movie) && (s_Movie != Movie) && s_bLastSkipped && (Now - s_LastMovieAt < WATCH_LATE) )
+        return TRUE;
+    return (nNeeded > 0) && (nVotes >= nNeeded);
+}
+
+static void SendTally( const watcher& W )
+{
+    s32          nVotes, nNeeded;
+    const xbool  bGo = Tally( W.Movie, nVotes, nNeeded );
+    byte         Data[32];
+    match_packet P( Data, sizeof(Data) );
+    Begin( P, TALLY );
+    P.Write( W.Movie, 1 );
+    P.Write( nVotes, 1 );
+    P.Write( nNeeded, 1 );
+    P.Write( bGo ? 1 : 0, 1 );
+    Send( W.Address, Data, P );
+}
+
+static void ReceiveWatch( const net_address& Remote, match_packet& P )
+{
+    const s32 Movie    = (s32)P.Read( 1 );
+    const s32 nPlayers = (s32)P.Read( 1 );
+    const s32 nVotes   = (s32)P.Read( 1 );
+    if( !P.IsComplete() || !IsMovieHost() || !IN_RANGE( 1, nPlayers, MAX_PLAYERS ) || (nVotes > nPlayers) )
+        return;
+    s32 k = 0;                                  // his place, or else the oldest
+    for( s32 i = 0; i < MAX_MEMBERS; i++ )
+    {
+        if( (s_Watchers[i].nPlayers > 0) && (s_Watchers[i].Address == Remote) )
+        {
+            k = i;
+            break;
+        }
+        if( s_Watchers[i].At < s_Watchers[k].At )
+            k = i;
+    }
+    watcher& W = s_Watchers[k];
+    W.Address  = Remote;
+    W.Movie    = Movie;
+    W.nPlayers = nPlayers;
+    W.nVotes   = nVotes;
+    W.At       = x_GetTimeSec();
+    SendTally( W );
+}
+
+void coop_lobby::MovieBegin( s32 Id, s32 nPlayers )
+{
+    s_Movie        = Id;
+    s_MoviePlayers = MAX( 1, nPlayers );
+    s_MovieVotes   = 0;
+    s_MovieFrom    = x_GetTimeSec();
+    s_WatchNext    = 0.0;
+    s_Tally.At     = s_MovieFrom;               // the host may take a moment
+    s_Tally.Movie  = 0;
+    s_Revision++;                               // the lobby is told at once
+}
+
+xbool coop_lobby::MovieCount( s32 nHere, s32& nVotes, s32& nNeeded )
+{
+    const f64 Now = x_GetTimeSec();
+    s_MovieVotes = nHere;
+    nVotes       = nHere;
+    nNeeded      = s_MoviePlayers;
+    if( !OnlineCoop_IsActive() )
+        return nVotes >= nNeeded;
+    if( IsMovieHost() )
+        return Tally( s_Movie, nVotes, nNeeded );
+
+    if( Now >= s_WatchNext )
+    {
+        s_WatchNext = Now + WATCH_EVERY;
+        byte         Data[32];
+        match_packet P( Data, sizeof(Data) );
+        Begin( P, WATCH );
+        P.Write( s_Movie, 1 );
+        P.Write( s_MoviePlayers, 1 );
+        P.Write( nHere, 1 );
+        Send( s_Host, Data, P );
+    }
+    if( Now - s_Tally.At > WATCH_ALONE )        // no host any more: his own players decide
+        return nVotes >= nNeeded;
+    if( s_Tally.Movie != s_Movie )
+    {
+        nNeeded = MAX( nNeeded + 1, s_nPlayers );       // no answer yet
+        return FALSE;
+    }
+    nVotes  = MAX( nHere, s_Tally.nVotes );
+    nNeeded = MAX( s_MoviePlayers, s_Tally.nNeeded );
+    return s_Tally.bGo;
+}
+
+void coop_lobby::MovieEnd( xbool bSkipped )
+{
+    s_LastMovie    = s_Movie;
+    s_bLastSkipped = bSkipped;
+    s_LastMovieAt  = x_GetTimeSec();
+    s_Movie        = 0;
+    for( s32 i = 0; bSkipped && IsMovieHost() && (i < MAX_MEMBERS); i++ )
+        if( (s_Watchers[i].Movie == s_LastMovie) && (s_LastMovieAt - s_Watchers[i].At < WATCH_SILENCE) )
+            SendTally( s_Watchers[i] );         // at once, not with his next question
+}
+
+s32 coop_lobby::HostMovie( void )
+{
+    if( (s_LinkNow != LINK_IN) || s_bHostMovieTold || (s_HostMovie == 0) )
+        return 0;
+    s_bHostMovieTold = TRUE;
+    return s_HostMovie;
+}
+
+//==============================================================================
+
 xbool coop_lobby::Receive( const net_address& Remote, const void* pData, s32 Length )
 {
     match_packet P( (void*)pData, Length );
@@ -493,6 +680,28 @@ xbool coop_lobby::Receive( const net_address& Remote, const void* pData, s32 Len
             s_HostBuild = (Version >= 2) ? Build : 0;
             s_LinkNow   = LINK_VERSION;
             s_Revision++;
+        }
+        return TRUE;
+    }
+
+    if( Type == WATCH )
+    {
+        ReceiveWatch( Remote, P );
+        return TRUE;
+    }
+    if( Type == TALLY )
+    {
+        const s32 Movie   = (s32)P.Read( 1 );
+        const s32 nVotes  = (s32)P.Read( 1 );
+        const s32 nNeeded = (s32)P.Read( 1 );
+        const s32 bGo     = (s32)P.Read( 1 );
+        if( P.IsComplete() && (Remote == s_Host) )
+        {
+            s_Tally.Movie   = Movie;
+            s_Tally.nVotes  = MIN( nVotes, (s32)MAX_PLAYERS );
+            s_Tally.nNeeded = MIN( nNeeded, (s32)MAX_PLAYERS );
+            s_Tally.bGo     = (bGo != 0);
+            s_Tally.At      = x_GetTimeSec();
         }
         return TRUE;
     }

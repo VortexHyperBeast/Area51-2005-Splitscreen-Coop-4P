@@ -15,7 +15,6 @@
 #endif
 #ifndef X_EDITOR
 #include "Dialogs/CoopChat.hpp"
-#include "Dialogs/CoopSkip.hpp"
 #endif
 
 void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 Max )
@@ -47,6 +46,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/NetGhost.hpp"
 #include "Objects/Render/PostEffectMgr.hpp"
 #include "Objects/FocusObject.hpp"
+#include "Objects/Cinema.hpp"
 #include "Objects/NewWeapon.hpp"
 #include "Objects/Turret.hpp"
 #include "Objects/AnimSurface.hpp"
@@ -163,7 +163,6 @@ enum
     EV_ORB_GONE,
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
     EV_CHAT,                // both ways: somebody wrote (CoopChat.cpp)
-    EV_SKIP,                // to the host: he wants to skip the cutscene; from the host: how many want it
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
@@ -306,9 +305,12 @@ struct coop_state
     s8          Weapon;
     u8          Zone[2];
     std::string Group;                  // the animation's package, when it is not his own
+    u8          Motion;                 // how the animation moves him (MotionBits)
+    vector3     ScenePos;               // ST_SCENE: the spot that the cutscene's movement starts from
+    radian      SceneYaw;
 };
 
-enum { ST_ACTIVE = 1, ST_AIMING = 2, ST_OTHER_GROUP = 4, ST_SHOOTING = 8 };
+enum { ST_ACTIVE = 1, ST_AIMING = 2, ST_OTHER_GROUP = 4, ST_SHOOTING = 8, ST_SCENE = 16 /* a cutscene moves him */ };
 
 struct coop_enemy                       // host
 {
@@ -338,6 +340,9 @@ struct coop_puppet                      // client
     s32         PendingShots[2];
     f32         ShotTimer;
     xbool       bFiring;                // inside a shot that the host ordered
+    s16         MaskSeen;               // the host's upper-body animation already started here
+    f32         SceneWait;              // seconds that the host's cutscene with him runs and this PC's doesn't
+    f32         OwnLine;                // seconds that a line spoken here leads, not the host's animation
 };
 
 struct coop_done_action                 // host: what the scripts did, for a partner who joins later
@@ -447,6 +452,7 @@ static f32                              s_FocusLatchTime[3];
 static f32                              s_CinemaMismatch[4];
 
 // counters for the test log
+static s32 s_nAnimSets = 0, s_nAnimNews = 0, s_nAnimJumps = 0, s_nAnimStray = 0, s_nAnimFrames = 0;    // joining PC: how well the characters follow
 static s32 s_nActions = 0, s_nActionsBad = 0, s_nShots = 0, s_nHits = 0, s_nNoTemplate = 0;
 
 #ifdef A51_LOCAL_COOP_QA
@@ -1080,6 +1086,8 @@ static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLoop
     object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
     if( !pObj || (pObj->GetType() != object::TYPE_ANIM_SURFACE) )
         return;
+    if( cinema_object::CoopPlays( Guid ) )
+        return;                                     // the cutscene here moves it, by its own clock
     anim_surface* p = (anim_surface*)pObj;
     if( !p->GetAnimGroupHandlePtr()->IsLoaded() )
         return;
@@ -1104,6 +1112,27 @@ static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLoop
         g_PolyCache.InvalidateCells( pObj->GetBBox(), Guid );
     }
 }
+
+#ifdef A51_LOCAL_COOP_QA
+//  Test builds: each change of a character's animation, on both PCs, to compare them by kind.
+static s16 s_QaAnim[2048];
+static s32 s_nQaAnimLines = 0;
+
+static void QaAnim( u16 ID, character& Char )
+{
+    loco* pLoco = Char.GetLocoPointer();
+    if( (ID >= 2048) || !pLoco || !pLoco->IsAnimLoaded() || (s_nQaAnimLines > 9000) )
+        return;
+    s16 Now = (s16)( pLoco->m_Player.GetAnimIndex() + 1 );
+    for( const char* c = pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName(); c && *c; c++ )
+        Now = (s16)( Now * 31 + *c );
+    if( s_QaAnim[ID] == Now )
+        return;
+    s_QaAnim[ID] = Now;
+    s_nQaAnimLines++;
+    qa_bot_Log( "enemy anim %d %s %s alive=%d", (int)ID, Char.GetLogicalName(), pLoco->m_Player.GetCurrAnim().GetAnimName(), (int)(Char.GetHealth() > 0.0f) );
+}
+#endif
 
 static coop_enemy* EnemyByGuid( guid Guid )
 {
@@ -1458,6 +1487,10 @@ static void ResetAll( void )
         s_FocusLatchTime[i] = 0.0f;
     }
     s_Clock         = 0.0f;
+#ifdef A51_LOCAL_COOP_QA
+    x_memset( s_QaAnim, 0, sizeof(s_QaAnim) );
+    qa_bot_Log( "enemy anims: new level" );
+#endif
     s_nActions = s_nActionsBad = s_nShots = s_nHits = s_nNoTemplate = 0;
     for( s32 i = 0; i < 64; i++ )
         s_ButtonLatch[i] = 0.0f;
@@ -1538,49 +1571,6 @@ xbool coop_world::HoldStart( void )
     return FALSE;
 }
 
-xbool coop_world::HostInCinema( void )
-{
-    return s_bHostCinema;
-}
-
-//  Who is dead, down, gone or still loading holds nobody up.
-s32 coop_world::SkipVoters( s32* pSlots )
-{
-    s32 n = 0;
-    for( s32 i = 0; i < 32; i++ )
-    {
-        actor* p = ActorOfSlot( i );
-        if( !p || p->IsDead() || IsDown( p ) )
-            continue;
-        if( p->GetType() == object::TYPE_NET_GHOST )
-        {
-            xbool bHere = FALSE;
-            for( s32 k = 0; k < MAX_PARTNERS; k++ )
-                bHere |= s_Partners[k].Link.Nonce && s_Partners[k].bReady && s_Partners[k].Has( i ) && (s_Partners[k].Silence < SILENCE_NOTICE);
-            if( !bHere )
-                continue;
-        }
-        pSlots[n++] = i;
-    }
-    return n;
-}
-
-void coop_world::TellSkipVote( s32 Slot )
-{
-    coop_writer W;
-    W.U8( (u8)Slot );
-    Tell( EV_SKIP, W );
-}
-
-void coop_world::TellSkip( s32 nVotes, s32 nNeeded, xbool bGo )
-{
-    coop_writer W;
-    W.U8( (u8)nVotes );
-    W.U8( (u8)nNeeded );
-    W.U8( (u8)(bGo ? 1 : 0) );
-    Tell( EV_SKIP, W );
-}
-
 void coop_world::ClientReset( void )
 {
     ResetAll();
@@ -1595,6 +1585,35 @@ void coop_world::ClientReset( void )
 //  NETWORK
 //==============================================================================
 
+//  A character's own logic changes these for the animation it has just started (standing and looking
+//  somewhere: no turning, no steps, no repeat).  Without them the same animation ran differently here.
+static u8 MotionBits( const loco_motion_controller& A )
+{
+    return (u8)( (A.GetAccumYawMotion()    ? 1  : 0) | (A.GetRemoveYawMotion()   ? 2  : 0) |
+                 (A.GetAccumHorizMotion()  ? 4  : 0) | (A.GetRemoveHorizMotion() ? 8  : 0) |
+                 (A.GetAccumVertMotion()   ? 16 : 0) | (A.GetRemoveVertMotion()  ? 32 : 0) | (A.IsLooping() ? 64 : 0) );
+}
+
+static void SetMotionBits( loco_motion_controller& A, u8 Bits )
+{
+    A.SetAccumYawMotion   ( (Bits & 1)  != 0 );
+    A.SetRemoveYawMotion  ( (Bits & 2)  != 0 );
+    A.SetAccumHorizMotion ( (Bits & 4)  != 0 );
+    A.SetRemoveHorizMotion( (Bits & 8)  != 0 );
+    A.SetAccumVertMotion  ( (Bits & 16) != 0 );
+    A.SetRemoveVertMotion ( (Bits & 32) != 0 );
+    A.SetLooping          ( (Bits & 64) != 0 );
+}
+
+//  A cutscene on this PC moves his whole body now.
+static xbool InScene( loco* pLoco )
+{
+    if( !pLoco || !pLoco->IsAnimLoaded() )
+        return FALSE;
+    loco_lip_sync_controller& Line = pLoco->GetLipSyncController();
+    return Line.IsPlaying() && Line.IsFullBody() && (Line.GetAnimFlags() & loco::ANIM_FLAG_CINEMA);
+}
+
 static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
 {
     W.U16( ID );
@@ -1607,6 +1626,7 @@ static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
     W.U16( (u16)S.Anim );
     W.U16( (u16)MINMAX( 0.0f, S.Frame * 16.0f, 65535.0f ) );
     W.U8 ( (u8)MINMAX( 0.0f, S.Rate * 32.0f, 255.0f ) );
+    W.U8 ( S.Motion );
     W.U16( (u16)S.ShootAnim );
     W.U16( (u16)S.MaskAnim );
     W.U8 ( S.Fire[0] );
@@ -1619,6 +1639,11 @@ static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
     W.U8 ( S.Zone[1] );
     if( S.Flags & ST_OTHER_GROUP )
         W.S( S.Group.c_str() );
+    if( S.Flags & ST_SCENE )
+    {
+        W.V( S.ScenePos );
+        W.A( S.SceneYaw );
+    }
 }
 
 static u16 ReadStateBytes( coop_reader& R, coop_state& S )
@@ -1633,6 +1658,7 @@ static u16 ReadStateBytes( coop_reader& R, coop_state& S )
     S.Anim      = (s16)R.U16();
     S.Frame     = R.U16() / 16.0f;
     S.Rate      = R.U8() / 32.0f;
+    S.Motion    = R.U8();
     S.ShootAnim = (s16)R.U16();
     S.MaskAnim  = (s16)R.U16();
     S.Fire[0]   = R.U8();
@@ -1644,6 +1670,13 @@ static u16 ReadStateBytes( coop_reader& R, coop_state& S )
     S.Zone[0]   = R.U8();
     S.Zone[1]   = R.U8();
     S.Group     = ( S.Flags & ST_OTHER_GROUP ) ? R.S() : std::string();
+    S.ScenePos.Zero();
+    S.SceneYaw  = 0.0f;
+    if( S.Flags & ST_SCENE )
+    {
+        S.ScenePos = R.V();
+        S.SceneYaw = R.A();
+    }
     return ID;
 }
 
@@ -1660,6 +1693,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
     S.MoveStyle = 0;
     S.Anim      = S.ShootAnim = S.MaskAnim = -1;
     S.Frame     = S.Rate = 0.0f;
+    S.Motion    = 0;
     S.Fire[0]   = pEnemy ? pEnemy->Fire[0] : 0;
     S.Fire[1]   = pEnemy ? pEnemy->Fire[1] : 0;
     S.Target    = 0;
@@ -1681,12 +1715,19 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         S.Anim      = (s16)Anim.GetAnimIndex();
         S.Frame     = Anim.GetFrame();
         S.Rate      = Anim.GetCurrAnim().GetRate();
+        S.Motion    = MotionBits( Anim.GetCurrAnim() );
         const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
-        const char* pUsed = Anim.GetAnimGroupHandle().GetName();
+        const char* pUsed = Anim.GetCurrAnim().GetAnimGroupHandle().GetName();       // not the player's own: cover, lifts and scripts bring their animations along
         if( pOwn && pUsed && pUsed[0] && (x_strcmp( pOwn, pUsed ) != 0) )
         {
             S.Flags |= ST_OTHER_GROUP;
             S.Group  = pUsed;
+        }
+        if( InScene( pLoco ) )
+        {
+            S.Flags   |= ST_SCENE;
+            S.ScenePos = pLoco->GetCinemaRelativePos();
+            S.SceneYaw = pLoco->GetCinemaRelativeYaw();
         }
         loco_additive_controller& Shoot = pLoco->GetAdditiveController( actor::ANIM_FLAG_SHOOT_CONTROLLER );
         if( Shoot.GetWeight() > 0.01f )
@@ -1695,7 +1736,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
             S.Flags    |= ST_SHOOTING;
         }
         loco_mask_controller& Mask = pLoco->GetMaskController();
-        if( Mask.IsPlaying() && (Mask.GetWeight() > 0.01f) )
+        if( Mask.IsPlaying() && (Mask.GetWeight() > 0.01f) && pOwn && Mask.GetAnimGroupHandle().GetName() && (x_strcmp( pOwn, Mask.GetAnimGroupHandle().GetName() ) == 0) )
             S.MaskAnim = (s16)Mask.GetAnimIndex();
     }
 
@@ -2396,8 +2437,6 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
 
 static void TickSilence( f32& Silence, f32 DeltaTime, s32 Slot )
 {
-    if( coop_skip::InStep() )                   // a cutscene wound forward: no real seconds
-        return;
     const f32 Before = Silence;
     Silence += MIN( DeltaTime, 0.1f );
     (void)Before; (void)Slot;
@@ -2438,7 +2477,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
             bHere |= (ActorOfSlot( P.Slots[k] ) != NULL);
         if( bHere )
             P.NoPlayer = 0.0f;
-        else if( (P.NoPlayer += (coop_skip::InStep() ? 0.0f : DeltaTime)) > 20.0f )
+        else if( (P.NoPlayer += DeltaTime) > 20.0f )
         {
             if( s_pTurretPartner == &P )
                 s_pTurretPartner = NULL;
@@ -2454,6 +2493,12 @@ void coop_world::HostAdvance( f32 DeltaTime )
     }
     UpdateTeam( DeltaTime );
     UpdateGunners();
+#ifdef A51_LOCAL_COOP_QA
+    for( size_t i = 0; HasPartner() && (i < s_Enemies.size()); i++ )
+        if( character* pChar = s_Enemies[i].bDead ? NULL : FindCharacter( s_Enemies[i].Guid ) )
+            if( pChar->IsActive() && (pChar->GetHealth() > 0.0f) )
+                QaAnim( s_Enemies[i].ID, *pChar );
+#endif
 
     s_ScanTimer -= DeltaTime;
     if( s_ScanTimer <= 0.0f )
@@ -2528,18 +2573,6 @@ void coop_world::HostEvents( s32 iPartner )
             coop_writer W;
             W.B = E.Data;
             Tell( E.Type, W, &P );
-            continue;
-        }
-        if( (E.Type == EV_SKIP) && !E.Data.empty() )
-        {
-            if( P.Has( E.Data[0] ) && !coop_skip::Voted( E.Data[0] ) )
-            {
-                coop_writer W;                      // the host's own scene is over: nobody else is waiting
-                W.U8( 1 );
-                W.U8( 1 );
-                W.U8( 1 );
-                P.Link.Push( EV_SKIP, W );
-            }
             continue;
         }
         if( E.Data.empty() || ((E.Type != EV_DAMAGE) && (E.Type != EV_THING) && (E.Type != EV_GUNNER)) )
@@ -2965,6 +2998,25 @@ xbool coop_world::IsPuppet( character& Char )
     return !p || !p->bDying;
 }
 
+//  Asleep for the host: no search for players near him here either.
+xbool coop_world::Resting( character& Char )
+{
+    coop_puppet* p = IsClient() ? PuppetByGuid( Char.GetGuid() ) : NULL;
+    return p && !p->bDying && !(p->State.Flags & ST_ACTIVE) && !InScene( Char.GetLocoPointer() );
+}
+
+void coop_world::PerfInfo( s32& Queue, s32& Silent )
+{
+    Queue  = (s32)(s_Link.Out.size() + s_Link.In.size());
+    Silent = IsClient() ? (s32)(s_HostSilence * 1000.0f) : 0;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce )
+        {
+            Queue += (s32)(s_Partners[i].Link.Out.size() + s_Partners[i].Link.In.size());
+            Silent = MAX( Silent, (s32)(s_Partners[i].Silence * 1000.0f) );
+        }
+}
+
 xbool coop_world::BlockShot( character& Char )
 {
     if( !IsClient() )
@@ -3105,6 +3157,9 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             P.Guid            = pChar->GetGuid();
             P.bHasState       = TRUE;
             P.bFirst          = TRUE;
+            P.MaskSeen        = -1;
+            P.OwnLine         = 0.0f;
+            P.SceneWait       = 0.0f;
             P.bDying          = FALSE;
             P.DyingTime       = 0.0f;
             P.StateTime       = 0;
@@ -3216,16 +3271,6 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             const std::string Text = R.S();
             if( !R.Bad && !Text.empty() )
                 coop_chat::Add( Name.c_str(), Text.c_str() );
-        }
-        break;
-
-    case EV_SKIP:
-        {
-            const s32 nVotes  = R.U8();
-            const s32 nNeeded = R.U8();
-            const s32 bGo     = R.U8();
-            if( !R.Bad && !IsHost() )
-                coop_skip::FromHost( nVotes, nNeeded, bGo != 0 );
         }
         break;
 
@@ -3344,6 +3389,7 @@ void coop_world::ApplySnapshots( void )
                 p->FireSeen[i]     = S.Fire[i];
                 p->PendingShots[i] = MIN( p->PendingShots[i] + New, 4 );
             }
+            s_nAnimNews += (S.Anim != p->State.Anim) ? 1 : 0;
             p->State     = S;
             p->StateTime = Time;
             p->StateAge  = 0.0f;
@@ -3355,14 +3401,39 @@ void coop_world::ApplySnapshots( void )
 //------------------------------------------------------------------------------
 //  One enemy on the joining PC, instead of his own logic.
 
+static void PuppetTransform( character& Char, loco* pLoco )
+{
+    matrix4 L2W;
+    L2W.Identity();
+    L2W.SetTranslation( pLoco->GetPosition() );
+    L2W.SetRotation( radian3( 0, pLoco->GetYaw() + R_180, 0 ) );
+    Char.OnTransform( L2W );
+}
+
 xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
 {
     if( !IsClient() )
         return FALSE;
 
-    coop_puppet* p = PuppetByGuid( Char.GetGuid() );
-    if( !p )
-        return TRUE;                    // not known yet: he waits
+    //  In a cutscene this PC's own scene moves him, as in splitscreen: animation, place and turn belong
+    //  to the voice and the camera here.  The host's came too early or too late for them, and pulled
+    //  him out of the scene (owner 2027-01-02).
+    const xbool  bScene = InScene( Char.GetLocoPointer() );
+    coop_puppet* p      = PuppetByGuid( Char.GetGuid() );
+    if( !p )                            // not known yet: he waits
+    {
+        if( bScene )
+        {
+            Char.GetLocoPointer()->OnAdvance( DeltaTime );
+            Char.m_bIgnoreLocoInTransform = TRUE;
+            PuppetTransform( Char, Char.GetLocoPointer() );
+            Char.m_bIgnoreLocoInTransform = FALSE;
+            Char.m_BBox = Char.GetLocoPointer()->m_Player.ComputeBBox();
+            Char.SendAnimEvents();
+            Char.actor::OnAdvanceSimulation( DeltaTime );
+        }
+        return TRUE;
+    }
     if( p->bDying )
         return FALSE;
 
@@ -3371,7 +3442,11 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     loco*             pLoco = Char.GetLocoPointer();
     p->StateAge += DeltaTime;
 
-    if( Char.IsActive() != ((S.Flags & ST_ACTIVE) != 0) )
+    //  The same scene starts here a moment after the host's, and ends after his: he waits for it.
+    p->SceneWait = ((S.Flags & ST_SCENE) && !bScene && !p->bFirst) ? (p->SceneWait + DeltaTime) : 0.0f;
+    const xbool bWait = (p->SceneWait > 0.0f) && (p->SceneWait < 2.0f);
+
+    if( !bScene && (Char.IsActive() != ((S.Flags & ST_ACTIVE) != 0)) )
         Char.SetIsActive( (S.Flags & ST_ACTIVE) != 0 );
     if( S.Health > 0.0f )
         Char.m_Health.Reset( S.Health );
@@ -3405,43 +3480,83 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
         Char.m_CurrentWeaponItem = Item;
     }
 
+    //  Asleep on the host, out of sight here and already as he is there: nothing to do.  The joining PC moved every
+    //  character of the level in every frame, the host only those near a player.
+    if( !bScene && !(S.Flags & (ST_ACTIVE | ST_SCENE)) && (Char.TimeSinceVisible() > 1.0f) && !p->bFirst && pLoco && pLoco->IsAnimLoaded() && !p->PendingShots[0] && !p->PendingShots[1] &&
+        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) && !(S.Flags & ST_OTHER_GROUP) &&
+        ((pLoco->GetPosition() - S.Pos).LengthSquared() < 4.0f) && (x_abs( x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) ) < DEG_TO_RAD( 2.0f )) )
+        return TRUE;
+
     if( pLoco && pLoco->IsAnimLoaded() )
     {
         loco_char_anim_player& Anim = pLoco->m_Player;
 
-        if( (S.MoveStyle != (u8)pLoco->GetMoveStyle()) && (S.MoveStyle < loco::MOVE_STYLE_COUNT) )
+        if( !bScene && !bWait && (S.MoveStyle != (u8)pLoco->GetMoveStyle()) && (S.MoveStyle < loco::MOVE_STYLE_COUNT) )
             pLoco->SetMoveStyle( (loco::move_style)S.MoveStyle );
 
         // the animation
-        if( S.Anim >= 0 )
+        if( bScene && (S.Flags & ST_SCENE) && (S.Anim == Anim.GetAnimIndex()) )
+            pLoco->SetCinemaRelativeInfo( S.ScenePos, S.SceneYaw );
+        if( !bScene && !bWait && (S.Anim >= 0) )
         {
             anim_group::handle hGroup = pLoco->GetAnimGroupHandle();
             if( S.Flags & ST_OTHER_GROUP )
                 hGroup.SetName( S.Group.c_str() );
             const anim_group* pGroup = hGroup.GetPointer();
-            const char*       pNow   = Anim.GetAnimGroupHandle().GetName();
-            if( pGroup && (S.Anim < pGroup->GetNAnims()) )
+            const char*       pNow   = Anim.GetCurrAnim().GetAnimGroupHandle().GetName();
+            // A line spoken with the whole body runs by the voice heard here.  It leads while the host
+            // plays the same, and for a moment before he does or after he is through.
+            loco_lip_sync_controller& Line = pLoco->GetLipSyncController( loco::ANIM_FLAG_MASK_TYPE_FULL_BODY );
+            const xbool bLine    = Line.IsPlaying() && (Line.GetWeight() > 0.0f) && Line.IsFullBody() && (!Line.GetStartedOnMainTrack() || (Line.GetAnimIndex() == Anim.GetAnimIndex()));
+            const xbool bSame    = (Anim.GetAnimIndex() == S.Anim) && pNow && (x_strcmp( pNow, hGroup.GetName() ) == 0);
+            p->OwnLine = (bLine && !bSame) ? (p->OwnLine + DeltaTime) : 0.0f;
+            if( bLine && (p->OwnLine < 1.0f) )
             {
-                if( (Anim.GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
+            }
+            else if( pGroup && (S.Anim < pGroup->GetNAnims()) )
+            {
+                const xbool bFresh = (p->StateAge <= DeltaTime * 1.5f);
+                //  the same one again (a second blow, another hit): from its start, blended, not a jump back
+                const xbool bAgain = bFresh && !(S.Motion & 64) && (S.Rate >= 0.05f) && (S.Frame < 12.0f) && (Anim.GetFrame() > S.Frame + 9.0f);
+                if( bAgain || (Anim.GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
                 {
                     Anim.SetAnim( hGroup, S.Anim, p->bFirst ? 0.0f : 0.15f, S.Rate,
                                   loco::ANIM_FLAG_TURN_OFF_RANDOM_SELECTION | loco::ANIM_FLAG_INTERRUPT_BLEND | loco::ANIM_FLAG_RESTART_IF_SAME_ANIM );
                     Anim.SetCurrAnimFrame( MINMAX( 0.0f, S.Frame, (f32)MAX( 0, Anim.GetAnimInfo().GetNFrames() - 2 ) ) );
+                    SetMotionBits( Anim.GetCurrAnim(), S.Motion );
+                    s_nAnimSets++;
                 }
-                else if( p->StateAge <= DeltaTime * 1.5f )
+                else if( S.Rate < 0.05f )
+                {
+                    // the host's voice drives it: follow his frame softly
+                    const f32 nFrames = (f32)Anim.GetAnimInfo().GetNFrames();
+                    const f32 Want    = MINMAX( 0.0f, S.Frame, MAX( 0.0f, nFrames - 2.0f ) );
+                    const f32 Off     = Want - Anim.GetFrame();
+                    Anim.GetCurrAnim().SetRate( S.Rate );
+                    if( x_abs( Off ) > 30.0f )
+                        Anim.SetCurrAnimFrame( Want );
+                    else if( x_abs( Off ) > 0.01f )
+                        Anim.SetCurrAnimFrame( Anim.GetFrame() + Off * MIN( 1.0f, DeltaTime * 12.0f ) );
+                }
+                else if( bFresh && (S.Flags & ST_ACTIVE) )      // asleep there, but seen here: he goes on by himself
                 {
                     // same animation: correct the frame only when it is far off (or it was started again)
                     const anim_info& Info   = Anim.GetAnimInfo();
                     const f32        nFrames = (f32)Info.GetNFrames();
                     f32              Off    = x_abs( Anim.GetFrame() - S.Frame );
-                    if( Info.DoesLoop() )
+                    SetMotionBits( Anim.GetCurrAnim(), S.Motion );
+                    if( S.Motion & 64 )
                         Off = MIN( Off, x_abs( nFrames - Off ) );
+                    s_nAnimJumps += (Off > 9.0f) ? 1 : 0;
                     if( Off > 9.0f )
                         Anim.SetCurrAnimFrame( MINMAX( 0.0f, S.Frame, MAX( 0.0f, nFrames - 2.0f ) ) );
                     Anim.GetCurrAnim().SetRate( S.Rate );
                 }
             }
         }
+
+        if( bScene )
+            pLoco->OnAdvance( DeltaTime );
 
         // aim and upper-body animations
         const xbool bAim = (S.Flags & ST_AIMING) != 0;
@@ -3451,34 +3566,47 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
         const radian H = pLoco->GetAimController().GetHorizAim();
         const radian V = pLoco->GetAimController().GetVertAim();
         pLoco->GetAimController().SetBlendFactor( H + (S.AimH - H) * AimBlend, V + (S.AimV - V) * AimBlend, 0.0f );
-        if( S.MaskAnim >= 0 )
+        if( S.MaskAnim != p->MaskSeen )         // once: the host's may still run when this one is through
         {
-            if( !pLoco->GetMaskController().IsPlaying() || (pLoco->GetMaskController().GetAnimIndex() != S.MaskAnim) )
+            p->MaskSeen = S.MaskAnim;
+            if( S.MaskAnim >= 0 )
                 pLoco->PlayMaskedAnim( (s32)S.MaskAnim, loco::BONE_MASKS_TYPE_RELOAD_SHOOT, 0.1f, loco::ANIM_FLAG_TURN_OFF_RANDOM_SELECTION );
         }
 
+        // Without this each character here picked his next animation himself, at random, and the host's
+        // came back a frame later: over and over (owner 2027-01-02).
+        if( !bScene )
+            Anim.StopChain();
+#ifdef A51_LOCAL_COOP_QA
+        const s32 Before = Anim.GetAnimIndex();
+#endif
         vector3 Ignored( 0.0f, 0.0f, 0.0f );
-        Anim.Advance( DeltaTime, Ignored );
+        if( !bScene )
+            Anim.Advance( DeltaTime, Ignored );
+#ifdef A51_LOCAL_COOP_QA
+        s_nAnimFrames++;
+        QaAnim( p->ID, Char );
+        s_nAnimStray += ((Anim.GetAnimIndex() != Before) && !pLoco->GetLipSyncController().IsPlaying()) ? 1 : 0;
+#endif
 
         // where he is: a little ahead of the last state, and smooth
         const vector3 Want = S.Pos + p->Velocity * MIN( p->StateAge, 0.25f );
         vector3       Pos  = pLoco->GetPosition();
         const vector3 Gap  = Want - Pos;
-        const xbool   bJump = p->bFirst || (Gap.LengthSquared() > (300.0f * 300.0f));
-        if( bJump )
+        xbool         bJump = p->bFirst || (Gap.LengthSquared() > (300.0f * 300.0f));
+        if( bScene || bWait )
+            bJump = FALSE;
+        else if( bJump )
             Pos = Want;
         else
             Pos += Gap * MIN( 1.0f, DeltaTime * 12.0f );
-        pLoco->SetPosition( Pos );
-        const radian Yaw = p->bFirst ? S.Yaw : pLoco->GetYaw() + x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) * MIN( 1.0f, DeltaTime * 14.0f );
-        pLoco->SetYaw( Yaw );
-
-        matrix4 L2W;
-        L2W.Identity();
-        L2W.SetTranslation( Pos );
-        L2W.SetRotation( radian3( 0, Yaw + R_180, 0 ) );
+        if( !bScene && !bWait )
+        {
+            pLoco->SetPosition( Pos );
+            pLoco->SetYaw( p->bFirst ? S.Yaw : pLoco->GetYaw() + x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) * MIN( 1.0f, DeltaTime * 14.0f ) );
+        }
         Char.m_bIgnoreLocoInTransform = TRUE;
-        Char.OnTransform( L2W );
+        PuppetTransform( Char, pLoco );
         Char.m_bIgnoreLocoInTransform = FALSE;
         if( bJump )
         {
@@ -3899,6 +4027,9 @@ void coop_world::QaLog( void )
     qa_bot_Log( "online world t=%d role=%s link=%d synced=%d alive=%d actions=%d bad=%d shots=%d hits=%d missing=%d list%s", (int)Ms,
                 bHost ? "host" : "client", (bHost ? HasPartner() : (s_Link.Nonce != 0)) ? 1 : 0, (int)s_bSynced, (int)nAlive, (int)s_nActions, (int)s_nActionsBad,
                 (int)s_nShots, (int)s_nHits, (int)s_nNoTemplate, Line.c_str() );
+    if( !bHost )
+        qa_bot_Log( "online anims: %d frames, the host changed %d, set here %d, jumps %d, own ideas %d", (int)s_nAnimFrames, (int)s_nAnimNews, (int)s_nAnimSets,
+                    (int)s_nAnimJumps, (int)s_nAnimStray );
 }
 
 //  medic: from now on this PC's player goes to whoever is down and holds Use beside him.

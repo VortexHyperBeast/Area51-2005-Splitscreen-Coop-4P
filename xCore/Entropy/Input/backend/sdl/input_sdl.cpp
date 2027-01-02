@@ -1754,6 +1754,12 @@ unsigned qa_bot_WallMs( void )
     return (unsigned)SDL_GetTicks();
 }
 
+void qa_bot_Key( int DIKCode, int bDown )
+{
+    if( (DIKCode >= 0) && (DIKCode < 256) )
+        qa::s_KeyHeld[DIKCode] = bDown ? TRUE : FALSE;
+}
+
 static xbool qa_KeyHeld( s32 DIKCode )
 {
     return (DIKCode >= 0) && (DIKCode < 256) && qa::s_KeyHeld[DIKCode];

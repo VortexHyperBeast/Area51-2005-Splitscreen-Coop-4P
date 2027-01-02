@@ -12,12 +12,15 @@ rm -rf "$WORK"; mkdir -p "$WORK"; : > "$OUT/run.txt"
 say() { echo "$@" | tee -a "$OUT/run.txt"; }
 python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
+case "${QA_ONLINE_LOCAL:-}" in skip-*) QA_LEVEL_ID=skip; QA_ONLINE_LOCAL="${QA_ONLINE_LOCAL#skip-}" ;; esac      # online2-skip-1+2
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
-# online<n>-skip: all meet in the lobby, the host starts a level that begins with a cutscene, everybody skips it
-[ "$KIND" = monkey ] || export A51_QA_SKIP=-1
-[ "$KIND" = campaign ] && export A51_QA_SKIP=4000      # consoles start cutscenes there: skip them
+# online<n>-skip: all meet in the lobby, the host starts the campaign, everybody presses a button to end its movie
+[ "$KIND" = monkey ] || export A51_QA_SKIP=3000      # every player wants to skip a big movie after so many ms
 [ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
-[ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1040 A51_QA_SKIP=6000; }
+[ "${QA_LEVEL_ID:-}" = skip ] && { KIND=skip; export QA_LEVEL_ID=1000 A51_QA_SKIP=6000; }
+# online<n>-lag50, -lag100, -lag200: so many ms there and back, lost packets, a break of 5 s and one of 20 s
+PING=""; case "${QA_LEVEL_ID:-}" in lag[0-9]*) PING="${QA_LEVEL_ID#lag}"; unset QA_LEVEL_ID; QA_ONLINE_LAG=1 ;; esac
+[ "${QA_LEVEL_ID:-}" = crash ] && { KIND=crash; unset QA_LEVEL_ID; }      # the host's game is killed and started again
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
@@ -28,6 +31,7 @@ if [ "$KIND" = lobby ] || [ "$KIND" = skip ]; then export A51_QA_ONLINE_LOBBY=$T
 # QA_ONLINE_LAG=1: a bad connection (80 ms there and back, 10 ms jitter, 2 of 100 packets lost) and one cut of 20 s
 NETEM="delay 40ms 10ms loss 2%"; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; CUT_S=20
 [ "$KIND" = cut ] && { QA_ONLINE_LAG=1; CUT_AT='[1-9][0-9][0-9][0-9][0-9]'; CUT_S=110; }     # much longer than the game waits (40 s, more on a slow machine)
+[ -n "$PING" ] && { NETEM="delay $((PING / 2))ms $((PING / 10))ms loss $((PING / 50 + 1))%"; CUT_AT='2[2-5][0-9][0-9][0-9]'; CUT_S=5; }
 if [ -n "${QA_ONLINE_LAG:-}" ]; then
   sudo modprobe sch_netem 2>/dev/null || { sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" > /dev/null 2>&1; sudo modprobe sch_netem; }
   # only the game's own packets (UDP), not the virtual displays
@@ -65,7 +69,7 @@ for ROLE in $ROLES; do
   fi
   [ "$KIND" = voice ] && EXTRA+=(A51_VOICE_FAKE_MIC=1)      # a tone in place of the microphone, talking all the time
   [ "$KIND$ROLE" = rejoinhost ] && EXTRA+=(A51_QA_ONLINE_ALONE=600)      # stays when the partner is gone
-  case "$KIND$ROLE" in backhost|cuthost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
+  case "$KIND$ROLE" in backhost|cuthost|crashhost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
   launch() {
     ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
         A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
@@ -96,6 +100,7 @@ for ROLE in $ROLES; do
     [ "$ROLE" = join3 ] && sleep 20 ;;
   esac
   launch
+  [ "$ROLE" = host ] && { HOSTEXTRA=("${EXTRA[@]}"); HOSTN=$N; }
   say "$ROLE started on display :$N"
   if [ "$ROLE" = host ] && [ "$KIND" != lobby ] && [ "$KIND" != skip ]; then
     # the partner joins once the host is in the level
@@ -129,6 +134,11 @@ while [ "$(running)" -gt 0 ]; do
     CUT=1; T=$(date +%s)      # one sudo for both: a second one waits for name lookups, which are cut too
     sudo bash -c "tc qdisc change dev lo parent 1:3 handle 30: netem loss 100%; sleep $CUT_S; tc qdisc change dev lo parent 1:3 handle 30: netem $NETEM"
     say "connection cut for $(( $(date +%s) - T )) s"
+    [ -n "$PING" ] && [ "$CUT_S" = 5 ] && { CUT=""; CUT_S=20; CUT_AT='[4-9][0-9][0-9][0-9][0-9]'; }
+  fi
+  if [ "$KIND" = crash ] && [ -z "${KILLED:-}" ] && grep -q "qt=1[0-9][0-9][0-9][0-9] " "$WORK/join/run/a51_qa_bot.log" 2>/dev/null; then
+    KILLED=1; pkill -KILL -f "$WORK/host/install/A51"; wait "${PIDS[host]}"; say "the host's game killed"
+    sleep 20; ROLE=host; I="$WORK/host/install"; R="$WORK/host/run"; N=$HOSTN; EXTRA=("${HOSTEXTRA[@]}"); launch; say "the host starts again"
   fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # the host's script clock stands still for 8 minutes: whatever it waits for does not come
