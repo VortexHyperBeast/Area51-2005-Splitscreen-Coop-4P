@@ -48,6 +48,9 @@ if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,1
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
 
+# story2 to story4: One of Them (1060) with so many players: the level makes everybody a mutant at once
+case "$MODE" in story[2-4]) STORY=${MODE#story}; MODE=sweep; QA_LEVEL_ID=1060; SWEEP_PLAYERS=$STORY ;; esac
+
 case "$MODE" in
   coop)   EXPECT=coop ;;
   coop4-hd) EXPECT=coopn; NPLAYERS=4; HD_BODY=1; KEEP_SHOTS=8 ;;   # 4 players, each with a different HD face and gear
@@ -306,6 +309,12 @@ say "cutscene sound: $(head -c 2000 "$OUT/audio.txt")"
 if [ "$MODE" = sweep ] || [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" sweep "$OUT/a51_qa_bot.log" --level "${QA_LEVEL_ID##*,}" --probe "$RUN/a51_local_coop_probe.log" --shots "$OUT/shots.txt" > "$OUT/sweep.txt" 2>&1
   cat "$OUT/sweep.txt" | tee -a "$OUT/run.txt"
+fi
+[ "$MODE" = single ] || python3 -I "$HERE/coopqa_online.py" same "$OUT/a51_qa_bot.log" > "$OUT/same.txt" 2>&1      # splitscreen: for information
+head -12 "$OUT/same.txt" 2>/dev/null | tee -a "$OUT/run.txt"
+if [ -n "${STORY:-}" ]; then
+  python3 -I "$HERE/coopqa_online.py" forms "$OUT/a51_qa_bot.log" "$STORY" | tee -a "$OUT/run.txt"
+  exit "${PIPESTATUS[0]}"
 fi
 if [ "$EXPECT" = probe ]; then
   grep "level list\|campaign BeginGame" "$OUT/a51_qa_bot.log" | head -30 >> "$OUT/run.txt"

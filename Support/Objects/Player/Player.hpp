@@ -765,7 +765,6 @@ public:
             f32         CoopReviveProgress          ( void ) const;     // 0..1
             vector3     CoopDownSpot                ( void ) const;     // where the downed body lies
             xbool       CoopIsHDBody                ( void ) const      { return m_CoopHDBody; }   // HD suit: no mutant meshes, its mask bits are not the multiplayer even/odd layout
-            u32         CoopBodyMeshMask            ( void )            { return m_SkinInst.GetVMeshMask().VMeshMask; }   // odd bits: mutant body
             u32         CoopMutationAbilities       ( void ) const      // melee | primary<<1 | secondary<<2 | toggle<<3
                         { return (m_bMutationMeleeEnabled ? 1u : 0u) | (m_bPrimaryMutationFireEnabled ? 2u : 0u) |
                                  (m_bSecondaryMutationFireEnabled ? 4u : 0u) | (m_bCanToggleMutation ? 8u : 0u); }
@@ -774,6 +773,7 @@ public:
             void        CoopSetHealth               ( f32 Health );     // also right in an online game
 #ifdef A51_LOCAL_COOP_QA
             void        QaRevive                    ( void ) { CoopRevive(); }  // TEST ONLY
+            void        QaStory                     ( char* pLine );            // what the story has made of him
 #endif
             u8          CoopMutationBits            ( void ) const;     // Online Co-op: what he may do as a mutant
             void        CoopSetMutationBits         ( u8 Bits );
@@ -782,6 +782,7 @@ public:
             void        CoopEndCinema               ( void ) { SetCinemaActive( FALSE ); }
             // Mutate / turn back this player only (no property mirroring; tests).
             void        CoopForceMutation           ( xbool bMutate ) { ForceMutationChange( bMutate ); }
+            void        CoopBecome                  ( xbool bMutant );  // the same with what it takes (the ability, mutagen)
 protected:
             void        CoopRevive                  ( void );
             void        CoopBleedOut                ( void );

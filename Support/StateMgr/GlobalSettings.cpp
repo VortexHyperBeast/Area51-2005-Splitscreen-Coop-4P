@@ -7,6 +7,7 @@
 //==============================================================================
 
 #include "GlobalSettings.hpp"
+#include <stdlib.h>
 #include "Configuration/GameConfig.hpp"
 #include "AudioMgr/AudioMgr.hpp"
 #include "StateMgr.hpp"
@@ -367,6 +368,18 @@ void global_settings::CommitGraphics( void )
 
 void global_settings::NormalizeGraphicsSettings( void )
 {
+#ifdef A51_LOCAL_COOP_QA
+    // TEST ONLY: several copies on a handheld (Online-Test.ps1 -Slow).
+    if( getenv( "A51_QA_LOW" ) )
+    {
+        m_AmbientOcclusionQuality = render::AmbientOcclusionQuality::Disabled;
+        m_AntiAliasingType        = AntiAliasingType::None;
+        m_TessellationEnabled     = FALSE;
+        m_BackgroundBlurEnabled   = FALSE;
+        SetPhongShadingEnabled( FALSE );
+        SetFrameRateLimit( FrameRateLimit::Fps60 );
+    }
+#endif
     SetUIScale( m_UIScale );
     SetHUDScale( m_HUDScale );
     SetBrightness( m_Brightness );

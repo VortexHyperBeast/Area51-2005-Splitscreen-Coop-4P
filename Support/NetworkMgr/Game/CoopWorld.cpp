@@ -13,6 +13,7 @@
 
 #ifdef A51_LOCAL_COOP
 #ifdef A51_LOCAL_COOP_QA
+#include <algorithm>
 #include <chrono>
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -44,6 +45,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Voice/CoopVoice.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
+#include "Objects/HudObject.hpp"
 #include "Objects/Player/Player.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "Objects/NetGhost.hpp"
@@ -442,6 +444,12 @@ static f32                              s_MyReviveTime[4];          // for each 
 static s32                              s_MyReviving[4];
 static f32                              s_HostSilence       = 0.0f;     // client: seconds since the host's last packet
 static xbool                            s_bHostCinema       = FALSE;    // client: the host watches a cutscene
+//  The story turns the player into the mutant or back: that means everybody.  Afterwards each one
+//  changes as he likes, unless the level forbids it (then all stay as the host is).
+enum { STORY_SERIAL = 0x1F, STORY_FORM = 0x20, STORY_LOCKED = 0x40, STORY_NOW = 0x80 };
+static u8                               s_Story             = 0;        // host: which change, and to what; client: the host's
+static u8                               s_StoryDone[4];                 // client: the last one each player here has made
+static xbool                            s_bStoryLocked      = FALSE;    // host: a mutant, and he can't change back
 static xbool                            s_bSawCinema        = FALSE;    // client: a cutscene ran, for either
 static f32                              s_CinemaOver        = 0.0f;     // client: seconds since it ended for the host
 static xbool                            s_bFaded            = FALSE;    // client: dark until the next level is there
@@ -1459,6 +1467,9 @@ static void ResetAll( void )
     s_QaPressed.clear();
 #endif
     s_History.clear();
+    s_Story        = 0;
+    s_bStoryLocked = FALSE;
+    x_memset( s_StoryDone, 0, sizeof(s_StoryDone) );
     s_Enemies.clear();
     s_Things.clear();
     s_Surfaces.clear();
@@ -1810,7 +1821,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 34, CLIENT_BYTES = 56 };
+enum { TEAM_BYTES = 35, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1865,6 +1876,7 @@ static void WriteTeam( coop_writer& W )
     player* pMe = LocalPlayer();
     W.U8( (u8)(pMe ? (pMe->CoopMutationBits() | (pMe->IsCinemaRunning() ? 0x80 : 0)) : 0) );
     W.U8( (u8)((s_nHoldReady << 4) | s_nHoldAll) );
+    W.U8( (u8)((s_Story & (STORY_SERIAL | STORY_FORM)) | (s_bStoryLocked ? STORY_LOCKED : 0) | ((pMe && pMe->IsMutated()) ? STORY_NOW : 0)) );
     W.U8( (u8)Slots.size() );
     for( size_t i = 0; i < Slots.size(); i++ )
     {
@@ -1879,10 +1891,12 @@ static void ReadTeam( coop_reader& R )
     if( !R.Bad )
         s_Awareness = Awareness;
     const u8  Bits = R.U8();
-    const u8  Hold = R.U8();
-    const s32 n    = R.U8();
+    const u8  Hold  = R.U8();
+    const u8  Story = R.U8();
+    const s32 n     = R.U8();
     if( !R.Bad )
     {
+        s_Story      = Story;
         s_nHoldReady = Hold >> 4;
         s_nHoldAll   = Hold & 15;
     }
@@ -1911,6 +1925,58 @@ static s32 LinkIndex( const coop_link& Link )
 static xbool StateDue( const coop_enemy& E, const coop_link& Link, f32 Interval )
 {
     return s_Clock - E.SentAt[ LinkIndex( Link ) ] >= Interval;
+}
+
+void coop_world::OnStoryForm( xbool bMutant )
+{
+    if( !IsHost() )
+        return;
+    const s32 Serial = ((s_Story & STORY_SERIAL) % STORY_SERIAL) + 1;       // 1 to 31
+    s_Story = (u8)( Serial | (bMutant ? STORY_FORM : 0) );
+    if( !bMutant )
+        s_bStoryLocked = FALSE;
+    COOP_LOG( "online story: change %d, everybody %s", (int)Serial, bMutant ? "mutant" : "human" );
+}
+
+static void UpdateStory( void )
+{
+    const xbool bHost = coop_world::IsHost();
+    if( bHost )
+    {
+        player* pMe = LocalPlayer();
+        if( pMe && (pMe->CoopMutationBits() & 8) )
+            s_bStoryLocked = FALSE;
+        else if( pMe && !pMe->IsDead() && pMe->IsMutated() && (s_Story & STORY_FORM) )
+            s_bStoryLocked = TRUE;
+    }
+    for( s32 i = 0; i < MIN( LocalCount(), 4 ); i++ )
+    {
+        player* p = LocalPlayer( i );
+        if( !p || p->IsDead() || p->CoopIsDowned() || p->IsCinemaRunning() || p->InTurret() )
+            continue;                                   // as soon as he can
+        xbool bMutant = p->IsMutated();
+        if( bHost )
+            bMutant |= s_bStoryLocked;
+        else
+        {
+            const u8 Serial = s_Story & STORY_SERIAL;
+            if( Serial != s_StoryDone[i] )
+            {
+                s_StoryDone[i] = Serial;
+                if( !(s_Story & STORY_FORM) )
+                    bMutant = FALSE;
+                else if( s_Story & STORY_NOW )          // else he joined later and the host has changed back
+                    bMutant = TRUE;
+            }
+            if( s_Story & STORY_LOCKED )
+                bMutant = TRUE;
+        }
+        if( bMutant != p->IsMutated() )
+        {
+            p->CoopBecome( bMutant );
+            COOP_LOG( "online story: player %d of this PC becomes %s, now mutant=%d", (int)i, bMutant ? "mutant" : "human", (int)p->IsMutated() );
+        }
+    }
 }
 
 //  The bodies of the others who are down, and the host's record of their health.
@@ -2329,7 +2395,7 @@ void coop_world::OnHostDeath( character& Char )
     const pain& Pain  = Char.GetPainThatKilledUs();
     vector3     Dir   = Pain.GetForceDirection();
     const f32   Len2  = Dir.LengthSquared();
-    const f32   Force = Pain.GetForce();
+    const f32   Force = Pain.ComputeDamageAndForceCalled() ? Pain.GetForce() : 0.0f;
     const xbool bPain = x_isvalid( Len2 ) && (Len2 > 0.25f) && (Len2 < 4.0f);
     coop_writer W;
     W.U16( pEnemy->ID );
@@ -2598,6 +2664,194 @@ static void TickMeet( void )
 }
 #endif
 
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY, a camera beside somebody, the same on all PCs, in each copy's first view: watch0 to
+//  watch3 (that player), watchnpc (the characters around the host one after the other, 10 s each by
+//  the clock, enemies first), watchoff.  A51_QA_WATCH=<seconds>: how often pictures are taken of it;
+//  the characters around him go into the log then, 1.3 s after each full step.
+static s32     s_Watch = -1;                // -1 off, 0 to 3 a player, 4 characters
+static guid    s_WatchGuid = 0;
+static s32     s_WatchID = -1;
+static s64     s_WatchTurn = -1;
+static s32     s_WatchSide = 0;
+static vector3 s_WatchAt( 0.0f, 0.0f, 0.0f );
+static zone_mgr::tracker s_WatchZone;
+
+static s64 ClockMs( void )
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() ).count();
+}
+
+static xbool  QaHost( void )                              { return g_NetworkMgr.IsServer(); }
+static size_t QaCharacters( void )                        { return QaHost() ? s_Enemies.size() : s_Puppets.size(); }
+static character* QaCharacter( size_t i, u16& ID )
+{
+    ID = QaHost() ? s_Enemies[i].ID : s_Puppets[i].ID;
+    return FindCharacter( QaHost() ? s_Enemies[i].Guid : s_Puppets[i].Guid );
+}
+
+static vector3 WatchSpot( s32 Side, guid Who, f32& Room )
+{
+    const vector3 Chest = s_WatchAt + vector3( 0.0f, 120.0f, 0.0f );
+    vector3 Away( 0.0f, 0.15f, 1.0f );
+    Away.RotateY( R_45 * (f32)Side );
+    Away.Normalize();
+    g_CollisionMgr.RaySetup( Who, Chest, Chest + Away * 330.0f );
+    g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER, object::ATTR_LIVING );
+    Room = (g_CollisionMgr.m_nCollisions > 0) ? g_CollisionMgr.m_Collisions[0].T * 330.0f : 330.0f;
+    return Chest + Away * MAX( Room - 30.0f, 20.0f );
+}
+
+static void WatchPick( void )
+{
+    const s64 Turn = (s_Watch == 4) ? ClockMs() / 10000 : (s64)s_Watch;
+    const xbool bNew = (Turn != s_WatchTurn);
+    if( bNew )
+    {
+        s_WatchTurn = Turn;
+        s_WatchGuid = NULL_GUID;
+        s_WatchID   = -1;
+        if( s_Watch == 4 )
+        {
+            actor* pHost = QaHost() ? (actor*)LocalPlayer() : HostActor();
+            std::vector< std::pair<s32,guid> > List;
+            for( size_t i = 0; pHost && (i < QaCharacters()); i++ )
+            {
+                u16        ID;
+                character* p = QaCharacter( i, ID );
+                if( p && (p->GetHealth() > 0.0f) && ((p->GetPosition() - pHost->GetPosition()).LengthSquared() < (2500.0f * 2500.0f)) )
+                    List.push_back( std::make_pair( (s32)ID + (pHost->IsEnemyFaction( p->GetFaction() ) ? 0 : 100000), p->GetGuid() ) );
+            }
+            std::sort( List.begin(), List.end() );
+            size_t nFoes = 0;
+            while( (nFoes < List.size()) && (List[nFoes].first < 100000) )
+                nFoes++;
+            if( !List.empty() )
+            {
+                const std::pair<s32,guid>& Him = List[ (size_t)Turn % (nFoes ? nFoes : List.size()) ];
+                s_WatchGuid = Him.second;
+                s_WatchID   = Him.first % 100000;
+            }
+        }
+        else if( actor* p = ActorOfSlot( s_Watch ) )
+            s_WatchGuid = p->GetGuid();
+        else
+            s_WatchTurn = -1;
+    }
+    object* pObj = s_WatchGuid ? g_ObjMgr.GetObjectByGuid( s_WatchGuid ) : NULL;
+    if( !pObj )
+        return;                             // dead and gone: the camera stays where it was
+    s_WatchAt = pObj->GetPosition();
+    f32 Room;
+    WatchSpot( s_WatchSide, s_WatchGuid, Room );
+    if( bNew || (Room < 180.0f) )
+    {
+        f32 Best = 0.0f;
+        for( s32 k = 0; k < 8; k++ )
+        {
+            WatchSpot( k, s_WatchGuid, Room );
+            if( Room > Best + 20.0f )
+            {
+                Best        = Room;
+                s_WatchSide = k;
+            }
+        }
+        const vector3 C = WatchSpot( s_WatchSide, s_WatchGuid, Room );
+        qa_bot_Log( "watch: %s %d from %.0f,%.0f,%.0f unix=%lld", (s_Watch == 4) ? "character" : "player", (int)((s_Watch == 4) ? s_WatchID : s_Watch), C.GetX(), C.GetY(), C.GetZ(), (long long)ClockMs() );
+    }
+}
+
+xbool coop_world::QaCamera( s32 LocalView, view& View, zone_mgr::tracker& Zone )
+{
+    if( (LocalView != 0) || (s_Watch < 0) || (!IsHost() && !IsClient()) )
+        return FALSE;
+    WatchPick();
+    if( s_WatchTurn < 0 )
+        return FALSE;
+    f32 Room;
+    const vector3 C = WatchSpot( s_WatchSide, s_WatchGuid, Room );
+    View.SetPosition( C );
+    radian Pitch, Yaw;
+    (s_WatchAt + vector3( 0.0f, 100.0f, 0.0f ) - C).GetPitchYaw( Pitch, Yaw );
+    View.SetRotation( radian3( Pitch, Yaw, R_0 ) );
+    if( object* pObj = s_WatchGuid ? g_ObjMgr.GetObjectByGuid( s_WatchGuid ) : NULL )
+        g_ZoneMgr.RebaseZoneTracking( s_WatchZone, s_WatchAt + vector3( 0.0f, 120.0f, 0.0f ), (zone_mgr::zone_id)pObj->GetZone1(), (zone_mgr::zone_id)pObj->GetZone2() );
+    g_ZoneMgr.AdvanceZoneTracking( s_WatchZone, C );
+    Zone = s_WatchZone;
+    return TRUE;
+}
+
+xbool coop_world::QaWatching( void )
+{
+    return s_Watch >= 0;
+}
+
+static f64 s_QaEndAt = 0.0;         // endlevel was asked for: not before everybody is in this level (run 198: 1090 was over while the other PC still loaded it)
+
+static void TickWatch( void )
+{
+    if( (s_QaEndAt > 0.0) && s_bHold )
+        s_QaEndAt = x_GetTimeSec() + 5.0;
+    else if( (s_QaEndAt > 0.0) && (x_GetTimeSec() >= s_QaEndAt) )
+    {
+        s_QaEndAt = 0.0;
+        if( QaHost() && GameMgr.GameInProgress() )
+            GameMgr.EndGame();
+    }
+
+    // each change of a player's animation, legs and upper body
+    static char s_Anim[32][96];
+    static s32  s_nLines = 0;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p     = ActorOfSlot( i );
+        loco*  pLoco = p ? p->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() || (s_nLines > 20000) )
+            continue;
+        loco_mask_controller& Mask = pLoco->GetMaskController();
+        const xbool bMask = (Mask.GetAnimIndex() >= 0) && (Mask.GetWeight() > 0.3f);
+        char Now[96];
+        x_sprintf( Now, "%.40s%s%.40s", pLoco->m_Player.GetCurrAnim().GetAnimName(), bMask ? "+" : "", bMask ? Mask.GetAnimName() : "" );
+        if( x_strcmp( Now, s_Anim[i] ) == 0 )
+            continue;
+        x_strcpy( s_Anim[i], Now );
+        s_nLines++;
+        qa_bot_Log( "player anim %d %s %s alive=%d here=%d", (int)i, p->CoopIsMutant() ? "mutant" : "human", Now, (int)!p->IsDead(), (int)(p->GetType() == object::TYPE_PLAYER) );
+    }
+
+    static const s64 s_Every = getenv( "A51_QA_WATCH" ) ? 1000 * (s64)atoi( getenv( "A51_QA_WATCH" ) ) : 0;
+    static s64       s_Done  = 0;
+    const s64        Ms      = ClockMs();
+    if( (s_Watch < 0) || (s_Every < 2000) || (Ms % s_Every < 1300) || (Ms / s_Every == s_Done) )
+        return;
+    s_Done = Ms / s_Every;
+    const vector3 P = s_WatchAt;
+    qa_bot_Log( "picture %lld: level=%d watches %s %d at %.0f,%.0f,%.0f", (long long)s_Done, (int)g_ActiveConfig.GetLevelID(), (s_Watch == 4) ? "character" : "player",
+                (int)((s_Watch == 4) ? s_WatchID : s_Watch), P.GetX(), P.GetY(), P.GetZ() );
+    for( size_t i = 0; i < QaCharacters(); i++ )
+    {
+        u16        ID;
+        character* pChar = QaCharacter( i, ID );
+        loco*      pLoco = pChar ? pChar->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() || ((pChar->GetPosition() - P).LengthSquared() > (1500.0f * 1500.0f)) )
+            continue;
+        const vector3 E = pChar->GetPosition();
+        qa_bot_Log( "picture %lld: %s %d at %.0f,%.0f,%.0f yaw=%.0f health=%.0f %s frame %.0f", (long long)s_Done, pChar->GetLogicalName(), (int)ID, E.GetX(), E.GetY(), E.GetZ(),
+                    RAD_TO_DEG( pChar->GetYaw() ), pChar->GetHealth(), pLoco->m_Player.GetCurrAnim().GetAnimName(), pLoco->m_Player.GetFrame() );
+    }
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p     = ActorOfSlot( i );
+        loco*  pLoco = p ? p->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() )
+            continue;
+        const vector3 E = p->GetPosition();
+        qa_bot_Log( "picture %lld: player %d at %.0f,%.0f,%.0f yaw=%.0f health=%.0f %s frame %.0f", (long long)s_Done, (int)(900 + i), E.GetX(), E.GetY(), E.GetZ(),
+                    RAD_TO_DEG( p->GetYaw() ), p->GetHealth(), s_Anim[i][0] ? s_Anim[i] : "-", pLoco->m_Player.GetFrame() );
+    }
+}
+#endif
+
 //  A line every 5 seconds, and this PC's cutscenes: for a51_online.log.
 static void LogState( f32 DeltaTime )
 {
@@ -2605,6 +2859,7 @@ static void LogState( f32 DeltaTime )
     static xbool s_bScene = FALSE;
 #ifdef A51_LOCAL_COOP_QA
     TickMeet();
+    TickWatch();
 #endif
     player* pMe = LocalPlayer();
     const xbool bScene = pMe && pMe->IsCinemaRunning();
@@ -2705,6 +2960,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
+    UpdateStory();
     UpdateGunners();
     LogState( DeltaTime );
 #ifdef A51_LOCAL_COOP_QA
@@ -4039,6 +4295,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     ApplySnapshots();
     ScanThings( DeltaTime );
     UpdateTeam( DeltaTime );
+    UpdateStory();
     UpdateGunners();
 
     // Splitscreen on this PC: everyone here watches the same scene as player 1 (as SyncCoopCinema).
@@ -4209,6 +4466,33 @@ static void QaCheckText( const char* pTable, const char* pID, const xwstring& Te
     }
 }
 
+//  Every two seconds, on all PCs at the same moments: each player of this PC as the story has made
+//  him, and how the others look here.  Plain splitscreen too.
+void coop_world::QaStory( void )
+{
+    timespec Now;
+    timespec_get( &Now, TIME_UTC );
+    static s32 s_Last = -1;
+    const s32  Tick   = (s32)( (Now.tv_sec % 100000) / 2 );
+    if( Tick == s_Last )
+        return;
+    s_Last = Tick;
+    for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectBySlot( ID );
+        if( !p || (p->GetLocalSlot() < 0) )
+            continue;
+        char Line[320];
+        p->QaStory( Line );
+        qa_bot_Log( "story t=%d level=%d player=%d %s", (int)Tick, (int)g_ActiveConfig.GetLevelID(),
+                    OnlineCoop_IsActive() ? (int)p->net_GetSlot() : (int)p->GetLocalSlot(), Line );
+    }
+    for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+        if( actor* p = (actor*)g_ObjMgr.GetObjectBySlot( ID ) )
+            qa_bot_Log( "story seen t=%d level=%d player=%d mutant=%d body=%x held=%d", (int)Tick, (int)g_ActiveConfig.GetLevelID(), (int)p->net_GetSlot(),
+                        (int)p->CoopIsMutant(), (unsigned)p->CoopBodyMeshMask(), p->GetCurrentWeaponPtr() ? (int)p->GetCurrentWeaponPtr()->GetInvenItem() : -1 );
+}
+
 //  Every half second: who is here and where, by the shared number.
 void coop_world::QaLog( void )
 {
@@ -4236,7 +4520,9 @@ void coop_world::QaLog( void )
 
     // which kinds of things this level has, once per level (to see what the two PCs have to share)
     static s32 s_KindsLevel = -1;
-    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) )
+    const slot_id HudSlot = g_ObjMgr.GetFirst( object::TYPE_HUD_OBJECT );       // not ready while the level waits for the others
+    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) &&
+        (HudSlot != SLOT_NULL) && ((hud_object*)g_ObjMgr.GetObjectBySlot( HudSlot ))->m_Initialized )
     {
         s_KindsLevel = g_ActiveConfig.GetLevelID();
         char Line[900];
@@ -4282,8 +4568,8 @@ void coop_world::QaLog( void )
             for( s32 k = 0; k < 32; k++ )
                 if( actor* q = ActorOfSlot( k ) )
                     nPlayers += ((q != p) && q->IsEnemyFaction( p->GetFaction() )) ? 1 : 0;
-            qa_bot_Log( "online friends: player %d faction=%X mutant=%d allies=%d hostile=%d red=%d playersagainst=%d", (int)i, (unsigned)p->GetFaction(),
-                        (int)p->CoopIsMutant(), (int)nAllies, (int)nHostile, (int)nRed, (int)nPlayers );
+            qa_bot_Log( "online friends: player %d faction=%X mutant=%d allies=%d hostile=%d red=%d playersagainst=%d body=%x", (int)i, (unsigned)p->GetFaction(),
+                        (int)p->CoopIsMutant(), (int)nAllies, (int)nHostile, (int)nRed, (int)nPlayers, (unsigned)p->CoopBodyMeshMask() );
         }
         static xbool s_bHint = FALSE;
         if( !s_bHint )
@@ -4498,6 +4784,12 @@ xbool coop_world::QaCommand( const char* pName )
         }
         return TRUE;
     }
+    if( x_strncmp( pName, "watch", 5 ) == 0 )
+    {
+        s_Watch     = (x_strcmp( pName, "watchnpc" ) == 0) ? 4 : ((pName[5] >= '0') && (pName[5] <= '3')) ? pName[5] - '0' : -1;
+        s_WatchTurn = -1;
+        return TRUE;
+    }
     if( x_strcmp( pName, "medic" ) == 0 )
     {
         qa_bot_Log( "online qa medic: revives whoever goes down" );
@@ -4592,8 +4884,7 @@ xbool coop_world::QaCommand( const char* pName )
     if( x_strcmp( pName, "endlevel" ) == 0 )
     {
         qa_bot_Log( "online qa endlevel: level=%d", (int)g_ActiveConfig.GetLevelID() );
-        if( IsHost() && GameMgr.GameInProgress() )
-            GameMgr.EndGame();
+        s_QaEndAt = x_GetTimeSec();
         return TRUE;
     }
     if( x_strcmp( pName, "quitgame" ) == 0 )

@@ -83,6 +83,102 @@ for _r in ("host", "join", "join2", "join3"):
                           "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
+def watch_scripts(n):
+    """npc: the test's camera (watchnpc) shows the same character on all PCs, 2 to 3 m away; everybody goes to one
+    character after the other meanwhile.  After 100 s it is a fight: to the enemies, they are woken, shot at, killed."""
+    npc = {}
+    for role in ("host", "join"):
+        s = ["1000 1500 0 rx 0", "cmd 1000 tough", "cmd 6000 watchnpc"]
+        for k in range(24):
+            t, fight = 12000 + 12000 * k, k >= 8
+            for a in (t, t + 6000):
+                s += ["cmd %d %s" % (a, "scanfoe" if fight else "scannpc")] + ["%d %d %d ly -100" % (a + 250, a + 700 + 60 * p, p) for p in range(n)]
+            if fight:
+                s += ["cmd %d wake" % (t + 1000), "cmd %d wake" % (t + 7000)] if role == "host" else ["cmd %d killenemy" % (t + 9000)] if k % 2 else []
+                s += ["%d %d %d rt 100" % (a, a + 700, p) for a in (t + 2500, t + 8000) for p in range(n)]
+            s += ["%d %d %d ly 100" % (t + 9500, t + 11600, p) for p in range(n)]      # on, to somebody else
+        npc[role] = s + ["quit %d" % (900000 if role == "host" else 310000)]
+    return npc
+
+
+TEAM_MOVES = [("strafe left", "lx", -60, 900), ("strafe right", "lx", 60, 900), ("walk forward", "ly", 50, 700), ("walk back", "ly", -50, 900),
+              ("run left", "lx", -100, 700), ("run right", "lx", 100, 700), ("crouch", "ls", 100, 300), ("crouched left", "lx", -100, 900), ("crouched right", "lx", 100, 900),
+              ("stand up", "ls", 100, 300), ("look up", "ry", 50, 700), ("look down", "ry", -50, 900), ("fire", "rt", 100, 1300), ("reload", "x", 100, 300),
+              ("melee", "rs", 100, 300), ("melee again", "rs", 100, 300), ("jump", "a", 100, 300), ("other weapon", "y", 100, 300), ("fire", "rt", 100, 1000)]
+
+
+def team_script(role, n):
+    """Players 1 and 2 of the first joining PC, then the host, twice; the test's camera beside him on all PCs."""
+    s, step, t = ["1000 1500 0 rx 0", "cmd 1000 tough"], 2200, 9000
+    for actor, pad, slot in (("join", 0, 1), ("join", 1, 2), ("host", 0, 0)) * 2:
+        s += ["cmd %d watch%d" % (t, slot), "cmd %d %s" % (t + 200, "scanaim0" if role == "host" else "scanaim%d" % (n - 1))]       # everybody around the host
+        for i, (_, axis, value, ms) in enumerate(TEAM_MOVES):
+            a = t + 3000 + step * i
+            if actor == role and pad < n:
+                s += ["%d %d %d %s %d" % (a, a + ms, pad, axis, value)]
+        t += 5000 + step * len(TEAM_MOVES)
+    return s + ["cmd %d watchoff" % t, "quit %d" % (900000 if role == "host" else t + 3000)]
+
+
+def clock(text):
+    """wall= of a log line -> ms of the day (UTC), from the probes, which hold both."""
+    m = re.search(r"wall=(\d+) \S+ online probe t=(\d+)", text)
+    day = re.search(r"unix=(\d{13})", text)
+    if not m or not day:
+        return None
+    base = int(day.group(1)) // 100000000 * 100000000
+    at = min((base + k * 100000000 + int(m.group(2)) for k in (-1, 0, 1)), key=lambda x: abs(x - int(day.group(1)) - 300000))
+    return lambda wall: at + wall - int(m.group(1))
+
+
+def score_pictures(texts):
+    """The characters near the host in each common picture: the same animation, place and direction on every PC."""
+    pics = []
+    for t in texts:
+        mine = {}
+        for n, name, who, pos, yaw, hp, anim, frame in re.findall(r"picture (\d+): (\S.*?) (\d+) at (\S+) yaw=(-?\d+) health=(-?\d+) (\S+) frame (-?\d+)", t):
+            mine.setdefault(int(n), {})[int(who)] = (name, [float(x) for x in pos.split(",")], int(yaw), int(hp), anim, int(frame))
+        pics.append(mine)
+    lines, both, other, apart, turned = [], 0, {}, 0, 0
+    for n in sorted(pics[0]):
+        for who, h in sorted(pics[0][n].items()):
+            row = []
+            for k, mine in enumerate(pics[1:]):
+                if n not in mine:
+                    continue
+                j = mine[n].get(who)
+                if not j:
+                    row.append("PC %d: not there" % (k + 2))
+                    continue
+                both += 1
+                off, turn = dist(h[1], j[1]), abs((h[2] - j[2] + 180) % 360 - 180)
+                same = h[4] == j[4]
+                apart, turned = apart + (off > 100), turned + (turn > 45)
+                if not same:
+                    other[(h[4], j[4])] = other.get((h[4], j[4]), 0) + 1
+                row.append("PC %d: %s%s frame %d, %d cm off, turned %d" % (k + 2, "" if same else "OTHER ", j[4], j[5], off, turn))
+            lines.append((n, "%s %d: host %s frame %d health %d | %s" % (h[0], who, h[4], h[5], h[3], " | ".join(row) or "no picture on the other PC")))
+    wrong = sum(other.values())
+    res = [("characters have the same animation in the pictures", both > 20 and wrong <= 0.1 * both, "%d compared, %d other: %s" % (both, wrong, ", ".join("%s/%s %d" % (*k, v) for k, v in sorted(other.items(), key=lambda x: -x[1])[:8]))),
+           ("and stand in the same place", both > 20 and apart <= 0.05 * both, "%d of %d more than 1 m off" % (apart, both)),
+           ("and look the same way", both > 20 and turned <= 0.1 * both, "%d of %d turned by more than 45 degrees" % (turned, both))]
+    return res, lines
+
+
+def picture_list(texts, names, every):
+    """For whoever looks at the pictures: what is on them, by the time in their names (local time of this PC)."""
+    from datetime import datetime
+    out = []
+    for n, line in score_pictures(texts)[1]:
+        out.append((n * every * 1000 + 1300, line))
+    for name, t in zip(names, texts):
+        at = clock(t)
+        for wall, what in re.findall(r"wall=(\d+) \S+ (pad \d \w+ = -?\d+|command (?!scan)\w+|online look: .*)", t) if at else []:
+            if not what.endswith(" = 0"):
+                out.append((at(int(wall)), "%s: %s" % (name, what)))
+    return ["%s  %s" % (datetime.fromtimestamp(ms / 1000).strftime("%H%M%S_") + "%03d" % (ms % 1000), line) for ms, line in sorted(out)]
+
+
 SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closeframe" not in x]
 SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
 SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
@@ -566,6 +662,19 @@ def score_lobby(host_text, texts):
 def score(host_text, client_text, *more):
     if KIND == "voice":
         return score_game(host_text, client_text, *more) + score_voice(host_text, client_text, *more)
+    if KIND in ("npc", "team"):
+        texts = [host_text, client_text, *more]
+        res = []
+        fps = sorted(float(x) for t in texts for x in re.findall(r" fps=([\d.]+)", t))
+        slack = 1500 if fps and fps[len(fps) // 2] < 15 else 300         # a test machine with 5 pictures a second
+        for k, t in enumerate(texts[1:]):
+            part, lines = score_watch(host_text, t, slack)
+            print("PC %d\n  " % (k + 2) + "\n  ".join(lines))
+            res += [("PC %d: %s" % (k + 2, name), ok, note) for name, ok, note in part]
+        res += score_pictures(texts)[0][1:] if slack == 300 else []
+        seen = [set(re.findall(r"online look: player (\d+)", t)) for t in texts]
+        res.append(("every PC sees the others", all(seen), str([sorted(s) for s in seen])))
+        return res + [("the script is finished", any("script finished" in t for t in texts[1:]), "")]
     if "online lobby host:" in host_text and KIND != "leave":
         return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
     return score_game(host_text, client_text, *more)
@@ -612,6 +721,134 @@ def score_chat(host_text, texts, add):
     add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
 
 
+def score_story(texts):
+    """One of Them (1060): the level makes everybody a mutant at once, and every PC sees all of them so."""
+    notes, ok, seen = [], True, False
+    for k, t in enumerate(texts):
+        for m in re.finditer(r"(?:campaign BeginGame done: players=\d+|online: client level begins,) level=(\d+)", t):
+            if m.group(1) != "1060":
+                continue
+            rest = t[m.end():]
+            rest = rest[:(re.search(r"campaign BeginGame done|client level begins", rest) or re.search(r"\Z", rest)).start()]
+            forms = {}
+            mine = (re.search(r" mine=([\d,]+)", rest) or re.search("()", "")).group(1).split(",")     # alone on his PC his own body is never drawn
+            for p, mutant, body in re.findall(r"online friends: player (\d+) faction=\w+ mutant=(\d)[^\n]*?(?: body=(\w+))?\n", rest):
+                forms.setdefault(p, []).append("b" if mutant == "1" and body and p not in mine and not int(body, 16) & 0xAAAAAAAA else mutant)      # b: a mutant who looks human
+            if not forms or max(len(v) for v in forms.values()) < 4:
+                continue
+            seen = True
+            human = sorted(p for p, v in forms.items() if "1" not in v[:6])      # within the first 18 s
+            ok = ok and not human and len(forms) >= len(texts)
+            notes.append("PC %d: %s" % (k + 1, " ".join("%s:%s" % (p, "".join(v[:6])) for p, v in sorted(forms.items()))))
+    return ("everybody turns into the mutant in One of Them", ok, "; ".join(notes)) if seen else None
+
+
+# What the story makes of a player must be the same for everybody.  The short list of what may differ:
+# the weapon in his hands, ammunition, grenades, health, mutagen (never compared), and below.
+STORY_TICKS = 5         # so many samples in a row, 2 s apart: a difference only counts when it lasts
+
+
+def story_may_differ(field, a, b):
+    if field == "mutant":
+        return a["can"] & b["can"] & 8                          # each one changes as he likes
+    if field in ("hidearms", "holster", "cinema", "jump"):
+        return a["seat"] or b["seat"]                           # one sits in a turret
+    return False
+
+
+def parse_story(text):
+    own, seen, said, tick, level = {}, {}, {}, None, None
+    for line in text.splitlines():
+        m = re.search(r" story t=(\d+) level=(-?\d+) player=(\d+) (.*)", line)
+        if m:
+            tick, level = int(m.group(1)), int(m.group(2))
+            f = {k: int(v, 16 if k in ("body", "arms", "items") else 10) for k, v in re.findall(r"(\w+)=(-?\w+)", m.group(4))}
+            f["level"] = level
+            f["held"] = f.get("held", 0) or -1                  # nothing in his hands: 0 here, -1 in others' logs
+            f["qt"] = int((re.search(r" qt=(-?\d+)", line) or [0, -1])[1])
+            own.setdefault(int(m.group(3)), {})[tick] = f
+            continue
+        m = re.search(r" story seen t=(\d+) level=(-?\d+) player=(\d+) mutant=(\d) body=(\w+) held=(-?\d+)", line)
+        if m:
+            seen.setdefault(int(m.group(3)), {})[int(m.group(1))] = {"mutant": int(m.group(4)), "body": int(m.group(5), 16), "held": int(m.group(6)) or -1, "qt": int((re.search(r" qt=(-?\d+)", line) or [0, -1])[1]), "level": int(m.group(2))}
+            continue
+        m = re.search(r" hud text player (\d+): \x18\s*(.*)", line)
+        if m and tick is not None and "TEST" not in m.group(2):
+            said.setdefault(int(m.group(1)), []).append((tick, level, m.group(2).strip()))
+    return own, seen, said
+
+
+def longest(ticks, differ):
+    """The longest stretch of samples that differ: (samples, first tick)."""
+    best, n, first = (0, 0), 0, 0
+    for t in ticks:
+        if differ(t):
+            n, first = n + 1, first if n else t
+            best = max(best, (n, first), key=lambda x: x[0])
+        else:
+            n = 0
+    return best
+
+
+def changing(s, at, n):
+    """Under 3 s of the game's own time (a slow test machine needs far longer for it): he is just turning into the other body."""
+    last = max(t for t in s if t < at + n)
+    return s[at]["qt"] >= 0 and s[last]["qt"] - s[at]["qt"] < 3000
+
+
+def score_same(texts):
+    """All players are in the same story at the same moments, and everybody sees the others as they are."""
+    logs = [parse_story(t) for t in texts]
+    own = {p: s for log in logs for p, s in log[0].items()}
+    if len(own) < 2 or not all(own.values()):
+        return None
+    tested = {p for log, t in zip(logs, texts) for p in log[0] if "online qa mutate" in t or "mutate1 player" in t}
+    bad, count, first = [], 0, min(own)
+    both = lambda p, q: [t for t in sorted(own[p]) if t in own[q] and own[p][t]["level"] == own[q][t]["level"] and own[p][t]["up"] and own[q][t]["up"]]
+    by_level = lambda ticks, p: [[t for t in ticks if own[p][t]["level"] == lv] for lv in sorted({own[p][t]["level"] for t in ticks})]
+    for q in sorted(own):
+        for ticks in by_level(both(first, q), q) if q != first else []:
+            count += len(ticks)
+            for field in ("cinema", "mutant", "can", "tutorial", "arms", "items", "maxhp", "maxmut", "jump", "hidearms", "holster", "candie"):
+                if field in ("mutant", "arms") and tested & {first, q}:
+                    continue
+                n, at = longest(ticks, lambda t: own[first][t][field] != own[q][t][field] and not story_may_differ(field, own[first][t], own[q][t]))
+                if n >= STORY_TICKS:
+                    a, b = own[first][at], own[q][at]
+                    bad.append("%d %s: player %d has %x, player %d has %x for %d s" % (b["level"], field, first, a[field], q, b[field], 2 * n))
+    for log in logs:
+        for p, s in log[0].items():                 # a body of this PC, seen in the other view
+            n, at = longest(sorted(s), lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"])) if len(log[0]) > 1 else (0, 0)
+            if n >= STORY_TICKS and not changing(s, at, n):
+                bad.append("%d body: player %d mutant=%d, his body %x for %d s" % (s[at]["level"], p, s[at]["mutant"], s[at]["body"], 2 * n))
+        for p, s in log[1].items():
+            ticks = [t for t in sorted(s) if p in own and t in own[p] and own[p][t]["level"] == s[t]["level"] and own[p][t]["up"]]
+            for field, differ in (("mutant", lambda t: s[t]["mutant"] != own[p][t]["mutant"]), ("held", lambda t: s[t]["held"] != own[p][t]["held"] and not own[p][t]["seat"]),
+                                  ("body", lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"]))):
+                n, at = longest(ticks, differ)
+                if n >= STORY_TICKS and not (field == "body" and changing(s, at, n)):
+                    bad.append("%d %s: player %d is %d, seen by player %d as %d for %d s" % (s[at]["level"], field, p, own[p][at].get(field, 0), min(log[0] or {-1: 0}), s[at][field], 2 * n))
+    said = {p: list(s) for log in logs for p, s in log[2].items()}
+    if len(texts) == 1:
+        said = {}               # plain splitscreen: texts only in player 1's view, as Vortex wants it (2027-01-02)
+    for p, lines in said.items():
+        for t, level, line in lines:
+            for q in own:
+                here = [u for u in range(t - 3, t + 11) if u in own[q] and own[q][u]["level"] == level]
+                if len(here) >= 8 and min(here) < t and not any(x[2] == line and abs(x[0] - t) <= 15 for x in said.get(q, [])):
+                    bad.append("%d text: player %d did not see '%s' (player %d did)" % (level, q, line[:50], p))
+    bad = sorted(set(bad))
+    return ("the same story for everybody", not bad and count > 5, "%d moments compared, %d differences: %s" % (count, len(bad), "; ".join(bad[:25])))
+
+
+def score_forms(text, players):
+    """The same in plain splitscreen (run_linux.sh story2 to story4)."""
+    rows = [re.findall(r" (\d):(\d):(\w+):(\d+)", line) for line in re.findall(r"forms(.*)", text)]
+    rows = [r for r in rows if len(r) == players][:15]           # the first 30 s
+    human = [p for p in range(players) if not any(r[p][1] == "1" and int(r[p][2], 16) & 0xAAAAAAAA for r in rows)]
+    return bool(rows) and not human, " | ".join(" ".join("%s:%s:%s:%s" % x for x in r) for r in rows[:6])
+
+
 def score_rules(texts, add):
     scenes = [re.findall(r"cutscene bodies: (hidden|shown again|DRAWN|drawn 100)", x) for x in texts]
     if any("hidden" in s for s in scenes):
@@ -642,6 +879,12 @@ def score_rules(texts, add):
     friends = [m.groups() for t in texts for m in re.finditer(r"online friends: player (\d+) faction=(\w+) mutant=(\d) allies=(\d+) hostile=(\d+) red=(\d+) playersagainst=(\d+)", t)]
     bad = [f for f in friends if f[2] == "0" and (f[1] != "1" or f[4] != "0" or f[5] != "0" or f[6] != "0")]
     add("everyone is on the soldiers' side", friends and not bad, "%d checks, up to %s allies, bad: %s" % (len(friends), max([int(f[3]) for f in friends] or [0]), bad[:2]))
+    story = score_story(texts)
+    if story:
+        add(*story)
+    same = score_same(texts)
+    if same:
+        add(*same)
     hints = re.findall(r"online hint: (.*)", "".join(texts))
     add("hints name the key", hints and not any("{" in h for h in hints), str(hints[:1]))
     nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]
@@ -801,6 +1044,130 @@ def score_enemy_anims(host_text, client_text):
     n, own, lost = (sum(t[i] for t in kinds.values()) for i in (1, 2, 3))
     return ("each kind of enemy moves as on the host", own <= 0.05 * n + 2 and lost <= (0.3 if KIND == "lag" else 0.08) * n + 2,     # (a bad line: short ones are over before they arrive)
             ", ".join("%s (%d): %d animations, %d not the host's, %d missed" % (k, *t) for k, t in sorted(kinds.items())))
+
+
+ANIM_KINDS = [("die", r"DEATH|DIE|DYING|RAGDOLL"), ("hit", r"PAIN|HIT|FLINCH|STAGGER|KNOCK"), ("melee", r"MELEE|PUNCH|KICK|BITE|CLAW"), ("reload", r"RELOAD"),
+              ("shoot", r"SHOOT|FIRE|THROW|GRENADE"), ("jump", r"JUMP|LEAP|LAND|FALL"), ("crouch", r"CROUCH|DUCK|COVER"), ("strafe", r"(MOVE_|STRAFE_?)(LEFT|RIGHT)"),
+              ("run", r"RUN\w*(MOVE|FORWARD|BACK)|CHARGE|SPRINT"), ("walk", r"WALK\w*(MOVE|FORWARD|BACK)|^MOVE"), ("turn", r"TURN"),
+              ("aim", r"AIM|ALERT|COMBAT"), ("stand", r"IDLE|STAND|BIND"), ("talk or scene", r".")]
+
+
+def anim_kind(name):
+    return next(k for k, rule in ANIM_KINDS if re.search(rule, name.upper()))
+
+
+def watch_read(text):
+    """One copy's log -> per level: {who: [(unix ms, animation)]}, {who: [(unix ms, x, y, z, health)]}; players are called p0 to p3."""
+    m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", text)
+    off = int(m.group(2)) - int(m.group(1)) if m else 0
+    levels, before = [({}, {}, {})], 0
+    watch_read.skip = skip = {}         # half seconds not compared: "" while a copy stands still (loads), "p0" while that player watches a scene, where nobody sees him
+    for line in text.splitlines():
+        w = re.match(r"wall=(\d+) ", line)
+        if not w:
+            continue
+        t = int(w.group(1)) + off
+        if before and t - before > 1000:
+            skip.setdefault("", set()).update(range(before // 500, t // 500 + 4))
+        before = t
+        m = re.search(r" story t=\d+ .*player=(\d+) .*cinema=1", line)
+        if m:
+            skip.setdefault("p" + m.group(1), set()).update(range(t // 500 - 6, t // 500 + 7))
+        if "enemy anims: new level" in line:
+            levels.append(({}, {}, {}))
+            continue
+        anims, places, dead = levels[-1]
+        m = re.search(r" (enemy|player) anim (\d+) (\S+) (.+?) alive=(\d)", line)
+        if m:
+            who = m.group(2) + " " + m.group(3) if m.group(1) == "enemy" else "p" + m.group(2)
+            anims.setdefault(who, []).append((t, m.group(4)))
+        elif line.endswith(" dies here"):
+            dead[line.split()[-3]] = t
+        elif " online world t=" in line:
+            for i, x, y, z, hp in re.findall(r" (\d+):\d:(-?\d+),(-?\d+),(-?\d+):(\d+):\d+", line):
+                places.setdefault(i, []).append((t, int(x), int(y), int(z), int(hp)))
+        elif " online probe t=" in line:
+            for i, x, y, z in re.findall(r" (\d):(-?\d+),(-?\d+),(-?\d+):", " " + line.split(" all ")[-1]):
+                places.setdefault("p" + i, []).append((t, int(x), int(y), int(z), 1))
+    return [l for l in levels if l[0]]
+
+
+def score_watch(host_text, client_text, slack=300):
+    """Each character, every tenth of a second: does the joining PC show what the host shows (give or take `slack` ms)?
+    Then how often each kind of animation was seen, for how long it was another one, and the longest such stretch."""
+    from bisect import bisect_right
+    from datetime import datetime, timezone
+    hour = lambda t: datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%H:%M:%S")
+    table, pairs, far, n_place, far_who = {}, {}, 0, 0, {}
+    host, skip = watch_read(host_text), watch_read.skip
+    other = watch_read(client_text)
+    skip = {k: skip.get(k, set()) | watch_read.skip.get(k, set()) for k in set(skip) | set(watch_read.skip) | {""}}
+    for (ha, hp, _), (ca, cp, dead) in zip(host, other):
+        end = min(max(v[-1][0] for v in d.values()) for d in (hp or ha, cp or ca))
+        for who in sorted(set(ha) & set(ca)):
+            h, c = ha[who], ca[who]
+            ht, ct = [x[0] for x in h], [x[0] for x in c]
+            group = table.setdefault("players" if who[0] == "p" and who[1:].isdigit() else "characters", {})
+            for i, (t, a) in enumerate(h):
+                if t > ct[0]:
+                    group.setdefault(anim_kind(a), [0, 0, 0, 0, ""])[0] += 1
+            alive = [[x[0] for x in d.get(who.split()[0], []) if x[4] > 0] for d in (hp, cp)]     # the dead lie still
+            gone, run, since = min([end, dead.get(who.split()[0], end)] + [x[-1] for x in alive if x]), 0, 0
+            for t in range(max(ht[0], ct[0]) + 1000, gone, 100):
+                if t // 500 in skip[""] or t // 500 in skip.get(who, ()):
+                    run = 0
+                    continue
+                mine = c[bisect_right(ct, t) - 1][1]
+                now = h[bisect_right(ht, t) - 1][1]
+                near = {h[i][1] for i in range(max(0, bisect_right(ht, t - slack) - 1), bisect_right(ht, t + slack))}
+                k = group.setdefault(anim_kind(now), [0, 0, 0, 0, ""])
+                k[1] += 1
+                if mine in near:
+                    run = 0
+                    continue
+                since = t if not run else since
+                run += 1
+                k[2] += 1
+                pairs[(now, mine)] = pairs.get((now, mine), 0) + 1
+                if run > k[3]:
+                    k[3], k[4] = run, "%s at %s UTC: host %s, here %s" % (who, hour(since), now, mine)
+        for who in set(hp) & set(cp):
+            ct = [x[0] for x in cp[who]]
+            for a, b in zip(hp[who], hp[who][1:]):
+                i = bisect_right(ct, a[0])
+                if 0 < i < len(ct) and a[4] > 0 and cp[who][i][4] > 0:
+                    n_place += 1
+                    room = 100 + 1.5 * dist(a[1:4], b[1:4])
+                    d = min(dist(x[1:4], a[1:4]) for x in cp[who][max(0, i - 2):i + 2])
+                    if d > room:
+                        far += 1
+                        f = far_who.setdefault(who, [0, 0, ""])
+                        f[0] += 1
+                        if d > f[1]:
+                            f[1], f[2] = d, hour(a[0])
+    died, off, lost = 0, [], []                     # dead on the host: how much later here (the host writes twice a second)
+    for (_, hp, _), (_, cp, _) in zip(watch_read(host_text), watch_read(client_text)):
+        end = min([max(v[-1][0] for v in d.values()) for d in (hp, cp) if d] or [0]) - 3000
+        for who in set(hp) & set(cp):
+            a, b = (max([x[0] for x in d[who] if x[4] > 0] or [0]) for d in (hp, cp))
+            if who[0] != "p" and a and b and min(a, b) < end:
+                died += 1
+                (off if abs(a - b) < 1500 else lost).append((b - a) if abs(a - b) < 1500 else "%s: last alive %.1f s %s than on the host" % (who, abs(b - a) / 1000, "later" if b > a else "earlier"))
+    out, res = [], []
+    for group, rows in sorted(table.items()):
+        out.append("%s: kind, times seen on the host, seconds, seconds with another animation here, longest stretch" % group)
+        for kind, _ in ANIM_KINDS:
+            r = rows.get(kind)
+            out.append("  %-13s %s" % (kind, "%5d x %7.1f s, wrong %6.1f s (%4.1f %%), longest %.1f s %s" % (r[0], r[1] / 10, r[2] / 10, 100 * r[2] / max(1, r[1]), r[3] / 10, r[4]) if r else "never seen"))
+        total, wrong = sum(r[1] for r in rows.values()), sum(r[2] for r in rows.values())
+        res.append(("%s show the host's animation at the same time" % group, total > 100 and wrong <= 0.05 * total, "%.0f s compared, %.1f s other (%.1f %%), longest %.1f s" %
+                    (total / 10, wrong / 10, 100 * wrong / max(1, total), max(r[3] for r in rows.values()) / 10)))
+    out += ["most often: host %s, here %s: %.1f s" % (*k, n / 10) for k, n in sorted(pairs.items(), key=lambda x: -x[1])[:12]]
+    out += ["another place: %s, %d times, up to %d cm at %s UTC" % (w, *f) for w, f in sorted(far_who.items(), key=lambda x: -x[1][1])[:8]]
+    if died:
+        res.append(("characters die or go when they do on the host", not lost, "%d, at most %.1f s apart; %s" % (died, max([abs(x) for x in off] or [0]) / 1000, "; ".join(lost[:6]) or "nobody else")))
+    res.append(("everybody stands where the host has him", n_place > 20 and far <= 0.03 * n_place, "%d of %d places more than 1 m off" % (far, n_place)))
+    return res, out
 
 
 def score_game(host_text, client_text, *more):
@@ -1025,6 +1392,12 @@ def score_campaign(host_text, client_text, *more):
     for text in (client_text,) + more:
         levels.append(re.findall(r"online: client level begins, level=(\d+)", text))
     res.append(("the host goes through the whole campaign", len(set(levels[0])) == 19, "%d levels: %s" % (len(set(levels[0])), " ".join(levels[0]))))
+    story = score_story((host_text, client_text) + more)
+    if story:
+        res.append(story)
+    same = score_same((host_text, client_text) + more)
+    if same:
+        res.append(same)
     for k, mine in enumerate(levels[1:]):
         res.append(("client %d follows through every level" % (k + 1), mine == levels[0], "%d levels: %s" % (len(set(mine)), " ".join(mine))))
     for k, text in enumerate((client_text,) + more):
@@ -1132,6 +1505,23 @@ def splitscreen(n):
 
 
 def main(a):
+    if a[:1] == ["gen"] and a[1].split("-")[-1] in ("npc", "team"):
+        role, kind = a[1].split("-")
+        n = int(a[3]) if len(a) > 3 else 1
+        mine = watch_scripts(n)[role if role == "host" else "join"] if kind == "npc" else team_script(role, n)
+        with open(a[2], "w") as f:
+            f.write("\n".join(mine) + "\n")
+        return 0
+    if a[:1] == ["watch"]:          # watch <log of the host> <log of a joining PC>: every animation, compared by the clock
+        res, lines = score_watch(*[open(p, errors="replace").read() for p in a[1:3]])
+        print("\n".join(lines))
+        for name, ok, note in res:
+            print("%s %s: %s" % ("PASS" if ok else "FAIL", name, note))
+        return 0
+    if a[:1] == ["pictures"]:       # pictures <seconds between them> <log of the host> <logs of the others>: what is on them
+        texts = [open(p, errors="replace").read() for p in a[2:]]
+        print("\n".join(picture_list(texts, ["host", "join", "join2", "join3"], int(a[1]))))
+        return 0
     if a[:1] == ["gen"]:
         if a[1] not in SCRIPTS:
             if a[1] not in SCRIPTS and a[1].endswith(("-campaign", "-soak")):
@@ -1159,9 +1549,26 @@ def main(a):
             global PLAYERS
             PLAYERS = int(a.pop(1)[8:])
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
+    if a[:1] == ["same"]:           # one log of plain splitscreen, or the logs of all PCs
+        res = score_same([open(p, errors="replace").read() for p in a[1:]]) or ("the same story for everybody", False, "no story lines")
+        print("%s %s: %s" % ("PASS" if res[1] else "FAIL", res[0], res[2].replace("; ", "\n     ")))
+        return 0 if res[1] else 1
+    if a[:1] == ["forms"]:
+        ok, note = score_forms(open(a[1], errors="replace").read(), int(a[2]))
+        print("%s everybody turns into the mutant in One of Them (player:mutant:body:abilities): %s" % ("PASS" if ok else "FAIL", note))
+        print("RESULT: %s" % ("PASS" if ok else "FAIL"))
+        return 0 if ok else 1
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
         bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe", "anims") if all(r[1] for r in score(*simulate(f)))]
+        # the same-story check: a good pair, and one fault of each kind
+        line = "x story t=%d level=1060 player=%d up=1 cinema=0 seat=0 mutant=%d body=2 can=1 tutorial=1 arms=%s items=0 maxhp=100 maxmut=100 jump=1 hidearms=0 holster=0 candie=1 held=12"
+        view = "x story seen t=%d level=1060 player=%d mutant=%d body=2 held=12"
+        def pair(mutant=1, arms="801", sees=1, text=True):
+            pcs = ["\n".join(x for t in range(40) for x in (line % (t, p, mutant if p else 1, arms if p else "801"), view % (t, 1 - p, sees if p else mutant)) +
+                             (("x hud text player %d: \x18 OBJECTIVE: Go" % p,) if t == 10 and (text or not p) else ())) for p in (0, 1)]
+            return score_same(pcs)[1]
+        bad += [n for n, r in (("same-good", not pair()), ("same-mutant", pair(mutant=0)), ("same-arms", pair(arms="1")), ("same-seen", pair(sees=0)), ("same-text", pair(text=False))) if r]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

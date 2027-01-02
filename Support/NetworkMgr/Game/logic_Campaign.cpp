@@ -929,6 +929,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     s_bWorld = !s_bWorld;
     if( s_bWorld )
         coop_world::QaLog();
+    coop_world::QaStory();
 
     timespec Now;
     timespec_get( &Now, TIME_UTC );
@@ -1439,6 +1440,7 @@ namespace render
 //  TEST ONLY: scangive (everybody holds the scanner and stands beside player 1), scanaim<k> (looks
 //  at the k-th other player), scanself (looks at his feet), scannpc (beside a character), scannow.
 static guid s_QaScanWant[4];
+static guid s_QaLast = 0;
 static void QaScanAim( player& Me, actor& Target )
 {
     if( &Target == (actor*)&Me )
@@ -1449,6 +1451,7 @@ static void QaScanAim( player& Me, actor& Target )
     (Chest - Me.GetEyesPosition()).GetPitchYaw( Pitch, Yaw );
     Me.SetYaw( Yaw );
     Me.SetPitch( Pitch );
+    Me.GetSimulationView().SetRotation( radian3( Pitch, Yaw, R_0 ) );      // else he still looks where he looked a picture ago
 }
 
 static void QaScanCommand( const char* pName )
@@ -1501,6 +1504,18 @@ static void QaScanCommand( const char* pName )
             qa_bot_Log( "scan player %d: %s wanted %s got %s dist=%.0f", (int)Net, (Got == s_QaScanWant[i]) ? "ok" : "WRONG",
                         pWant ? pWant->GetTypeDesc().GetTypeName() : "gone", pGot ? pGot->GetTypeDesc().GetTypeName() : "nothing",
                         pWant ? (pWant->GetPosition() - Me.GetPosition()).Length() : 0.0f );
+            if( pWant && (Got != s_QaScanWant[i]) )
+            {
+                // why: where he looks, and what stands between
+                const vector3 Eyes = Me.GetEyesPosition(), From = Me.GetSimulationView().GetPosition();
+                const vector3 To   = pWant->GetBBox().GetCenter() + vector3( 0.0f, 40.0f, 0.0f );
+                g_CollisionMgr.RaySetup( Me.GetGuid(), Eyes, To );
+                g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER_LOS, object::ATTR_LIVING );
+                object* pBlock = (g_CollisionMgr.m_nCollisions > 0) ? g_ObjMgr.GetObjectByGuid( g_CollisionMgr.m_Collisions[0].ObjectHitGuid ) : NULL;
+                qa_bot_Log( "scan why player %d: angle=%.2f eyes to view=%.0f far=%.0f blocked=%d by %s", (int)Net,
+                            v3_AngleBetween( Me.GetSimulationView().GetViewZ(), To - From ), (Eyes - From).Length(), (To - From).Length(),
+                            (int)g_CollisionMgr.m_nCollisions, pBlock ? pBlock->GetTypeDesc().GetTypeName() : "nothing" );
+            }
             continue;
         }
         s_QaScanWant[i] = NULL_GUID;
@@ -1511,12 +1526,28 @@ static void QaScanCommand( const char* pName )
             continue;
         }
         actor* pTarget = NULL;
-        if( x_strcmp( pName, "scannpc" ) == 0 )
+        const xbool bFoe = (x_strcmp( pName, "scanfoe" ) == 0);       // like scannpc, but an enemy if there is one
+        if( bFoe || (x_strcmp( pName, "scannpc" ) == 0) )
         {
             f32 Best = F32_MAX;
             for( actor* p = actor::m_pFirstActive; p; p = p->m_pNextActive )
             {
-                const f32 D = (p->GetPosition() - Me.GetPosition()).Length();
+                f32 D = (p->GetPosition() - Me.GetPosition()).Length();
+                // all copies take pictures of the characters: one after the other, not always the nearest
+                static const xbool      s_bTour = (getenv( "A51_QA_MEET" ) || getenv( "A51_QA_WATCH" ));
+                static std::vector<guid> s_Seen;
+                if( p == actor::m_pFirstActive && s_bTour && (i == 0) && (s_QaLast != NULL_GUID) )
+                {
+                    s_Seen.push_back( s_QaLast );
+                    s_QaLast = NULL_GUID;
+                    if( s_Seen.size() > 24 )
+                        s_Seen.erase( s_Seen.begin() );
+                }
+                for( size_t k = 0; s_bTour && (k < s_Seen.size()); k++ )
+                    if( s_Seen[k] == p->GetGuid() )
+                        D += 10000.0f;
+                if( bFoe && !Me.IsEnemyFaction( p->GetFaction() ) )
+                    D += 1000000.0f;
                 if( p->IsKindOf( character::GetRTTI() ) && !p->IsDead() && (D < Best) )
                 {
                     Best    = D;
@@ -1545,6 +1576,8 @@ static void QaScanCommand( const char* pName )
         if( !pTarget )
             continue;
         s_QaScanWant[i] = pTarget->GetGuid();
+        if( i == 0 )
+            s_QaLast = pTarget->GetGuid();
         QaScanAim( Me, *pTarget );
     }
 }
@@ -2448,7 +2481,8 @@ void logic_campaign::QaEquipPlayers( void )
                         (int)pPlayer->GetInventory2().GetAmount( INVEN_WEAPON_DESERT_EAGLE ) );
     }
 
-    for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
+    // online only the host comes here: he would have a weapon the others lack
+    for( s32 i = 0; (i < LocalCoop_PlayerCount()) && !OnlineCoop_IsActive(); i++ )
     {
         player* pPlayer = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
         if( !pPlayer )
@@ -2506,12 +2540,30 @@ void logic_campaign::QaEquipPlayers( void )
 
 void logic_campaign::WriteQaProbe( f32 DeltaTime )
 {
+    coop_world::QaStory();
     m_QaProbeTimer -= DeltaTime;
     if( m_QaProbeTimer > 0.0f )
     {
         return;
     }
     m_QaProbeTimer = 0.5f;
+
+    // human or mutant, each player and his body
+    if( !OnlineCoop_IsActive() )
+    {
+        static s32 s_FormTick = 0;
+        char Line[128];
+        s32  Used = 0;
+        Line[0] = 0;
+        for( s32 i = 0; (i < LocalCoop_PlayerCount()) && ((s_FormTick % 4) == 0); i++ )
+        {
+            player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+            if( p )
+                Used += x_sprintf( Line + Used, " %d:%d:%x:%d", (int)i, (int)p->IsMutated(), (unsigned)p->CoopBodyMeshMask(), (int)p->CoopMutationAbilities() );
+        }
+        if( (s_FormTick++ % 4) == 0 )
+            qa_bot_Log( "forms%s", Line );
+    }
 
     // Audio: voices in use (a leak would make sounds cut out and finally stop;
     // the owner heard that in a co-op cutscene, not in single player).

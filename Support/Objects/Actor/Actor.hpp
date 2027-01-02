@@ -589,6 +589,7 @@ virtual void            UnequipCurrentWeapon    ( void );
 virtual s32             GetWeaponRenderState    ( void );
 virtual xbool           IsFlashlightOn          ( void );
         xbool           CoopIsMutant            ( void ) const { return m_bIsMutated; }
+        u32             CoopBodyMeshMask        ( void )       { return m_SkinInst.GetVMeshMask().VMeshMask; }   // odd bits: mutant body
 #ifndef X_EDITOR
         void            DirtyAmmo               ( void )                    { m_NetDirtyBits |= CURRENT_AMMO_BIT; }
 #endif

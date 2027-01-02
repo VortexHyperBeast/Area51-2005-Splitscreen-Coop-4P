@@ -19,6 +19,7 @@
 #define COOP_WORLD_HPP
 
 #include "x_files.hpp"
+#include "ZoneMgr/ZoneMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "x_bitstream.hpp"
 
@@ -91,6 +92,7 @@ public:
 
     // hooks: scripts
     static void     OnHostAction    ( trigger_ex_object& Trigger, actions_ex_base& Action, s32 Index );
+    static void     OnStoryForm     ( xbool bMutant );                  // a script made the host's player a mutant or human
     static xbool    RemoteButton    ( s32 LogicalID );
     static xbool    RemoteFocus     ( guid FocusObject );
     static void     OnScan          ( s32 Scanner, guid Target );       // a player here scans that (NULL: stops)
@@ -113,7 +115,10 @@ public:
 
 #ifdef A51_LOCAL_COOP_QA
     static xbool    QaMeet          ( void );                                   // all copies take the same picture now
+    static xbool    QaCamera        ( s32 LocalView, view& View, zone_mgr::tracker& Zone );     // the test's camera beside somebody
+    static xbool    QaWatching      ( void );
     static void     QaLog           ( void );
+    static void     QaStory         ( void );
     static xbool    QaCommand       ( const char* pName );
     static xbool    QaHoldsUse      ( class player& Me );
     static xbool    QaShield        ( class player& Me );

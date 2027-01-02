@@ -366,6 +366,10 @@ void hud_object::InitHud( void )
     }
 
     m_Initialized = TRUE;
+#if defined(A51_LOCAL_COOP) && !defined(X_EDITOR)
+    extern void msg_HudReady( void );           // MsgClient.cpp: the texts that came before
+    msg_HudReady();
+#endif
 }
 
 //==============================================================================

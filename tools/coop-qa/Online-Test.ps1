@@ -8,6 +8,11 @@
                        the tests, one after the other: players on each PC (the host first, up to 4 in all) @ level : kind
                        kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment;
                        leave = the host is down, a joining copy's window is closed; then (three copies) the host's, with player 3 down;
+                       npc = everybody goes to the characters one after the other, later to enemies and fights; a test camera 2 to 3 m beside one
+                       of them shows him in the first view of every copy (1000 for talking, 1020 for the fight, about 6 minutes);
+                       team = that camera stands beside one player after the other, who walks, strafes, crouches, fires, reloads, hits, jumps
+                       (1+2, best in 1040).  Both take pictures every 5 s, the same moment in all copies, and write pictures.txt (what each
+                       picture shows, by the time in its name) and compare-join.txt (every animation against the host), without Python;
                        long = walks, fights and changes levels until -Minutes is over; turret; none = the usual round
                        3@1040 = the host alone with 3 players on his PC, online, nobody joins: what the online part costs
                        3@1040:plain = the same walk, window and settings in plain splitscreen, to compare with it (use -ShotEvery 0 for both)
@@ -20,6 +25,8 @@
     -ShotGap 200       ms between two of them
     -Size 800x450      window size of each copy (default: two copies side by side over the whole height,
                        three or four in quarters)
+    -Slow              for a handheld or another weak PC: windows of 640x360, low graphics, at most 60 pictures a second,
+                       and longer limits (25, 12 and 240 above, pictures every 30 s) unless they are given
     -Sound             with sound (off otherwise)
     -Work <folder>     default: <game>\..\online_test  (must be on the same drive as the game)
 #>
@@ -33,10 +40,18 @@ param(
     [int]$ShotSeries = 6,
     [int]$ShotGap = 200,
     [string]$Size = "",
+    [switch]$Slow,
     [switch]$Sound,
     [string]$Work = ""
 )
 $ErrorActionPreference = 'Stop'
+if( $Slow ) {
+    if( -not $PSBoundParameters.ContainsKey('Minutes') )      { $Minutes = 25 }
+    if( -not $PSBoundParameters.ContainsKey('LevelMinutes') ) { $LevelMinutes = 12 }
+    if( -not $PSBoundParameters.ContainsKey('StuckSeconds') ) { $StuckSeconds = 240 }
+    if( -not $PSBoundParameters.ContainsKey('ShotEvery') )    { $ShotEvery = 30 }
+    if( -not $Size ) { $Size = '640x360' }
+}
 $Pkg   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Game  = (Resolve-Path $Game).Path.TrimEnd('\')
 if( -not $Work ) { $Work = Join-Path (Split-Path -Parent $Game) 'online_test' }
@@ -151,6 +166,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_SCRIPT'] = $Script
     $E['A51_QA_MAX_SECONDS'] = [string][int]($Minutes * 60)
     $E['A51_QA_WINDOW'] = $R.Size
+    if( $Slow ) { $E['A51_QA_LOW'] = '1' }
     if( $Test.Kind -eq 'plain' ) { $E['A51_LOCAL_COOP'] = [string]$n }
     else {
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })
@@ -161,6 +177,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_ONLINE_LOCAL'] = [string]$n
     }
     $E['A51_QA_PADS'] = [string]$n
+    if( $Test.Kind -in 'npc','team' ) { $E['A51_QA_WATCH'] = '5' }
     if( $Test.Kind -eq 'pictures' ) { $E['A51_QA_MEET'] = [string]$ShotEvery }      # all see the host's view while the pictures are taken
     if( $Test.Kind -eq 'leave' ) { $E['A51_COOP_BLEEDOUT'] = '60' }
     $E['A51_QA_LEVEL_ID'] = $Test.Level
@@ -275,9 +292,9 @@ function Run-Test($Test) {
                 if( $End ) { break }
             }
             if( ($ShotEvery -gt 0) -and ((Get-Date) -ge $Next) -and $OnWindows ) {
-                if( $Test.Kind -eq 'pictures' ) {
-                    # the same moment by the clock as in the game (QaMeet), 1.3 to 3.3 s after each full step
-                    $Phase = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() % (1000 * $ShotEvery)
+                if( $Test.Kind -in 'pictures','npc','team' ) {
+                    # the same moment by the clock as in the game (QaMeet, TickWatch), 1.3 to 3.3 s after each full step
+                    $Phase = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() % (1000 * $(if( $Test.Kind -eq 'pictures' ) { $ShotEvery } else { 5 }))
                     if( ($Phase -lt 1300) -or ($Phase -gt 2300) ) { continue }
                 }
                 $nSeries++
@@ -294,7 +311,7 @@ function Run-Test($Test) {
                 }
                 New-Item -ItemType Directory -Force (Join-Path $Out 'shots') | Out-Null
                 foreach( $x in $List ) { [OnlineTestWin]::Save($x[0], (Join-Path $Out "shots\$($x[1])")) }
-                $Next = (Get-Date).AddSeconds( $(if( $Test.Kind -eq 'pictures' ) { 4 } else { $ShotEvery }) )
+                $Next = (Get-Date).AddSeconds( $(if( $Test.Kind -eq 'pictures' ) { 4 } elseif( $Test.Kind -in 'npc','team' ) { 1.5 } else { $ShotEvery }) )
             }
         }
         if( $End ) { Say "ended: $End" }
@@ -324,7 +341,15 @@ function Run-Test($Test) {
     if( @($Levels | Where-Object { ($_ -ne $Levels[0]) -and -not ($End -and ($_ -eq $Before)) }).Count ) { $Ok = $false; Say "not everybody was in the same level" }
     $Py = Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
     # one copy alone has nobody to compare with
-    if( $Py -and ($Logs.Count -gt 1) -and (-not $Test.Kind -or ($Test.Kind -eq 'leave')) ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
+    if( $Py -and ($Logs.Count -gt 1) -and ($Test.Kind -in '','leave','npc','team') ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
+    $Compare = Join-Path $Pkg 'Compare-Logs.ps1'
+    for( $i = 1; (Test-Path $Compare) -and ($i -lt $Logs.Count) -and ($Test.Kind -in 'pictures','npc','team'); $i++ ) {
+        $Role = $Runs[$i].Role
+        try {
+            & $Compare $Logs[0] $Logs[$i] -Out (Join-Path $Out "compare-$Role.txt") -Pictures (Join-Path $Out $(if( $i -eq 1 ) { 'pictures.txt' } else { "pictures-$Role.txt" })) -Every $(if( $Test.Kind -eq 'pictures' ) { $ShotEvery } else { 5 }) |
+                Where-Object { $_ -match '^(PASS|FAIL) ' } | ForEach-Object { Say "  ${Role}: $_"; if( $_ -match '^FAIL' ) { $nFail++ } }
+        } catch { Say "  ${Role}: the logs could not be compared: $($_.Exception.Message)" }
+    }
     Say "$($Test.Name), all together in one level and nothing stuck: $(if( $Ok ) { 'PASS' } else { 'FAIL' })"
     $script:Summary += "$($Test.Name): $(if( $Ok ) { 'PASS' } else { 'FAIL' })$(if( $nFail ) { ", $nFail of the checks failed" })"
     if( -not $Ok ) { $script:Bad++ }

@@ -34,6 +34,9 @@ public:
 
         xwstring    m_SelfName;         // This is storage for the term "you" for messages referring to the player.
 
+#ifdef A51_LOCAL_COOP
+    friend void msg_HudReady( void );
+#endif
 private:
         void        DisplayMsg          ( const msg& Msg );
 const   xwchar*     GetMsgString        ( msg Msg, s32 TargetPlayer );

@@ -1111,8 +1111,16 @@ void RenderGame( void )
             g_View = pPlayers[i]->GetRenderView();
         }
 
+    #ifdef A51_LOCAL_COOP_QA
+        zone_mgr::tracker QaZone;
+        xbool const bQaCamera = coop_world::QaCamera( i, g_View, QaZone );
+        if( bQaCamera )
+            pPlayers[i]->SetAsActivePlayer( FALSE );        // from outside he has a body too
+        zone_mgr::zone_id const PlayerViewZone = bQaCamera ? QaZone.GetMainZone() : pPlayers[i]->GetPlayerViewZone();
+    #else
         zone_mgr::zone_id const PlayerViewZone =
             pPlayers[i]->GetPlayerViewZone();
+    #endif
         SetupViewAndFog( PlayerViewZone );
 
     #ifdef A51_LOCAL_COOP_QA
@@ -1148,7 +1156,11 @@ void RenderGame( void )
 
         // render all objects
         xbool DoPortalWalk = TRUE;
+    #ifdef A51_LOCAL_COOP_QA
+        g_ObjMgr.Render( DoPortalWalk, g_View, bQaCamera ? QaZone : pPlayers[i]->GetPlayerViewZoneTracker() );
+    #else
         g_ObjMgr.Render( DoPortalWalk, g_View, pPlayers[i]->GetPlayerViewZoneTracker() );
+    #endif
 
     #ifdef A51_LOCAL_COOP
         // Local co-op split screen: the dividing lines, drawn in this view's scope
@@ -1691,6 +1703,13 @@ void RunGame( void )
         // Get the startup trigger.
         guid    GUID    = pSettings->GetStartupGuid();
         object* pObject = g_ObjMgr.GetObjectByGuid( GUID );
+
+#ifdef A51_LOCAL_COOP
+        // Online Co-op: a joining PC repeats what the host's startup trigger did ("One of Them": everybody
+        // becomes the mutant), so it has to stay until then.  By itself it does nothing there.
+        if( OnlineCoop_IsActive() && g_NetworkMgr.IsClient() )
+            pObject = NULL;
+#endif
 
         // All good?
         if( pObject && pObject->IsKindOf(trigger_ex_object::GetRTTI()) )

@@ -14,6 +14,8 @@
 
 #include "MsgClient.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
+#include "Configuration/GameConfig.hpp"
 #include "Objects/HudObject.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "Inventory/Inventory2.hpp"
@@ -111,6 +113,23 @@ void msg_client::AcceptMsg( msg& Msg )
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP
+//  A level's first texts can come before its first picture, when there is no HUD yet (co-op: the
+//  objective of "One of Them" was missing on the host).  They wait for it.
+static msg  s_Kept[6];
+static s32  s_nKept     = 0;
+static s32  s_KeptLevel = -1;
+
+void msg_HudReady( void )
+{
+    const s32 n = s_nKept;
+    s_nKept = 0;
+    if( s_KeptLevel == g_ActiveConfig.GetLevelID() )
+        for( s32 i = 0; i < n; i++ )
+            MsgClient.DisplayMsg( s_Kept[i] );
+}
+#endif
+
 // Do all the formatting for the message in here.
 void msg_client::DisplayMsg( const msg& Msg )
 {
@@ -129,6 +148,25 @@ void msg_client::DisplayMsg( const msg& Msg )
 
         if( !Hud.m_Initialized )
         {
+#ifdef A51_LOCAL_COOP
+            if( (Msg.m_MsgID == MSG_GOAL_STRING) && (OnlineCoop_IsActive() || LocalCoop_IsActive()) )
+            {
+                if( s_KeptLevel != g_ActiveConfig.GetLevelID() )
+                    s_nKept = 0;
+                s_KeptLevel = g_ActiveConfig.GetLevelID();
+                if( s_nKept < (s32)(sizeof(s_Kept) / sizeof(s_Kept[0])) )
+                {
+                    s_Kept[ s_nKept++ ] = Msg;
+#ifdef A51_LOCAL_COOP_QA
+                    qa_bot_Log( "hud text waits for the HUD" );
+#endif
+                    return;
+                }
+            }
+#endif
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "hud text lost: message %d, the HUD is not ready", (int)Msg.m_MsgID );
+#endif
             return;
         }
 
