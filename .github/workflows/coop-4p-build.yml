@@ -52,6 +52,10 @@ on:
         description: 'OFFICIAL RELEASE: name after the version, e.g. Harder_Co-op -> v0.95.55_Harder_Co-op'
         type: string
         default: ''
+      windows_hd_qa:
+        description: 'Also build the HD body test package for a real Windows PC (test build with the bot, run by a PowerShell script; draft release, no game data)'
+        type: boolean
+        default: false
       stable_build:
         description: 'STABLE ROLLBACK POINT: the test build number to keep as a Stable draft, e.g. 56 (nothing is rebuilt; later builds never remove it)'
         type: string
@@ -639,6 +643,64 @@ jobs:
           echo "sha: $GITHUB_SHA" >> report/meta.txt
           echo "job status: ${{ job.status }}" >> report/meta.txt
           bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-smoke"
+
+  windows-hd-qa:
+    name: HD body test package for Windows (test build with the bot, no game data)
+    if: ${{ inputs.windows_hd_qa }}
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      _CL_: '/w'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore shader kit
+        id: kit
+        uses: actions/cache/restore@v4
+        with:
+          path: build/shaders/GameApp/release
+          key: shaderkit-windows-${{ env.KIT_VERSION }}-${{ hashFiles('Apps/GameApp/media/shaders/**', 'Apps/ShaderTool/**', 'xCore/Entropy/Shader/**', 'xCore/3rdParty/DXC/**', 'cmake/A51ShaderKit.cmake') }}
+
+      - name: Prepare shader kit
+        if: steps.kit.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          cmake --preset shader-tools
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build --preset prepare-shaders --parallel 4 -- /p:WarningLevel=0 /clp:ErrorsOnly /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build the test build
+        run: |
+          $ErrorActionPreference = 'Continue'
+          cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_COOP_BUILD=${{ github.run_number }}
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build/windows-msvc-x64 --config Release --target A51 --parallel 4 -- /p:WarningLevel=0 /clp:ErrorsOnly /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake "-DA51_BINARY=build/windows-msvc-x64/Apps/GameApp/Release/A51.exe" "-DA51_SHADER_KIT=build/shaders/GameApp/release" "-DA51_PACKAGE_DIR=build/packages/windows-x64-qa" -P cmake/PackageRuntime.cmake
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble the HD test package
+        shell: bash
+        run: |
+          set -e
+          mkdir -p hdqa/pkg
+          cp -a build/packages/windows-x64-qa/. hdqa/pkg/
+          python -I tools/coop-qa/coopqa_n.py gen hdqa/script.txt --players 4
+          sed -i '/^quit /d' hdqa/script.txt
+          printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\ncmd 130000 hdside\ncmd 140000 hdback\nquit 150000\n' >> hdqa/script.txt
+          cp tools/coop-qa/win/run_hd_test.ps1 tools/coop-qa/win/README.txt hdqa/
+          cd hdqa && 7z a -tzip ../Area51-HD-Test-win-${{ github.run_number }}.zip . > /dev/null
+          cd .. && sha256sum Area51-HD-Test-win-${{ github.run_number }}.zip | tee hdqa-sha256.txt
+          ls -l Area51-HD-Test-win-${{ github.run_number }}.zip
+
+      - name: Keep the package (draft release, not public)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "hd-qa-win-${{ github.run_number }}" --draft --title "HD body test package for Windows, run ${{ github.run_number }}" --notes "Test package with the bot (no game data). SHA-256: $(cut -d' ' -f1 hdqa-sha256.txt). Commit ${{ github.sha }}. See README.txt inside." "Area51-HD-Test-win-${{ github.run_number }}.zip"
 
   nexus-package:
     name: NexusMods package (drop-in files, A51.exe alone)
