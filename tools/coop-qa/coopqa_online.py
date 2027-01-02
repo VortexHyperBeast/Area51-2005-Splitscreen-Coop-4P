@@ -692,6 +692,8 @@ def score_same(texts):
                 if n >= STORY_TICKS:
                     bad.append("%d %s: player %d is %d, seen by player %d as %d for %d s" % (s[at]["level"], field, p, own[p][at].get(field, 0), min(log[0] or {-1: 0}), s[at][field], 2 * n))
     said = {p: list(s) for log in logs for p, s in log[2].items()}
+    if len(texts) == 1:
+        said = {}               # plain splitscreen: texts only in player 1's view, as Vortex wants it (2027-01-02)
     for p, lines in said.items():
         for t, level, line in lines:
             for q in own:

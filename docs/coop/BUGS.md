@@ -76,9 +76,9 @@ Round 4 is build 193 = v0.95.98 (online, voice, HD), packages in project files `
 7. The other past actions "NOT HERE" (`4F0C6A9D:228B0000`, `A91CADDE:...`) were each level's startup trigger: same cause, same fix.
 8. Corrected after run 194, run again in 196: scan view and hint (points 2, 3), `online3-lobby`: all pass.
 9. HD mutant body in `coop-hd`: by the code a fault of test builds only (in `player::CoopApplySkin` the QA `#ifdef` splits the if/else chain, so a mutated player gets the HD suit back); in play builds HD players show the normal mutant body. Told the HD thread. Not seen yet.
-10. `Online-Test.ps1 -Slow` for a handheld: 640x360 windows, low graphics, 60 fps limit, longer limits. Syntax checked, not run yet.
+10. `Online-Test.ps1 -Slow` for a handheld: 640x360 windows, low graphics, 60 fps limit, longer limits. Syntax checked, not run yet. The Ally runs at 15 W (Vortex): low frame rates there are expected and no bug; judge crashes, hangs and differences there, not speed.
 11. New general check "the same story for everybody" (`score_same` in `coopqa_online.py`, in every online test and for every level of the campaign test; `same.txt` for splitscreen): every 2 s all PCs log each player's form, body, mutant abilities, weapons, items, health limit, controls, cutscene, and how the others look there; texts on the screen too. A difference of 10 s or more fails, unless it is on the short list (`story_may_differ`). Older logs only hold the form and the texts; they gave:
    - 1060: joiners human (point 6).
    - What a pressed thing says ("Explosive Acquired", "Hangar Door Opening", "Bridge Activated", "Access Denied") was shown only on the PC of the one who pressed it (1030, 1040, 1050, 1060, 1090, 1110, 1120, 1130). Built: on every PC.
    - An objective right at a level's start was missing on the host ("Stop the Mutation!" in 1060, "Find the Maglev" in 1125), the likely cause is that his HUD was not ready yet. Built: the text waits for the HUD.
-   - Plain splitscreen shows objectives and hints only in player 1's view. Not changed (splitscreen stays as it is), Vortex to decide.
+   - Plain splitscreen shows objectives and hints only in player 1's view. Stays so (Vortex 2027-01-02); allowed in the check.
