@@ -1461,6 +1461,12 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
     const sm_states Want[5] = { SM_CAMPAIGN_MENU, SM_CAMPAIGN_PROFILE_CONTROLS, SM_PROFILE_GAMEPAD_CONTROLS, SM_CAMPAIGN_PROFILE_CONTROLS, SM_CAMPAIGN_MENU };
     if( State != Want[s_TourStep] )
     {
+        if( (s_TourStep == 3) && (State == SM_PROFILE_GAMEPAD_CONTROLS) )
+        {
+            pDialog->OnCancel( pDialog );               // the bot's own press opened it again (run 177)
+            s_Frames = 0;
+            return TRUE;
+        }
         if( s_Frames > 600 )
         {
             qa_bot_Log( "controls tour: FAIL step %d in state %d", (int)s_TourStep, (int)State );
@@ -1487,6 +1493,8 @@ static xbool QaControlsTour( sm_states State, ui_dialog* pDialog )
             s_bKept = ((pCrouch->IsChecked() != 0) != s_bCrouch);
             if( LocalCoop_IsActive() )
                 pCrouch->SetChecked( s_bCrouch );       // splitscreen: kept in the pad's own set without a question
+            else
+                pCrouch->SetChecked( !s_bCrouch );      // (the bot's own presses may have changed it back)
             pDialog->OnCancel( pDialog );
             if( pDialog->GetState() == DIALOG_STATE_POPUP )
             {

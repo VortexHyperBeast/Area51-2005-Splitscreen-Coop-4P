@@ -14,6 +14,7 @@
 #include "x_log.hpp"
 #include "x_time.hpp"
 #include "x_profile.hpp"
+#include "NetworkMgr/Game/CoopPerf.hpp"
 
 //==============================================================================
 //  DEFINES
@@ -521,6 +522,10 @@ void rsc_mgr::Load( const char* pResourceName )
     {
         return;
     }
+
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+    coop_perf::load_scope Perf( pResourceName );
+#endif
 
     //
     // Create a new resource and init as a failed load

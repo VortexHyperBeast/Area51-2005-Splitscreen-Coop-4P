@@ -6,7 +6,8 @@
 
     -Tests "1+1+1+1@1040","1+2@1040","1+1@1040:looks"
                        the tests, one after the other: players on each PC (the host first, up to 4 in all) @ level : kind
-                       kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment; turret; none = the usual round
+                       kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment;
+                       long = walks, fights and changes levels until -Minutes is over; turret; none = the usual round
     -Minutes 12        time limit of each test
     -LevelMinutes 5    time limit until everybody is in the level
     -StuckSeconds 90   a copy whose log or picture stands still that long is stuck: its evidence is saved, a joining

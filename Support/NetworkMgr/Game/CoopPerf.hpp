@@ -24,7 +24,7 @@ namespace coop_perf
     enum part
     {
         OTHER, WAIT, INPUT, NET, SERVICES, SOUND, PHYSICS, OBJECTS, PLAYERS, GHOSTS, CHARACTERS, SURFACES, COLLISION,
-        SCRIPTS, COOP, EFFECTS, VIEW1, VIEW2, VIEW3, VIEW4, SUBMIT, HUD, MENU, PRESENT, PARTS
+        SCRIPTS, COOP, CREATE, LOAD, EFFECTS, VIEW1, VIEW2, VIEW3, VIEW4, SUBMIT, HUD, MENU, PRESENT, PARTS
     };
 
     struct clock_state
@@ -36,6 +36,19 @@ namespace coop_perf
         std::thread::id Thread;
     };
     inline clock_state g_Clock = {};
+
+    //  What came into the world or off the disk, and the kind of object that took longest in a frame.
+    struct note_state
+    {
+        s32         nCreated;           // since the game began
+        s32         nEnemies;
+        s32         nLoaded;
+        f32         LoadMs;             // the longest load of this second
+        char        Load[48];
+        xtick       KindTime;           // of this frame
+        const char* pKind;
+    };
+    inline note_state g_Notes = {};
 
     inline s32 Switch( s32 Part )
     {
@@ -65,6 +78,45 @@ namespace coop_perf
         {
             if( Was >= 0 )
                 Switch( Was );
+        }
+    };
+
+    //  One whole object type's turn.
+    struct kind_scope
+    {
+        xtick       T;
+        const char* pName;
+        kind_scope( const char* pKind ) : T( x_GetTime() ), pName( pKind ) {}
+        ~kind_scope( void )
+        {
+            const xtick D = x_GetTime() - T;
+            if( D > g_Notes.KindTime )
+            {
+                g_Notes.KindTime = D;
+                g_Notes.pKind    = pName;
+            }
+        }
+    };
+
+    struct load_scope
+    {
+        scope       S;
+        xtick       T;
+        const char* pName;
+        load_scope( const char* p ) : S( LOAD ), T( x_GetTime() ), pName( p ) {}
+        ~load_scope( void )
+        {
+            if( S.Was < 0 )
+                return;                 // another thread, or no level yet
+            g_Notes.nLoaded++;
+            const f32 Ms = x_TicksToMs( x_GetTime() - T );
+            if( Ms <= g_Notes.LoadMs )
+                return;
+            g_Notes.LoadMs = Ms;
+            s32 i = 0;
+            for( ; pName[i] && (i < (s32)sizeof( g_Notes.Load ) - 1); i++ )
+                g_Notes.Load[i] = pName[i];
+            g_Notes.Load[i] = 0;
         }
     };
 

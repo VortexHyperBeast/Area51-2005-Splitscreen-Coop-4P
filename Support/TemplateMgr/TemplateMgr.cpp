@@ -10,6 +10,7 @@
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Replication/NetObj.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/Game/CoopPerf.hpp"
 
 //=========================================================================
 
@@ -440,6 +441,7 @@ xbool template_mgr::IsSingleTemplate( const char* pName )
 guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, const radian3& Rot, u16 Zone1, u16 Zone2 )
 {
     guid CreatedObjectGuid = NULL_GUID;
+    COOP_PERF( CREATE );
 
     if (!m_pDictionary)
         return NULL_GUID;
@@ -489,6 +491,9 @@ guid template_mgr::CreateSingleTemplate( const char* pName, const vector3& Pos, 
 
                 object* pObject   = g_ObjMgr.GetObjectByGuid(CreatedObjectGuid);
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                coop_perf::g_Notes.nCreated++;
+                if( pObject && (pObject->GetAttrBits() & object::ATTR_CHARACTER_OBJECT) )
+                    coop_perf::g_Notes.nEnemies++;
                 if( pObject && ((pObject->GetAttrBits() & object::ATTR_CHARACTER_OBJECT) || (pObject->GetType() == object::TYPE_ALIEN_ORB)) )
                     coop_world::OnHostSpawn( CreatedObjectGuid, pName );
 #endif

@@ -909,6 +909,18 @@ def long_scripts():
                 at += hold + rnd.randrange(every)
         mine += ["cmd %d %s" % (20000 + 30000 * k, "wake" if r == "host" else "killenemy") for k in range(9)]
         out[r + "-monkey"] = mine + ["quit %d" % (400000 if r == "host" else 300000)]
+    # long: 30 minutes of walking, fighting and a new level every 4 minutes, on a person's PC.  The PC's own time limit ends it.
+    for n, r in enumerate(("host", "join", "join2", "join3")):
+        rnd, mine = random.Random(510 + n), ["cmd 1000 medic", "cmd 1500 tough"]
+        for at in range(3000 + 700 * n, 1800000, 15000):
+            way = rnd.choice((100, 100, -100))
+            mine += ["%d %d 0 ly %d" % (at, at + 4000, way), "%d %d 0 rx %d" % (at + 4000, at + 4000 + rnd.randrange(300, 1200), rnd.choice((-60, 60))),
+                     "%d %d 0 lx %d" % (at + 6000, at + 8000, rnd.choice((-100, 100))), "%d %d 0 rt 100" % (at + 9000, at + 11000)]
+            if (at // 15000) % 3 == n % 3:
+                mine.append("cmd %d %s" % (at + 12000, "wake" if r == "host" else "killenemy"))
+        if r == "host":
+            mine += ["cmd %d endlevel" % (240000 * k) for k in range(1, 8)]
+        out[r + "-long"] = mine + ["quit 1800000"]
     out["host-campaign"].append("quit 470000")
     out["host-soak"].append("quit 505000")
     return out
@@ -1039,7 +1051,7 @@ def main(a):
             if extra:
                 SCRIPTS[a[1]] = [x for x in SCRIPTS[a[1]] if "medic" not in x]
         mine, n = SCRIPTS[a[1]], int(a[3]) if len(a) > 3 else 1
-        if a[1].endswith("-monkey"):                    # players 2 to 4 of this PC: the same presses, a little later
+        if a[1].endswith(("-monkey", "-long")):                    # players 2 to 4 of this PC: the same presses, a little later
             more = []
             for k in range(1, n):
                 for x in (x.split() for x in mine if x[0].isdigit()):

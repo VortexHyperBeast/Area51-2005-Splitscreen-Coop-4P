@@ -26,7 +26,7 @@ extern s32 g_CoopLatePipelines;             // GraphicsPipelineCache.cpp: drawn 
 static const char* s_PartName[coop_perf::PARTS] =
 {
     "other", "wait", "input", "net", "services", "sound", "physics", "objects", "players", "partners", "characters", "surfaces", "collision",
-    "scripts", "coop", "effects", "view1", "view2", "view3", "view4", "submit", "hud", "menu", "present"
+    "scripts", "coop", "create", "load", "effects", "view1", "view2", "view3", "view4", "submit", "hud", "menu", "present"
 };
 
 static const s32    FILE_LIMIT = 2 * 1024 * 1024;
@@ -36,6 +36,9 @@ static s32          s_nFrames   = 0;
 static f32          s_Sum       = 0.0f;
 static f32          s_Worst     = 0.0f;
 static s32          s_WorstPart = 0;
+static const char*  s_pWorstKind  = NULL;   // the longest frame's slowest kind of object
+static f32          s_WorstKindMs = 0.0f;
+static s32          s_nCreated = 0, s_nEnemies = 0, s_nLoaded = 0;     // at this second's start
 static f32          s_Usual     = 0.0f;     // ms a frame takes here when all is well
 static s32          s_nMenu     = 0;
 static s32          s_nViews    = 0;
@@ -88,6 +91,13 @@ static void StartSecond( void )
     s_nFrames = s_nMenu = 0;
     s_Sum     = s_Worst = 0.0f;
     s_nLate   = g_CoopLatePipelines;
+    s_nCreated = coop_perf::g_Notes.nCreated;
+    s_nEnemies = coop_perf::g_Notes.nEnemies;
+    s_nLoaded  = coop_perf::g_Notes.nLoaded;
+    s_pWorstKind  = NULL;
+    s_WorstKindMs = 0.0f;
+    coop_perf::g_Notes.LoadMs  = 0.0f;
+    coop_perf::g_Notes.Load[0] = 0;
 }
 
 static void WriteLine( const char* pWhy )
@@ -117,12 +127,29 @@ static void WriteLine( const char* pWhy )
     s32 Queue = 0, Silent = 0;
     coop_world::PerfInfo( Queue, Silent );
     const f32 Ms = s_Sum / (f32)MAX( 1, s_nFrames );
-    x_sprintf( Text, "%s t=%.0f level=%d %s players=%d views=%d menu=%d fps=%.0f ms=%.1f usual=%.1f worst=%.1f(%s) characters=%d/%d bodies=%d queue=%d silent=%d new=%d |",
+    x_sprintf( Text, "%s t=%.0f level=%d %s players=%d views=%d menu=%d fps=%.0f ms=%.1f usual=%.1f worst=%.1f(%s) characters=%d/%d bodies=%d queue=%d silent=%d new=%d",
                pWhy, x_GetTimeSec(), (int)g_ActiveConfig.GetLevelID(),
                !OnlineCoop_IsActive() ? "splitscreen" : (g_NetworkMgr.IsServer() ? "host" : "joined"),
                (int)LocalCoop_PlayerCount(), (int)s_nViews, (int)(s_nMenu > 0), 1000.0f / MAX( Ms, 0.01f ), Ms, s_Usual, s_Worst, s_PartName[s_WorstPart],
                (int)nActive, (int)nAll, (int)nCorpses, (int)Queue, (int)Silent, (int)(g_CoopLatePipelines - s_nLate) );
     std::string Line = Text;
+    const coop_perf::note_state& N = coop_perf::g_Notes;
+    if( s_pWorstKind )
+    {
+        x_sprintf( Text, " slowest=%s(%.1f)", s_pWorstKind, s_WorstKindMs );
+        Line += Text;
+    }
+    if( N.nCreated != s_nCreated )
+    {
+        x_sprintf( Text, " created=%d(%d enemies)", (int)(N.nCreated - s_nCreated), (int)(N.nEnemies - s_nEnemies) );
+        Line += Text;
+    }
+    if( N.nLoaded != s_nLoaded )
+    {
+        x_sprintf( Text, " loaded=%d, longest %s %.1f", (int)(N.nLoaded - s_nLoaded), N.Load, N.LoadMs );
+        Line += Text;
+    }
+    Line += " |";
     for( s32 i = 0; i < coop_perf::PARTS; i++ )
     {
         const f32 Part = x_TicksToMs( coop_perf::g_Clock.Time[i] - s_Start[i] ) / (f32)MAX( 1, s_nFrames );
@@ -174,7 +201,9 @@ void coop_perf::Frame( xbool bMenu, s32 nViews )
     s_Sum    += Ms;
     if( Ms > s_Worst )
     {
-        s_Worst = Ms;
+        s_Worst       = Ms;
+        s_pWorstKind  = g_Notes.pKind;
+        s_WorstKindMs = x_TicksToMs( g_Notes.KindTime );
         xtick Most = 0;
         for( s32 i = 0; i < PARTS; i++ )
             if( g_Clock.Time[i] - s_Before[i] > Most )
@@ -185,6 +214,8 @@ void coop_perf::Frame( xbool bMenu, s32 nViews )
     }
     for( s32 i = 0; i < PARTS; i++ )
         s_Before[i] = g_Clock.Time[i];
+    g_Notes.KindTime = 0;
+    g_Notes.pKind    = NULL;
     if( s_Sum < 1000.0f )
         return;
 

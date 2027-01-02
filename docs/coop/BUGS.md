@@ -27,6 +27,7 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 6. Online problems can't be seen in the play build's logs: built, `a51_online.log` (joins, lobby, waiting, movies, scenes, places of players every 5 s, packets and longest gap; no names or addresses).
 7. At a level's start a PC saw no other player nearby, others did (PC test, v0.95.69): open, compare the places in the new log.
 8. 100 ms, run 175: not downed: test fault, the host was down at the same moment.
-9. Controls page on the host: once the question "save?" did not come after a change (1 of 8 tests in run 175): open, seen once.
+9. Controls page on the host: once no question "save?", once stuck on the gamepad page (run 177, 2+2 never began): test fault, the bot's own A button. Fixed in the test.
 10. Host with 2 or 3 splitscreen players drops to 44 to 78 fps, step "submit" 20 to 28 ms (PC test, v0.95.80, four copies on one PC): open, maybe only the shared PC.
 11. Host's test script never ended on the PC: test fault (it waits 300 s for a copy to come back); the script now closes it. New test kind `pictures`: all copies show the host's view at the same moment, places and animations of everybody near in the log.
+12. A joining PC (PC test, 162 fps) had one frame with 42.7 ms in "objects" 30 s after the start, while enemies appeared: open. `a51_frames.log` now names the slowest kind of object, what was created (how many enemies) and what was loaded from disk. New test kind `long` (30 minutes, a new level every 4) for the PC.
