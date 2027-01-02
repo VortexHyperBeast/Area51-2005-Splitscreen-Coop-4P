@@ -66,7 +66,7 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 19. Online-Test.ps1 failed at its scoring with one copy alone: nothing to compare there, corrected.
 
 ## Round 5 (open)
-Round 4 is build 193 = v0.95.98 (online, voice, HD), packages in project files `test-builds/`, PC test running.
+Round 4 is build 193 = v0.95.98 (online, voice, HD), packages in project files `test-builds/`; PC default set and long runs passed (ONLINE-LOG.md).
 1. Run 193: on a slow host (3 pictures a second in the cloud) hits, steps and voice of joining PCs arrived 15 to 25 s late: the game read at most 21 packets per picture, and three PCs with voice send more. Now it reads for up to 10 ms (max 1000). Seen working in the cloud (run 194: lag100 passes, hits arrive within half a second). At 60 pictures a second it could not happen, only after long stops.
 2. Scan of a player at 1 m sometimes hits nothing (test, several modes). Test fault: nothing is in the way, he looked where he had looked a picture ago. Corrected.
 3. The test hint was not shown on the host in `online3-lobby` and once on the cloud Windows PC. Test fault: sent while the level still waited for the other PCs, when nobody has a HUD. Corrected.
