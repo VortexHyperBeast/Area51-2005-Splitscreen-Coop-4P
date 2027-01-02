@@ -344,7 +344,11 @@ void player::OnRender( void )
 #ifdef X_EDITOR
     const xbool bIsSplitScreen = FALSE;
 #else
-    const xbool bIsSplitScreen = (g_NetworkMgr.GetLocalPlayerCount() > 1);
+    xbool bIsSplitScreen = (g_NetworkMgr.GetLocalPlayerCount() > 1);
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() && coop_world::QaWatching() )
+        bIsSplitScreen = TRUE;              // one player, two looks at him
+#endif
 #endif
     if( bIsSplitScreen )
     {

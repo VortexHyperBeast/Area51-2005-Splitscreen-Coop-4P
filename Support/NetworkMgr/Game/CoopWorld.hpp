@@ -19,6 +19,7 @@
 #define COOP_WORLD_HPP
 
 #include "x_files.hpp"
+#include "ZoneMgr/ZoneMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "x_bitstream.hpp"
 
@@ -114,6 +115,8 @@ public:
 
 #ifdef A51_LOCAL_COOP_QA
     static xbool    QaMeet          ( void );                                   // all copies take the same picture now
+    static xbool    QaCamera        ( s32 LocalView, view& View, zone_mgr::tracker& Zone );     // the test's camera beside somebody
+    static xbool    QaWatching      ( void );
     static void     QaLog           ( void );
     static void     QaStory         ( void );
     static xbool    QaCommand       ( const char* pName );

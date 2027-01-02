@@ -13,6 +13,7 @@
 
 #ifdef A51_LOCAL_COOP
 #ifdef A51_LOCAL_COOP_QA
+#include <algorithm>
 #include <chrono>
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -2662,6 +2663,183 @@ static void TickMeet( void )
 }
 #endif
 
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY, a camera beside somebody, the same on all PCs, in each copy's first view: watch0 to
+//  watch3 (that player), watchnpc (the characters around the host one after the other, 10 s each by
+//  the clock, enemies first), watchoff.  A51_QA_WATCH=<seconds>: how often pictures are taken of it;
+//  the characters around him go into the log then, 1.3 s after each full step.
+static s32     s_Watch = -1;                // -1 off, 0 to 3 a player, 4 characters
+static guid    s_WatchGuid = 0;
+static s32     s_WatchID = -1;
+static s64     s_WatchTurn = -1;
+static s32     s_WatchSide = 0;
+static vector3 s_WatchAt( 0.0f, 0.0f, 0.0f );
+static zone_mgr::tracker s_WatchZone;
+
+static s64 ClockMs( void )
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() ).count();
+}
+
+static xbool  QaHost( void )                              { return g_NetworkMgr.IsServer(); }
+static size_t QaCharacters( void )                        { return QaHost() ? s_Enemies.size() : s_Puppets.size(); }
+static character* QaCharacter( size_t i, u16& ID )
+{
+    ID = QaHost() ? s_Enemies[i].ID : s_Puppets[i].ID;
+    return FindCharacter( QaHost() ? s_Enemies[i].Guid : s_Puppets[i].Guid );
+}
+
+static vector3 WatchSpot( s32 Side, guid Who, f32& Room )
+{
+    const vector3 Chest = s_WatchAt + vector3( 0.0f, 120.0f, 0.0f );
+    vector3 Away( 0.0f, 0.15f, 1.0f );
+    Away.RotateY( R_45 * (f32)Side );
+    Away.Normalize();
+    g_CollisionMgr.RaySetup( Who, Chest, Chest + Away * 330.0f );
+    g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER, object::ATTR_LIVING );
+    Room = (g_CollisionMgr.m_nCollisions > 0) ? g_CollisionMgr.m_Collisions[0].T * 330.0f : 330.0f;
+    return Chest + Away * MAX( Room - 30.0f, 20.0f );
+}
+
+static void WatchPick( void )
+{
+    const s64 Turn = (s_Watch == 4) ? ClockMs() / 10000 : (s64)s_Watch;
+    const xbool bNew = (Turn != s_WatchTurn);
+    if( bNew )
+    {
+        s_WatchTurn = Turn;
+        s_WatchGuid = NULL_GUID;
+        s_WatchID   = -1;
+        if( s_Watch == 4 )
+        {
+            actor* pHost = QaHost() ? (actor*)LocalPlayer() : HostActor();
+            std::vector< std::pair<s32,guid> > List;
+            for( size_t i = 0; pHost && (i < QaCharacters()); i++ )
+            {
+                u16        ID;
+                character* p = QaCharacter( i, ID );
+                if( p && (p->GetHealth() > 0.0f) && ((p->GetPosition() - pHost->GetPosition()).LengthSquared() < (2500.0f * 2500.0f)) )
+                    List.push_back( std::make_pair( (s32)ID + (pHost->IsEnemyFaction( p->GetFaction() ) ? 0 : 100000), p->GetGuid() ) );
+            }
+            std::sort( List.begin(), List.end() );
+            size_t nFoes = 0;
+            while( (nFoes < List.size()) && (List[nFoes].first < 100000) )
+                nFoes++;
+            if( !List.empty() )
+            {
+                const std::pair<s32,guid>& Him = List[ (size_t)Turn % (nFoes ? nFoes : List.size()) ];
+                s_WatchGuid = Him.second;
+                s_WatchID   = Him.first % 100000;
+            }
+        }
+        else if( actor* p = ActorOfSlot( s_Watch ) )
+            s_WatchGuid = p->GetGuid();
+        else
+            s_WatchTurn = -1;
+    }
+    object* pObj = s_WatchGuid ? g_ObjMgr.GetObjectByGuid( s_WatchGuid ) : NULL;
+    if( !pObj )
+        return;                             // dead and gone: the camera stays where it was
+    s_WatchAt = pObj->GetPosition();
+    f32 Room;
+    WatchSpot( s_WatchSide, s_WatchGuid, Room );
+    if( bNew || (Room < 180.0f) )
+    {
+        f32 Best = 0.0f;
+        for( s32 k = 0; k < 8; k++ )
+        {
+            WatchSpot( k, s_WatchGuid, Room );
+            if( Room > Best + 20.0f )
+            {
+                Best        = Room;
+                s_WatchSide = k;
+            }
+        }
+        const vector3 C = WatchSpot( s_WatchSide, s_WatchGuid, Room );
+        qa_bot_Log( "watch: %s %d from %.0f,%.0f,%.0f unix=%lld", (s_Watch == 4) ? "character" : "player", (int)((s_Watch == 4) ? s_WatchID : s_Watch), C.GetX(), C.GetY(), C.GetZ(), (long long)ClockMs() );
+    }
+}
+
+xbool coop_world::QaCamera( s32 LocalView, view& View, zone_mgr::tracker& Zone )
+{
+    if( (LocalView != 0) || (s_Watch < 0) || (!IsHost() && !IsClient()) )
+        return FALSE;
+    WatchPick();
+    if( s_WatchTurn < 0 )
+        return FALSE;
+    f32 Room;
+    const vector3 C = WatchSpot( s_WatchSide, s_WatchGuid, Room );
+    View.SetPosition( C );
+    radian Pitch, Yaw;
+    (s_WatchAt + vector3( 0.0f, 100.0f, 0.0f ) - C).GetPitchYaw( Pitch, Yaw );
+    View.SetRotation( radian3( Pitch, Yaw, R_0 ) );
+    if( object* pObj = s_WatchGuid ? g_ObjMgr.GetObjectByGuid( s_WatchGuid ) : NULL )
+        g_ZoneMgr.RebaseZoneTracking( s_WatchZone, s_WatchAt + vector3( 0.0f, 120.0f, 0.0f ), (zone_mgr::zone_id)pObj->GetZone1(), (zone_mgr::zone_id)pObj->GetZone2() );
+    g_ZoneMgr.AdvanceZoneTracking( s_WatchZone, C );
+    Zone = s_WatchZone;
+    return TRUE;
+}
+
+xbool coop_world::QaWatching( void )
+{
+    return s_Watch >= 0;
+}
+
+static void TickWatch( void )
+{
+    // each change of a player's animation, legs and upper body
+    static char s_Anim[32][96];
+    static s32  s_nLines = 0;
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p     = ActorOfSlot( i );
+        loco*  pLoco = p ? p->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() || (s_nLines > 20000) )
+            continue;
+        loco_mask_controller& Mask = pLoco->GetMaskController();
+        const xbool bMask = (Mask.GetAnimIndex() >= 0) && (Mask.GetWeight() > 0.3f);
+        char Now[96];
+        x_sprintf( Now, "%.40s%s%.40s", pLoco->m_Player.GetCurrAnim().GetAnimName(), bMask ? "+" : "", bMask ? Mask.GetAnimName() : "" );
+        if( x_strcmp( Now, s_Anim[i] ) == 0 )
+            continue;
+        x_strcpy( s_Anim[i], Now );
+        s_nLines++;
+        qa_bot_Log( "player anim %d %s %s alive=%d here=%d", (int)i, p->CoopIsMutant() ? "mutant" : "human", Now, (int)!p->IsDead(), (int)(p->GetType() == object::TYPE_PLAYER) );
+    }
+
+    static const s64 s_Every = getenv( "A51_QA_WATCH" ) ? 1000 * (s64)atoi( getenv( "A51_QA_WATCH" ) ) : 0;
+    static s64       s_Done  = 0;
+    const s64        Ms      = ClockMs();
+    if( (s_Watch < 0) || (s_Every < 2000) || (Ms % s_Every < 1300) || (Ms / s_Every == s_Done) )
+        return;
+    s_Done = Ms / s_Every;
+    const vector3 P = s_WatchAt;
+    qa_bot_Log( "picture %lld: level=%d watches %s %d at %.0f,%.0f,%.0f", (long long)s_Done, (int)g_ActiveConfig.GetLevelID(), (s_Watch == 4) ? "character" : "player",
+                (int)((s_Watch == 4) ? s_WatchID : s_Watch), P.GetX(), P.GetY(), P.GetZ() );
+    for( size_t i = 0; i < QaCharacters(); i++ )
+    {
+        u16        ID;
+        character* pChar = QaCharacter( i, ID );
+        loco*      pLoco = pChar ? pChar->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() || ((pChar->GetPosition() - P).LengthSquared() > (1500.0f * 1500.0f)) )
+            continue;
+        const vector3 E = pChar->GetPosition();
+        qa_bot_Log( "picture %lld: %s %d at %.0f,%.0f,%.0f yaw=%.0f health=%.0f %s frame %.0f", (long long)s_Done, pChar->GetLogicalName(), (int)ID, E.GetX(), E.GetY(), E.GetZ(),
+                    RAD_TO_DEG( pChar->GetYaw() ), pChar->GetHealth(), pLoco->m_Player.GetCurrAnim().GetAnimName(), pLoco->m_Player.GetFrame() );
+    }
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p     = ActorOfSlot( i );
+        loco*  pLoco = p ? p->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() )
+            continue;
+        const vector3 E = p->GetPosition();
+        qa_bot_Log( "picture %lld: player %d at %.0f,%.0f,%.0f yaw=%.0f health=%.0f %s frame %.0f", (long long)s_Done, (int)(900 + i), E.GetX(), E.GetY(), E.GetZ(),
+                    RAD_TO_DEG( p->GetYaw() ), p->GetHealth(), s_Anim[i][0] ? s_Anim[i] : "-", pLoco->m_Player.GetFrame() );
+    }
+}
+#endif
+
 //  A line every 5 seconds, and this PC's cutscenes: for a51_online.log.
 static void LogState( f32 DeltaTime )
 {
@@ -2669,6 +2847,7 @@ static void LogState( f32 DeltaTime )
     static xbool s_bScene = FALSE;
 #ifdef A51_LOCAL_COOP_QA
     TickMeet();
+    TickWatch();
 #endif
     player* pMe = LocalPlayer();
     const xbool bScene = pMe && pMe->IsCinemaRunning();
@@ -4589,6 +4768,12 @@ xbool coop_world::QaCommand( const char* pName )
             Pain.SetDirectHitGuid( pBest->GetGuid() );
             Pain.ApplyToObject( pBest );
         }
+        return TRUE;
+    }
+    if( x_strncmp( pName, "watch", 5 ) == 0 )
+    {
+        s_Watch     = (x_strcmp( pName, "watchnpc" ) == 0) ? 4 : ((pName[5] >= '0') && (pName[5] <= '3')) ? pName[5] - '0' : -1;
+        s_WatchTurn = -1;
         return TRUE;
     }
     if( x_strcmp( pName, "medic" ) == 0 )

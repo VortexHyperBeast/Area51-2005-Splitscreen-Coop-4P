@@ -84,22 +84,20 @@ for _r in ("host", "join", "join2", "join3"):
 
 
 def watch_scripts(n):
-    """npc: everybody goes to the nearest character, steps back to 2 to 4 m and keeps him in view; by the
-    clock all PCs then take the same picture of the host's view (A51_QA_MEET).  He talks, walks, is
-    woken, shot at and dies.  team: one player after the other walks, strafes, runs, crouches, looks up
-    and down, fires, reloads, hits and jumps, the others stand around him and look at him."""
+    """npc: the test's camera (watchnpc) shows the same character on all PCs, 2 to 3 m away; everybody goes to one
+    character after the other meanwhile.  After 100 s it is a fight: to the enemies, they are woken, shot at, killed."""
     npc = {}
     for role in ("host", "join"):
-        s = ["1000 1500 0 rx 0", "cmd 1000 tough"]
-        for k in range(22):           # the game takes 64 commands (v0.95.98)
-            t = 12000 + 12000 * k
+        s = ["1000 1500 0 rx 0", "cmd 1000 tough", "cmd 6000 watchnpc"]
+        for k in range(24):
+            t, fight = 12000 + 12000 * k, k >= 8
             for a in (t, t + 6000):
-                s += ["cmd %d scannpc" % a] + ["%d %d %d ly -100" % (a + 250, a + 700 + 60 * p, p) for p in range(n)]
-            if k >= 12 and k % 2:                       # the second half: a fight
-                s += ["cmd %d %s" % (t + 1500, "wake" if role == "host" else "killenemy")]
-                s += ["%d %d %d rt 100" % (t + 8000, t + 9000, p) for p in range(n)] if role == "host" else []
+                s += ["cmd %d %s" % (a, "scanfoe" if fight else "scannpc")] + ["%d %d %d ly -100" % (a + 250, a + 700 + 60 * p, p) for p in range(n)]
+            if fight:
+                s += ["cmd %d wake" % (t + 1000), "cmd %d wake" % (t + 7000)] if role == "host" else ["cmd %d killenemy" % (t + 9000)] if k % 2 else []
+                s += ["%d %d %d rt 100" % (a, a + 700, p) for a in (t + 2500, t + 8000) for p in range(n)]
             s += ["%d %d %d ly 100" % (t + 9500, t + 11600, p) for p in range(n)]      # on, to somebody else
-        npc[role] = s + ["quit %d" % (900000 if role == "host" else 285000)]
+        npc[role] = s + ["quit %d" % (900000 if role == "host" else 310000)]
     return npc
 
 
@@ -110,22 +108,16 @@ TEAM_MOVES = [("strafe left", "lx", -60, 900), ("strafe right", "lx", 60, 900), 
 
 
 def team_script(role, n):
-    """Players 1 and 2 of the first joining PC, then the host, twice."""
+    """Players 1 and 2 of the first joining PC, then the host, twice; the test's camera beside him on all PCs."""
     s, step, t = ["1000 1500 0 rx 0", "cmd 1000 tough"], 2200, 9000
-    for actor, pad in (("join", 0), ("join", 1), ("host", 0)) * 2:
-        if actor == role and pad >= n or (role == "host" and pad == 1 and n > 1):
-            t += 6000 + step * len(TEAM_MOVES)
-            continue
-        aim = "scanaim%d" % (pad if role == "host" and actor == "join" else 0) if not (role != "host" and actor == "host") else "scanaim%d" % (n - 1)
-        s += ["cmd %d %s" % (t, "scanaim0" if role == "host" else "scanaim%d" % (n - 1))]       # everybody around the host
-        s += ["%d %d 0 ly -100" % (t + 400, t + 800)] if role == "host" else []
+    for actor, pad, slot in (("join", 0, 1), ("join", 1, 2), ("host", 0, 0)) * 2:
+        s += ["cmd %d watch%d" % (t, slot), "cmd %d %s" % (t + 200, "scanaim0" if role == "host" else "scanaim%d" % (n - 1))]       # everybody around the host
         for i, (_, axis, value, ms) in enumerate(TEAM_MOVES):
-            a = t + 4000 + step * i
-            s += ["cmd %d %s" % (a - 300, aim)] if i % 3 == 0 else []
-            if actor == role:
+            a = t + 3000 + step * i
+            if actor == role and pad < n:
                 s += ["%d %d %d %s %d" % (a, a + ms, pad, axis, value)]
-        t += 6000 + step * len(TEAM_MOVES)
-    return s + ["quit %d" % (900000 if role == "host" else t + 3000)]
+        t += 5000 + step * len(TEAM_MOVES)
+    return s + ["cmd %d watchoff" % t, "quit %d" % (900000 if role == "host" else t + 3000)]
 
 
 def clock(text):
@@ -670,7 +662,12 @@ def score_lobby(host_text, texts):
 def score(host_text, client_text, *more):
     if KIND in ("npc", "team"):
         texts = [host_text, client_text, *more]
-        res = score_pictures(texts)[0] if KIND == "npc" else []
+        res = []
+        for k, t in enumerate(texts[1:]):
+            part, lines = score_watch(host_text, t)
+            print("PC %d\n  " % (k + 2) + "\n  ".join(lines))
+            res += [("PC %d: %s" % (k + 2, name), ok, note) for name, ok, note in part]
+        res += score_pictures(texts)[0]
         seen = [set(re.findall(r"online look: player (\d+)", t)) for t in texts]
         res.append(("every PC sees the others", all(seen), str([sorted(s) for s in seen])))
         return res + [("the script is finished", any("script finished" in t for t in texts[1:]), "")]
@@ -1019,6 +1016,104 @@ def score_enemy_anims(host_text, client_text):
             ", ".join("%s (%d): %d animations, %d not the host's, %d missed" % (k, *t) for k, t in sorted(kinds.items())))
 
 
+ANIM_KINDS = [("die", r"DEATH|DIE|DYING|RAGDOLL"), ("hit", r"PAIN|HIT|FLINCH|STAGGER|KNOCK"), ("melee", r"MELEE|PUNCH|KICK|BITE|CLAW"), ("reload", r"RELOAD"),
+              ("shoot", r"SHOOT|FIRE|THROW|GRENADE"), ("jump", r"JUMP|LEAP|LAND|FALL"), ("crouch", r"CROUCH|DUCK|COVER"), ("strafe", r"(MOVE_|STRAFE_?)(LEFT|RIGHT)"),
+              ("run", r"RUN\w*(MOVE|FORWARD|BACK)|CHARGE|SPRINT"), ("walk", r"WALK\w*(MOVE|FORWARD|BACK)|^MOVE"), ("turn", r"TURN"),
+              ("aim", r"AIM|ALERT|COMBAT"), ("stand", r"IDLE|STAND|BIND"), ("talk or scene", r".")]
+
+
+def anim_kind(name):
+    return next(k for k, rule in ANIM_KINDS if re.search(rule, name.upper()))
+
+
+def watch_read(text):
+    """One copy's log -> per level: {who: [(unix ms, animation)]}, {who: [(unix ms, x, y, z, health)]}; players are called p0 to p3."""
+    m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", text)
+    off = int(m.group(2)) - int(m.group(1)) if m else 0
+    levels = [({}, {})]
+    for line in text.splitlines():
+        w = re.match(r"wall=(\d+) ", line)
+        if not w:
+            continue
+        t = int(w.group(1)) + off
+        if "enemy anims: new level" in line:
+            levels.append(({}, {}))
+            continue
+        anims, places = levels[-1]
+        m = re.search(r" (enemy|player) anim (\d+) (\S+) (.+?) alive=(\d)", line)
+        if m:
+            who = m.group(2) + " " + m.group(3) if m.group(1) == "enemy" else "p" + m.group(2)
+            anims.setdefault(who, []).append((t, m.group(4)))
+        elif " online world t=" in line:
+            for i, x, y, z, hp in re.findall(r" (\d+):\d:(-?\d+),(-?\d+),(-?\d+):(\d+):\d+", line):
+                places.setdefault(i, []).append((t, int(x), int(y), int(z), int(hp)))
+        elif " online probe t=" in line:
+            for i, x, y, z in re.findall(r" (\d):(-?\d+),(-?\d+),(-?\d+):", " " + line.split(" all ")[-1]):
+                places.setdefault("p" + i, []).append((t, int(x), int(y), int(z), 1))
+    return [l for l in levels if l[0]]
+
+
+def score_watch(host_text, client_text, slack=300):
+    """Each character, every tenth of a second: does the joining PC show what the host shows (give or take `slack` ms)?
+    Then how often each kind of animation was seen, for how long it was another one, and the longest such stretch."""
+    from bisect import bisect_right
+    from datetime import datetime, timezone
+    hour = lambda t: datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%H:%M:%S")
+    table, pairs, far, n_place, far_who = {}, {}, 0, 0, {}
+    for (ha, hp), (ca, cp) in zip(watch_read(host_text), watch_read(client_text)):
+        end = min(max(v[-1][0] for v in d.values()) for d in (hp or ha, cp or ca))
+        for who in sorted(set(ha) & set(ca)):
+            h, c = ha[who], ca[who]
+            ht, ct = [x[0] for x in h], [x[0] for x in c]
+            group = table.setdefault("players" if who[0] == "p" and who[1:].isdigit() else "characters", {})
+            for i, (t, a) in enumerate(h):
+                if t > ct[0]:
+                    group.setdefault(anim_kind(a), [0, 0, 0, 0, ""])[0] += 1
+            gone, run, since = min(end, max([x[0] for x in cp.get(who.split()[0], [])] or [end])), 0, 0
+            for t in range(max(ht[0], ct[0]) + 1000, gone, 100):
+                mine = c[bisect_right(ct, t) - 1][1]
+                now = h[bisect_right(ht, t) - 1][1]
+                near = {h[i][1] for i in range(max(0, bisect_right(ht, t - slack) - 1), bisect_right(ht, t + slack))}
+                k = group.setdefault(anim_kind(now), [0, 0, 0, 0, ""])
+                k[1] += 1
+                if mine in near:
+                    run = 0
+                    continue
+                since = t if not run else since
+                run += 1
+                k[2] += 1
+                pairs[(now, mine)] = pairs.get((now, mine), 0) + 1
+                if run > k[3]:
+                    k[3], k[4] = run, "%s at %s UTC: host %s, here %s" % (who, hour(since), now, mine)
+        for who in set(hp) & set(cp):
+            ct = [x[0] for x in cp[who]]
+            for a, b in zip(hp[who], hp[who][1:]):
+                i = bisect_right(ct, a[0])
+                if 0 < i < len(ct) and a[4] > 0 and cp[who][i][4] > 0:
+                    n_place += 1
+                    room = 100 + 1.5 * dist(a[1:4], b[1:4])
+                    d = min(dist(x[1:4], a[1:4]) for x in cp[who][max(0, i - 2):i + 2])
+                    if d > room:
+                        far += 1
+                        f = far_who.setdefault(who, [0, 0, ""])
+                        f[0] += 1
+                        if d > f[1]:
+                            f[1], f[2] = d, hour(a[0])
+    out, res = [], []
+    for group, rows in sorted(table.items()):
+        out.append("%s: kind, times seen on the host, seconds, seconds with another animation here, longest stretch" % group)
+        for kind, _ in ANIM_KINDS:
+            r = rows.get(kind)
+            out.append("  %-13s %s" % (kind, "%5d x %7.1f s, wrong %6.1f s (%4.1f %%), longest %.1f s %s" % (r[0], r[1] / 10, r[2] / 10, 100 * r[2] / max(1, r[1]), r[3] / 10, r[4]) if r else "never seen"))
+        total, wrong = sum(r[1] for r in rows.values()), sum(r[2] for r in rows.values())
+        res.append(("%s show the host's animation at the same time" % group, total > 100 and wrong <= 0.05 * total, "%.0f s compared, %.1f s other (%.1f %%), longest %.1f s" %
+                    (total / 10, wrong / 10, 100 * wrong / max(1, total), max(r[3] for r in rows.values()) / 10)))
+    out += ["most often: host %s, here %s: %.1f s" % (*k, n / 10) for k, n in sorted(pairs.items(), key=lambda x: -x[1])[:12]]
+    out += ["another place: %s, %d times, up to %d cm at %s UTC" % (w, *f) for w, f in sorted(far_who.items(), key=lambda x: -x[1][1])[:8]]
+    res.append(("everybody stands where the host has him", n_place > 20 and far <= 0.03 * n_place, "%d of %d places more than 1 m off" % (far, n_place)))
+    return res, out
+
+
 def score_game(host_text, client_text, *more):
     if KIND == "skip":
         return score_skip(host_text, [client_text, *more])
@@ -1360,6 +1455,12 @@ def main(a):
         mine = watch_scripts(n)[role if role == "host" else "join"] if kind == "npc" else team_script(role, n)
         with open(a[2], "w") as f:
             f.write("\n".join(mine) + "\n")
+        return 0
+    if a[:1] == ["watch"]:          # watch <log of the host> <log of a joining PC>: every animation, compared by the clock
+        res, lines = score_watch(*[open(p, errors="replace").read() for p in a[1:3]])
+        print("\n".join(lines))
+        for name, ok, note in res:
+            print("%s %s: %s" % ("PASS" if ok else "FAIL", name, note))
         return 0
     if a[:1] == ["pictures"]:       # pictures <seconds between them> <log of the host> <logs of the others>: what is on them
         texts = [open(p, errors="replace").read() for p in a[2:]]

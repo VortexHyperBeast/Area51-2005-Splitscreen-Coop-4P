@@ -22,8 +22,8 @@ case "${QA_ONLINE_LOCAL:-}" in *-*+*)
     campaign) export QA_LEVEL_ID=1000; MAX=7200 ;;
     soak) MAX=5400 ;;
     turret) export QA_LEVEL_ID=1050 ;;
-    npc) export QA_LEVEL_ID="${QA_LEVEL_ID:-1000}" A51_QA_MEET=15 ;;      # the characters' animations on all PCs
-    team) ;;                                  # the players look at each other
+    npc) export QA_LEVEL_ID="${QA_LEVEL_ID:-1020}" A51_QA_WATCH=5 ;;      # the characters' animations on all PCs
+    team) export A51_QA_WATCH=5 ;;                                  # the players look at each other
     next|restart|resume|rejoin|looks|back|cut|late) ;;
     *) QA_LEVEL_ID="$KIND"; KIND="" ;;       # lag100, leave, drop, crash, boss, 1060
   esac ;;

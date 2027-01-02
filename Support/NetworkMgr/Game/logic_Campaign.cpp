@@ -1526,14 +1526,15 @@ static void QaScanCommand( const char* pName )
             continue;
         }
         actor* pTarget = NULL;
-        if( x_strcmp( pName, "scannpc" ) == 0 )
+        const xbool bFoe = (x_strcmp( pName, "scanfoe" ) == 0);       // like scannpc, but an enemy if there is one
+        if( bFoe || (x_strcmp( pName, "scannpc" ) == 0) )
         {
             f32 Best = F32_MAX;
             for( actor* p = actor::m_pFirstActive; p; p = p->m_pNextActive )
             {
                 f32 D = (p->GetPosition() - Me.GetPosition()).Length();
                 // all copies take pictures of the characters: one after the other, not always the nearest
-                static const xbool      s_bTour = (getenv( "A51_QA_MEET" ) != NULL);
+                static const xbool      s_bTour = (getenv( "A51_QA_MEET" ) || getenv( "A51_QA_WATCH" ));
                 static std::vector<guid> s_Seen;
                 if( p == actor::m_pFirstActive && s_bTour && (i == 0) && (s_QaLast != NULL_GUID) )
                 {
@@ -1545,6 +1546,8 @@ static void QaScanCommand( const char* pName )
                 for( size_t k = 0; s_bTour && (k < s_Seen.size()); k++ )
                     if( s_Seen[k] == p->GetGuid() )
                         D += 10000.0f;
+                if( bFoe && !Me.IsEnemyFaction( p->GetFaction() ) )
+                    D += 1000000.0f;
                 if( p->IsKindOf( character::GetRTTI() ) && !p->IsDead() && (D < Best) )
                 {
                     Best    = D;
