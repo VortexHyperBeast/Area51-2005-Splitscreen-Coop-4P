@@ -1,0 +1,32 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29424 MB, load 1.63, MB per copy: 995+0 515+0 (+ swapped)
+65s free 28969 MB, load 4.15, MB per copy: 1003+0 1260+0 (+ swapped)
+125s free 28944 MB, load 6.23, MB per copy: 1008+0 1276+0 (+ swapped)
+186s free 28943 MB, load 6.65, MB per copy: 1023+0 1257+0 (+ swapped)
+246s free 28946 MB, load 6.87, MB per copy: 997+0 1257+0 (+ swapped)
+306s free 28940 MB, load 6.06, MB per copy: 1022+0 1258+0 (+ swapped)
+367s free 28930 MB, load 5.63, MB per copy: 1023+0 1258+0 (+ swapped)
+427s free 28928 MB, load 6.15, MB per copy: 1001+0 1267+0 (+ swapped)
+487s free 28927 MB, load 6.39, MB per copy: 1000+0 1234+0 (+ swapped)
+548s free 28935 MB, load 6.31, MB per copy: 1001+0 1268+0 (+ swapped)
+608s free 30287 MB, load 5.34, MB per copy: 1002+0 (+ swapped)
+host ended: exit code 1 after 628s
+host crashed: 0
+join ended: exit code 1 after 628s
+join crashed: 0
+PASS host sees client 1 move: {'n': 734, 'median': 25.238858928247925, 'p90': 119.75391434103521, 'own': 3200.610722971477, 'view': 3182.376470501251}
+PASS client 1 sees the host move: {'n': 993, 'median': 2.23606797749979, 'p90': 105.19030373565806, 'own': 3218.8429598226753, 'view': 3225.805015806132}
+PASS client 1: one login, never back in the menus: 
+PASS client 1: client gets the host's world: 23 characters, 0 of them unknown here
+PASS client 1: every packet is understood: broken ones at: none
+PASS client 1: same enemies alive on both: 271 of 271 samples
+PASS client 1: enemies stand in the same places: median 0, 90% 11, worst 276 cm (4763 samples, 1770 awake, 89% of those in the same animation)
+PASS client 1: host's enemies act: 352 shots on the host, 352 shown to the client
+PASS client 1: client kills an enemy: 9 of 9 dead on both, 11 hits taken by the host, 0 ignored by protected enemies
+PASS client 1: scripted events reach the client: 357 on the host since he joined, 0 missed, 30 past ones replayed, 5 not found here
+PASS client 1: script finished: 
+ONLINE: PASS
+RESULT: PASS
