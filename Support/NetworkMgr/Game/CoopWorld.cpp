@@ -4250,6 +4250,8 @@ void coop_world::QaLog( void )
         s_nTags = 0;
         g_StringTableMgr.QaEachText( QaCheckText );
         qa_bot_Log( "online tags: %d checked", (int)s_nTags );
+        // the same way as a level's hint
+        MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)(const xwchar*)xwstring( "TEST: {Input:PARASITE} while mutated" ) );
     }
 
     // who is whose friend: no ally may take a player for an enemy, and no reticle is red on one
@@ -4292,8 +4294,6 @@ void coop_world::QaLog( void )
                 Text[n] = (char)Hint.GetAt( n );
             Text[n] = 0;
             qa_bot_Log( "online hint: %s", Text );
-            // the same way as a level's hint
-            MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)(const xwchar*)xwstring( "TEST: {Input:PARASITE} while mutated" ) );
         }
     }
 
@@ -4357,6 +4357,7 @@ xbool coop_world::QaHoldsUse( player& Me )
 //  wake: the host's nearest sleeping enemies start to act.   killenemy: the joining player's
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 void sdleng_QaCloseWindow( void );              // sdleng_window.cpp
+extern xbool g_bQaCloseInFrame;                 // sdleng_core.cpp
 
 xbool coop_world::QaCommand( const char* pName )
 {
@@ -4371,6 +4372,12 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa closewindow" );
         sdleng_QaCloseWindow();
+        return TRUE;
+    }
+    if( x_strcmp( pName, "closeframe" ) == 0 )
+    {
+        qa_bot_Log( "online qa closeframe" );
+        g_bQaCloseInFrame = TRUE;
         return TRUE;
     }
     if( x_strcmp( pName, "chat" ) == 0 )

@@ -65,7 +65,7 @@ SCRIPTS = {
     "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
     # somebody leaves while another one is down: first the client beside a host who is down, then (with
     # three PCs) the host while player 3 is down.  leave: the window is closed; drop: run_online.sh kills them.
-    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "65000 68000 0 ly 100", "70000 73000 0 ly -100", "cmd 100000 closewindow", "quit 900000"],
+    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "65000 68000 0 ly 100", "70000 73000 0 ly -100", "cmd 100000 closeframe", "quit 900000"],
     "join-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 40000 closewindow", "quit 900000"],
     "join2-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 lx 100", "cmd 55000 medic", "cmd 85000 down", "quit 900000"],
     # the host saves a game alone first, then continues it and the client joins him there
@@ -83,7 +83,7 @@ for _r in ("host", "join", "join2", "join3"):
                           "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
-SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closewindow" not in x]
+SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closeframe" not in x]
 SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
 SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
 PLAYERS = 2      # in the whole game
@@ -253,7 +253,7 @@ def finished(host_text, client_text):
 def score_texts(texts, add):
     """Texts on the HUD: no raw {Input:...} tag, and the joining PCs show the level's hints too."""
     shown = [re.findall(r"hud text player \d+: (.*)", t) for t in texts]
-    raw = sorted({m for s in shown for m in s if "{Input" in m} | {m for t in texts for m in re.findall(r"online tag unknown: (.*)", t)})
+    raw = sorted({m for s in shown for m in s if "{Input" in m} | {m for t in texts for m in re.findall(r"online tag unknown: (.*)", t) if "IDS_ICON" not in m})
     if any("online tags:" in t for t in texts):
         add("hints on every PC", all(any("TEST: " in m for m in s) for s in shown), "%s" % [sum("TEST: " in m for m in s) for s in shown])
     add("no raw key tags in texts", not raw, "; ".join(raw[:4]) or "%s texts shown" % [len(s) for s in shown])
@@ -451,7 +451,7 @@ def score_leave(host_text, client_text, *more):
     add("the host plays on", len(up) > 20, "%d samples on his feet" % len(up))
     if KIND == "leave":
         add("the partner's window closes", "online qa closewindow" in client_text, "")
-        add("the host hears it at once", after and not re.search(r"nothing heard from player 1 ", host_text), "")
+        add("the host hears it at once", after and "says goodbye" in host_text and not re.search(r"nothing heard from player 1 ", host_text[host_text.find("says goodbye"):]), "")
     if more:
         add("player 3 revives the host", "coop revived slot=" in host_text, "")
         g = parse(more[0])

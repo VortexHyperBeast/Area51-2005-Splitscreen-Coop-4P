@@ -14,6 +14,7 @@
 
 #ifndef X_EDITOR
 #include "NetworkMgr/Messages/MsgMgr.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 #endif
 
 //=========================================================================
@@ -65,6 +66,9 @@ void game_text_mgr::DisplayMessage( const char* pTableName, const char* pTitleSt
         
         // Functionality moved to MsgClient
 #ifndef X_EDITOR
+#ifdef A51_LOCAL_COOP
+        if( !OnlineCoop_IsActive() || g_StringTableMgr.FindString( pTableName, pTitleString ) )     // (not "<ENG_02_Black_Datapad:>")
+#endif
         MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)(const xwchar*)m_Message.MainString );
 #endif
     }
