@@ -1,0 +1,821 @@
+wall=309 qt=-1 QA bot starting (wall limit 2400 s, menu pulses 1)
+wall=309 qt=-1 script '/mnt/pack/work/online2/join/script.txt' loaded: 2 events, quit at 9000 ms
+wall=309 qt=-1 pad 0 attached: instance id 3, is_gamepad=1
+wall=309 qt=-1 pad 1 attached: instance id 4, is_gamepad=1
+wall=1908 qt=-1 state SM_IDLE -> SM_PRESS_START_SCREEN
+wall=1943 qt=-1 state SM_PRESS_START_SCREEN -> SM_MAIN_MENU
+wall=2205 qt=-1 main menu: Online Co-op chosen (test start)
+wall=2217 qt=-1 state SM_MAIN_MENU -> SM_ONLINE_CONNECT
+wall=2246 qt=-1 state SM_ONLINE_CONNECT -> SM_ONLINE_PROFILE_SELECT
+wall=5065 qt=-1 state SM_ONLINE_PROFILE_SELECT -> SM_ONLINE_IDENTITY
+wall=5072 qt=-1 state SM_ONLINE_IDENTITY -> SM_ONLINE_COOP_MENU
+wall=6069 qt=-1 online: splitscreen 1
+wall=7073 qt=-1 online: pressing Join
+wall=7073 qt=-1 setup page: players=2 kbm=0 inputs 2 3 0 0 ingame=0
+wall=7124 qt=-1 online: controllers page, players=2 inputs 2 3 0 0
+wall=7125 qt=-1 setup saved: players=2 kbm=0 separate=0 assign=2,3,0,0 ingame=0
+wall=10009 qt=-1 perf frames=582 in 5002 ms
+wall=11157 qt=-1 online join row 0: Tester_host  1 of 4
+wall=11157 qt=-1 online: host found by itself, joining
+wall=11192 qt=-1 online lobby layout: ok screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=0 of 241 info=0 rows chat=0 of 12 rows line=18
+wall=11209 qt=-1 online lobby: link=2 phase=0 lines=0 players=0
+wall=15014 qt=-1 perf frames=555 in 5005 ms
+wall=20022 qt=-1 perf frames=499 in 5008 ms
+wall=23467 qt=-1 online: joining with 2 players on this PC
+wall=23470 qt=-1 online lobby layout: ok screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=0 of 241 info=0 rows chat=0 of 12 rows line=18
+wall=23513 qt=-1 state SM_ONLINE_COOP_MENU -> SM_ONLINE_LOGIN
+wall=23755 qt=-1 online: client exit reason GAME_EXIT_CONTINUE
+wall=24769 qt=-1 state SM_ONLINE_LOGIN -> SM_START_GAME
+wall=25024 qt=-1 perf frames=480 in 5002 ms
+wall=25075 qt=-1 state SM_START_GAME -> SM_SINGLE_PLAYER_LOAD_MISSION
+wall=30027 qt=-1 perf frames=241 in 5003 ms
+wall=35036 qt=-1 perf frames=475 in 5009 ms
+wall=38170 qt=-1 state SM_SINGLE_PLAYER_LOAD_MISSION -> SM_CLIENT_SYNC
+wall=38401 qt=-1 enemy anims: new level unix=1798871401210
+wall=38401 qt=-1 online: client level begins, level=1040
+wall=38401 qt=-1 state SM_CLIENT_SYNC -> SM_PLAYING_GAME
+wall=38457 qt=-1 online chat line: : Press Enter to write a message.
+wall=38460 qt=-1 dialog stop - id=00000000
+wall=38465 qt=-1 online look: player 0 weapon=4 mutant=0 light=0
+wall=38465 qt=-1 online friends: player 0 faction=1 mutant=0 allies=3 hostile=0 red=0 playersagainst=0
+wall=38465 qt=-1 online friends: player 1 faction=1 mutant=0 allies=3 hostile=0 red=0 playersagainst=0
+wall=38465 qt=-1 online friends: player 2 faction=1 mutant=0 allies=3 hostile=0 red=0 playersagainst=0
+wall=38466 qt=-1 online hint: Press R to reload, Q / E to lean, left mouse button to fire
+wall=38466 qt=-1 online world t=71401275 role=client link=1 synced=0 alive=0 actions=0 bad=0 shots=0 hits=0 missing=0 list
+wall=38466 qt=-1 online anims: 0 frames, the host changed 0, set here 0, jumps 0, own ideas 0
+wall=38466 qt=-1 online probe t=71401275 role=client me=1 dead=0 hp=100 weapon=4 pos=-9520,-399,-5100 other=0 dead=0 weapon=4 pos=-9620,-400,-5100 mine=1,2 all 0:-9620,-400,-5100:0:0 1:-9520,-399,-5100:0:0 2:-9700,-399,-5040:0:0
+wall=38472 qt=-1 dialog stop - id=00000000
+wall=38476 qt=-1 dialog stop - id=00000000
+wall=38479 qt=-1 dialog stop - id=00000000
+wall=38487 qt=-1 dialog stop - id=00000000
+wall=38493 qt=-1 dialog stop - id=00000000
+wall=38497 qt=-1 dialog stop - id=00000000
+wall=38502 qt=-1 dialog stop - id=00000000
+wall=38506 qt=-1 dialog stop - id=00000000
+wall=38517 qt=-1 dialog stop - id=00000000
+wall=38530 qt=-1 dialog stop - id=00000000
+wall=38534 qt=-1 dialog stop - id=00000000
+wall=38539 qt=-1 dialog stop - id=00000000
+wall=38545 qt=-1 dialog stop - id=00000000
+wall=38548 qt=-1 dialog stop - id=00000000
+wall=38557 qt=-1 dialog stop - id=00000000
+wall=38562 qt=-1 dialog stop - id=00000000
+wall=38567 qt=-1 dialog stop - id=00000000
+wall=38570 qt=-1 dialog stop - id=00000000
+wall=38572 qt=-1 dialog stop - id=00000000
+wall=38575 qt=-1 dialog stop - id=00000000
+wall=38578 qt=-1 dialog stop - id=00000000
+wall=38581 qt=-1 dialog stop - id=00000000
+wall=38584 qt=-1 dialog stop - id=00000000
+wall=38587 qt=-1 dialog stop - id=00000000
+wall=38589 qt=-1 online rules: downed=1 bleedout=25 revive=4 health=35 enemies=150 difficulty=1 boss=100/100
+wall=38589 qt=-1 online world action 9D153817:F8ED5000 if 0: Change Music Intensity. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 0: Activate or deactivate a portal. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 1: Activate or deactivate a portal. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 2: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 3: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 4: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 7: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action 25AE5BD9:C20E3800 if 0: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action 25AE5BD9:C20E3800 if 1: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action 25AE5BD9:C20E3800 if 2: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action AE5A8E9A:FE730400 if 0: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 9: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 10: Change an exposed property on an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 11: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action A91CA857:8F2EB000 if 12: Activate or Deactivate an object. (past)
+wall=38589 qt=-1 online world action AE5A8E9A:FE730400 if 4: Change an exposed property on an object. (past)
+wall=38592 qt=-1 music: BLUE_AMB_COMBO_2 state=1
+wall=38592 qt=-1 enemy anim 1 Spec4 SMP_COVER_OUT_SCAN alive=1 index=51 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=38593 qt=-1 enemy anim 2 Spec4 SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=38692 qt=-1 dialog stream BATTLE_AMBIENCE id=00018015
+wall=38708 qt=-1 zone: player 2 was in 0/0, the floor says 4/0
+wall=38709 qt=-1 online probe t=71401519 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=0 dead=0 weapon=4 pos=-9620,-400,-5100 mine=1,2 all 0:-9620,-400,-5100:0:0 1:-9620,-540,-5100:0:0 2:-9700,-399,-5040:0:0
+wall=38718 qt=-1 enemy anim 3 Hazmat WALK_IDLE alive=1 index=81 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=38719 qt=-1 enemy anim 4 Spec4 SPEC42_BLUSL1_04A alive=1 index=19 own=NPC_MILITARY_SMP.ANIM used=NPC_VOICE_MIL_01_LEVELBLUE_SL1-3.ANIM
+wall=38719 qt=-1 enemy anim 5 Spec4 RUNAIM_MOVE_FRONT alive=1 index=88 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=38719 qt=-1 enemy anim 6 Hazmat SMP_COVER_OUT_SCAN alive=1 index=51 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=38796 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=1 views=1 room=4
+wall=38797 qt=-1 cutscene bodies: hidden
+wall=38808 qt=-1 online chat layout: ok view=0 rows=1 of 10 top=405 area=-223,-38,735,502 width=300
+wall=38808 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=53092 qt=-1 frames: SLOW t=53 level=1040 joined players=2 views=2 menu=0 fps=5 ms=215.2 usual=215.2 worst=14298.5(present) characters=9/9 bodies=0 queue=0 silent=83 new=43 slowest=NPC - Hazmat(0.8) created=6(0 enemies) | other=0.4 wait=0.4 net=0.2 objects=0.4 players=0.8 characters=0.3 collision=0.2(10) coop=0.1 view1=0.1 submit=10.7 hud=0.1 present=201.5
+wall=53092 qt=-1 perf frames=668 in 18056 ms
+wall=53104 qt=-1 online world: in step with the host, 16 past actions, 9 characters (0 missing)
+wall=53105 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 13 -> 34
+wall=53105 qt=-1 online world action AE5A8E9A:FE730400 if 6: Change an exposed property on an object.
+wall=53105 qt=-1 online world action AE5A8E9A:FE730400 if 7: Change an exposed property on an object.
+wall=53105 qt=-1 online world action AE5A8E9A:FE730400 if 8: Change an exposed property on an object.
+wall=53105 qt=-1 online world action AE5A8E9A:FE730400 if 9: Change an exposed property on an object.
+wall=53105 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 34 -> 52
+wall=53105 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=2 views=1 room=4
+wall=53111 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=53142 qt=-1 online: the host begins, waited 14.7 s
+wall=65059 qt=-1 perf frames=1 in 11967 ms
+wall=65063 qt=-1 enemy anim 3 Hazmat WALK_IDLE_TURN_LEFT alive=1 index=82 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=65063 qt=-1 enemy anim 4 Spec4 RUNAIM_MOVE_FRONT alive=1 index=88 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=65064 qt=-1 enemy anim 7 Grunt_Spec4 WALK_IDLE alive=1 index=68 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=65064 qt=-1 enemy anim 8 Grunt_Spec4 WALK_IDLE alive=1 index=60 own=NPC_GRUNT_SHT.ANIM used=NPC_GRUNT_SHT.ANIM
+wall=65064 qt=-1 enemy anim 9 Grunt_Spec4 WALK_IDLE alive=1 index=70 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=65066 qt=-1 online world t=71427876 role=client link=1 synced=1 alive=9 actions=20 bad=0 shots=0 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:51 2:1:-5703,-399,-7829:5000:52 3:1:-9431,-399,-5172:1000:82 4:1:-9367,-399,-5375:1000:88 5:1:-7862,-399,-6415:1000:88 6:1:-8860,-399,-5830:1000:51 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70
+wall=65066 qt=-1 online anims: 157 frames, the host changed 3, set here 8, jumps 3, own ideas 0
+wall=65066 qt=-1 online probe t=71427876 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-540,-5100 other=0 dead=0 weapon=4 pos=-9620,-400,-5100 mine=1,2 all 0:-9620,-400,-5100:0:0 1:-9620,-540,-5100:0:0 2:-9700,-399,-5040:0:0
+wall=65066 qt=-1 online surface 6E887960:055B4462 anim=1 frame 16 -> 1
+wall=65066 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 55 -> 10
+wall=65066 qt=-1 dialog stream RAMIREZ_BLUSL1_79 id=0001801a
+wall=65066 qt=-1 online world action AE5A8E9A:FE730400 if 12: Activate or Deactivate an object.
+wall=65066 qt=-1 online world action AE5A8C1A:FEE47800 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action AE5A8C1A:FEE47800 if 1: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:94690C00 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action A91CA6D7:94690C00 if 2: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:94690C00 if 3: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA817:9463D400 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action A91CA6D7:94696C00 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action A91CA6D7:94696C00 if 2: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:94696C00 if 3: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:9469E000 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action A91CA6D7:9469E000 if 2: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:9469E000 if 3: Change an exposed property on an object.
+wall=65066 qt=-1 online world action A91CA6D7:946A3000 if 0: Create an object from a template.
+wall=65066 qt=-1 online world action A91CA6D7:946A3000 if 1: Change an exposed property on an object.
+wall=65067 qt=-1 view 0 viewport=0,0,640,360 eye=-9607,-367,-5081 frames=3 views=1 room=4
+wall=65071 qt=-1 bodies view=0 drawn=0 frames=1 others=0 with_body=0
+wall=65539 qt=-1 enemy anim 2 Spec4 SMP_COVER_OUT_SCAN alive=1 index=51 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=65540 qt=-1 enemy anim 3 Hazmat RAMIREZ_BLUSL1_79 alive=1 index=10 own=NPC_MILITARY_EGL.ANIM used=NPC_VOICE_MIL_01_LEVELBLUE_SL1-3.ANIM
+wall=65642 qt=-1 enemy anim 1 Spec4 SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=65644 qt=-1 enemy anim 11 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=65644 qt=-1 enemy anim 10 Grunt_Spec4 RUNAIM_IDLE alive=1 index=53 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=65875 qt=-1 enemy anim 6 Hazmat SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=65876 qt=-1 enemy anim 10 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=65877 qt=-1 online probe t=71428687 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-536,-5100 other=0 dead=0 weapon=4 pos=-9620,-400,-5100 mine=1,2 all 0:-9620,-400,-5100:0:0 1:-9620,-536,-5100:0:0 2:-9700,-399,-5040:0:0
+wall=65985 qt=-1 enemy anim 2 Spec4 SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=65989 qt=-1 online world action AE5A8E9A:FE730400 if 14: Activate or Deactivate an object.
+wall=65989 qt=-1 online world action AE5A8E9A:FE730400 if 15: Change an exposed property on an object.
+wall=65989 qt=-1 online world action AE5A8E9A:FE730400 if 16: Change an exposed property on an object.
+wall=65989 qt=-1 online world action A91CA817:93391000 if 0: Display the text from the table.
+wall=65989 qt=-1 online world action A91CA817:93391000 if 3: Change an exposed property on an object.
+wall=65989 qt=-1 online world action A91CA817:93391000 if 4: Change an exposed property on an object.
+wall=65989 qt=-1 online world action A91CA817:93391000 if 5: Change an exposed property on an object.
+wall=65989 qt=-1 cutscene bodies: shown again
+wall=65990 qt=-1 rig weapon=4 bone=0 parent=-1 ROOT_E x=-0.0 y=-17.5 z=0.0
+wall=65990 qt=-1 rig weapon=4 bone=1 parent=0 Rig_E x=-0.0 y=-12.5 z=9.8
+wall=65990 qt=-1 rig weapon=4 bone=2 parent=1 B_L_Uparm x=2.9 y=-30.9 z=21.4
+wall=65990 qt=-1 rig weapon=4 bone=3 parent=2 B_L_Forearm01 x=1.0 y=-33.2 z=43.7
+wall=65990 qt=-1 rig weapon=4 bone=4 parent=3 B_Arms_Hazmat_Plate01 x=-4.9 y=-26.4 z=53.8
+wall=65990 qt=-1 rig weapon=4 bone=5 parent=3 B_Arms_Hazmat_Plate02 x=-4.9 y=-26.4 z=53.8
+wall=65990 qt=-1 rig weapon=4 bone=6 parent=3 B_L_Forearm02 x=-4.9 y=-28.6 z=52.4
+wall=65990 qt=-1 rig weapon=4 bone=7 parent=6 B_L_Hand x=-9.3 y=-25.2 z=58.9
+wall=65990 qt=-1 rig weapon=4 bone=8 parent=7 B_L_Finger_Index01 x=-15.4 y=-22.9 z=67.6
+wall=65990 qt=-1 rig weapon=4 bone=9 parent=8 B_L_Finger_Index02 x=-19.5 y=-19.6 z=69.2
+wall=65990 qt=-1 rig weapon=4 bone=10 parent=9 B_L_Finger_Index03 x=-20.3 y=-16.8 z=70.0
+wall=65990 qt=-1 rig weapon=4 bone=11 parent=7 B_L_Finger_Mid01 x=-16.9 y=-23.1 z=65.8
+wall=65990 qt=-1 rig weapon=4 bone=12 parent=11 B_L_Finger_Mid02 x=-20.3 y=-18.2 z=67.0
+wall=65990 qt=-1 rig weapon=4 bone=13 parent=12 B_L_Finger_Mid03 x=-20.6 y=-15.0 z=67.7
+wall=65990 qt=-1 rig weapon=4 bone=14 parent=7 B_L_Finger_Pinky01 x=-18.5 y=-21.6 z=61.2
+wall=65990 qt=-1 rig weapon=4 bone=15 parent=14 B_L_Finger_Pinky02 x=-19.8 y=-17.3 z=62.4
+wall=65990 qt=-1 rig weapon=4 bone=16 parent=15 B_L_Finger_Pinky03 x=-19.9 y=-14.5 z=63.1
+wall=65990 qt=-1 rig weapon=4 bone=17 parent=7 B_L_Finger_Ring01 x=-17.9 y=-22.5 z=63.5
+wall=65990 qt=-1 rig weapon=4 bone=18 parent=17 B_L_Finger_Ring02 x=-20.2 y=-17.3 z=64.7
+wall=65990 qt=-1 rig weapon=4 bone=19 parent=18 B_L_Finger_Ring03 x=-20.2 y=-14.2 z=65.5
+wall=65990 qt=-1 rig weapon=4 bone=20 parent=7 B_L_Finger_Thumb01 x=-9.7 y=-23.1 z=63.7
+wall=65990 qt=-1 rig weapon=4 bone=21 parent=20 B_L_Finger_Thumb02 x=-11.5 y=-21.0 z=66.7
+wall=65990 qt=-1 rig weapon=4 bone=22 parent=21 B_L_Finger_Thumb03 x=-12.0 y=-18.8 z=70.2
+wall=65990 qt=-1 rig weapon=4 bone=23 parent=1 B_R_Uparm x=-15.7 y=-24.4 z=-6.1
+wall=65990 qt=-1 rig weapon=4 bone=24 parent=23 B_R_Forearm01 x=-27.5 y=-30.8 z=12.0
+wall=65990 qt=-1 rig weapon=4 bone=25 parent=24 B_R_Forearm02 x=-21.8 y=-28.6 z=21.7
+wall=65990 qt=-1 rig weapon=4 bone=26 parent=25 B_R_Hand x=-17.5 y=-27.0 z=29.0
+wall=65990 qt=-1 rig weapon=4 bone=27 parent=26 B_R_Finger_Index01 x=-18.2 y=-22.8 z=39.0
+wall=65990 qt=-1 rig weapon=4 bone=28 parent=27 B_R_Finger_Index02 x=-17.9 y=-23.7 z=44.4
+wall=65990 qt=-1 rig weapon=4 bone=29 parent=28 B_R_Finger_Index03 x=-15.1 y=-23.9 z=45.5
+wall=65990 qt=-1 rig weapon=4 bone=30 parent=26 B_R_Finger_Mid01 x=-18.9 y=-25.0 z=39.2
+wall=65990 qt=-1 rig weapon=4 bone=31 parent=30 B_R_Finger_Mid02 x=-13.9 y=-26.9 z=41.9
+wall=65990 qt=-1 rig weapon=4 bone=32 parent=31 B_R_Finger_Mid03 x=-12.6 y=-26.3 z=38.9
+wall=65990 qt=-1 rig weapon=4 bone=33 parent=26 B_R_Finger_Pinky01 x=-18.1 y=-29.9 z=38.6
+wall=65990 qt=-1 rig weapon=4 bone=34 parent=33 B_R_Finger_Pinky02 x=-14.1 y=-31.5 z=40.4
+wall=65990 qt=-1 rig weapon=4 bone=35 parent=34 B_R_Finger_Pinky03 x=-13.0 y=-31.0 z=37.7
+wall=65990 qt=-1 rig weapon=4 bone=36 parent=26 B_R_Finger_Ring01 x=-18.7 y=-27.5 z=39.0
+wall=65990 qt=-1 rig weapon=4 bone=37 parent=36 B_R_Finger_Ring02 x=-13.6 y=-29.3 z=41.0
+wall=65990 qt=-1 rig weapon=4 bone=38 parent=37 B_R_Finger_Ring03 x=-12.8 y=-28.4 z=38.0
+wall=65990 qt=-1 rig weapon=4 bone=39 parent=26 B_R_Finger_Thumb01 x=-15.9 y=-23.4 z=32.5
+wall=65990 qt=-1 rig weapon=4 bone=40 parent=39 B_R_Finger_Thumb02 x=-13.8 y=-22.8 z=36.0
+wall=65990 qt=-1 rig weapon=4 bone=41 parent=40 B_R_Finger_Thumb03 x=-12.7 y=-23.0 z=40.0
+wall=65990 qt=-1 rig weapon=4 bone=42 parent=0 bone_cam x=0.0 y=0.0 z=0.0
+wall=66052 qt=-1 view 1 viewport=0,180,640,360 eye=-9691,-226,-5022 frames=1 views=2 room=4
+wall=66058 qt=-1 bodies view=1 drawn=0 frames=1 others=1 with_body=1
+wall=68872 qt=-1 frames: SLOW t=69 level=1040 joined players=2 views=2 menu=0 fps=1 ms=762.5 usual=218.0 worst=2888.6(present) characters=8/15 bodies=0 queue=1 silent=100 new=14 slowest=NPC - Hazmat(0.9) created=8(6 enemies) | other=0.4 wait=0.3 net=0.8 sound=0.2 objects=0.8 players=0.4 characters=1.5 collision=0.3(11) coop=0.4 create=0.7 view1=1.0 view2=0.2 submit=21.0 hud=4.5 present=730.0
+wall=68873 qt=-1 enemy anim 1 Spec4 SMP_COVER_OUT_SCAN alive=1 index=51 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=68873 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_BACK alive=1 index=77 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=68874 qt=-1 enemy anim 5 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=68874 qt=-1 enemy anim 6 Hazmat RUN_MOVE_FRONT alive=1 index=79 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=68874 qt=-1 enemy anim 15 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=68874 qt=-1 enemy anim 14 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=68874 qt=-1 enemy anim 13 Grunt_Spec4 RUNAIM_MOVE_LEFT alive=1 index=60 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=68875 qt=-1 enemy anim 12 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=68878 qt=-1 online: caught at -399, back to -254
+wall=68878 qt=-1 online: caught at -399, back to -254
+wall=68879 qt=-1 view 0 viewport=0,0,640,180 eye=-9613,-229,-5088 frames=8 views=2 room=4
+wall=68883 qt=-1 bodies view=0 drawn=1 frames=5 others=1 with_body=1
+wall=68886 qt=-1 view 1 viewport=0,180,640,360 eye=-9694,-229,-5028 frames=2 views=2 room=4
+wall=68890 qt=-1 bodies view=1 drawn=1 frames=1 others=1 with_body=1
+wall=69093 qt=-1 enemy anim 1 Spec4 SMP_COVER_ROLL_IN alive=1 index=53 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=69093 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_FRONT alive=1 index=78 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=69094 qt=-1 enemy anim 5 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=69094 qt=-1 enemy anim 14 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=69095 qt=-1 enemy anim 11 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=69098 qt=-1 online world t=71431908 role=client link=1 synced=1 alive=15 actions=42 bad=0 shots=1 hits=0 missing=0 list 1:1:-6189,-399,-8497:5000:53 2:1:-5703,-399,-7829:5000:52 3:1:-9215,-399,-5369:1000:78 4:1:-7859,-399,-6432:1000:88 5:1:-8350,-399,-7650:1000:54 6:1:-8340,-399,-5916:1000:79 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6586,-76,-10973:100:59 11:1:-6075,1,-10925:100:3 12:1:-7720,1,-11238:100:52 13:1:-6834,3,-11324:100:60 14:1:-7815,1,-10950:100:2 15:1:-7268,1,-11360:100:52
+wall=69098 qt=-1 online anims: 229 frames, the host changed 34, set here 31, jumps 14, own ideas 0
+wall=69098 qt=-1 online probe t=71431908 role=client me=1 dead=0 hp=100 weapon=4 pos=-9520,-399,-5100 other=0 dead=0 weapon=4 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9520,-399,-5100:0:0 2:-9620,-218,-5100:0:0
+wall=70486 qt=-1 frames: SLOW t=71 level=1040 joined players=2 views=2 menu=0 fps=1 ms=807.2 usual=220.9 worst=1394.8(present) characters=12/15 bodies=0 queue=1 silent=100 new=6 slowest=Player(2.1) created=1(0 enemies) | other=0.5 wait=0.4 net=2.4 objects=0.8 players=1.3 partners=0.1 characters=1.7 collision=1.7(96) coop=0.3 view1=0.8 view2=0.9 submit=44.4 hud=8.0 present=743.9
+wall=70486 qt=-1 perf frames=7 in 5427 ms
+wall=70488 qt=-1 enemy anim 1 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=70488 qt=-1 enemy anim 2 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=70489 qt=-1 enemy anim 5 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=70490 qt=-1 enemy anim 13 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=70490 qt=-1 enemy anim 12 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=70491 qt=-1 enemy anim 11 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=70497 qt=-1 view 0 viewport=0,0,640,180 eye=-9630,-229,-5092 frames=10 views=2 room=4
+wall=70503 qt=-1 bodies view=0 drawn=0 frames=2 others=1 with_body=1
+wall=70509 qt=-1 view 1 viewport=0,180,640,360 eye=-9630,-11,-5092 frames=4 views=2 room=4
+wall=70513 qt=-1 bodies view=1 drawn=0 frames=2 others=1 with_body=1
+wall=70819 qt=-1 enemy anim 1 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=70819 qt=-1 enemy anim 2 Spec4 SMP_COVER_OUT_GRENADE alive=1 index=49 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=70820 qt=-1 enemy anim 4 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=70820 qt=-1 enemy anim 14 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=70821 qt=-1 enemy anim 12 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=70821 qt=-1 enemy anim 11 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=70828 qt=-1 online: caught at -399, back to -254
+wall=71123 qt=-1 enemy anim 4 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=71123 qt=-1 enemy anim 6 Hazmat RUNAIM_MOVE_FRONT alive=1 index=88 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=71123 qt=-1 enemy anim 14 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=71128 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=71129 qt=-1 online probe t=71433939 role=client me=1 dead=0 hp=100 weapon=4 pos=-9620,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-278,-5100 mine=1,2 all 0:-9620,-278,-5100:0:0 1:-9620,-399,-5100:0:0 2:-9520,-342,-5100:0:0
+wall=71503 qt=-1 frames: SLOW t=72 level=1040 joined players=2 views=2 menu=0 fps=3 ms=338.9 usual=221.5 worst=383.3(present) characters=12/15 bodies=0 queue=4 silent=100 new=4 slowest=Player(2.0) created=12(0 enemies) | other=0.6 wait=0.2 net=0.9 objects=1.2 players=1.7 characters=2.4 collision=3.4(116) coop=0.2 create=0.2 effects=0.1 view1=1.2 view2=1.6 submit=10.3 hud=7.6 present=307.1
+wall=71505 qt=-1 enemy anim 1 Spec4 SMP_COVER_ROLL_IN alive=1 index=53 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=71506 qt=-1 enemy anim 4 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=71506 qt=-1 enemy anim 14 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=71507 qt=-1 enemy anim 13 Grunt_Spec4 RUNAIM_MOVE_LEFT alive=1 index=60 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=71507 qt=-1 enemy anim 12 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=71515 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=71516 qt=-1 view 0 viewport=0,0,640,180 eye=-9530,-229,-5092 frames=13 views=2 room=4
+wall=71521 qt=-1 bodies view=0 drawn=3 frames=3 others=1 with_body=1
+wall=71524 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-187,-5092 frames=7 views=2 room=4
+wall=71525 qt=-1 bodies view=1 drawn=0 frames=3 others=1 with_body=1
+wall=71990 qt=-1 enemy anim 1 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=71991 qt=-1 enemy anim 14 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=71993 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=50 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=72004 qt=-1 online world action A91CA817:93391000 if 6: Destroy an object.
+wall=72004 qt=-1 online world action A91CA817:93391000 if 7: Destroy an object.
+wall=72004 qt=-1 online world action A91CA817:93391000 if 9: Save a checkpoint.
+wall=72004 qt=-1 hud text player 2:  CHECKPOINT: Overrun
+wall=72004 qt=-1 hud text player 1:  CHECKPOINT: Overrun
+wall=72005 qt=-1 online world action A91CA817:93391000 if 10: Change an exposed property on an object.
+wall=72005 qt=-1 online world action A91CA817:93391000 if 12: Change an exposed property on an object.
+wall=72005 qt=-1 online world action A91CA817:93391000 if 13: Activate or Deactivate an object.
+wall=72005 qt=-1 online thing A91CA599:645B1001 from the partner: stage=255 health=0
+wall=72005 qt=-1 dialog stream SPEC41A_ALERT id=00000000
+wall=72005 qt=-1 online thing A91CA599:644FEC01 from the partner: stage=255 health=0
+wall=72005 qt=-1 online thing A91CA599:644FF801 from the partner: stage=255 health=0
+wall=72005 qt=-1 online thing A91CA599:644CC401 from the partner: stage=255 health=0
+wall=72005 qt=-1 online thing 2A1C7D59:FC1D6801 from the partner: stage=255 health=0
+wall=72005 qt=-1 dialog stream SPEC41A_UNDERFIRE id=00000000
+wall=72005 qt=-1 dialog stream SPEC41A_GRENADETHROW id=00000000
+wall=72005 qt=-1 dialog stream SPEC41A_HIT id=00000000
+wall=72005 qt=-1 online thing A91CA599:644D7001 from the partner: stage=255 health=0
+wall=72006 qt=-1 online thing A91CA599:644CEC01 from the partner: stage=255 health=0
+wall=72006 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 43 -> 7
+wall=72006 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 7 -> 25
+wall=72322 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=72324 qt=-1 enemy anim 14 Grunt_Spec4 PAIN_BIG_FRONT alive=1 index=28 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=72325 qt=-1 enemy anim 13 Grunt_Spec4 PAIN_BIG_LEFT alive=1 index=27 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=72325 qt=-1 enemy anim 12 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=72336 qt=-1 online look: player 0 weapon=2 mutant=0 light=0
+wall=72336 qt=-1 online world t=71435145 role=client link=1 synced=1 alive=15 actions=48 bad=0 shots=27 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:85 2:1:-5703,-399,-7829:5000:49 3:1:-7797,-399,-6742:1000:78 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:50 6:1:-7474,-399,-7616:1000:88 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-5671,-399,-8801:100:59 11:1:-6049,-399,-8123:52:52 12:1:-6977,-399,-9810:100:46 13:1:-6023,-404,-9279:66:27 14:1:-7705,-799,-9427:82:28 15:1:-7326,-399,-9821:100:52
+wall=72336 qt=-1 online anims: 319 frames, the host changed 76, set here 65, jumps 22, own ideas 0
+wall=72336 qt=-1 online probe t=71435146 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-353,-5100 mine=1,2 all 0:-9620,-353,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=72840 qt=-1 frames: SLOW t=73 level=1040 joined players=2 views=2 menu=0 fps=2 ms=445.8 usual=222.6 worst=519.8(present) characters=12/15 bodies=0 queue=0 silent=100 new=2 slowest=Player(2.9) created=15(0 enemies) | other=0.6 wait=0.3 net=0.9 sound=0.1 objects=2.1 players=1.7 partners=0.1 characters=2.7 collision=6.4(164) coop=0.8 create=0.1 effects=0.1 view1=1.5 view2=1.4 submit=8.2 hud=6.1 present=412.7
+wall=72844 qt=-1 enemy anim 5 Spec4 SMP_COVER_OUT_GRENADE alive=1 index=49 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=72845 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_LEFT alive=1 index=51 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=72845 qt=-1 enemy anim 12 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=72854 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=16 views=2 room=4
+wall=72861 qt=-1 bodies view=0 drawn=1 frames=3 others=1 with_body=1
+wall=72864 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-231,-5091 frames=10 views=2 room=4
+wall=72866 qt=-1 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=73118 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=73120 qt=-1 enemy anim 14 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=73426 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=73428 qt=-1 online probe t=71436237 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=73717 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=50 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=73719 qt=-1 enemy anim 12 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=73986 qt=-1 frames: fine t=74 level=1040 joined players=2 views=2 menu=0 fps=3 ms=286.5 usual=222.9 worst=301.3(present) characters=12/15 bodies=0 queue=0 silent=100 new=0 slowest=Player(2.0) created=11(0 enemies) | other=0.6 wait=0.3 net=0.5 sound=0.3 objects=2.7 players=1.5 partners=0.1 characters=2.0 collision=4.5(159) coop=0.1 create=0.1 view1=1.6 view2=1.4 submit=6.6 hud=6.7 present=257.3
+wall=73988 qt=-1 enemy anim 1 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=73989 qt=-1 enemy anim 12 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M.ANIM
+wall=73997 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-149,-5092 frames=20 views=2 room=4
+wall=74004 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=74007 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-228,-5092 frames=14 views=2 room=4
+wall=74008 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=74213 qt=-1 enemy anim 6 Hazmat RUNAIM_MOVE_LEFT alive=1 index=89 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=74217 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=74219 qt=-1 online world t=71437029 role=client link=1 synced=1 alive=15 actions=48 bad=0 shots=40 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:94 2:1:-5703,-399,-7829:5000:49 3:1:-7780,-397,-7073:1000:78 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:49 6:1:-7280,-399,-7837:1000:89 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-5832,-399,-8418:84:59 11:1:-6341,-399,-7817:52:52 12:1:-6979,-397,-9809:100:2 13:1:-5779,-399,-9065:66:50 14:1:-7583,-799,-9256:82:52 15:1:-7729,-399,-9783:100:52
+wall=74219 qt=-1 online anims: 409 frames, the host changed 86, set here 77, jumps 22, own ideas 0
+wall=74219 qt=-1 online probe t=71437029 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-294,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-294,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=74753 qt=-1 enemy anim 2 Spec4 RUNAIM_IDLE_TURN_LEFT alive=1 index=83 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=75024 qt=-1 music: BLUE_COMBATLOOP_ALL state=3
+wall=75025 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_LEFT alive=1 index=79 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=75034 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=75035 qt=-1 online probe t=71437845 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-279,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-279,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=75036 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-109,-5092 frames=24 views=2 room=4
+wall=75042 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=75045 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-228,-5092 frames=18 views=2 room=4
+wall=75047 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=75310 qt=-1 enemy anim 6 Hazmat RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=75620 qt=-1 perf frames=16 in 5134 ms
+wall=75630 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=75631 qt=-1 online thing 2A1C7D59:FC1C4001 from the partner: stage=255 health=0
+wall=75910 qt=-1 enemy anim 10 Grunt_Spec4 EVADE_RIGHT alive=1 index=17 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=75916 qt=-1 online world t=71438725 role=client link=1 synced=1 alive=15 actions=48 bad=0 shots=44 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:94 2:1:-5703,-399,-7829:5000:83 3:1:-7856,-397,-7181:1000:79 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:49 6:1:-7260,-399,-7860:1000:82 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-5951,-399,-8241:68:17 11:1:-6556,-399,-7687:52:52 12:1:-7215,-433,-9697:100:2 13:1:-5850,-399,-8791:66:50 14:1:-7463,-799,-9001:82:52 15:1:-7976,-399,-9731:100:52
+wall=75916 qt=-1 online anims: 499 frames, the host changed 90, set here 82, jumps 22, own ideas 0
+wall=75916 qt=-1 online probe t=71438726 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-354,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-354,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=76193 qt=-1 frames: SLOW t=76 level=1040 joined players=2 views=2 menu=0 fps=3 ms=292.4 usual=223.5 worst=313.0(present) characters=12/15 bodies=0 queue=0 silent=100 new=0 slowest=FragExplosionsDebris(1.9) created=3(0 enemies) | other=0.4 wait=0.3 net=0.5 sound=0.2 objects=3.1 players=1.1 partners=0.1 characters=1.5 collision=3.8(140) coop=0.2 view1=1.7 view2=1.5 submit=6.3 hud=6.1 present=265.4
+wall=76197 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_LEFT alive=1 index=51 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=76202 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=76204 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=28 views=2 room=4
+wall=76210 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=76212 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=22 views=2 room=4
+wall=76214 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=76478 qt=-1 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=76487 qt=-1 dialog stream SPEC41A_GRENADETHROW id=00018120
+wall=76780 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=76780 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_FRONT alive=1 index=78 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=76787 qt=-1 online probe t=71439597 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=77058 qt=-1 enemy anim 13 Grunt_Spec4 PAIN_BIG_BACK alive=1 index=25 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=77340 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=77342 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-230,-5092 frames=32 views=2 room=4
+wall=77347 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=77349 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=26 views=2 room=4
+wall=77352 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=77643 qt=-1 frames: SLOW t=78 level=1040 joined players=2 views=2 menu=0 fps=3 ms=291.6 usual=223.8 worst=309.7(present) characters=12/15 bodies=0 queue=0 silent=100 new=0 slowest=FragExplosionsDebris(2.4) created=1(0 enemies) | other=0.5 wait=0.4 net=1.6 sound=0.2 objects=2.0 players=1.1 partners=0.1 characters=1.5 collision=3.7(145) coop=0.1 effects=0.1 view1=1.4 view2=1.3 submit=5.6 hud=5.7 present=266.2
+wall=77644 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE_TURN_LEFT alive=1 index=83 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=77645 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_LEFT alive=1 index=79 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=77646 qt=-1 enemy anim 12 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=77646 qt=-1 enemy anim 11 Grunt_Spec4 EVADE_RIGHT alive=1 index=17 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=77655 qt=-1 online friends: player 0 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=77655 qt=-1 online friends: player 1 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=77655 qt=-1 online friends: player 2 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=77655 qt=-1 online world t=71440465 role=client link=1 synced=1 alive=15 actions=48 bad=0 shots=46 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:83 2:1:-5703,-399,-7829:5000:82 3:1:-7940,-399,-7370:1000:79 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:49 6:1:-7260,-399,-7860:1000:82 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6164,-399,-8071:60:17 11:1:-6827,-399,-7545:44:17 12:1:-7276,-799,-9653:100:52 13:1:-5904,-399,-8598:64:25 14:1:-7608,-799,-8786:82:52 15:1:-8168,-399,-9567:100:52
+wall=77655 qt=-1 online anims: 589 frames, the host changed 99, set here 92, jumps 22, own ideas 0
+wall=77655 qt=-1 online probe t=71440465 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=78229 qt=-1 enemy anim 14 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=78510 qt=-1 enemy anim 6 Hazmat SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=78515 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=78516 qt=-1 online probe t=71441325 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-294,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-294,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=78516 qt=-1 view 0 viewport=0,0,640,180 eye=-9429,-124,-5092 frames=36 views=2 room=4
+wall=78521 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=78524 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=30 views=2 room=4
+wall=78526 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=78795 qt=-1 frames: fine t=79 level=1040 joined players=2 views=2 menu=0 fps=3 ms=287.9 usual=224.1 worst=297.0(present) characters=12/15 bodies=0 queue=0 silent=100 new=0 slowest=FragExplosionsDebris(3.0) created=1(0 enemies) | other=0.5 wait=0.5 net=0.4 objects=2.1 players=1.1 partners=0.1 characters=1.6 collision=3.3(121) coop=0.1 view1=1.6 view2=1.3 submit=5.3 hud=5.9 present=263.8
+wall=78803 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=78803 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=79076 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=79342 qt=-1 enemy anim 2 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=79342 qt=-1 enemy anim 14 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=79343 qt=-1 enemy anim 10 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=79348 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=79350 qt=-1 online world t=71442160 role=client link=1 synced=1 alive=15 actions=48 bad=0 shots=52 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:83 2:1:-5703,-399,-7829:5000:94 3:1:-8015,-399,-7506:1000:79 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:49 6:1:-7260,-399,-7860:1000:95 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6283,-399,-7948:44:59 11:1:-7109,-399,-7488:4:17 12:1:-7317,-799,-9343:100:52 13:1:-5903,-399,-8623:64:25 14:1:-7670,-799,-8815:82:1 15:1:-8155,-399,-9286:100:52
+wall=79350 qt=-1 online anims: 679 frames, the host changed 104, set here 99, jumps 22, own ideas 0
+wall=79350 qt=-1 online probe t=71442160 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-279,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-279,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=79350 qt=-1 dialog stream SPEC41A_KILL id=00018180
+wall=79350 qt=-1 online world: enemy 11 dies here
+wall=79622 qt=-1 enemy anim 1 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=79623 qt=-1 enemy anim 6 Hazmat RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=79629 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=79630 qt=-1 online world: enemy 11 gone after 0.2 s, bodies near: 1
+wall=79631 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-125,-5092 frames=40 views=2 room=4
+wall=79636 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=79639 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=34 views=2 room=4
+wall=79641 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=79918 qt=-1 enemy anim 14 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=79919 qt=-1 enemy anim 10 Grunt_Spec4 RUNAIM_IDLE_TURN_LEFT alive=1 index=54 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=79923 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=80193 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_FRONT alive=1 index=78 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=80194 qt=-1 enemy anim 5 Spec4 SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=80198 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=80200 qt=-1 online probe t=71443009 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-354,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-354,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=80200 qt=-1 online world action A91CA6D7:9469E000 if 0: Create an object from a template.
+wall=80200 qt=-1 online world action A91CA6D7:9469E000 if 2: Change an exposed property on an object.
+wall=80200 qt=-1 online world action A91CA6D7:9469E000 if 3: Change an exposed property on an object.
+wall=80486 qt=-1 enemy anim 16 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=80486 qt=-1 enemy anim 14 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=80491 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=80492 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=80771 qt=-1 perf frames=18 in 5151 ms
+wall=80777 qt=-1 enemy anim 6 Hazmat SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=80777 qt=-1 enemy anim 16 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=80777 qt=-1 enemy anim 13 Grunt_Spec4 RUN_IDLE alive=1 index=44 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=80785 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-233,-5091 frames=44 views=2 room=4
+wall=80792 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=80796 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=38 views=2 room=4
+wall=80799 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=81082 qt=-1 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=81083 qt=-1 enemy anim 5 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=81084 qt=-1 enemy anim 10 Grunt_Spec4 RUNAIM_IDLE alive=1 index=53 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=81090 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=81090 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=81092 qt=-1 online world t=71443902 role=client link=1 synced=1 alive=15 actions=51 bad=0 shots=64 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:94 2:1:-5703,-399,-7829:5000:82 3:1:-8134,-399,-7713:1000:78 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:50 6:1:-7260,-399,-7860:1000:95 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6331,-399,-7850:12:53 12:1:-7403,-799,-9038:100:52 13:1:-5882,-399,-8598:40:44 14:1:-7900,-417,-8477:82:2 15:1:-8165,-397,-8955:100:52 16:1:-6671,-8,-12250:100:52
+wall=81092 qt=-1 online anims: 766 frames, the host changed 117, set here 113, jumps 22, own ideas 0
+wall=81092 qt=-1 online probe t=71443902 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=81092 qt=-1 online surface 2A1C7D9A:02C43C00 anim=1 frame 58 -> 13
+wall=81365 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_LEFT alive=1 index=79 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=81366 qt=-1 enemy anim 6 Hazmat RUNAIM_IDLE_TURN_LEFT_180 alive=1 index=84 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=81366 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=50 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=81373 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=81645 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=81646 qt=-1 enemy anim 10 Grunt_Spec4 PAIN_IDLE_FRONT alive=1 index=29 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=81651 qt=-1 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=81652 qt=-1 online world: enemy 14 dies here
+wall=81652 qt=-1 online thing A91CA599:644CD401 from the partner: stage=255 health=0
+wall=82210 qt=-1 frames: SLOW t=82 level=1040 joined players=2 views=2 menu=0 fps=3 ms=378.3 usual=225.5 worst=571.3(present) characters=12/15 bodies=1 queue=0 silent=100 new=2 slowest=FragExplosionsDebris(1.8) created=4(0 enemies) | other=0.5 wait=0.5 net=0.5 sound=0.9 physics=3.4 objects=2.8 players=1.3 partners=0.1 characters=1.9 collision=4.0(141) coop=0.2 effects=0.1 view1=1.8 view2=2.8 submit=11.0 hud=7.0 present=339.5
+wall=82221 qt=-1 online probe t=71445030 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=82221 qt=-1 online world: enemy 14 gone after 0.2 s, bodies near: 1
+wall=82221 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=48 views=2 room=4
+wall=82226 qt=-1 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=82230 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=42 views=2 room=4
+wall=82232 qt=-1 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=82909 qt=-1 enemy anim 3 Hazmat RUNAIM_MOVE_FRONT alive=1 index=78 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=82909 qt=-1 enemy anim 4 Spec4 SMP_COVER_ROLL_IN alive=1 index=53 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=82909 qt=-1 enemy anim 5 Spec4 SMP_COVER_ROLL_IN alive=1 index=53 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=83259 qt=-1 frames: SLOW t=83 level=1040 joined players=2 views=2 menu=0 fps=3 ms=349.4 usual=226.1 worst=356.2(present) characters=11/14 bodies=2 queue=0 silent=100 new=0 slowest=FragExplosionsDebris(1.7) | other=0.5 wait=0.3 net=0.4 sound=0.1 physics=4.1 objects=2.1 players=2.0 characters=1.3 collision=4.5(130) coop=0.1 view1=1.6 view2=1.6 submit=6.6 hud=5.4 present=318.9
+wall=83265 qt=-1 enemy anim 1 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=83266 qt=-1 enemy anim 13 Grunt_Spec4 RUN_MOVE_LEFT alive=1 index=51 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=83273 qt=-1 online world t=71446083 role=client link=1 synced=1 alive=14 actions=51 bad=0 shots=67 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:94 2:1:-5703,-399,-7829:5000:82 3:1:-8210,-399,-7845:1000:78 4:1:-7642,-398,-7057:1000:53 5:1:-8361,-399,-7642:1000:53 6:1:-7260,-399,-7860:1000:84 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 10:1:-6333,-399,-7847:4:29 12:1:-7464,-799,-8825:100:52 13:1:-6057,-399,-8456:40:51 15:1:-8154,-399,-8722:100:52 16:1:-6454,1,-12221:100:52
+wall=83273 qt=-1 online anims: 852 frames, the host changed 127, set here 125, jumps 22, own ideas 0
+wall=83273 qt=-1 online probe t=71446083 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-294,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-294,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=83280 qt=-1 view 0 viewport=0,0,640,180 eye=-9429,-124,-5092 frames=51 views=2 room=4
+wall=83291 qt=-1 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=83296 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=45 views=2 room=4
+wall=83298 qt=-1 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=83603 qt=-1 online world: enemy 10 dies here
+wall=83941 qt=-1 enemy anim 1 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=83941 qt=-1 enemy anim 2 Spec4 SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=83942 qt=-1 enemy anim 3 Hazmat MELEE_SHORT alive=1 index=39 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=83952 qt=-1 online world: enemy 10 gone after 0.2 s, bodies near: 2
+wall=84298 qt=-1 frames: SLOW t=84 level=1040 joined players=2 views=2 menu=0 fps=3 ms=346.4 usual=226.7 worst=366.9(present) characters=10/13 bodies=3 queue=0 silent=100 new=0 slowest=FragExplosionsDebris(2.6) created=2(0 enemies) | other=0.5 wait=0.7 net=2.8 sound=0.2 physics=5.1 objects=2.8 players=1.2 partners=0.1 characters=1.9 collision=4.4(123) coop=0.2 view1=2.4 view2=1.9 submit=7.3 hud=8.2 present=306.6
+wall=84311 qt=-1 online probe t=71447121 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-279,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-279,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=84311 qt=-1 view 0 viewport=0,0,640,180 eye=-9430,-110,-5092 frames=54 views=2 room=4
+wall=84317 qt=-1 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=84321 qt=-1 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=48 views=2 room=4
+wall=84324 qt=-1 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=84624 qt=-1 enemy anim 13 Grunt_Spec4 MELEE_SHORT alive=1 index=22 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=84624 qt=-1 enemy anim 12 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=84628 qt=-1 online world action A91CA6D7:946A3000 if 0: Create an object from a template.
+wall=84628 qt=-1 online world action A91CA6D7:946A3000 if 1: Change an exposed property on an object.
+wall=84884 qt=-1 enemy anim 5 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=84884 qt=-1 enemy anim 6 Hazmat SMP_COVER_ENTER alive=1 index=38 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_WALL_RIGHT.ANIM
+wall=84884 qt=-1 enemy anim 17 Grunt_Spec4 WALK_IDLE alive=1 index=70 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=85175 qt=-1 online world t=71447985 role=client link=1 synced=1 alive=14 actions=53 bad=0 shots=70 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:85 2:1:-5703,-399,-7829:5000:95 3:1:-8208,-399,-7850:1000:39 4:1:-7640,-398,-7060:1000:53 5:1:-8350,-399,-7650:1000:54 6:1:-7260,-399,-7860:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7506,-799,-8681:100:46 13:1:-6184,-399,-8407:40:22 15:1:-8133,-399,-8475:100:52 16:1:-6257,1,-12122:100:52 17:1:-6735,70,-12155:100:70
+wall=85175 qt=-1 online anims: 933 frames, the host changed 134, set here 132, jumps 22, own ideas 0
+wall=85175 qt=-1 online probe t=71447985 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-354,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-354,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=85420 qt=-1 frames: fine t=86 level=1040 joined players=2 views=2 menu=0 fps=4 ms=280.5 usual=227.0 worst=317.3(present) characters=11/14 bodies=3 queue=0 silent=300 new=0 slowest=Player(1.3) created=4(1 enemies) | other=0.4 wait=0.4 net=0.4 physics=5.4 objects=1.7 players=0.8 characters=1.4 collision=2.5(133) coop=0.1 create=0.2 view1=1.4 view2=1.5 submit=5.8 hud=5.2 present=253.1
+wall=85432 qt=0 armed: online client in the level (script 0 ms)
+wall=85432 qt=100 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=58 views=2 room=4
+wall=85437 qt=100 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=85440 qt=100 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=52 views=2 room=4
+wall=85442 qt=100 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=85679 qt=100 online hit: on the joining PC, his own rules would have refused it (state yes, neutral 0.0)
+wall=85679 qt=100 dialog stream SPEC41A_HITMELEE id=0002800c
+wall=85679 qt=100 online hit: cry of pain here
+wall=85930 qt=200 perf frames=16 in 5159 ms
+wall=85943 qt=300 online probe t=71448753 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=86473 qt=500 view 0 viewport=0,0,640,180 eye=-9430,-230,-5092 frames=62 views=2 room=4
+wall=86479 qt=500 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=86481 qt=500 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=56 views=2 room=4
+wall=86483 qt=500 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=86726 qt=600 online world t=71449536 role=client link=1 synced=1 alive=14 actions=53 bad=0 shots=70 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:85 2:1:-5703,-399,-7829:5000:95 3:1:-8208,-399,-7850:1000:39 4:1:-7640,-398,-7060:1000:53 5:1:-8350,-399,-7650:1000:54 6:1:-7260,-399,-7860:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7506,-799,-8679:100:46 13:1:-6184,-399,-8406:40:22 15:1:-8132,-399,-8467:100:52 16:1:-6252,1,-12118:100:52 17:1:-6735,70,-12155:100:70
+wall=86726 qt=600 online anims: 1017 frames, the host changed 134, set here 132, jumps 22, own ideas 0
+wall=86726 qt=600 online probe t=71449536 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=87353 qt=700 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=87354 qt=700 enemy anim 4 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=87359 qt=700 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=87623 qt=800 enemy anim 17 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=50 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=87628 qt=900 online probe t=71450438 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=87628 qt=900 online surface 2A1C7D9A:02C43C00 anim=1 frame 16 -> 49
+wall=87628 qt=900 view 0 viewport=0,0,640,180 eye=-9429,-229,-5092 frames=66 views=2 room=4
+wall=87634 qt=900 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=87638 qt=900 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=60 views=2 room=4
+wall=87639 qt=900 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=87876 qt=900 enemy anim 12 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=88149 qt=1000 enemy anim 2 Spec4 SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=88150 qt=1000 enemy anim 17 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=88154 qt=1000 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=88448 qt=1200 online friends: player 0 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=88448 qt=1200 online friends: player 1 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=88448 qt=1200 online friends: player 2 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=88448 qt=1200 online world t=71451258 role=client link=1 synced=1 alive=14 actions=53 bad=0 shots=73 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:85 2:1:-5703,-399,-7829:5000:95 3:1:-8208,-399,-7850:1000:39 4:1:-7650,-397,-7044:1000:54 5:1:-8366,-399,-7638:1000:54 6:1:-7261,-399,-7859:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7510,-799,-8665:100:1 13:1:-6247,-399,-8428:24:22 15:1:-8115,-399,-8288:100:52 16:1:-6198,1,-12001:100:52 17:1:-6690,1,-12162:100:59
+wall=88448 qt=1200 online anims: 1101 frames, the host changed 140, set here 142, jumps 23, own ideas 0
+wall=88448 qt=1200 online probe t=71451258 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=88730 qt=1200 enemy anim 3 Hazmat RUNAIM_MOVE_LEFT alive=1 index=79 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=88734 qt=1200 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=88735 qt=1300 view 0 viewport=0,0,640,180 eye=-9430,-230,-5092 frames=70 views=2 room=4
+wall=88740 qt=1300 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=88744 qt=1300 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=64 views=2 room=4
+wall=88745 qt=1300 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=89020 qt=1300 enemy anim 1 Spec4 MELEE_SHORT alive=1 index=45 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=89021 qt=1300 enemy anim 4 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=89021 qt=1300 enemy anim 5 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=89025 qt=1300 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=89025 qt=1400 online world: enemy 13 dies here
+wall=89309 qt=1400 enemy anim 12 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=89312 qt=1400 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=89313 qt=1500 online probe t=71452122 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=89313 qt=1500 online world: enemy 13 gone after 0.2 s, bodies near: 2
+wall=89624 qt=1500 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=89625 qt=1500 enemy anim 3 Hazmat RUNAIM_MOVE_FRONT alive=1 index=78 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=89626 qt=1500 enemy anim 12 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_UP4M_H10.ANIM
+wall=89630 qt=1500 online hit: on the joining PC, his own rules would have refused it (state yes, neutral 0.0)
+wall=89895 qt=1700 online world action A91CA817:9463D400 if 0: Create an object from a template.
+wall=89897 qt=1700 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=74 views=2 room=4
+wall=89903 qt=1700 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=89906 qt=1700 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=68 views=2 room=4
+wall=89907 qt=1700 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=90138 qt=1700 enemy anim 18 Grunt_Spec4 WALK_IDLE alive=1 index=67 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=90142 qt=1800 online world t=71452952 role=client link=1 synced=1 alive=14 actions=54 bad=0 shots=79 hits=0 missing=0 list 1:1:-6183,-399,-8424:5000:45 2:1:-5703,-399,-7829:5000:82 3:1:-8303,-399,-7989:1000:78 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:50 6:1:-7264,-399,-7858:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7520,-560,-8439:100:2 15:1:-8080,-399,-8039:92:52 16:1:-6167,1,-11723:100:52 17:1:-6375,1,-12193:100:59 18:1:-8565,15,-11895:100:67
+wall=90142 qt=1800 online anims: 1182 frames, the host changed 148, set here 151, jumps 23, own ideas 0
+wall=90142 qt=1800 online probe t=71452952 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=90445 qt=1900 online world action A91CA6D7:94690C00 if 0: Create an object from a template.
+wall=90445 qt=1900 online world action A91CA6D7:94690C00 if 2: Change an exposed property on an object.
+wall=90445 qt=1900 online world action A91CA6D7:94690C00 if 3: Change an exposed property on an object.
+wall=90731 qt=1900 enemy anim 19 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=90735 qt=1900 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=91002 qt=2000 perf frames=18 in 5072 ms
+wall=91008 qt=2000 enemy anim 2 Spec4 SMP_COVER_ENTER alive=1 index=43 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=91008 qt=2000 enemy anim 3 Hazmat RUNAIM_MOVE_LEFT alive=1 index=79 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=91009 qt=2000 enemy anim 19 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=91009 qt=2000 enemy anim 18 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=50 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=91012 qt=2100 online probe t=71453822 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9620,-399,-5100 mine=1,2 all 0:-9620,-399,-5100:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=91012 qt=2100 dialog stream SPEC41A_ALERT id=00000000
+wall=91013 qt=2100 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=78 views=2 room=4
+wall=91017 qt=2100 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=91020 qt=2100 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=72 views=2 room=4
+wall=91021 qt=2100 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=91287 qt=2100 enemy anim 18 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=91574 qt=2200 enemy anim 3 Hazmat RUNAIM_MOVE_BACK alive=1 index=77 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=91578 qt=2200 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=91830 qt=2300 enemy anim 2 Spec4 RUNAIM_IDLE_TURN_LEFT alive=1 index=83 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=91830 qt=2300 enemy anim 6 Hazmat SMP_COVER_EXIT alive=1 index=39 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_WALL_RIGHT.ANIM
+wall=91834 qt=2400 online world t=71454644 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=82 hits=0 missing=0 list 1:1:-6155,-399,-8383:5000:45 2:1:-5703,-399,-7829:5000:83 3:1:-8354,-399,-8097:1000:77 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:50 6:1:-7264,-399,-7858:1000:39 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7556,-329,-7735:100:2 15:1:-8081,-399,-7804:84:52 16:1:-6178,1,-11527:100:52 17:1:-6201,1,-12033:100:59 18:1:-8769,1,-11856:100:59 19:1:-8910,1,-12001:100:52
+wall=91834 qt=2400 online anims: 1271 frames, the host changed 156, set here 161, jumps 23, own ideas 0
+wall=91834 qt=2400 online probe t=71454644 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9602,-399,-5157 mine=1,2 all 0:-9602,-399,-5157:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=92057 qt=2500 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=82 views=2 room=4
+wall=92061 qt=2500 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=92064 qt=2500 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=76 views=2 room=4
+wall=92065 qt=2500 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=92642 qt=2700 online probe t=71455452 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9531,-399,-5212 mine=1,2 all 0:-9531,-399,-5212:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=93203 qt=2800 enemy anim 3 Hazmat RUNAIM_IDLE alive=1 index=72 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=93204 qt=2800 enemy anim 5 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=93209 qt=2900 view 0 viewport=0,0,640,180 eye=-9430,-229,-5092 frames=86 views=2 room=4
+wall=93216 qt=2900 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=93220 qt=2900 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=80 views=2 room=4
+wall=93221 qt=2900 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=93491 qt=2900 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=93493 qt=2900 enemy anim 12 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=93497 qt=3000 online world t=71456307 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=83 hits=0 missing=0 list 1:1:-6161,-399,-8407:5000:45 2:1:-5703,-399,-7829:5000:82 3:1:-8388,-399,-8171:1000:72 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:82 6:1:-7293,-399,-7850:1000:39 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7578,-399,-7652:100:52 15:1:-8014,-399,-7578:84:52 16:1:-6148,1,-11344:100:52 17:1:-6156,1,-11805:100:59 18:1:-8769,1,-11622:100:59 19:1:-8855,1,-11799:100:52
+wall=93497 qt=3000 online anims: 1361 frames, the host changed 160, set here 165, jumps 23, own ideas 0
+wall=93497 qt=3000 online probe t=71456307 role=client me=1 dead=0 hp=100 weapon=4 pos=-9420,-399,-5100 other=0 dead=0 weapon=2 pos=-9362,-399,-5338 mine=1,2 all 0:-9362,-399,-5338:0:0 1:-9420,-399,-5100:0:0 2:-9520,-399,-5100:0:0
+wall=93788 qt=3000 pad 0 ly = -32767
+wall=93793 qt=3000 enemy anim 1 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=93801 qt=3100 online chat layout: ok view=0 rows=0 of 10 top=426 area=-721,-38,1233,502 width=300
+wall=94073 qt=3200 cutscene bodies: drawn 100 times
+wall=94337 qt=3200 enemy anim 2 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=94337 qt=3200 enemy anim 5 Spec4 SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=94341 qt=3200 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=94342 qt=3300 online probe t=71457152 role=client me=1 dead=0 hp=100 weapon=4 pos=-9324,-399,-5172 other=0 dead=0 weapon=2 pos=-9218,-399,-5445 mine=1,2 all 0:-9218,-399,-5445:0:0 1:-9324,-399,-5172:0:0 2:-9520,-399,-5100:0:0
+wall=94343 qt=3300 view 0 viewport=0,0,640,180 eye=-9333,-229,-5164 frames=90 views=2 room=4
+wall=94344 qt=3300 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=94347 qt=3300 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=84 views=2 room=4
+wall=94348 qt=3300 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=94609 qt=3300 enemy anim 1 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=94617 qt=3300 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=94617 qt=3300 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=94618 qt=3300 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=94917 qt=3400 enemy anim 12 Grunt_Spec4 EVADE_RIGHT alive=1 index=17 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=94922 qt=3400 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=95192 qt=3500 enemy anim 5 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=95192 qt=3500 enemy anim 6 Hazmat RUNAIM_IDLE_TURN_LEFT_180 alive=1 index=84 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=95198 qt=3500 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=95198 qt=3600 online world t=71458008 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=92 hits=0 missing=0 list 1:1:-6161,-399,-8407:5000:94 2:1:-5703,-399,-7829:5000:94 3:1:-8387,-399,-8169:1000:72 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:85 6:1:-7264,-399,-7857:1000:84 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7781,-399,-7448:84:17 15:1:-7896,-399,-7323:52:52 16:1:-6099,1,-11064:100:52 17:1:-6188,1,-11489:100:59 18:1:-8535,1,-11445:100:59 19:1:-8721,1,-11617:100:52
+wall=95198 qt=3600 online anims: 1451 frames, the host changed 167, set here 175, jumps 23, own ideas 0
+wall=95198 qt=3600 online probe t=71458008 role=client me=1 dead=0 hp=100 weapon=4 pos=-9197,-399,-5290 other=0 dead=0 weapon=2 pos=-9074,-399,-5553 mine=1,2 all 0:-9074,-399,-5553:0:0 1:-9197,-399,-5290:0:0 2:-9520,-399,-5100:0:0
+wall=95476 qt=3600 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=95476 qt=3600 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=95477 qt=3700 view 0 viewport=0,0,640,180 eye=-9164,-229,-5324 frames=94 views=2 room=4
+wall=95479 qt=3700 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=95481 qt=3700 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=88 views=2 room=4
+wall=95483 qt=3700 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=95763 qt=3700 enemy anim 1 Spec4 RUNAIM_MOVE_RIGHT alive=1 index=90 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=95772 qt=3700 online hit: on the joining PC, his own rules would have refused it (state none, neutral 0.0)
+wall=96037 qt=3800 perf frames=18 in 5035 ms
+wall=96043 qt=3800 enemy anim 4 Spec4 RUNAIM_IDLE_TURN_LEFT alive=1 index=83 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=96044 qt=3800 enemy anim 16 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=96051 qt=3900 online probe t=71458861 role=client me=1 dead=0 hp=100 weapon=4 pos=-9071,-399,-5416 other=0 dead=0 weapon=2 pos=-8882,-399,-5697 mine=1,2 all 0:-8882,-399,-5697:0:0 1:-9071,-399,-5416:0:0 2:-9520,-399,-5100:0:0
+wall=96334 qt=3900 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=96335 qt=3900 enemy anim 5 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=96592 qt=4000 enemy anim 1 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=96593 qt=4000 enemy anim 3 Hazmat EGL_SHOOT_IDLE alive=1 index=26 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=96601 qt=4100 view 0 viewport=0,0,640,180 eye=-8997,-229,-5492 frames=98 views=2 room=4
+wall=96603 qt=4100 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=96606 qt=4100 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=92 views=2 room=4
+wall=96608 qt=4100 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=96905 qt=4200 online friends: player 0 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=96905 qt=4200 online friends: player 1 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=96905 qt=4200 online friends: player 2 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=96905 qt=4200 online world t=71459715 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=97 hits=0 missing=0 list 1:1:-6195,-399,-8469:5000:85 2:1:-5703,-399,-7829:5000:82 3:1:-8387,-399,-8169:1000:26 4:1:-7649,-397,-7046:1000:83 5:1:-8363,-399,-7640:1000:94 6:1:-7264,-399,-7857:1000:84 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-8041,-399,-7321:60:17 15:1:-7740,-397,-7034:52:52 16:1:-6074,1,-10922:100:46 17:1:-6501,3,-11339:100:59 18:1:-8189,1,-11407:100:59 19:1:-8469,1,-11433:100:52
+wall=96905 qt=4200 online anims: 1541 frames, the host changed 174, set here 183, jumps 23, own ideas 0
+wall=96905 qt=4200 online probe t=71459715 role=client me=1 dead=0 hp=100 weapon=4 pos=-8945,-399,-5542 other=0 dead=0 weapon=2 pos=-8738,-399,-5804 mine=1,2 all 0:-8738,-399,-5804:0:0 1:-8945,-399,-5542:0:0 2:-9520,-399,-5100:0:0
+wall=97153 qt=4200 enemy anim 16 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=97421 qt=4300 enemy anim 1 Spec4 RUN_IDLE_TURN_RIGHT alive=1 index=76 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=97684 qt=4400 enemy anim 4 Spec4 RUNAIM_IDLE_TURN_LEFT_180 alive=1 index=84 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=97684 qt=4400 enemy anim 6 Hazmat RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=97690 qt=4500 online probe t=71460500 role=client me=1 dead=0 hp=100 weapon=4 pos=-8816,-399,-5666 other=0 dead=0 weapon=2 pos=-8593,-399,-5912 mine=1,2 all 0:-8593,-399,-5912:0:0 1:-8816,-399,-5666:0:0 2:-9520,-399,-5100:0:0
+wall=97690 qt=4500 view 0 viewport=0,0,640,180 eye=-8826,-229,-5658 frames=102 views=2 room=4
+wall=97692 qt=4500 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=97694 qt=4500 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=96 views=2 room=4
+wall=97696 qt=4500 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=97969 qt=4500 enemy anim 12 Grunt_Spec4 RUN_MOVE_RIGHT alive=1 index=54 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=98256 qt=4600 enemy anim 18 Grunt_Spec4 RUNAIM_MOVE_LEFT alive=1 index=60 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=98539 qt=4700 enemy anim 16 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=98539 qt=4700 enemy anim 12 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=98543 qt=4800 online world t=71461353 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=102 hits=0 missing=0 list 1:1:-6194,-399,-8463:5000:76 2:1:-5703,-399,-7829:5000:82 3:1:-8387,-399,-8169:1000:26 4:1:-7649,-397,-7046:1000:84 5:1:-8363,-399,-7640:1000:94 6:1:-7264,-399,-7857:1000:82 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-8055,-399,-7397:36:52 15:1:-7791,-399,-6757:52:52 16:1:-6075,1,-10925:100:3 17:1:-6565,-47,-11055:100:59 18:1:-7898,1,-11404:100:60 19:1:-8215,1,-11422:100:52
+wall=98543 qt=4800 online anims: 1631 frames, the host changed 182, set here 192, jumps 23, own ideas 0
+wall=98543 qt=4800 online probe t=71461353 role=client me=1 dead=0 hp=100 weapon=4 pos=-8672,-399,-5774 other=0 dead=0 weapon=2 pos=-8449,-399,-5940 mine=1,2 all 0:-8449,-399,-5940:0:0 1:-8672,-399,-5774:0:0 2:-9520,-399,-5100:0:0
+wall=98794 qt=4800 enemy anim 3 Hazmat RUNAIM_IDLE alive=1 index=72 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=98794 qt=4800 enemy anim 4 Spec4 MELEE_SHORT alive=1 index=46 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=98794 qt=4800 enemy anim 5 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=98795 qt=4800 enemy anim 16 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=98800 qt=4900 view 0 viewport=0,0,640,180 eye=-8634,-229,-5801 frames=106 views=2 room=4
+wall=98802 qt=4900 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=98805 qt=4900 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=100 views=2 room=4
+wall=98807 qt=4900 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=99284 qt=5000 pad 0 ly = 0
+wall=99286 qt=5000 enemy anim 2 Spec4 SMP_COVER_ENTER alive=1 index=43 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=99291 qt=5100 online probe t=71462101 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8304,-399,-5993 mine=1,2 all 0:-8304,-399,-5993:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=99530 qt=5200 online thing A91CA599:644CE001 from the partner: stage=255 health=0
+wall=99744 qt=5200 enemy anim 1 Spec4 SMP_COVER_ROLL_IN alive=1 index=53 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=99745 qt=5200 enemy anim 5 Spec4 SMP_SHOOT_IDLE alive=1 index=95 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=99988 qt=5400 online world t=71462798 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=106 hits=0 missing=0 list 1:1:-6195,-399,-8465:5000:53 2:1:-5703,-399,-7829:5000:43 3:1:-8387,-399,-8169:1000:72 4:1:-7664,-397,-7011:1000:46 5:1:-8363,-399,-7640:1000:95 6:1:-7264,-399,-7857:1000:82 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7990,-399,-7293:36:52 15:1:-7817,-399,-6592:52:52 16:1:-6090,59,-10719:100:2 17:1:-6567,-111,-10875:100:59 18:1:-7743,1,-11399:100:60 19:1:-8062,1,-11415:100:52
+wall=99988 qt=5400 online anims: 1721 frames, the host changed 189, set here 200, jumps 23, own ideas 0
+wall=99988 qt=5400 online probe t=71462798 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8256,-399,-6029 mine=1,2 all 0:-8256,-399,-6029:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=99989 qt=5400 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=111 views=2 room=4
+wall=99991 qt=5400 bodies view=0 drawn=0 frames=5 others=1 with_body=1
+wall=99993 qt=5400 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=105 views=2 room=4
+wall=99995 qt=5400 bodies view=1 drawn=5 frames=5 others=1 with_body=1
+wall=100820 qt=5600 enemy anim 2 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=100833 qt=5700 online probe t=71463643 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8224,-399,-6053 mine=1,2 all 0:-8224,-399,-6053:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=100833 qt=5700 online thing A91CA599:645B2401 from the partner: stage=255 health=0
+wall=101123 qt=5700 perf frames=19 in 5086 ms
+wall=101125 qt=5700 enemy anim 3 Hazmat EGL_SHOOT_IDLE alive=1 index=26 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=101126 qt=5700 enemy anim 5 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=101135 qt=5800 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=115 views=2 room=4
+wall=101137 qt=5800 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=101140 qt=5800 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=109 views=2 room=4
+wall=101142 qt=5800 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=101819 qt=5900 frames: SLOW t=102 level=1040 joined players=2 views=2 menu=0 fps=3 ms=321.8 usual=230.5 worst=440.4(present) characters=12/15 bodies=3 queue=0 silent=100 new=1 slowest=Player(1.7) created=6(0 enemies) | other=0.4 wait=0.3 net=2.7 sound=0.2 objects=2.3 players=2.4 partners=0.1 characters=2.0 collision=3.3(131) coop=0.1 effects=0.1 view1=1.3 view2=1.4 submit=11.4 hud=1.3 present=292.3
+wall=101821 qt=5900 enemy anim 1 Spec4 SMP_COVER_IDLE alive=1 index=45 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=101827 qt=6000 online world t=71464637 role=client link=1 synced=1 alive=15 actions=57 bad=0 shots=113 hits=0 missing=0 list 1:1:-6186,-399,-8510:5000:45 2:1:-5704,-399,-7827:5000:54 3:1:-8387,-399,-8169:1000:26 4:1:-7648,-397,-7047:1000:46 5:1:-8363,-399,-7640:1000:82 6:1:-7264,-399,-7857:1000:82 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 12:1:-7800,-397,-7090:20:52 15:1:-7950,-399,-6330:52:52 16:1:-6119,-393,-10227:100:2 17:1:-6572,-223,-10558:100:59 18:1:-7471,1,-11376:100:60 19:1:-7858,1,-11309:100:52
+wall=101827 qt=6000 online anims: 1811 frames, the host changed 193, set here 205, jumps 23, own ideas 0
+wall=101827 qt=6000 online probe t=71464637 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8208,-399,-6065 mine=1,2 all 0:-8208,-399,-6065:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=102081 qt=6000 enemy anim 4 Spec4 RUNAIM_IDLE_TURN_RIGHT alive=1 index=85 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=102082 qt=6000 enemy anim 5 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=102088 qt=6000 dialog stream CRISPYA_HIT id=00000000
+wall=102088 qt=6000 online hit: cry of pain here
+wall=102366 qt=6200 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=119 views=2 room=4
+wall=102368 qt=6200 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=102372 qt=6200 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=113 views=2 room=4
+wall=102373 qt=6200 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=102639 qt=6200 enemy anim 1 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=102641 qt=6200 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=102641 qt=6200 enemy anim 6 Hazmat SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=102648 qt=6300 online probe t=71465458 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8208,-399,-6065 mine=1,2 all 0:-8208,-399,-6065:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=102648 qt=6300 dialog stop - id=0002815a
+wall=102649 qt=6300 dialog stream CRISPYA_UNDERFIRE id=00000000
+wall=102649 qt=6300 dialog stream SPEC41A_KILL id=00000000
+wall=102649 qt=6300 online world: enemy 12 dies here
+wall=102946 qt=6300 frames: fine t=103 level=1040 joined players=2 views=2 menu=0 fps=4 ms=281.6 usual=230.8 worst=308.8(present) characters=12/15 bodies=3 queue=0 silent=100 new=0 slowest=Player(2.7) created=7(0 enemies) | other=0.5 wait=0.9 net=0.5 sound=0.1 objects=1.4 players=1.5 characters=1.9 collision=3.6(130) coop=0.2 create=0.1 effects=0.2 view1=1.5 view2=1.3 submit=7.3 hud=1.4 present=259.2
+wall=102948 qt=6300 enemy anim 4 Spec4 MELEE_SHORT alive=1 index=44 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=102953 qt=6300 enemy anim 16 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=102953 qt=6300 enemy anim 15 Grunt_Spec4 EVADE_LEFT alive=1 index=16 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=102965 qt=6400 online world: enemy 12 gone after 0.2 s, bodies near: 1
+wall=103271 qt=6400 enemy anim 2 Spec4 SMP_SHOOT_IDLE alive=1 index=94 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=103546 qt=6500 enemy anim 3 Hazmat RUNAIM_IDLE alive=1 index=72 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=103553 qt=6600 online world t=71466363 role=client link=1 synced=1 alive=14 actions=57 bad=0 shots=128 hits=0 missing=0 list 1:1:-6190,-399,-8492:5000:54 2:1:-5703,-399,-7829:5000:94 3:1:-8387,-399,-8169:1000:72 4:1:-7649,-397,-7046:1000:44 5:1:-8363,-399,-7640:1000:94 6:1:-7264,-399,-7857:1000:94 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 15:1:-8160,-399,-6089:52:16 16:1:-6063,-399,-10070:100:52 17:1:-6567,-348,-10205:100:59 18:1:-7168,1,-11350:100:60 19:1:-7817,1,-10996:100:52
+wall=103553 qt=6600 online anims: 1898 frames, the host changed 203, set here 217, jumps 23, own ideas 0
+wall=103553 qt=6600 online probe t=71466363 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8231,-399,-6049 mine=1,2 all 0:-8231,-399,-6049:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=103553 qt=6600 online world action A91CA6D7:94696C00 if 0: Create an object from a template.
+wall=103553 qt=6600 online world action A91CA6D7:94696C00 if 2: Change an exposed property on an object.
+wall=103553 qt=6600 online world action A91CA6D7:94696C00 if 3: Change an exposed property on an object.
+wall=103554 qt=6600 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=123 views=2 room=4
+wall=103555 qt=6600 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=103559 qt=6600 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=117 views=2 room=4
+wall=103561 qt=6600 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=103819 qt=6600 enemy anim 6 Hazmat SMP_COVER_ENTER alive=1 index=38 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_WALL_RIGHT.ANIM
+wall=103819 qt=6600 enemy anim 20 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=104084 qt=6700 enemy anim 1 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=104084 qt=6700 enemy anim 3 Hazmat RUNAIM_IDLE_TURN_LEFT_180 alive=1 index=74 own=NPC_MILITARY_EGL.ANIM used=NPC_MILITARY_EGL.ANIM
+wall=104085 qt=6700 enemy anim 20 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=104085 qt=6700 enemy anim 19 Grunt_Spec4 RUN_IDLE alive=1 index=46 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=104379 qt=6800 enemy anim 3 Hazmat EGL_COVER_ENTER alive=1 index=14 own=NPC_MILITARY_EGL.ANIM used=COVER_MIL_GROUND.ANIM
+wall=104379 qt=6800 enemy anim 5 Spec4 SMP_COVER_ENTER alive=1 index=43 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=104387 qt=6900 online probe t=71467197 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=104662 qt=7000 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=127 views=2 room=4
+wall=104664 qt=7000 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=104671 qt=7000 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=121 views=2 room=4
+wall=104673 qt=7000 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=105220 qt=7100 enemy anim 4 Spec4 SMP_COVER_ENTER alive=1 index=43 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=105220 qt=7100 enemy anim 19 Grunt_Spec4 COVER_ENTER alive=1 index=1 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=105226 qt=7200 online friends: player 0 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=105226 qt=7200 online friends: player 1 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=105226 qt=7200 online friends: player 2 faction=1 mutant=0 allies=6 hostile=0 red=0 playersagainst=0
+wall=105226 qt=7200 online world t=71468036 role=client link=1 synced=1 alive=15 actions=60 bad=0 shots=134 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:50 2:1:-5703,-399,-7829:5000:94 3:1:-8387,-399,-8169:1000:14 4:1:-7649,-397,-7046:1000:43 5:1:-8363,-399,-7640:1000:43 6:1:-7264,-399,-7855:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 15:1:-8279,-399,-5850:52:16 16:1:-5932,-399,-9853:100:52 17:1:-6422,-399,-9953:92:59 18:1:-6914,1,-11329:100:60 19:1:-7815,1,-10950:100:1 20:1:-8958,1,-12118:100:52
+wall=105226 qt=7200 online anims: 1988 frames, the host changed 212, set here 226, jumps 23, own ideas 0
+wall=105226 qt=7200 online probe t=71468036 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=105522 qt=7200 enemy anim 1 Spec4 SMP_COVER_OUT_GRENADE alive=1 index=49 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=105522 qt=7200 enemy anim 2 Spec4 RUNAIM_IDLE alive=1 index=82 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=105791 qt=7300 enemy anim 3 Hazmat EGL_COVER_ROLL_OUT alive=1 index=23 own=NPC_MILITARY_EGL.ANIM used=COVER_MIL_GROUND.ANIM
+wall=105791 qt=7300 enemy anim 5 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=105792 qt=7300 enemy anim 15 Grunt_Spec4 RUN_MOVE_RIGHT alive=1 index=54 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=105796 qt=7400 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=131 views=2 room=4
+wall=105799 qt=7400 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=105803 qt=7400 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=125 views=2 room=4
+wall=105804 qt=7400 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=106073 qt=7400 enemy anim 2 Spec4 RUN_IDLE alive=1 index=73 own=NPC_MILITARY_SMP.ANIM used=NPC_MILITARY_SMP.ANIM
+wall=106075 qt=7400 enemy anim 15 Grunt_Spec4 MELEE_SHORT alive=1 index=25 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=106080 qt=7500 online probe t=71468890 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=106369 qt=7500 perf frames=18 in 5246 ms
+wall=106374 qt=7500 enemy anim 4 Spec4 SMP_COVER_ROLL_OUT alive=1 index=54 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=106379 qt=7500 enemy anim 19 Grunt_Spec4 COVER_IDLE alive=1 index=3 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=106379 qt=7500 enemy anim 18 Grunt_Spec4 RUNAIM_MOVE_FRONT alive=1 index=59 own=NPC_GRUNT_SMP.ANIM used=NPC_GRUNT_SMP.ANIM
+wall=106797 qt=7600 enemy anim 19 Grunt_Spec4 COVER_EXIT alive=1 index=2 own=NPC_GRUNT_UNARMED.ANIM used=COVER_GRUNT_GROUND_JUMP_DN4M_H7.ANIM
+wall=106802 qt=7700 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=134 views=2 room=4
+wall=106805 qt=7700 bodies view=0 drawn=0 frames=3 others=1 with_body=1
+wall=106809 qt=7700 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=128 views=2 room=4
+wall=106810 qt=7700 bodies view=1 drawn=3 frames=3 others=1 with_body=1
+wall=107105 qt=7700 enemy anim 3 Hazmat EGL_COVER_OUT_IDLE alive=1 index=19 own=NPC_MILITARY_EGL.ANIM used=COVER_MIL_GROUND.ANIM
+wall=107111 qt=7800 online world t=71469921 role=client link=1 synced=1 alive=15 actions=60 bad=0 shots=134 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:49 2:1:-5703,-399,-7829:5000:73 3:1:-8390,-399,-8154:1000:19 4:1:-7642,-398,-7057:1000:54 5:1:-8366,-399,-7638:1000:54 6:1:-7265,-399,-7854:1000:38 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 15:1:-8300,-399,-5936:52:25 16:1:-5804,-399,-9603:100:52 17:1:-6118,-399,-9829:92:59 18:1:-6666,3,-11245:100:59 19:1:-7815,4,-10941:100:2 20:1:-8871,1,-11821:100:52
+wall=107111 qt=7800 online anims: 2078 frames, the host changed 224, set here 240, jumps 23, own ideas 0
+wall=107111 qt=7800 online probe t=71469921 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=107395 qt=7800 frames: SLOW t=108 level=1040 joined players=2 views=2 menu=0 fps=3 ms=342.0 usual=232.1 worst=422.3(present) characters=12/15 bodies=3 queue=0 silent=100 new=0 slowest=NPC - Hazmat(4.7) | other=0.5 wait=0.7 net=2.4 physics=2.6 objects=2.3 players=1.3 characters=3.0 collision=2.7(110) coop=0.1 view1=1.6 view2=1.5 submit=7.1 hud=1.3 present=314.8
+wall=107400 qt=7800 enemy anim 5 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=107407 qt=7900 online thing A91CA599:645AF801 from the partner: stage=255 health=0
+wall=107714 qt=7900 enemy anim 6 Hazmat SMP_COVER_IDLE alive=1 index=41 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_WALL_RIGHT.ANIM
+wall=108001 qt=8000 enemy anim 3 Hazmat EGL_COVER_OUT_SCAN alive=1 index=20 own=NPC_MILITARY_EGL.ANIM used=COVER_MIL_GROUND.ANIM
+wall=108005 qt=8100 online probe t=71470815 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=108006 qt=8100 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=138 views=2 room=4
+wall=108007 qt=8100 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=108010 qt=8100 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=132 views=2 room=4
+wall=108012 qt=8100 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=108285 qt=8100 enemy anim 2 Spec4 SMP_COVER_ENTER alive=1 index=43 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=108286 qt=8100 enemy anim 4 Spec4 SMP_COVER_OUT_SCAN alive=1 index=52 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=108535 qt=8200 frames: fine t=109 level=1040 joined players=2 views=2 menu=0 fps=4 ms=284.9 usual=232.4 worst=312.4(present) characters=12/15 bodies=3 queue=0 silent=100 new=0 slowest=Player(2.5) created=3(0 enemies) | other=0.7 wait=0.4 net=0.9 sound=0.1 physics=2.5 objects=1.8 players=1.3 characters=1.7 collision=3.1(103) coop=0.1 view1=1.5 view2=1.4 submit=7.4 hud=1.2 present=260.6
+wall=108836 qt=8400 online world t=71471646 role=client link=1 synced=1 alive=15 actions=60 bad=0 shots=137 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:49 2:1:-5703,-399,-7829:5000:43 3:1:-8390,-399,-8154:1000:20 4:1:-7649,-397,-7046:1000:52 5:1:-8363,-399,-7640:1000:50 6:1:-7260,-399,-7860:1000:41 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 15:1:-8300,-399,-5936:52:25 16:1:-5742,-399,-9312:100:52 17:1:-5823,-399,-9663:92:59 18:1:-6662,-92,-10929:100:59 19:1:-7832,-289,-10285:100:2 20:1:-8664,1,-11542:100:52
+wall=108836 qt=8400 online anims: 2168 frames, the host changed 229, set here 246, jumps 23, own ideas 0
+wall=108837 qt=8400 online probe t=71471647 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=109112 qt=8400 enemy anim 2 Spec4 SMP_COVER_IDLE alive=1 index=46 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=109112 qt=8400 enemy anim 3 Hazmat EGL_COVER_OUT_IDLE alive=1 index=19 own=NPC_MILITARY_EGL.ANIM used=COVER_MIL_GROUND.ANIM
+wall=109118 qt=8500 dialog stop - id=0002800c
+wall=109118 qt=8500 dialog stream SPEC41A_GRENADETHROW id=00000000
+wall=109119 qt=8500 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=142 views=2 room=4
+wall=109123 qt=8500 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=109126 qt=8500 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=136 views=2 room=4
+wall=109128 qt=8500 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=109410 qt=8500 enemy anim 4 Spec4 SMP_COVER_OUT_IDLE alive=1 index=50 own=NPC_MILITARY_SMP.ANIM used=COVER_MIL_GROUND.ANIM
+wall=109704 qt=8700 online probe t=71472514 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=110258 qt=8800 enemy anim 19 Grunt_Spec4 RUN_MOVE_FRONT alive=1 index=52 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=110260 qt=8800 enemy anim 15 Grunt_Spec4 RUN_MOVE_LEFT alive=1 index=53 own=NPC_GRUNT_UNARMED.ANIM used=NPC_GRUNT_UNARMED.ANIM
+wall=110264 qt=8900 view 0 viewport=0,0,640,180 eye=-8538,-229,-5873 frames=146 views=2 room=4
+wall=110265 qt=8900 bodies view=0 drawn=0 frames=4 others=1 with_body=1
+wall=110268 qt=8900 view 1 viewport=0,180,640,360 eye=-9530,-229,-5092 frames=140 views=2 room=4
+wall=110269 qt=8900 bodies view=1 drawn=4 frames=4 others=1 with_body=1
+wall=110545 qt=9000 online world t=71473355 role=client link=1 synced=1 alive=15 actions=60 bad=0 shots=144 hits=0 missing=0 list 1:1:-6189,-399,-8494:5000:49 2:1:-5700,-399,-7845:5000:46 3:1:-8390,-399,-8154:1000:19 4:1:-7649,-397,-7046:1000:50 5:1:-8363,-399,-7640:1000:50 6:1:-7260,-399,-7860:1000:41 7:0:-8987,20,-11329:100:68 8:0:-4800,-400,-9706:100:60 9:0:-9305,-5,-8740:100:70 15:1:-8382,-399,-5901:52:53 16:1:-5696,-399,-9041:100:52 17:1:-5745,-399,-9352:92:59 18:1:-6634,-183,-10671:100:59 19:1:-7832,-399,-10214:100:52 20:1:-8437,1,-11424:100:52
+wall=110545 qt=9000 online anims: 2258 frames, the host changed 234, set here 252, jumps 23, own ideas 0
+wall=110545 qt=9000 online probe t=71473355 role=client me=1 dead=0 hp=100 weapon=4 pos=-8528,-399,-5881 other=0 dead=0 weapon=2 pos=-8271,-399,-6042 mine=1,2 all 0:-8271,-399,-6042:0:0 1:-8528,-399,-5881:0:0 2:-9520,-399,-5100:0:0
+wall=110845 qt=9000 script finished, asking the game to exit
+wall=110849 qt=9000 unload: objects at 0 ms
+wall=110851 qt=9000 dialog stop - id=00000000
+wall=110851 qt=9000 dialog stop - id=00018015
+wall=110855 qt=9000 ASSERT #1 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:753 expr=[m_ObjectType[i].FirstType == SLOT_NULL] msg=[]
+wall=110855 qt=9000 ASSERT #2 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:754 expr=[m_ObjectType[i].InstanceCount == 0] msg=[]
+wall=110855 qt=9000 ASSERT #3 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:765 expr=[m_ObjectZone[i].FirstRenderable[0] == SLOT_NULL] msg=[]
+wall=110855 qt=9000 ASSERT #4 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:767 expr=[m_ObjectZone[i].FirstZone[0] == SLOT_NULL] msg=[]
+wall=110855 qt=9000 ASSERT #5 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:768 expr=[m_ObjectZone[i].FirstZone[0] == SLOT_NULL] msg=[]
+wall=110859 qt=9000 ASSERT #6 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Obj_mgr/Obj_Mgr.cpp:782 expr=[m_ObjectSlot[i].pObject == NULL] msg=[]
+wall=110860 qt=9000 unload: pipelines at 11 ms
+wall=110996 qt=9000 unload: decals at 147 ms
+wall=110998 qt=9000 unload: resources at 149 ms
+wall=111018 qt=9000 unload: the rest at 170 ms
+wall=111019 qt=9000 unload: done at 171 ms
+wall=111083 qt=9000 ASSERT #7 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/PhysicsMgr/PhysicsMgr.cpp:212 expr=[m_AwakeInstances.GetCount() == 0] msg=[]
+wall=111107 qt=9000 ASSERT #8 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1230 expr=[s_RegisteredGeom.GetCount() == 0] msg=[]
+wall=111107 qt=9000 ASSERT #9 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1231 expr=[s_RegisteredInsts.GetCount() == 0] msg=[]
+wall=111107 qt=9000 ASSERT #10 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/Render/Render.cpp:1232 expr=[s_RegisteredMaterials.GetCount() == 0] msg=[]
+wall=111109 qt=9000 QA bot shutting down (armed=1 finished=1)
+wall=111253 qt=9000 ASSERT #11 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/Support/NetworkMgr/Voice/VoiceMgr.cpp:39 expr=[!m_Initialized] msg=[]
+wall=111253 qt=9000 ASSERT #12 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]
+wall=111253 qt=9000 ASSERT #13 /home/runner/work/Area51-2005-Splitscreen-Coop-4P/Area51-2005-Splitscreen-Coop-4P/xCore/Entropy/Network/FiFo.cpp:25 expr=[m_Initialized==FALSE] msg=[]

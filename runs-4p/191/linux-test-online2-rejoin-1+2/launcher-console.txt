@@ -1,0 +1,50 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join, first time
+left by himself: 1
+join, second time
+back in the game: 1
+tools/coop-qa/run_online.sh: line 104:  4934 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+cut off, join again
+join started on display :121
+5s free 37671 MB, load 5.81, MB per copy: 1319+0 505+0 (+ swapped)
+65s free 37641 MB, load 6.51, MB per copy: 1314+0 500+0 (+ swapped)
+126s free 37630 MB, load 6.85, MB per copy: 1322+0 500+0 (+ swapped)
+186s free 36497 MB, load 5.99, MB per copy: 1324+0 1591+0 (+ swapped)
+246s free 36400 MB, load 5.54, MB per copy: 1337+0 1683+0 (+ swapped)
+307s free 36377 MB, load 6.02, MB per copy: 1335+0 1610+0 (+ swapped)
+367s free 36366 MB, load 5.66, MB per copy: 1338+0 1631+0 (+ swapped)
+427s free 36347 MB, load 6.26, MB per copy: 1343+0 1619+0 (+ swapped)
+488s free 36345 MB, load 6.53, MB per copy: 1341+0 1619+0 (+ swapped)
+548s free 36317 MB, load 5.84, MB per copy: 1368+0 1648+0 (+ swapped)
+608s free 36302 MB, load 6.23, MB per copy: 1371+0 1659+0 (+ swapped)
+669s free 36292 MB, load 6.70, MB per copy: 1369+0 1647+0 (+ swapped)
+729s free 36254 MB, load 6.51, MB per copy: 1390+0 1689+0 (+ swapped)
+789s free 36225 MB, load 6.44, MB per copy: 1392+0 1710+0 (+ swapped)
+850s free 36220 MB, load 5.22, MB per copy: 1399+0 1705+0 (+ swapped)
+910s free 36187 MB, load 5.75, MB per copy: 1394+0 1669+0 (+ swapped)
+970s free 36190 MB, load 4.96, MB per copy: 1393+0 1492+0 (+ swapped)
+1031s free 36192 MB, load 6.12, MB per copy: 1394+0 1498+0 (+ swapped)
+the host would go on waiting, stopped
+tools/coop-qa/run_online.sh: line 175:  4726 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 1081s
+host crashed: 0
+join ended: exit code 1 after 1081s
+join crashed: 0
+PASS three visits: 6
+PASS same place after leaving by himself: 1, 2, 1, 2, 1, 2
+PASS nobody left over: 3 players
+PASS host sees the client move: {'n': 488, 'median': 0.0, 'p90': 0.0, 'own': 2864.6662981925138, 'view': 1884.0169850614404}
+PASS client sees the host move: {'n': 488, 'median': 0.0, 'p90': 0.0, 'own': 373.0804202849568, 'view': 382.4617627946616}
+PASS client goes down, the host revives him: down: 22.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 14 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 120 of 121 samples
+PASS enemies stand in the same places: median 0, 90% 127, worst 832 cm (1059 samples, 938 awake, 81% of those in the same animation)
+PASS host's enemies act: 2714 shots on the host, 1709 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 264 on the host since he joined, 0 missed, 54 past ones replayed, 0 not found here
+PASS client's script finished: 
+ONLINE: PASS
+RESULT: PASS
