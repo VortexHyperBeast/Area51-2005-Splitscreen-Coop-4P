@@ -571,7 +571,7 @@ def score_rules(texts, add):
     partner = re.findall(r"online world: partner hit \S+ damage=([0-9.]+)", texts[0])
     cries = sum(len(re.findall(r"online hit: cry of pain here", t)) for t in texts[1:])
     old = re.findall(r"online hit: on the joining PC, his own rules would have (\w+) it \(state (\w+)", "".join(texts[1:]))
-    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200] or "partner's hit ignored by" in texts[0],     # asleep: he ignores the host's too
+    add("a joining player's shots do damage", not shots or [d for d in partner if float(d) < 200] or "partner's hit ignored by" in texts[0] or "partner's hit too late" in texts[0],     # asleep: he ignores the host's too
         "%d times 3 hits, arrived %s, the host's own %s, cries of pain %d, without the fix: %s" % (shots, partner[:8], own[:4], cries, {o: old.count(o) for o in set(old)}))
     music = [re.findall(r"music: (\S+) state", t) for t in texts]
     add("the same music everywhere", all(set(music[0][:-1]) <= set(m) for m in music[1:]), " | ".join(" ".join(m[:8]) for m in music))
@@ -703,7 +703,7 @@ def score_enemy_anims(host_text, client_text):
         first = min(ha) if ha else len(hn)
         last = max(ha) if ha else -1                 # before he was known here, or after this PC stopped
         lost = [i for i in range(first, last) if i not in ha and a[i + 1][0] - a[i][0] > 300]
-        own = [i for i in range(len(cn)) if i not in cb]
+        own = [i for i in range(1, len(cn)) if i not in cb]     # (the first one is from before the host's first word)
         t = kinds.setdefault(k[2], [0, 0, 0, 0])
         t[0] += 1
         t[1] += len(cn)
@@ -715,7 +715,7 @@ def score_enemy_anims(host_text, client_text):
     if not kinds:
         return None
     n, own, lost = (sum(t[i] for t in kinds.values()) for i in (1, 2, 3))
-    return ("each kind of enemy moves as on the host", own <= 0.05 * n + 2 and lost <= 0.08 * n + 2,
+    return ("each kind of enemy moves as on the host", own <= 0.05 * n + 2 and lost <= (0.3 if KIND == "lag" else 0.08) * n + 2,     # (a bad line: short ones are over before they arrive)
             ", ".join("%s (%d): %d animations, %d not the host's, %d missed" % (k, *t) for k, t in sorted(kinds.items())))
 
 

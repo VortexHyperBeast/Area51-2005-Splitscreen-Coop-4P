@@ -21,6 +21,7 @@
 
 #include "NetworkMgr/NetLimits.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 
 //#include "Entropy/VoIP/VoIP.hpp"
 
@@ -498,6 +499,24 @@ xbool game_server::ReceivePacket( const net_address& Remote, netstream& BitStrea
         Reply.Send( *m_pLocal, Remote );
         break;
     }
+
+#ifdef A51_LOCAL_COOP
+    case CONN_PACKET_HB_REQUEST:
+    case CONN_PACKET_GAME_DATA:
+    case CONN_PACKET_COOP:
+        //  He froze for so long that he was given up, and doesn't know.  Told so, he joins again at
+        //  once; before, he played on alone in a dead world until his own time was over.
+        if( OnlineCoop_IsActive() )
+        {
+            netstream Reply;
+            OpenConnectionPacket( Reply, CONN_PACKET_DISCONNECT, ConnectionID );
+            Reply.WriteS32( GAME_EXIT_CONNECTION_LOST );
+            Reply.Close();
+            Reply.Send( *m_pLocal, Remote );
+            return TRUE;
+        }
+        return FALSE;
+#endif
 
     default:
         x_DebugMsg( "Unknown packet 0x%04X received from %s\n", 

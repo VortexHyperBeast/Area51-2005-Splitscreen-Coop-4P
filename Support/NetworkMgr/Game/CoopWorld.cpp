@@ -1554,6 +1554,18 @@ static s32 OtherPlayers( void )
 }
 
 //  The PCs load at different speeds.  The host's world stands still until they are all in it.
+//  Host: this PC hasn't got the level yet.  Its first picture can take the better part of a minute
+//  (shaders), and it says nothing meanwhile (run 180: thrown out after 40 s).
+xbool coop_world::StillLoading( const conn_mgr& Conn )
+{
+    if( !IsHost() )
+        return FALSE;
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+        if( s_Partners[i].Link.Nonce && (s_Partners[i].pConn == &Conn) )
+            return !s_Partners[i].bReady;
+    return TRUE;
+}
+
 xbool coop_world::HoldStart( void )
 {
     if( !s_bHold )

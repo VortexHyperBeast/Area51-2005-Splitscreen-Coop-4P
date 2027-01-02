@@ -61,6 +61,7 @@ const   s32                 PACKET_LOSS_HISTORY     =  16;
 const   f32                 CONFIRM_ALIVE_TIMEOUT   = 10.0f;
 const   f32                 COOP_LEVEL_TIMEOUT      = 150.0f;   // Online Co-op between two levels: the other PC unloads the old one
 const   f32                 COOP_ALIVE_TIMEOUT      = 40.0f;    // Online Co-op: a long hitch (level load, shaders) must not drop the partner
+const   f32                 COOP_JOIN_TIMEOUT       = 85.0f;    // ... longer while he loads the level (the others wait 90 s at most)
 // Maximum ship interval of 250ms, minimum ship
 // interval of 100ms.
 const   f32                 MAX_SHIP_INTERVAL       = (1.0f /  4.0f);

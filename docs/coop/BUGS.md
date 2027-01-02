@@ -31,3 +31,11 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 10. Host with 2 or 3 splitscreen players drops to 44 to 78 fps, step "submit" 20 to 28 ms (PC test, v0.95.80, four copies on one PC): open, maybe only the shared PC.
 11. Host's test script never ended on the PC: test fault (it waits 300 s for a copy to come back); the script now closes it. New test kind `pictures`: all copies show the host's view at the same moment, places and animations of everybody near in the log.
 12. A joining PC (PC test, 162 fps) had one frame with 42.7 ms in "objects" 30 s after the start, while enemies appeared: open. `a51_frames.log` now names the slowest kind of object, what was created (how many enemies) and what was loaded from disk. New test kind `long` (30 minutes, a new level every 4) for the PC.
+
+## Round 3 (collecting; run 180 = v0.95.85, PC tests of v0.95.80)
+1. Round 2's animation fix works: in 2, 2+2, 2+1+1, 4 PCs and 1050 the joining PC plays 0 to 1% other animations than the host (was 8 to 25%). What was left in the count was each character's first idle before the host's first word (scorer fixed); on a line with 100 ms and more, short ones are missed.
+2. A joining PC whose first picture takes longer than 40 s (shaders; cloud, 3 copies) was thrown out by the host and played on alone for minutes without knowing: built (85 s while he loads; the host tells a PC it has given up, which then joins again at once).
+3. Joining PC: 44 to 87 ms spike about 33 s in, every time, when enemies appear (PC test): open, wait for the new `a51_frames.log` lines of v0.95.85.
+4. Host with splitscreen players slower than expected (PC test: 80 slow seconds with 2, 145 with 3): cloud, per frame: collision 10 ms online and in plain splitscreen, characters 4.5 against 2.4 ms, drawing the same. So hosting costs a little more than splitscreen, not a lot. To measure on the PC: plain splitscreen with 2 and 3 players as comparison.
+5. Scanning across PCs failed in 2 of 5 equal runs, "Escape closes only the bar" once (PC test): probably the test's timing (aims twice now), look again with v0.95.85.
+6. ENG_01_Blue_Datapad.string can't be loaded: also in plain single player, so not ours; whether the original data lacks it is not checked.
