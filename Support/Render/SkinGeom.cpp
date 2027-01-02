@@ -419,7 +419,7 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
     // (default).  A51_COOP_HD_WAIST = one letter, or four ("m,0,g,m": yellow, blue, red, green) for QA.
     // Default for the waist test build: HD Hazmat 1 (yellow) m, 2 (blue) none, 3 (red) g, 4 (green) m.
     static const char s_Default[4] = { 'm', '0', 'g', 'r' };   // r = stiff: the lower torso (belly, belt, cloth) only on Root
-    char Method = s_Default[ Variant & 3 ];
+    char Method = s_Default[ Variant > 3 ? 3 : Variant ];
     const char* pW = getenv( "A51_COOP_HD_WAIST" );
     if( pW )
     {
@@ -739,13 +739,14 @@ struct skin_geom_loader : public rsc_loader
             COOP_HD_LOG( "COOP-HD: loader asked for %s (colour %d)", pFileName, (int)Variant );
             // The suit is stored in a campaign level's resource folder, which is only mounted
             // while that level is loaded: mount it for the moment, read the suit, unmount.
-            static char const* const kSuitFS = "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
+            // Colour 4 (HD Hazmat 5): Cole's suit of The Last Stand, from that level's folder.
+            static char const* const kSuitFS = ( Variant == 4 ) ? "LEVELS\\CAMPAIGN\\LASTSTND\\RESOURCE" : "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
             xbool bMounted = FALSE;
             if( g_IOFSMgr.GetFileSystemIndex( kSuitFS ) < 0 )
                 bMounted = g_IOFSMgr.MountFileSystem( kSuitFS, 3 );
             COOP_HD_LOG( "COOP-HD: suit folder %s", bMounted ? "mounted" : "already mounted or missing" );
 
-            X_FILE* pSuit = x_fopen( COOP_HD_SOURCE, "rb" );
+            X_FILE* pSuit = x_fopen( ( Variant == 4 ) ? "NPC_MIL_HAZMAT_01_LEVELBLUE_SL2.skingeom" : COOP_HD_SOURCE, "rb" );
             COOP_HD_LOG( "COOP-HD: suit file %s", pSuit ? "found" : "NOT found" );
             void* p = NULL;
             xstring error;

@@ -4894,13 +4894,13 @@ xbool actor::CoopSetHDBody( s32 Look, xbool Mutated )
     if( !m_pLoco || !m_SkinInst.GetGeom() )
         return m_CoopHDBody;
     const xbool HD     = (Look >= 0);
-    const s32   Colour = HD ? (Look & 3) : 0;
+    const s32   Colour = HD ? ((Look == 4) ? 4 : (Look & 3)) : 0;
     if( !HD && !m_CoopHDBody )
         return FALSE;
     if( HD && m_CoopHDBody && (m_CoopHDVariant == Colour) )
         return TRUE;
 
-    static rhandle<skin_geom> s_HDKeep[4];       // every colour stays loaded for good, so a switch never unloads a skin the animation code still points to
+    static rhandle<skin_geom> s_HDKeep[5];       // every colour stays loaded for good, so a switch never unloads a skin the animation code still points to
     static xbool              s_bKept = FALSE;
     if( !s_bKept )
     {
@@ -4909,6 +4909,7 @@ xbool actor::CoopSetHDBody( s32 Look, xbool Mutated )
         s_HDKeep[1].SetName( "COOP_HD_BODY1.skingeom" );
         s_HDKeep[2].SetName( "COOP_HD_BODY2.skingeom" );
         s_HDKeep[3].SetName( "COOP_HD_BODY3.skingeom" );
+        s_HDKeep[4].SetName( "COOP_HD_BODY4.skingeom" );
     }
 
     xbool OK = FALSE;
@@ -4932,12 +4933,13 @@ xbool actor::CoopSetHDBody( s32 Look, xbool Mutated )
     // Virtual meshes of the campaign hazmat suit: 0 BODY, 1-3 FACE_IN_HELMET (Crispy, McCan,
     // Ramirez), 4-7 GEAR (Crispy, Crispy head, McCann, Ramirez), 8-11 HEAD (Crispy, HELMET,
     // McCann, Ramirez).  Body + helmet + visor face + gear (the breathing tank) per look.
-    static const u32 s_HDMask[4] = { (1u<<0)|(1u<<3)|(1u<<7)|(1u<<9),    // Ramirez
+    static const u32 s_HDMask[5] = { (1u<<0)|(1u<<3)|(1u<<7)|(1u<<9),    // Ramirez
                                      (1u<<0)|(1u<<2)|(1u<<6)|(1u<<9),    // McCan
                                      (1u<<0)|(1u<<1)|(1u<<4)|(1u<<9),    // Crispy
-                                     (1u<<0)|(1u<<1)|(1u<<5)|(1u<<9) };  // Crispy, head gear
+                                     (1u<<0)|(1u<<1)|(1u<<5)|(1u<<9),    // Crispy, head gear
+                                     (1u<<0)|(1u<<3)|(1u<<4) };          // HD Hazmat 5 (Last Stand suit): BODY, GEAR_A, HEAD_HELMET
     // Virtual texture 0 ("HELMET", materials 1 and 7) is the game's own switch to the yellow helmet.
-    static const u32 s_HDVTex[4] = { 0, 1, 1, 0 };
+    static const u32 s_HDVTex[5] = { 0, 1, 1, 0, 0 };
     u32 HDMask = s_HDMask[ Colour ];
     u32 HDVTex = s_HDVTex[ Colour ];
 #ifdef A51_LOCAL_COOP_QA

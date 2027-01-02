@@ -44,6 +44,7 @@ if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0
 # Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
 HDPOSE=""
 if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1 A51_COOP_SKIN_DIAG=1; fi
+if [ "$MODE" = coop4-hd5 ]; then MODE=coop4-hd; export A51_COOP_HD5SLOT=1; fi   # player 2 wears HD Hazmat 5 (Last Stand suit), others HD 1, 3, 4
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"

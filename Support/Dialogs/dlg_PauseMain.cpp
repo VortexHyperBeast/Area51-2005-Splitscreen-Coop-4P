@@ -636,7 +636,7 @@ static s32 CoopBodyOf( s32 LocalSlot )
     }
     // 12-15 are "HD Hazmat 1-4" (the ids of the Grey aliens, which co-op never used); 0-11 the
     // multiplayer bodies.
-    return ((Skin >= 0) && (Skin <= 15)) ? Skin : LocalSlot;
+    return ((Skin >= 0) && (Skin <= 16)) ? Skin : LocalSlot;
 }
 
 void dlg_pause_main::CoopUpdateLabels( void )
@@ -653,7 +653,7 @@ void dlg_pause_main::CoopUpdateLabels( void )
         const s32 Skin = CoopBodyOf( Slot );
         if( Skin >= 12 )
             m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: HD Hazmat %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
-                                                                          (int)(Skin - 12 + 1) ) ) );
+                                                                          (int)((Skin == 16) ? 5 : (Skin - 12 + 1)) ) ) );
         else
             m_pButtonCoop[1 + Slot]->SetLabel( xwstring( (const char*)xfs( "P%d body: %s %d", (int)g_StateMgr.CoopPlayerNumber( Slot ),
                                                                           s_CoopBodyNames[Skin >> 2], (int)((Skin & 3) + 1) ) ) );
@@ -675,7 +675,9 @@ void dlg_pause_main::CoopRenderPortrait( void )
 
     s32 Skin = CoopBodyOf( Row - 1 );
     const xbool IsHD = (Skin >= 12);
-    if( Skin >= 12 )
+    if( Skin == 16 )
+        Skin = 1;                               // HD Hazmat 5: the picture of the blue Hazmat (Delta team)
+    else if( Skin >= 12 )
         Skin -= 12;                             // HD Hazmat N: the picture of the Hazmat of that number
     if( m_CoopPortrait[Skin] == -1 )
         return;

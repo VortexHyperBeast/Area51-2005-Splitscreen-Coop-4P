@@ -423,15 +423,19 @@ inline void LocalCoop_ApplyInputSettings( void )
 
 //  The skin list of the co-op body choice: "HD Hazmat 1-4" (skin ids 12-15, once the unused Grey
 //  aliens) first, then the 12 multiplayer bodies (ids 0-11, unchanged so that saved profiles keep theirs).
+//  HD Hazmat 5 (Cole's suit of The Last Stand, the Delta team) is skin id 16, listed after HD Hazmat 4.
 inline s32 LocalCoop_SkinListAt( s32 Pos )
 {
-    Pos = ((Pos % 16) + 16) % 16;
-    return (Pos < 4) ? (12 + Pos) : (Pos - 4);
+    Pos = ((Pos % 17) + 17) % 17;
+    if( Pos < 4 )  return 12 + Pos;
+    if( Pos == 4 ) return 16;
+    return Pos - 5;
 }
 inline s32 LocalCoop_SkinListPos( s32 Skin )
 {
     if( (Skin >= 12) && (Skin <= 15) ) return Skin - 12;
-    return ((Skin >= 0) && (Skin < 12)) ? (Skin + 4) : 4;
+    if( Skin == 16 ) return 4;
+    return ((Skin >= 0) && (Skin < 12)) ? (Skin + 5) : 5;
 }
 
 //  Test override of a player's body, -1 if not set.
@@ -449,7 +453,7 @@ inline s32 LocalCoop_SkinOverride( s32 LocalIndex )
             Value = -1;
     }
 
-    return ((Value >= 0) && (Value <= 15)) ? Value : -1;
+    return ((Value >= 0) && (Value <= 16)) ? Value : -1;
 }
 
 //------------------------------------------------------------------------------
