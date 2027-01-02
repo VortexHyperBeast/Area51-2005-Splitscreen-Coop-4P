@@ -614,6 +614,40 @@ void player::CoopUpdate( f32 DeltaTime )
         }
     }
 #endif
+    // Diagnostic (probe log): the posed spine and leg matrices of HD bodies, a few times per player, to compare the
+    // pose on a real PC with the cloud test.  Column vectors, position, and the aim yaw / pitch.
+    if( m_CoopHDBody && m_pLoco )
+    {
+        static f32 s_T[4] = { 0, 0, 0, 0 };
+        static s32 s_N[4] = { 0, 0, 0, 0 };
+        const s32 Sl = (m_LocalSlot >= 0 && m_LocalSlot < 4) ? m_LocalSlot : 0;
+        s_T[Sl] += DeltaTime;
+        if( s_T[Sl] >= 6.0f && s_N[Sl] < 12 )
+        {
+            s_T[Sl] = 0.0f;
+            s_N[Sl]++;
+            radian Pitch, Yaw;
+            GetEyesPitchYaw( Pitch, Yaw );
+            static const s32 s_Bones[5] = { 0, 1, 2, 12, 14 };
+            for( s32 k = 0; k < 5; k++ )
+            {
+                const matrix4& M = m_pLoco->m_Player.GetBoneL2W( s_Bones[k] );
+                vector3 A, B, C;
+                M.GetColumns( A, B, C );
+                const vector3 T = M.GetTranslation();
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "COOP-HD-POSE slot %d n %d bone %d yaw %.2f pitch %.2f  x(%.2f %.2f %.2f) y(%.2f %.2f %.2f) z(%.2f %.2f %.2f) pos(%.1f %.1f %.1f)",
+                            (int)Sl, (int)s_N[Sl], (int)s_Bones[k], (double)Yaw, (double)Pitch,
+                            (double)A.GetX(), (double)A.GetY(), (double)A.GetZ(), (double)B.GetX(), (double)B.GetY(), (double)B.GetZ(),
+                            (double)C.GetX(), (double)C.GetY(), (double)C.GetZ(), (double)T.GetX(), (double)T.GetY(), (double)T.GetZ() );
+#endif
+                LocalCoop_Probe( "COOP-HD-POSE slot %d n %d bone %d yaw %.2f pitch %.2f  x(%.2f %.2f %.2f) y(%.2f %.2f %.2f) z(%.2f %.2f %.2f) pos(%.1f %.1f %.1f)",
+                                 (int)Sl, (int)s_N[Sl], (int)s_Bones[k], (double)Yaw, (double)Pitch,
+                                 (double)A.GetX(), (double)A.GetY(), (double)A.GetZ(), (double)B.GetX(), (double)B.GetY(), (double)B.GetZ(),
+                                 (double)C.GetX(), (double)C.GetY(), (double)C.GetZ(), (double)T.GetX(), (double)T.GetY(), (double)T.GetZ() );
+            }
+        }
+    }
 
     // Downed: bleed out unless the partner is reviving us.
     if( m_CoopDowned )

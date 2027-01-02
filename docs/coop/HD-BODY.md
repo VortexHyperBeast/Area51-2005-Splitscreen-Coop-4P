@@ -43,3 +43,24 @@ Own branch and build, separate from coop/4player. Players use the campaign hazma
 - Mutation: HD players switch to the multiplayer mutant body (Hazmat of the same number) and back (player::CoopSetMutant).
 - Face: look 1 uses the Cole face texture (no glasses). Pause menu shows "HD" over the picture of HD Hazmat 1-4.
 - Scan cone (all skins): starts beside the head for partners; the lasers start at the hand. Idea, not started, only if it does not hold the build: a second cone effect at the third-person hand, shown per view (owner sees the first-person one, others the hand one). Must not leave a cone behind after mutation, death or level change. A direct move of the single effect to the third-person scanner was tried and reverted (the owner's own cone would move).
+
+## Waist fault: what was tried (2027-01-02)
+Fault (Vortex's PC): belly/crotch cloth stretched into a skirt over one thigh, thighs open at the top, legs turned differently from the chest; all four skins; not reproducible in the cloud even in forced poses (aim up/down, strafe, walk backwards, run 170) and even on the no-fix body.
+1. Height-gradient blend Root/Spine01/Spine02 (method g, build 155): no effect on the fault.
+2. Torso weights copied from the multiplayer body (method m, v0.95.71): worse on the PC.
+3. Bind-position retarget: no-op (positions identical). Bind rotations compared (run 169): identical within 0.1 deg for all real bones, so the bone maths equals the multiplayer body's. The fault is therefore weights/mesh or a machine difference.
+Next: diagnostic build v0.95.77 (hashes of the built suit, posed matrices in a51_local_coop_probe.log, variants per skin: 1 m, 2 none, 3 g, 4 r stiff). Compare hashes cloud vs PC before any further weight guess.
+
+## Open list for the next HD build (batch rule, Vortex 2027-01-02: collect everything, one build, then test again)
+- Waist fault on the real PC (diagnostic v0.95.77 + Windows test package, hashes/matrices compare).
+- Mutants for all four HD skins and an old Hazmat skin: check switch, death, checkpoint, level change while mutated.
+- Soldier looks A/B/C (yellow helmet, radio pack vs blue tank), yellow helmet vtex check.
+- Scan light/cone start near the hand for partners (two-instance idea), HD skins scan like the others.
+- HD Hazmat 5 (Delta team, Last Stand suit): needs a skin id outside 0-15, "HD" text, mutant body.
+- Online partners: net_ghost uses actor::CoopSetHDBody (voice/combined thread), HD skins first in the lobby.
+- Cole face only on look 0; check glasses on the others.
+
+## State 2027-01-02 ~02:00 UTC (HD work PAUSED after the test package; online co-op has priority, Vortex)
+- Branch claude/project-thread-9u3lbv. Newest Windows draft: v0.95.77 (test build 172), waist per skin 1 m, 2 none, 3 g, 4 r; probe log a51_local_coop_probe.log has COOP-HD-HASH and COOP-HD-POSE lines. Saved in project files test-builds/ with cloud fingerprints.
+- Windows HD test package (job windows-hd-qa, input windows_hd_qa): bot + PowerShell runner, pictures of the game window only, everything inside the test copy; Level via -Level.
+- Next when HD resumes: compare hashes/matrices cloud vs Vortex's PC; decide the waist fix from that (no more blind weight variants); then the open list above in one build.

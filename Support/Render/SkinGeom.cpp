@@ -15,11 +15,12 @@
 #include "IOManager/io_mgr.hpp"
 #include "IOManager/io_filesystem.hpp"
 #ifdef A51_LOCAL_COOP
+#include "NetworkMgr/Game/LocalCoop.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
-#define COOP_HD_LOG( ... ) do { x_DebugMsg( __VA_ARGS__ ); qa_bot_Log( __VA_ARGS__ ); } while( 0 )
+#define COOP_HD_LOG( ... ) do { x_DebugMsg( __VA_ARGS__ ); qa_bot_Log( __VA_ARGS__ ); LocalCoop_Probe( __VA_ARGS__ ); } while( 0 )
 #else
-#define COOP_HD_LOG( ... ) x_DebugMsg( __VA_ARGS__ )
+#define COOP_HD_LOG( ... ) do { x_DebugMsg( __VA_ARGS__ ); LocalCoop_Probe( __VA_ARGS__ ); } while( 0 )
 #endif
 #endif
 
@@ -231,6 +232,79 @@ static void CoopHD_World( const geom::bone* pB, const s32* Parent, s32 n, CoopHD
     }
 }
 
+
+
+// Diagnostic: hashes of the built suit (FNV-1a), written to the probe log, so the same suit built on two machines
+// (cloud and a real PC) can be compared: vertices, weights and bone indices, bone palettes, sections.
+static u32 CoopHD_Fnv( u32 h, const void* p, size_t n )
+{
+    const unsigned char* b = (const unsigned char*)p;
+    for( size_t i = 0; i < n; i++ ) { h ^= b[i]; h *= 16777619u; }
+    return h;
+}
+
+static void CoopHD_HashReport( const skin_geom* pGeom, s32 Variant, const char* pWhen )
+{
+    u32 hPos = 2166136261u, hWgt = 2166136261u, hPal = 2166136261u, hSec = 2166136261u, hBind = 2166136261u;
+    for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+    {
+        const skin_geom::section& S = pGeom->m_pSection[sIdx];
+        const s32 Info[4] = { S.FirstVertex, S.nVertices, S.FirstBone, S.nBones };
+        hSec = CoopHD_Fnv( hSec, Info, sizeof( Info ) );
+        for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+        {
+            const skin_geom::vertex& V = pGeom->m_pVertex[v];
+            const f32 P[3] = { V.Position.X, V.Position.Y, V.Position.Z };
+            hPos = CoopHD_Fnv( hPos, P, sizeof( P ) );
+            const f32 W[2] = { V.Weights.X, V.Weights.Y };
+            hWgt = CoopHD_Fnv( hWgt, W, sizeof( W ) );
+            const s32 B[2] = { (s32)V.Bones[0], (s32)V.Bones[1] };
+            hWgt = CoopHD_Fnv( hWgt, B, sizeof( B ) );
+        }
+    }
+    for( s32 i = 0; i < pGeom->m_nBonePalette; i++ ) { const u16 b = pGeom->m_pBonePalette[i]; hPal = CoopHD_Fnv( hPal, &b, sizeof( b ) ); }
+    for( s32 i = 0; i < pGeom->m_nBones; i++ )
+    {
+        const f32 R[7] = { pGeom->m_pBone[i].BindRotation.X, pGeom->m_pBone[i].BindRotation.Y, pGeom->m_pBone[i].BindRotation.Z, pGeom->m_pBone[i].BindRotation.W,
+                           pGeom->m_pBone[i].BindPosition.GetX(), pGeom->m_pBone[i].BindPosition.GetY(), pGeom->m_pBone[i].BindPosition.GetZ() };
+        hBind = CoopHD_Fnv( hBind, R, sizeof( R ) );
+    }
+    COOP_HD_LOG( "COOP-HD-HASH %s colour %d: %d sections, %d vertices, %d bones, palette %d, sizeof(vertex) %d, pos %08x weights+bones %08x palette %08x sections %08x bind %08x",
+                 pWhen, (int)Variant, (int)pGeom->m_nSections, (int)pGeom->GetNVerts(), (int)pGeom->m_nBones, (int)pGeom->m_nBonePalette, (int)sizeof( skin_geom::vertex ),
+                 (unsigned)hPos, (unsigned)hWgt, (unsigned)hPal, (unsigned)hSec, (unsigned)hBind );
+}
+
+// QA log: how far the suit's bind skeleton is from the avatar's, bone by bone (local and world rotation in
+// degrees, world position in game units).  If the rotations differ, the avatar's animations turn the suit's
+// bones about other axes than the ones the mesh was made for.
+static double CoopHD_AngleBetween( const CoopHD_Xf& A, const CoopHD_Xf& B )
+{
+    double tr = 0;
+    for( int i = 0; i < 3; i++ ) for( int k = 0; k < 3; k++ ) tr += A.R[k][i] * B.R[k][i];     // trace( A^T * B )
+    double c = ( tr - 1.0 ) * 0.5;
+    if( c > 1.0 ) c = 1.0;
+    if( c < -1.0 ) c = -1.0;
+    return std::acos( c ) * 57.29578;
+}
+
+static void CoopHD_BindReport( const skin_geom* pGeom, const skin_geom* pMP, const s32* CampParent, const s32* MPParent, const s32* Source )
+{
+    if( !pMP || pMP->m_nBones < 19 ) return;
+    CoopHD_Xf Wc[59], Wm[32];
+    CoopHD_World( pGeom->m_pBone, CampParent, 59, Wc );
+    const s32 nm = pMP->m_nBones < 32 ? pMP->m_nBones : 32;
+    CoopHD_World( pMP->m_pBone, MPParent, nm, Wm );
+    for( s32 j = 0; j < 19 && j < nm; j++ )
+    {
+        const s32 sj = Source[j] >= 0 ? Source[j] : 0;
+        const double dl = CoopHD_AngleBetween( CoopHD_Local( pGeom->m_pBone[sj] ), CoopHD_Local( pMP->m_pBone[j] ) );
+        const double dw = CoopHD_AngleBetween( Wc[sj], Wm[j] );
+        const double dp = std::sqrt( (Wc[sj].P[0]-Wm[j].P[0])*(Wc[sj].P[0]-Wm[j].P[0]) + (Wc[sj].P[1]-Wm[j].P[1])*(Wc[sj].P[1]-Wm[j].P[1]) +
+                                     (Wc[sj].P[2]-Wm[j].P[2])*(Wc[sj].P[2]-Wm[j].P[2]) );
+        COOP_HD_LOG( "COOP-HD-BINDROT bone %d %s: local rotation differs %.1f deg, world rotation %.1f deg, world position %.2f", (int)j, s_MPBones[j], dl, dw, dp );
+    }
+}
+
 static void CoopHD_Retarget( skin_geom* pGeom, const skin_geom* pMP, const s32* Fold, const s32* CampParent, const s32* MPParent,
                              const s32* Source )
 {
@@ -341,10 +415,10 @@ static void CoopHD_SeamStats( skin_geom* pGeom, char const* pLabel )
 
 static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* pMP )
 {
-    // Method per suit colour: 0 none, g height gradient, m copy of the avatar mesh's own torso weights
+    // Method per suit colour: 0 none, r stiff (lower torso on Root only, gradient above), g height gradient, m copy of the avatar mesh's own torso weights
     // (default).  A51_COOP_HD_WAIST = one letter, or four ("m,0,g,m": yellow, blue, red, green) for QA.
     // Default for the waist test build: HD Hazmat 1 (yellow) m, 2 (blue) none, 3 (red) g, 4 (green) m.
-    static const char s_Default[4] = { 'm', '0', 'g', 'm' };
+    static const char s_Default[4] = { 'm', '0', 'g', 'r' };   // r = stiff: the lower torso (belly, belt, cloth) only on Root
     char Method = s_Default[ Variant & 3 ];
     const char* pW = getenv( "A51_COOP_HD_WAIST" );
     if( pW )
@@ -375,11 +449,11 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
     }
     CoopHD_SeamStats( pGeom, "before" );
     COOP_HD_LOG( "COOP-HD: waist: dominant vertices root %d spine01 %d spine02 %d", (int)n[0], (int)n[1], (int)n[2] );
-    if( Method == 'g' && ( n[0] < 20 || n[2] < 20 ) ) return;
+    if( ( Method == 'g' || Method == 'r' ) && ( n[0] < 20 || n[2] < 20 ) ) return;
     for( int g = 0; g < 3; g++ ) if( n[g] > 0 ) for( int a = 0; a < 3; a++ ) c[g][a] /= n[g];
     double u[3] = { c[2][0]-c[0][0], c[2][1]-c[0][1], c[2][2]-c[0][2] };
     const double ul = std::sqrt( u[0]*u[0]+u[1]*u[1]+u[2]*u[2] );
-    if( Method == 'g' && ul < 5.0 ) return;
+    if( ( Method == 'g' || Method == 'r' ) && ul < 5.0 ) return;
     if( ul > 1e-9 ) for( int a = 0; a < 3; a++ ) u[a] /= ul;
     const double h0 = c[0][0]*u[0]+c[0][1]*u[1]+c[0][2]*u[2];
     const double h1 = c[2][0]*u[0]+c[2][1]*u[1]+c[2][2]*u[2];
@@ -477,6 +551,11 @@ static void CoopHD_SmoothWaist( skin_geom* pGeom, s32 Variant, const skin_geom* 
             double t = ( (V.Position.X*u[0]+V.Position.Y*u[1]+V.Position.Z*u[2]) - h0 ) / ( h1 - h0 );
             if( t < 0 ) { t = 0; }
             if( t > 1 ) { t = 1; }
+            if( Method == 'r' )
+            {
+                if( t < 0.4 ) { V.Bones[0] = (u16)Idx[sIdx*3+0]; V.Bones[1] = (u16)Idx[sIdx*3+0]; V.Weights.X = 1.0f; V.Weights.Y = 0.0f; nChanged++; continue; }
+                t = ( t - 0.4 ) / 0.6;
+            }
             if( t < 0.5 ) { V.Bones[0] = (u16)Idx[sIdx*3+0]; V.Bones[1] = (u16)Idx[sIdx*3+1]; V.Weights.X = (f32)(1.0-2.0*t); V.Weights.Y = (f32)(2.0*t); }
             else          { V.Bones[0] = (u16)Idx[sIdx*3+1]; V.Bones[1] = (u16)Idx[sIdx*3+2]; V.Weights.X = (f32)(2.0-2.0*t); V.Weights.Y = (f32)(2.0*t-1.0); }
             nChanged++;
@@ -551,12 +630,14 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
     }
 
     CoopHD_Dump( pGeom, "main" );
+    CoopHD_HashReport( pGeom, Variant, "suit as loaded" );
 
     // Parent tables (campaign 59-bone order and avatar order; parents come first).
     static const s32 CampParent[59] = { -1,0,1,2,3, 2,5,6,7, 2,9,10, 0,12,13, 0,15,16,
                                         7,7,10+1,10+1, 7,22,7,24, 11,26,11,28, 14,17,
                                         4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4 };
     static const s32 MPParent[19]   = { -1,0,1, 2,3,4,5, 2,7,8,9, 2, 0,12, 0,14, 13,15, 1 };
+    CoopHD_BindReport( pGeom, pMP, CampParent, MPParent, Source );
     CoopHD_Retarget( pGeom, pMP, Fold, CampParent, MPParent, Source );
 
     CoopHD_SmoothWaist( pGeom, Variant, pMP );
@@ -628,6 +709,7 @@ static skin_geom* CoopHD_Build( X_FILE* pFile, s32 Variant, xstring& error, cons
     pGeom->m_pBone      = pNewBone;
     pGeom->m_pBoneMasks = pNewMasks;
     pGeom->m_nBones     = 19;
+    CoopHD_HashReport( pGeom, Variant, "built" );
     COOP_HD_LOG( "COOP-HD: built the hazmat body on the 19-bone avatar skeleton (%d faces, %d vertices, %d meshes)\n", pGeom->GetNFaces(), pGeom->GetNVerts(), pGeom->m_nMeshes );
     return pGeom;
 }
