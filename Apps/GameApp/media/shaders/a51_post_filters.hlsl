@@ -316,7 +316,9 @@ float4 PS_PainBlur( float4 Pos : SV_POSITION, float2 UV : TEXCOORD0 ) : SV_Targe
     {
         const float TapPosition = (float)Tap;
         const float Weight = exp( -0.5f * TapPosition * TapPosition / 16.0f );
-        Result += PostSource.SampleLevel( samPostSource, UV + StepUV * TapPosition, 0.0f ).rgb * Weight;
+        // Stay inside this player's view: beside it the target holds nothing that was drawn for this pass.
+        const float2 TapUV = clamp( UV + StepUV * TapPosition, FilterParams4.xy, FilterParams4.zw );
+        Result += PostSource.SampleLevel( samPostSource, TapUV, 0.0f ).rgb * Weight;
         TotalWeight += Weight;
     }
     Result /= TotalWeight;
