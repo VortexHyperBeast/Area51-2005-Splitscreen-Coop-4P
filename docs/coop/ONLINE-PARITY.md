@@ -21,3 +21,4 @@ To do:
 - Leaving, a lost connection and coming back into the running game: mode `online2-rejoin`, passed (run 105).
 - Not planned: adding or removing a splitscreen player on a PC in the middle of an online game. He leaves and joins again with the new number of players.
 - Level sweep: all 19 levels passed (runs 100 and 103).
+- 2027-01-02: every place that asks for "the player" or only knows splitscreen was read again (triggers, things, enemies, turrets, mutation, pickups, shakes). All have their online part. Open: `alien_platform` objects follow only the local player; the test log line `online kinds` shows whether any level has them.
