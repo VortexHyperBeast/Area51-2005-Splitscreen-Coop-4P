@@ -769,6 +769,7 @@ public:
             void        CoopSetHealth               ( f32 Health );     // also right in an online game
 #ifdef A51_LOCAL_COOP_QA
             void        QaRevive                    ( void ) { CoopRevive(); }  // TEST ONLY
+            void        QaStory                     ( char* pLine );            // what the story has made of him
 #endif
             u8          CoopMutationBits            ( void ) const;     // Online Co-op: what he may do as a mutant
             void        CoopSetMutationBits         ( u8 Bits );

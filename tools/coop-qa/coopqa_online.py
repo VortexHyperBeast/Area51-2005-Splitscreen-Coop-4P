@@ -614,6 +614,94 @@ def score_story(texts):
     return ("everybody turns into the mutant in One of Them", ok, "; ".join(notes)) if seen else None
 
 
+# What the story makes of a player must be the same for everybody.  The short list of what may differ:
+# the weapon in his hands, ammunition, grenades, health, mutagen (never compared), and below.
+STORY_TICKS = 5         # so many samples in a row, 2 s apart: a difference only counts when it lasts
+
+
+def story_may_differ(field, a, b):
+    if field == "mutant":
+        return a["can"] & b["can"] & 8                          # each one changes as he likes
+    if field in ("hidearms", "holster", "cinema", "jump"):
+        return a["seat"] or b["seat"]                           # one sits in a turret
+    return False
+
+
+def parse_story(text):
+    own, seen, said, tick, level = {}, {}, {}, None, None
+    for line in text.splitlines():
+        m = re.search(r" story t=(\d+) level=(-?\d+) player=(\d+) (.*)", line)
+        if m:
+            tick, level = int(m.group(1)), int(m.group(2))
+            f = {k: int(v, 16 if k in ("body", "arms", "items") else 10) for k, v in re.findall(r"(\w+)=(-?\w+)", m.group(4))}
+            f["level"] = level
+            own.setdefault(int(m.group(3)), {})[tick] = f
+            continue
+        m = re.search(r" story seen t=(\d+) level=(-?\d+) player=(\d+) mutant=(\d) body=(\w+) held=(-?\d+)", line)
+        if m:
+            seen.setdefault(int(m.group(3)), {})[int(m.group(1))] = {"mutant": int(m.group(4)), "body": int(m.group(5), 16), "held": int(m.group(6)), "level": int(m.group(2))}
+            continue
+        m = re.search(r" hud text player (\d+): \x18\s*(.*)", line)
+        if m and tick is not None and "TEST" not in m.group(2):
+            said.setdefault(int(m.group(1)), []).append((tick, level, m.group(2).strip()))
+    return own, seen, said
+
+
+def longest(ticks, differ):
+    """The longest stretch of samples that differ: (samples, first tick)."""
+    best, n, first = (0, 0), 0, 0
+    for t in ticks:
+        if differ(t):
+            n, first = n + 1, first if n else t
+            best = max(best, (n, first), key=lambda x: x[0])
+        else:
+            n = 0
+    return best
+
+
+def score_same(texts):
+    """All players are in the same story at the same moments, and everybody sees the others as they are."""
+    logs = [parse_story(t) for t in texts]
+    own = {p: s for log in logs for p, s in log[0].items()}
+    if len(own) < 2 or not all(own.values()):
+        return None
+    tested = {p for log, t in zip(logs, texts) for p in log[0] if "online qa mutate" in t or "mutate1 player" in t}
+    bad, count, first = [], 0, min(own)
+    both = lambda p, q: [t for t in sorted(own[p]) if t in own[q] and own[p][t]["level"] == own[q][t]["level"] and own[p][t]["up"] and own[q][t]["up"]]
+    by_level = lambda ticks, p: [[t for t in ticks if own[p][t]["level"] == lv] for lv in sorted({own[p][t]["level"] for t in ticks})]
+    for q in sorted(own):
+        for ticks in by_level(both(first, q), q) if q != first else []:
+            count += len(ticks)
+            for field in ("cinema", "mutant", "can", "tutorial", "arms", "items", "maxhp", "maxmut", "jump", "hidearms", "holster", "candie"):
+                if field in ("mutant", "arms") and tested & {first, q}:
+                    continue
+                n, at = longest(ticks, lambda t: own[first][t][field] != own[q][t][field] and not story_may_differ(field, own[first][t], own[q][t]))
+                if n >= STORY_TICKS:
+                    a, b = own[first][at], own[q][at]
+                    bad.append("%d %s: player %d has %x, player %d has %x for %d s" % (b["level"], field, first, a[field], q, b[field], 2 * n))
+    for log in logs:
+        for p, s in log[0].items():                 # a body of this PC, seen in the other view
+            n, at = longest(sorted(s), lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"])) if len(log[0]) > 1 else (0, 0)
+            if n >= STORY_TICKS:
+                bad.append("%d body: player %d mutant=%d, his body %x for %d s" % (s[at]["level"], p, s[at]["mutant"], s[at]["body"], 2 * n))
+        for p, s in log[1].items():
+            ticks = [t for t in sorted(s) if p in own and t in own[p] and own[p][t]["level"] == s[t]["level"] and own[p][t]["up"]]
+            for field, differ in (("mutant", lambda t: s[t]["mutant"] != own[p][t]["mutant"]), ("held", lambda t: s[t]["held"] != own[p][t]["held"] and not own[p][t]["seat"]),
+                                  ("body", lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"]))):
+                n, at = longest(ticks, differ)
+                if n >= STORY_TICKS:
+                    bad.append("%d %s: player %d is %d, seen by player %d as %d for %d s" % (s[at]["level"], field, p, own[p][at].get(field, 0), min(log[0] or {-1: 0}), s[at][field], 2 * n))
+    said = {p: list(s) for log in logs for p, s in log[2].items()}
+    for p, lines in said.items():
+        for t, level, line in lines:
+            for q in own:
+                here = [u for u in range(t - 3, t + 11) if u in own[q] and own[q][u]["level"] == level]
+                if len(here) >= 8 and min(here) < t and not any(x[2] == line and abs(x[0] - t) <= 15 for x in said.get(q, [])):
+                    bad.append("%d text: player %d did not see '%s' (player %d did)" % (level, q, line[:50], p))
+    bad = sorted(set(bad))
+    return ("the same story for everybody", not bad and count > 5, "%d moments compared, %d differences: %s" % (count, len(bad), "; ".join(bad[:25])))
+
+
 def score_forms(text, players):
     """The same in plain splitscreen (run_linux.sh story2 to story4)."""
     rows = [re.findall(r" (\d):(\d):(\w+):(\d+)", line) for line in re.findall(r"forms(.*)", text)]
@@ -655,6 +743,9 @@ def score_rules(texts, add):
     story = score_story(texts)
     if story:
         add(*story)
+    same = score_same(texts)
+    if same:
+        add(*same)
     hints = re.findall(r"online hint: (.*)", "".join(texts))
     add("hints name the key", hints and not any("{" in h for h in hints), str(hints[:1]))
     nobody = [x for t in texts for x in re.findall(r"online world: dead enemy \d+ taken away without a body.*", t)]
@@ -1041,6 +1132,9 @@ def score_campaign(host_text, client_text, *more):
     story = score_story((host_text, client_text) + more)
     if story:
         res.append(story)
+    same = score_same((host_text, client_text) + more)
+    if same:
+        res.append(same)
     for k, mine in enumerate(levels[1:]):
         res.append(("client %d follows through every level" % (k + 1), mine == levels[0], "%d levels: %s" % (len(set(mine)), " ".join(mine))))
     for k, text in enumerate((client_text,) + more):
@@ -1175,6 +1269,10 @@ def main(a):
             global PLAYERS
             PLAYERS = int(a.pop(1)[8:])
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
+    if a[:1] == ["same"]:           # one log of plain splitscreen, or the logs of all PCs
+        res = score_same([open(p, errors="replace").read() for p in a[1:]]) or ("the same story for everybody", False, "no story lines")
+        print("%s %s: %s" % ("PASS" if res[1] else "FAIL", res[0], res[2].replace("; ", "\n     ")))
+        return 0 if res[1] else 1
     if a[:1] == ["forms"]:
         ok, note = score_forms(open(a[1], errors="replace").read(), int(a[2]))
         print("%s everybody turns into the mutant in One of Them (player:mutant:body:abilities): %s" % ("PASS" if ok else "FAIL", note))
@@ -1183,6 +1281,14 @@ def main(a):
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
         bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe", "anims") if all(r[1] for r in score(*simulate(f)))]
+        # the same-story check: a good pair, and one fault of each kind
+        line = "x story t=%d level=1060 player=%d up=1 cinema=0 seat=0 mutant=%d body=2 can=1 tutorial=1 arms=%s items=0 maxhp=100 maxmut=100 jump=1 hidearms=0 holster=0 candie=1 held=12"
+        view = "x story seen t=%d level=1060 player=%d mutant=%d body=2 held=12"
+        def pair(mutant=1, arms="801", sees=1, text=True):
+            pcs = ["\n".join(x for t in range(40) for x in (line % (t, p, mutant if p else 1, arms if p else "801"), view % (t, 1 - p, sees if p else mutant)) +
+                             (("x hud text player %d: \x18 OBJECTIVE: Go" % p,) if t == 10 and (text or not p) else ())) for p in (0, 1)]
+            return score_same(pcs)[1]
+        bad += [n for n, r in (("same-good", not pair()), ("same-mutant", pair(mutant=0)), ("same-arms", pair(arms="1")), ("same-seen", pair(sees=0)), ("same-text", pair(text=False))) if r]
         print("selftest: good run %s, faults missed: %s" % (good, bad or "none"))
         return 0 if good and not bad else 1
     print(__doc__)

@@ -561,6 +561,22 @@ void player::CoopSetMutationBits( u8 Bits )
     m_bCanToggleMutation            = (Bits & 8) != 0;
 }
 
+#ifdef A51_LOCAL_COOP_QA
+//  Everything here must be the same for all players (coopqa_online.py score_same has the exceptions).
+void player::QaStory( char* pLine )
+{
+    u32 Arms = 0, Items = 0;
+    for( s32 i = INVEN_WEAPON_FIRST; i <= INVEN_WEAPON_LAST; i++ )
+        Arms  |= m_Inventory2.HasItem( (inven_item)i ) ? (1u << (i - INVEN_WEAPON_FIRST)) : 0;
+    for( s32 i = INVEN_GLOVES; i < INVEN_COUNT; i++ )
+        Items |= ((i - INVEN_GLOVES < 32) && m_Inventory2.HasItem( (inven_item)i )) ? (1u << (i - INVEN_GLOVES)) : 0;
+    x_sprintf( pLine, "up=%d cinema=%d seat=%d mutant=%d body=%x can=%d tutorial=%d arms=%x items=%x maxhp=%d maxmut=%d jump=%d hidearms=%d holster=%d candie=%d held=%d",
+               (int)(!IsDead() && !m_CoopDowned), (int)IsCinemaRunning(), (int)m_bInTurret, (int)m_bIsMutated, (unsigned)CoopBodyMeshMask(),
+               (int)CoopMutationBits(), (int)m_bInMutationTutorial, (unsigned)Arms, (unsigned)Items, (int)GetMaxHealth(), (int)GetMaxMutagen(),
+               (int)m_bCanJump, (int)m_bHidePlayerArms, (int)m_bHolsterWeapon, (int)m_bCanDie, (int)m_CurrentWeaponItem );
+}
+#endif
+
 void player::CoopBecome( xbool bMutant )
 {
     if( bMutant )

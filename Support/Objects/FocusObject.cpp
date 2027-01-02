@@ -804,6 +804,15 @@ xbool focus_object::CoopPressedElsewhere( xbool bRunScript )
         if( pObject && pObject->IsKindOf( trigger_ex_object::GetRTTI() ) )
             pObject->OnActivate( TRUE );
     }
+    // What it says ("Explosive Acquired") is for everybody, as the thing itself.
+    const char* pTable = g_StringMgr.GetString( pState->m_InteractStrTable );
+    const char* pTitle = g_StringMgr.GetString( pState->m_InteractStrTitle );
+    if( g_StringTableMgr.FindString( pTable, pTitle ) )
+    {
+        const xwchar* pString = g_StringTableMgr( pTable, pTitle );
+        if( x_wstrcmp( pString, (const xwchar*)xwstring( "<null>" ) ) != 0 )
+            MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)pString );
+    }
     if( pState->m_bAutoOff )
     {
         OnActivate( FALSE );

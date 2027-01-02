@@ -929,6 +929,7 @@ void OnlineCoop_QaAdvance( f32 DeltaTime )
     s_bWorld = !s_bWorld;
     if( s_bWorld )
         coop_world::QaLog();
+    coop_world::QaStory();
 
     timespec Now;
     timespec_get( &Now, TIME_UTC );
@@ -2465,6 +2466,7 @@ void logic_campaign::QaEquipPlayers( void )
 
 void logic_campaign::WriteQaProbe( f32 DeltaTime )
 {
+    coop_world::QaStory();
     m_QaProbeTimer -= DeltaTime;
     if( m_QaProbeTimer > 0.0f )
     {

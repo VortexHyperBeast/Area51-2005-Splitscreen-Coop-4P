@@ -4273,6 +4273,33 @@ static void QaCheckText( const char* pTable, const char* pID, const xwstring& Te
     }
 }
 
+//  Every two seconds, on all PCs at the same moments: each player of this PC as the story has made
+//  him, and how the others look here.  Plain splitscreen too.
+void coop_world::QaStory( void )
+{
+    timespec Now;
+    timespec_get( &Now, TIME_UTC );
+    static s32 s_Last = -1;
+    const s32  Tick   = (s32)( (Now.tv_sec % 100000) / 2 );
+    if( Tick == s_Last )
+        return;
+    s_Last = Tick;
+    for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_PLAYER ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+    {
+        player* p = (player*)g_ObjMgr.GetObjectBySlot( ID );
+        if( !p || (p->GetLocalSlot() < 0) )
+            continue;
+        char Line[320];
+        p->QaStory( Line );
+        qa_bot_Log( "story t=%d level=%d player=%d %s", (int)Tick, (int)g_ActiveConfig.GetLevelID(),
+                    OnlineCoop_IsActive() ? (int)p->net_GetSlot() : (int)p->GetLocalSlot(), Line );
+    }
+    for( slot_id ID = g_ObjMgr.GetFirst( object::TYPE_NET_GHOST ); ID != SLOT_NULL; ID = g_ObjMgr.GetNext( ID ) )
+        if( actor* p = (actor*)g_ObjMgr.GetObjectBySlot( ID ) )
+            qa_bot_Log( "story seen t=%d level=%d player=%d mutant=%d body=%x held=%d", (int)Tick, (int)g_ActiveConfig.GetLevelID(), (int)p->net_GetSlot(),
+                        (int)p->CoopIsMutant(), (unsigned)p->CoopBodyMeshMask(), p->GetCurrentWeaponPtr() ? (int)p->GetCurrentWeaponPtr()->GetInvenItem() : -1 );
+}
+
 //  Every half second: who is here and where, by the shared number.
 void coop_world::QaLog( void )
 {
