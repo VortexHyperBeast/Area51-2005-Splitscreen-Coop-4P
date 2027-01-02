@@ -1,0 +1,112 @@
+== level 1040, players on each PC [1, 1]
+host started
+host in the level after 15 s
+join started
+host ended: exit code 0 after 313 s
+join ended: exit code 0 after 313 s
+Spec4 5: SMP_COVER_ENTER only here (host then: ['RUNAIM_MOVE_BACK', 'RUNAIM_MOVE_LEFT', 'RUNAIM_MOVE_FRONT', 'RUNAIM_MOVE_LEFT', 'RUNAIM_IDLE', 'SMP_COVER_ENTER'])
+  Spec4 4: SMP_SHOOT_IDLE only here (host then: ['RUN_MOVE_FRONT', 'RUN_IDLE', 'RUN_IDLE_TURN_RIGHT', 'WALK_IDLE', 'SPEC42_BLUSL1_04A', 'WALK_IDLE'])
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: by address
+PASS host sees the client move: moved 959, seen moving 956, median error 0, 90% 30 (cm, 221 samples)
+PASS client sees the host move: moved 856, seen moving 856, median error 0, 90% 5 (cm, 452 samples)
+PASS host sees the client fire: 72 weapon events
+PASS client sees the host fire: 3 weapon events
+PASS client goes down, the host revives him: down: 6.7 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 129 of 129 samples
+PASS enemies stand in the same places: median 0, 90% 62, worst 1789 cm (1693 samples, 1488 awake, 87% of those in the same animation)
+PASS host's enemies act: 889 shots on the host, 772 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 124 on the host since he joined, 0 missed, 11 past ones replayed, 0 not found here
+PASS broken objects agree: host broke A91CA599:645B9C01 (1), partner too; client broke 2A1C74D9:BE14D801 (1), partner too
+PASS players scan each other across PCs: ['0 scans', '4 scans']
+PASS the blue box is seen on the other PCs: scanned after the others had finished
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [30, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('507', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-99,-38,611,486 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 0), (1, 1, 1)]
+PASS each kind of enemy moves as on the host: Grunt_Spec4 (26): 486 animations, 0 not the host's, 20 missed, Hazmat (2): 219 animations, 0 not the host's, 20 missed, Spec4 (4): 307 animations, 3 not the host's, 41 missed
+PASS PC 2: characters move as on the host: 29695 frames, 1078 changes by the host, 1127 set here, 68 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 160 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 12, without the fix: {('refused', 'yes'): 3, ('refused', 'none'): 37}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 21 died on joining PCs (21 of 21 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS every view starts in a room (else the whole level is drawn): without: ['0 of 183', '0 of 176']
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS hints on every PC: [1, 1]
+PASS no raw key tags in texts: [3, 2] texts shown
+ONLINE: PASS
+RESULT: PASS
+== level 1040, players on each PC [1, 2]
+host started
+join started
+host ended: exit code 0 after 362 s
+join ended: exit code 0 after 362 s
+Spec4 2: SMP_COVER_ROLL_OUT only here (host then: ['WALK_IDLE', 'RUNAIM_MOVE_FRONT', 'RUNAIM_IDLE', 'SMP_COVER_ENTER', 'SMP_COVER_ROLL_OUT', 'SMP_COVER_OUT_SCAN'])
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS the home address is covered until clicked: 000: no home network here
+PASS another version of the mod is named: 
+PASS everyone sees the same lobby: ['runnervm4ww (1)=3', 'runnervm4ww (2)=13', 'runnervm4wwbs=1'] | ['runnervm4ww (1)=3', 'runnervm4ww (2)=13', 'runnervm4wwbs=1']
+PASS no two alike: [1, 3, 13]
+PASS the bodies chosen there are worn in the game: [1, 3, 13] in the lobby, {0: 1, 1: 3, 2: 13} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS the chat's bar lets go after each message: 
+PASS the longest home address fits with (hide): [(193, 168)]
+PASS typed in the chat's bar and sent at once: messages sent per PC: [1, 3]
+PASS texts fit beside the menu: 21 checks, e.g. screen=-56,-10,568,458 menu=116..396 panel=376..556 widest=161 of 168 info=0 rows chat=9 of 12 rows line=18
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'runnervm4wwbs  1 of 4'), ('0', 'runnervm4wwbs  3 of 4')]
+PASS host sees the client move: moved 2438, seen moving 2507, median error 0, 90% 104 (cm, 105 samples)
+PASS client sees the host move: moved 202, seen moving 199, median error 0, 90% 8 (cm, 198 samples)
+PASS host sees the client fire: 5 weapon events
+FAIL client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 65.9 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 57 of 57 samples
+PASS enemies stand in the same places: median 0, 90% 62, worst 388 cm (734 samples, 563 awake, 90% of those in the same animation)
+PASS host's enemies act: 387 shots on the host, 246 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 7 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 101 on the host since he joined, 0 missed, 0 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke A91CA599:644CC401 (1), partner too
+PASS players scan each other across PCs: ['0 scans', '10 scans']
+PASS the blue box is seen on the other PCs: scanned after the others had finished
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+FAIL writing moves nobody: moved [104, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('356', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=426 area=-472,-38,984,502 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 1), (1, 1, 1)]
+FAIL PC 2: the level begins when the host's does: ms apart: [39525]
+PASS each kind of enemy moves as on the host: Grunt_Spec4 (17): 138 animations, 0 not the host's, 11 missed, Hazmat (2): 72 animations, 0 not the host's, 11 missed, Spec4 (4): 158 animations, 3 not the host's, 27 missed
+PASS PC 2: characters move as on the host: 25909 frames, 393 changes by the host, 445 set here, 47 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 258 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0'], the host's own ['10.00'], cries of pain 3, without the fix: {('refused', 'yes'): 4, ('refused', 'none'): 36}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 9 died on joining PCs (9 of 9 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 1 corrected ['zone: player 2 was in 0/0, the floor says 4/0']
+PASS every view starts in a room (else the whole level is drawn): without: ['0 of 100', '35 of 391']
+PASS the level waits for everyone: 2 of 2 after 64.8 s
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+FAIL hints on every PC: [0, 2]
+PASS no raw key tags in texts: [2, 6] texts shown
+PASS everyone has his own place: players on each PC: [[0], [1, 2]]
+PASS everyone sees all players: 3, 3
+PASS PC 1 sees player 3 move: moved 2479, seen 2476, median error 0 (105 samples)
+ONLINE: FAIL
+RESULT: FAIL
