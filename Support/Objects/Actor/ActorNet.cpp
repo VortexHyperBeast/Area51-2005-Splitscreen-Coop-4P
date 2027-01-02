@@ -27,6 +27,13 @@
 
 #define PAIN_FEEDBACK_FORCE 1.5f
 
+// What a player starts a life with: a bit for each weapon, and in co-op one for each key card or other item after them.
+#ifdef A51_LOCAL_COOP
+#define LOADOUT_BITS (INVEN_WEAPON_LAST + 1 + INVEN_COUNT - INVEN_GLOVES)
+#else
+#define LOADOUT_BITS (INVEN_WEAPON_LAST + 1)
+#endif
+
 //==============================================================================
 //    INCLUDES
 //==============================================================================
@@ -222,7 +229,7 @@ void update::Read( const bitstream& BS )
         if( (LifeSeq & 0x01) == 0 )
         {
             // Spawn information.
-            BS.ReadU32      ( WeaponBits, INVEN_WEAPON_LAST+1 );
+            BS.ReadU32      ( WeaponBits, LOADOUT_BITS );
             BS.ReadRangedS32( AmmoSMP      , 0, 750 );
             BS.ReadRangedS32( AmmoShotgun  , 0, 120 );
             BS.ReadRangedS32( AmmoSniper   , 0,  30 );
@@ -680,7 +687,7 @@ void update::Write( bitstream& BS )
         if( (LifeSeq & 0x01) == 0 )
         {
             // Spawn information.
-            BS.WriteU32      ( WeaponBits, INVEN_WEAPON_LAST+1 );
+            BS.WriteU32      ( WeaponBits, LOADOUT_BITS );
             COOP_WRITE_RANGED( AmmoSMP, 0, 750 );
             COOP_WRITE_RANGED( AmmoShotgun, 0, 120 );
             COOP_WRITE_RANGED( AmmoSniper, 0,  30 );
@@ -1252,6 +1259,11 @@ void actor::net_AcceptUpdate( const update& Update )
                     m_Inventory2.AddAmount( (inven_item)i, 1.0f );
                 }
             }
+#ifdef A51_LOCAL_COOP
+            for( s32 i = INVEN_GLOVES; i < INVEN_COUNT; i++ )       // key cards and the like
+                if( Update.WeaponBits & (1u << (INVEN_WEAPON_LAST + 1 + i - INVEN_GLOVES)) )
+                    m_Inventory2.SetAmount( (inven_item)i, 1.0f );
+#endif
 
             ASSERT( *(u32*)&Update.AmmoSMP       != 0xFEEDC0DE );
             ASSERT( *(u32*)&Update.AmmoShotgun   != 0xFEEDC0DE );
@@ -1760,6 +1772,11 @@ void actor::net_ProvideUpdate( update& Update, u32& DirtyBits )
                     Update.WeaponBits |= (1<<i);
                 }
             }
+#ifdef A51_LOCAL_COOP
+            for( s32 i = INVEN_GLOVES; i < INVEN_COUNT; i++ )
+                if( m_Inventory2.GetAmount( (inven_item)i ) > 0.0f )
+                    Update.WeaponBits |= (1u << (INVEN_WEAPON_LAST + 1 + i - INVEN_GLOVES));
+#endif
             Update.AmmoSMP       = (s32)m_Inventory2.GetAmount( INVEN_AMMO_SMP          );
             Update.AmmoShotgun   = (s32)m_Inventory2.GetAmount( INVEN_AMMO_SHOTGUN      );
             Update.AmmoSniper    = (s32)m_Inventory2.GetAmount( INVEN_AMMO_SNIPER_RIFLE );

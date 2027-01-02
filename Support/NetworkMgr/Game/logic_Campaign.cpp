@@ -729,6 +729,8 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
             for( s32 i = INVEN_GRENADE_FIRST; i <= INVEN_GRENADE_LAST; i++ )
                 if( Own.GetAmount( (inven_item)i ) > His.GetAmount( (inven_item)i ) )
                     His.SetAmount( (inven_item)i, (f32)Own.GetAmount( (inven_item)i ) );
+            for( s32 i = INVEN_GLOVES; i < INVEN_COUNT; i++ )       // key cards and the like
+                His.SetAmount( (inven_item)i, (Own.GetAmount( (inven_item)i ) > 0) ? 1.0f : 0.0f );
             if( IN_RANGE( INVEN_WEAPON_FIRST, Held, INVEN_WEAPON_LAST ) && (Held != INVEN_WEAPON_MUTATION) && (Held != INVEN_WEAPON_SCANNER) )
                 Equip = Held;
             else if( Equip == INVEN_NULL )      // the host is a mutant or scans: the best he has

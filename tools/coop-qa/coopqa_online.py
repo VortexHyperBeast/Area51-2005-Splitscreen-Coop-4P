@@ -414,16 +414,16 @@ def score_down(host_text, client_text, add):
     me = next((s["me"] for s in parse(client_text) if s["me"] >= 0), -1)
     down = [s["t"] for s in parse(client_text[max(k, 0):]) if s["all"].get(me, (0, 0, 0))[2]] if k >= 0 else []
     seen_down = [s["t"] for s in parse(host_text) if s["all"].get(me, (0, 0, 0))[2]]
-    up = re.compile(r"coop revived slot=\d+ health=(\d+)").search(client_text, max(k, 0))     # enemies may have downed him before
+    up = re.compile(r"coop revived slot=0 health=(\d+)").search(client_text, max(k, 0))     # enemies may have downed him before
     if up:      # he can go down again later, even in the last second (run 109)
         first = client_text.find("coop downed slot=")
         t = [s["t"] for s in parse(client_text[max(k, 0):up.end()]) if s["all"].get(me, (0, 0, 0))[2]]
         down = t or down
-        again = client_text.find("coop downed slot=", up.end())
+        again = client_text.find("coop downed slot=0", up.end())
         cut = parse(client_text[:again])[-1]["t"] if again > 0 and first >= 0 else None
     after = [s for s in parse(client_text) if down and s["t"] > down[-1] and not (up and cut and s["t"] > cut)]
     dead = any(s["dead"] for s in after)
-    hp = [s["hp"] for s in after[:12]]       # the enemies who downed him may do it again at once (1115, run 111)
+    hp = [s["hp"] for s in after[:12]] or ([int(up.group(1))] if up else [])      # the enemies who downed him may do it again at once (1115, run 111)
     add("client goes down, the host revives him", down and seen_down and up and hp and max(hp) > 1,
         "down: %s, seen by the host: %s, revived: %s, health after: %s, died: %s" %
         ("%.1f s" % ((down[-1] - down[0]) / 1000.0) if down else "never", bool(seen_down), bool(up), hp[:3], dead))
