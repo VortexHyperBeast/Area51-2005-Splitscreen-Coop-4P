@@ -2021,7 +2021,7 @@ void RenderSubmission::AddRigidInstance( xhandle hInst, u32 const* pCol, matrix4
 //=========================================================================
 
 
-#ifdef A51_LOCAL_COOP
+#ifdef A51_LOCAL_COOP_QA
 //=========================================================================
 //  CO-OP TEST SWITCHES for the HD body waist fault (skin pose at submit time)
 //   A51_COOP_BONE_COPY=1  copy the bone matrices of every skin instance when it is submitted (instead of reading
@@ -2169,7 +2169,7 @@ void RenderSubmission::AddSkinInstance( xhandle hInst, matrix4 const* pBone, s32
         return;
     }
 
-#ifdef A51_LOCAL_COOP
+#ifdef A51_LOCAL_COOP_QA
     pBone = CoopSkinPose( pGeom, pBone, BoneCount );
 #endif
 
