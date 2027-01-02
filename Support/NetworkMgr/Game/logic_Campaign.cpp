@@ -1527,6 +1527,29 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strncmp( pName, "hdclose", 7 ) == 0 && pName[7] >= '1' && pName[7] <= '3' )
+    {
+        // HD look check: player 1 stands 1.4 m in FRONT of partner N (1 to 3 = players 2 to 4) and looks him in the face
+        // (front view of helmet, face, visor, tank straps); the partner stands still and level.  Use with run_linux.sh coop4-hdlooks.
+        const s32 K = pName[7] - '0';
+        player* p0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        player* pK = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[K] );
+        if( p0 && pK )
+        {
+            radian Pitch, Yaw;
+            pK->GetEyesPitchYaw( Pitch, Yaw );
+            vector3 Ahead( 0.0f, 0.0f, 140.0f );
+            Ahead.RotateY( Yaw );
+            p0->Teleport( pK->GetPosition() + Ahead, (zone_mgr::zone_id)pK->GetZone1(), (zone_mgr::zone_id)pK->GetZone2(),
+                          PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+            p0->SetYaw( Yaw + R_180 );
+            p0->SetPitch( 0.05f );
+            pK->SetPitch( 0.0f );
+            qa_bot_Log( "%s: player 1 placed in front of player %d", pName, K + 1 );
+        }
+        return;
+    }
+
     if( x_strncmp( pName, "hdwatch", 7 ) == 0 && pName[7] >= '1' && pName[7] <= '3' )
     {
         // HD body pose test: player 1 is put 2.6 m behind partner N (1 to 3 = players 2 to 4) and looks at his whole

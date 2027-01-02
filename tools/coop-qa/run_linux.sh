@@ -45,6 +45,7 @@ if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0
 HDPOSE=""
 if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1 A51_COOP_SKIN_DIAG=1; fi
 if [ "$MODE" = coop4-hd5 ]; then MODE=coop4-hd; export A51_COOP_HD5SLOT=1; fi   # player 2 wears HD Hazmat 5 (Last Stand suit), others HD 1, 3, 4
+if [ "$MODE" = coop4-hdlooks ]; then MODE=coop4-hd; HDLOOKS=1; export HD_FACE_N=24 HD_FACE_T=270000; fi   # lit close-ups of the three partners' faces and gear (hdclose1-3)
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -124,6 +125,10 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
+  if [ -n "${HDLOOKS:-}" ]; then
+    # player 1 stands in front of partner 1, 2, 3 for 8 s each, after the normal script (hdface first so they stand apart)
+    printf '84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdclose1\ncmd 103000 hdclose2\ncmd 111000 hdclose3\ncmd 119000 hdclose1\ncmd 127000 hdclose2\ncmd 135000 hdclose3\nquit 143000\n' >> "$WORK/script.txt"
+  fi
   if [ -n "${HD_WATCH:-}" ]; then
     # free-camera look at the partners during the normal script: player 1 stands behind partner 1/2/3 in turn
     for t in 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76; do
