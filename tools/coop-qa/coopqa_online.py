@@ -59,6 +59,9 @@ SCRIPTS = {
     # no connection for 55 s: the guest comes back by himself
     "host-cut": ["1000 1500 0 rx 0", "cmd 1000 tough", "8000 11000 0 ly 100", "cmd 30000 wake", "quit 900000"],
     "join-cut": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
+    # the host's game is killed: the guest waits in the lobby and is in the host's next game
+    "host-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "20000 23000 0 ly 100", "28000 31000 0 ly -100", "cmd 30000 wake", "quit 900000"],
+    "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -418,6 +421,8 @@ def score_back(host_text, client_text):
     add("and then in the game again", len(begins) == 2, "%d times in the level" % len(begins))
     if "online qa quitgame" in host_text:
         add("the host opens his lobby again", "online: back to the lobby as host" in host_text, "")
+    elif KIND == "crash":
+        add("the guest is told that the host is silent", "nothing heard from the host" in client_text, "")
     else:
         add("both are told that the other is silent", "nothing heard from the host" in client_text and "nothing heard from player" in host_text, "")
     visits = [m.start() for m in re.finditer(r"online: player \d+ in at .* local=0", host_text)]
@@ -688,7 +693,7 @@ def score_game(host_text, client_text, *more):
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
-    if "online: back to the lobby" in client_text:
+    if KIND == "crash" or "online: back to the lobby" in client_text:
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
         return score_turret(host_text, client_text)
