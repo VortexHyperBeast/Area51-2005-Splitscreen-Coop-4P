@@ -139,7 +139,7 @@ if [ "$MODE" = coop4-hd ]; then
   if [ -n "$HDPOSE" ]; then
     # hdface 87.5 s; aim up 95 s; aim down 101 s; level again and move 107-115 s (player 2 strafes right, 3 walks backwards, 4 strafes left); facing again 117 s
     printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\nquit 132000\n' >> "$WORK/script.txt"
-  else
+  elif [ -z "${HDLOOKS:-}" ]; then
   printf '# HD body front view\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 97000 hdside\ncmd 106000 hdback\ncmd 112000 mutate1\ncmd 124000 unmutate1\nquit 134000\n' >> "$WORK/script.txt"
   fi
 fi
