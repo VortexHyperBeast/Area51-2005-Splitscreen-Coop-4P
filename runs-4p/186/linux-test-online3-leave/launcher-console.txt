@@ -1,0 +1,29 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+5s free 37323 MB, load 1.51, MB per copy: 946+0 513+0 513+0 (+ swapped)
+65s free 36587 MB, load 6.71, MB per copy: 1008+0 897+0 902+0 (+ swapped)
+126s free 36085 MB, load 6.57, MB per copy: 1314+0 993+0 1000+0 (+ swapped)
+186s free 37087 MB, load 6.20, MB per copy: 1283+0 1051+0 (+ swapped)
+246s free 36795 MB, load 5.40, MB per copy: 1320+0 1280+0 (+ swapped)
+307s free 38188 MB, load 4.40, MB per copy: 1099+0 (+ swapped)
+player 3 is in the lobby, enough
+host ended: exit code 1 after 327s
+host crashed: 0
+join ended: exit code 1 after 327s
+join crashed: 0
+tools/coop-qa/run_online.sh: line 164:  5222 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join2 ended: exit code 137 after 327s
+join2 crashed: 0
+PASS the host goes down: 
+FAIL his partner leaves meanwhile: down at [64750177], partner's last word at 64741559
+PASS the host plays on: 153 samples on his feet
+PASS the partner's window closes: 
+FAIL the host hears it at once: 
+PASS player 3 revives the host: 
+PASS player 3 is down when the host goes: 
+PASS player 3 is back in the lobby: 
+ONLINE: FAIL
+RESULT: FAIL
