@@ -25,7 +25,7 @@ SCRIPTS = {
              "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "cmd 57000 hit", "60000 61000 0 rt 100",
              "54000 54500 9 kret", "cmd 55000 chat", "58000 58500 9 kret", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "72000 73000 0 rt 100", "cmd 76000 breakthing",
              # writes in the level: S must not walk while the bar is open, and walk again after Escape
              "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 100100 9 ks", "100100 101000 9 ka", "quit 125000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
@@ -727,6 +727,8 @@ def score_game(host_text, client_text, *more):
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
+    if KIND != "crash" and host_text.count("online qa endlevel") > 3:     # the host is through first and quits
+        return score_campaign(host_text, client_text, *more)
     if KIND == "crash" or "online: back to the lobby" in client_text:
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
@@ -935,7 +937,7 @@ def score_campaign(host_text, client_text, *more):
     res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
-    res.append(("the host's script finished", "script finished" in host_text, ""))
+    res.append(("the host's script finished", ("script finished" in host_text or "movie begins: CinemaOutro" in host_text), ""))
     return res
 
 

@@ -41,10 +41,10 @@ Bugs with states: BUGS.md. Offline splitscreen works and is left alone (owner 20
 | Feature | Online | Mixed | By hand | Left to do |
 |---|---|---|---|---|
 | All 19 levels can be loaded and run | cloud 156 | - | first levels | 1+2 through all |
-| Level changes, whole campaign in one game | cloud 156; 173 failed, built | - | - | |
+| Level changes, whole campaign in one game | cloud 175, with the outro movie | - | - | |
 | Save and continue (host) | cloud 133 | - | - | again |
 | Leave, come back, a player's game killed | cloud 175 | - | - | |
-| Host's game killed, host quits | cloud 175 (killed) | - | - | quits: running |
+| Host's game killed, host quits | cloud 175 (both) | - | - |  |
 | Delay 50, 100, 200 ms, lost packets, breaks of 5 and 20 s | cloud 175, all but the animation check | - | - | 1+2 |
 | Random buttons, 8 minutes long | cloud 133 | - | - | again |
 | Even frame rate on the joining PC | not possible in the cloud | - | v0.95.69: drops | frame log from a PC (BUGS 8) |
@@ -52,5 +52,5 @@ Bugs with states: BUGS.md. Offline splitscreen works and is left alone (owner 20
 ## Offline splitscreen (check only)
 | Feature | Cloud | By hand |
 |---|---|---|
-| 2 and 3 players, menus, single player | 171; 175 running | works (owner) |
+| 2 and 3 players, menus, single player | 175 | works (owner) |
 | 4 players, drop in and out, keyboard and mouse player | 124 | works (owner) |

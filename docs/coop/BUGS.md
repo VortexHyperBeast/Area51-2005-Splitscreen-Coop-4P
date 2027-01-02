@@ -12,8 +12,8 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 6. Small cutscenes wrong on the joining PC: built.
 7. Enemies and soldiers play wrong animations on the joining PC: cause proven in run 173. Cover, scripts and scenes bring their own set of animations, the host sent only the number in it, so "take cover" became "hit in the face". Built.
 8. Joining PC slows down now and then, never with its menu open: cause unknown. Joining PC does less work per frame, `a51_frames.log` names the slow part. In the cloud its game logic costs less than the host's, so look at the graphics side.
-9. Host crashes at a level change: built.
-10. A PC that builds shaders for long at the end of a level is thrown out after 5 s: built (45 s).
+9. Host crashes at a level change: fixed (cloud 175, whole campaign).
+10. A PC that builds shaders for long at the end of a level is thrown out after 5 s: fixed (45 s, cloud 175).
 11. Joining PC crashed when a boss died, empty grey world: likely causes fixed in v0.95.62, no crash file.
 12. Lobby: a chat line once went out in two halves (run 171): open, seen once.
 13. Scanning another PC's player hit the wrong one twice in run 173 (fight going on): open, look again.
@@ -26,4 +26,5 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 5. First movie only on the host, joiners after it (v0.95.69): fixed in round 1 (cloud 171, 2 PCs). To test with 3 and 4. New test: all PCs begin it, each level and each scene at the same time by the clock.
 6. Online problems can't be seen in the play build's logs: built, `a51_online.log` (joins, lobby, waiting, movies, scenes, places of players every 5 s, packets and longest gap; no names or addresses).
 7. At a level's start a PC saw no other player nearby, others did (PC test, v0.95.69): open, compare the places in the new log.
-8. 100 ms, run 175: the joining player was not downed in the test: open, look whether the test or the game.
+8. 100 ms, run 175: not downed: test fault, the host was down at the same moment.
+9. Controls page on the host: once the question "save?" did not come after a change (1 of 8 tests in run 175): open, seen once.
