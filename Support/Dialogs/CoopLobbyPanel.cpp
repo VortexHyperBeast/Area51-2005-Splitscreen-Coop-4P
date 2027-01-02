@@ -127,10 +127,9 @@ void coop_lobby_panel::TakeSkins( void )
     for( s32 i = 0; i < coop_lobby::LocalCount(); i++ )
     {
         s32 Skin = g_StateMgr.GetActiveProfile( g_StateMgr.CoopProfileIndexOfSlot( i ) ).GetAvatarID();
-        //  Until a player has chosen a body in a lobby, his is "HD Hazmat" 1 to 4 (12-15), his number on his PC.
-        const xbool bPicked = LocalCoop_ConfigF32( "lobby_skin_picked", NULL, 0.0f ) > 0.5f;
-        if( !bPicked || !IN_RANGE( 0, Skin, 15 ) )
-            Skin = 12 + (i & 3);
+        //  The plain Hazmat bodies stay the default until the HD suits are finished (Vortex 2027-01-02); HD Hazmat 1-4 are chosen by hand.
+        if( !IN_RANGE( 0, Skin, 15 ) )
+            Skin = i;
         coop_lobby::SetSkin( i, Skin );
     }
 }
