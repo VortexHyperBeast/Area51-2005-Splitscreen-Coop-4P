@@ -1,0 +1,22 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29254 MB, load 1.59, MB per copy: 937+0 515+0 (+ swapped)
+65s free 28953 MB, load 4.52, MB per copy: 1076+0 952+0 (+ swapped)
+the partner's game killed
+tools/coop-qa/run_online.sh: line 12:  4611 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+126s free 29703 MB, load 3.86, MB per copy: 1327+0 (+ swapped)
+186s free 29619 MB, load 3.03, MB per copy: 1420+0 (+ swapped)
+246s free 29614 MB, load 3.48, MB per copy: 1430+0 (+ swapped)
+306s free 29607 MB, load 2.88, MB per copy: 1434+0 (+ swapped)
+366s free 29611 MB, load 2.60, MB per copy: 1430+0 (+ swapped)
+host ended: exit code 1 after 401s
+host crashed: 0
+join ended: exit code 137 after 401s
+join crashed: 0
+PASS the host goes down: 
+PASS his partner leaves meanwhile: down at [64683567], partner's last word at 64685678
+PASS the host plays on: 650 samples on his feet
+ONLINE: PASS
+RESULT: PASS
