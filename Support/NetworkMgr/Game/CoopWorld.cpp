@@ -4210,6 +4210,24 @@ void coop_world::QaLog( void )
         s_Look[i] = Look;
     }
 
+    // which kinds of things this level has, once per level (to see what the two PCs have to share)
+    static s32 s_KindsLevel = -1;
+    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) )
+    {
+        s_KindsLevel = g_ActiveConfig.GetLevelID();
+        char Line[900];
+        s32  Used = 0;
+        for( s32 t = object::TYPE_NULL + 1; t < object::TYPE_END_OF_LIST; t++ )
+        {
+            const slot_id ID = g_ObjMgr.GetFirst( (object::type)t );
+            object* pObj = (ID != SLOT_NULL) ? g_ObjMgr.GetObjectBySlot( ID ) : NULL;
+            if( !pObj || (Used > (s32)sizeof(Line) - 64) )
+                continue;
+            Used += x_sprintf( Line + Used, " %.40s=%d", pObj->GetTypeDesc().GetTypeName(), (int)g_ObjMgr.GetNumInstances( (object::type)t ) );
+        }
+        qa_bot_Log( "online kinds: level=%d%s", (int)s_KindsLevel, Used ? Line : "" );
+    }
+
     // who is whose friend: no ally may take a player for an enemy, and no reticle is red on one
     static f32 s_NextFriends = 0.0f;
     if( s_Clock >= s_NextFriends || s_NextFriends > s_Clock + 10.0f )
