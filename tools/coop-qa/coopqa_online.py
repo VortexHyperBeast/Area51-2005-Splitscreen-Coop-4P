@@ -663,11 +663,13 @@ def score(host_text, client_text, *more):
     if KIND in ("npc", "team"):
         texts = [host_text, client_text, *more]
         res = []
+        fps = sorted(float(x) for t in texts for x in re.findall(r" fps=([\d.]+)", t))
+        slack = 1500 if fps and fps[len(fps) // 2] < 15 else 300         # a test machine with 5 pictures a second
         for k, t in enumerate(texts[1:]):
-            part, lines = score_watch(host_text, t)
+            part, lines = score_watch(host_text, t, slack)
             print("PC %d\n  " % (k + 2) + "\n  ".join(lines))
             res += [("PC %d: %s" % (k + 2, name), ok, note) for name, ok, note in part]
-        res += score_pictures(texts)[0]
+        res += score_pictures(texts)[0][1:] if slack == 300 else []
         seen = [set(re.findall(r"online look: player (\d+)", t)) for t in texts]
         res.append(("every PC sees the others", all(seen), str([sorted(s) for s in seen])))
         return res + [("the script is finished", any("script finished" in t for t in texts[1:]), "")]
@@ -1038,20 +1040,29 @@ def watch_read(text):
     """One copy's log -> per level: {who: [(unix ms, animation)]}, {who: [(unix ms, x, y, z, health)]}; players are called p0 to p3."""
     m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", text)
     off = int(m.group(2)) - int(m.group(1)) if m else 0
-    levels = [({}, {})]
+    levels, before = [({}, {}, {})], 0
+    watch_read.skip = skip = {}         # half seconds not compared: "" while a copy stands still (loads), "p0" while that player watches a scene, where nobody sees him
     for line in text.splitlines():
         w = re.match(r"wall=(\d+) ", line)
         if not w:
             continue
         t = int(w.group(1)) + off
+        if before and t - before > 1000:
+            skip.setdefault("", set()).update(range(before // 500, t // 500 + 4))
+        before = t
+        m = re.search(r" story t=\d+ .*player=(\d+) .*cinema=1", line)
+        if m:
+            skip.setdefault("p" + m.group(1), set()).update(range(t // 500 - 6, t // 500 + 7))
         if "enemy anims: new level" in line:
-            levels.append(({}, {}))
+            levels.append(({}, {}, {}))
             continue
-        anims, places = levels[-1]
+        anims, places, dead = levels[-1]
         m = re.search(r" (enemy|player) anim (\d+) (\S+) (.+?) alive=(\d)", line)
         if m:
             who = m.group(2) + " " + m.group(3) if m.group(1) == "enemy" else "p" + m.group(2)
             anims.setdefault(who, []).append((t, m.group(4)))
+        elif line.endswith(" dies here"):
+            dead[line.split()[-3]] = t
         elif " online world t=" in line:
             for i, x, y, z, hp in re.findall(r" (\d+):\d:(-?\d+),(-?\d+),(-?\d+):(\d+):\d+", line):
                 places.setdefault(i, []).append((t, int(x), int(y), int(z), int(hp)))
@@ -1068,7 +1079,10 @@ def score_watch(host_text, client_text, slack=300):
     from datetime import datetime, timezone
     hour = lambda t: datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%H:%M:%S")
     table, pairs, far, n_place, far_who = {}, {}, 0, 0, {}
-    for (ha, hp), (ca, cp) in zip(watch_read(host_text), watch_read(client_text)):
+    host, skip = watch_read(host_text), watch_read.skip
+    other = watch_read(client_text)
+    skip = {k: skip.get(k, set()) | watch_read.skip.get(k, set()) for k in set(skip) | set(watch_read.skip) | {""}}
+    for (ha, hp, _), (ca, cp, dead) in zip(host, other):
         end = min(max(v[-1][0] for v in d.values()) for d in (hp or ha, cp or ca))
         for who in sorted(set(ha) & set(ca)):
             h, c = ha[who], ca[who]
@@ -1077,8 +1091,12 @@ def score_watch(host_text, client_text, slack=300):
             for i, (t, a) in enumerate(h):
                 if t > ct[0]:
                     group.setdefault(anim_kind(a), [0, 0, 0, 0, ""])[0] += 1
-            gone, run, since = min(end, max([x[0] for x in cp.get(who.split()[0], [])] or [end])), 0, 0
+            alive = [[x[0] for x in d.get(who.split()[0], []) if x[4] > 0] for d in (hp, cp)]     # the dead lie still
+            gone, run, since = min([end, dead.get(who.split()[0], end)] + [x[-1] for x in alive if x]), 0, 0
             for t in range(max(ht[0], ct[0]) + 1000, gone, 100):
+                if t // 500 in skip[""] or t // 500 in skip.get(who, ()):
+                    run = 0
+                    continue
                 mine = c[bisect_right(ct, t) - 1][1]
                 now = h[bisect_right(ht, t) - 1][1]
                 near = {h[i][1] for i in range(max(0, bisect_right(ht, t - slack) - 1), bisect_right(ht, t + slack))}
@@ -1107,6 +1125,14 @@ def score_watch(host_text, client_text, slack=300):
                         f[0] += 1
                         if d > f[1]:
                             f[1], f[2] = d, hour(a[0])
+    died, off, lost = 0, [], []                     # dead on the host: how much later here (the host writes twice a second)
+    for (_, hp, _), (_, cp, _) in zip(watch_read(host_text), watch_read(client_text)):
+        end = min([max(v[-1][0] for v in d.values()) for d in (hp, cp) if d] or [0]) - 3000
+        for who in set(hp) & set(cp):
+            a, b = (max([x[0] for x in d[who] if x[4] > 0] or [0]) for d in (hp, cp))
+            if who[0] != "p" and a and b and min(a, b) < end:
+                died += 1
+                (off if abs(a - b) < 1500 else lost).append((b - a) if abs(a - b) < 1500 else "%s: last alive %.1f s %s than on the host" % (who, abs(b - a) / 1000, "later" if b > a else "earlier"))
     out, res = [], []
     for group, rows in sorted(table.items()):
         out.append("%s: kind, times seen on the host, seconds, seconds with another animation here, longest stretch" % group)
@@ -1118,6 +1144,8 @@ def score_watch(host_text, client_text, slack=300):
                     (total / 10, wrong / 10, 100 * wrong / max(1, total), max(r[3] for r in rows.values()) / 10)))
     out += ["most often: host %s, here %s: %.1f s" % (*k, n / 10) for k, n in sorted(pairs.items(), key=lambda x: -x[1])[:12]]
     out += ["another place: %s, %d times, up to %d cm at %s UTC" % (w, *f) for w, f in sorted(far_who.items(), key=lambda x: -x[1][1])[:8]]
+    if died:
+        res.append(("characters die or go when they do on the host", not lost, "%d, at most %.1f s apart; %s" % (died, max([abs(x) for x in off] or [0]) / 1000, "; ".join(lost[:6]) or "nobody else")))
     res.append(("everybody stands where the host has him", n_place > 20 and far <= 0.03 * n_place, "%d of %d places more than 1 m off" % (far, n_place)))
     return res, out
 

@@ -2394,7 +2394,7 @@ void coop_world::OnHostDeath( character& Char )
     const pain& Pain  = Char.GetPainThatKilledUs();
     vector3     Dir   = Pain.GetForceDirection();
     const f32   Len2  = Dir.LengthSquared();
-    const f32   Force = Pain.GetForce();
+    const f32   Force = Pain.ComputeDamageAndForceCalled() ? Pain.GetForce() : 0.0f;
     const xbool bPain = x_isvalid( Len2 ) && (Len2 > 0.25f) && (Len2 < 4.0f);
     coop_writer W;
     W.U16( pEnemy->ID );

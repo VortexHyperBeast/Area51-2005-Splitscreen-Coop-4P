@@ -24,12 +24,20 @@ function Read-Copy($File) {
     $Rx   = New-Object regex '^wall=(\d+) .*? (enemy|player) anim (\d+) (\S+) (.+?) alive='
     $Pos  = New-Object regex ' (\d+):\d:(-?\d+),(-?\d+),(-?\d+):(\d+):\d+'
     $Pl   = New-Object regex ' (\d):(-?\d+),(-?\d+),(-?\d+):'
-    $Levels = New-Object Collections.ArrayList; $L = $null; $Off = $null; $Pics = @{}; $Done = New-Object Collections.ArrayList
+    $Levels = New-Object Collections.ArrayList; $L = $null; $Off = $null; $Pics = @{}; $Skip = @{}; $Before = [long]0; $Done = New-Object Collections.ArrayList
     $f = [IO.File]::Open((Resolve-Path $File).ProviderPath, 'Open', 'Read', 'ReadWrite,Delete'); $r = New-Object IO.StreamReader($f)
     try { while( $null -ne ($Line = $r.ReadLine()) ) {
+        # half seconds not compared: while a copy stands still (loads), and while a player watches a scene, where nobody sees him
+        $k = $Line.IndexOf(' ')
+        if( $Line.StartsWith('wall=') -and ($k -gt 5) ) {
+            $w = [long]$Line.Substring(5, $k - 5)
+            if( $Before -and ($w - $Before -gt 1000) -and ($null -ne $Off) ) { for( $q = [Math]::Floor(($Before + $Off) / 500); $q -lt [Math]::Floor(($w + $Off) / 500) + 4; $q++ ) { $Skip["_$q"] = 1 } }
+            $Before = $w
+            if( $Line.Contains(' story t=') -and ($null -ne $Off) -and ($Line -match ' player=(\d+) .*cinema=1') ) { $c = [Math]::Floor(($w + $Off) / 500); for( $q = $c - 6; $q -lt $c + 7; $q++ ) { $Skip["p$($Matches[1])_$q"] = 1 } }
+        }
         if( $Line.Contains('enemy anims: new level') -and ($Line -match '^wall=(\d+) .*unix=(\d+)') ) {
             if( $null -eq $Off ) { $Off = [long]$Matches[2] - [long]$Matches[1] }
-            $L = @{ Anim = @{}; Place = @{} }; [void]$Levels.Add($L); continue
+            $L = @{ Anim = @{}; Place = @{}; Dead = @{} }; [void]$Levels.Add($L); continue
         }
         if( $null -eq $L ) { continue }
         if( $Line.Contains(' anim ') ) {
@@ -40,6 +48,7 @@ function Read-Copy($File) {
                 [void]$L.Anim[$w].Add( @(([long]$m.Groups[1].Value + $Off), $m.Groups[5].Value) )
             }
         }
+        elseif( $Line -match '^wall=(\d+) .* enemy (\d+) dies here$' ) { $L.Dead[$Matches[2]] = [long]$Matches[1] + $Off }
         elseif( $Line.Contains(' online world t=') -or $Line.Contains(' online probe t=') ) {
             $World = $Line.Contains(' online world t='); $t = [long][regex]::Match($Line, '^wall=(\d+)').Groups[1].Value + $Off
             foreach( $m in $(if( $World ) { $Pos.Matches($Line) } else { $i = $Line.IndexOf(' all '); if( $i -ge 0 ) { $Pl.Matches($Line.Substring($i)) } }) ) {
@@ -54,12 +63,19 @@ function Read-Copy($File) {
         }
         elseif( $Line -match '^wall=(\d+) \S+ (pad \d \w+ = -?[1-9]\d*|command (?!scan)\w+|online look: .*|watch: .*)' ) { [void]$Done.Add( @(([long]$Matches[1] + $Off), $Matches[2]) ) }
     } } finally { $r.Dispose(); $f.Dispose() }
-    return @{ Levels = @($Levels | Where-Object { $_.Anim.Count }); Pics = $Pics; Done = $Done }
+    return @{ Levels = @($Levels | Where-Object { $_.Anim.Count }); Pics = $Pics; Done = $Done; Skip = $Skip }
+}
+#  When he was last seen alive, 0 if never
+function Alive($Level, $Who) {
+    if( -not $Level.Place.ContainsKey($Who) ) { return 0 }
+    $p = $Level.Place[$Who]
+    for( $i = $p.Count - 1; $i -ge 0; $i-- ) { if( $p[$i][4] -gt 0 ) { return $p[$i][0] } }
+    return 0
 }
 function Dist($a, $b) { $x = $a[1] - $b[1]; $y = $a[2] - $b[2]; $z = $a[3] - $b[3]; return [Math]::Sqrt($x * $x + $y * $y + $z * $z) }
 
 $H = Read-Copy $HostLog; $C = Read-Copy $JoinLog
-$Rows = @{}; $Pairs = @{}; $Far = 0; $nPlace = 0; $FarWho = @{}; $Text = New-Object Collections.ArrayList
+$Rows = @{}; $Pairs = @{}; $Far = 0; $nPlace = 0; $FarWho = @{}; $Died = 0; $DiedOff = 0; $Lost = New-Object Collections.ArrayList; $Text = New-Object Collections.ArrayList
 for( $n = 0; $n -lt [Math]::Min($H.Levels.Count, $C.Levels.Count); $n++ ) {
     $A = $H.Levels[$n]; $B = $C.Levels[$n]; $End = [long]::MaxValue
     foreach( $x in $A, $B ) {
@@ -75,11 +91,14 @@ for( $n = 0; $n -lt [Math]::Min($H.Levels.Count, $C.Levels.Count); $n++ ) {
         $G = $Rows[$Group]
         foreach( $e in $a1 ) { $k = Kind $e[1]; if( -not $G.ContainsKey($k) ) { $G[$k] = @(0, 0, 0, 0, '') }; if( $e[0] -gt $b1[0][0] ) { $G[$k][0]++ } }
         $Id = $Who.Split(' ')[0]; $Stop = $End
-        if( $B.Place.ContainsKey($Id) ) { $p = $B.Place[$Id]; if( $p[$p.Count - 1][0] -lt $Stop ) { $Stop = $p[$p.Count - 1][0] } }
+        foreach( $x in $A, $B ) { $z = Alive $x $Id; if( $z -and ($z -lt $Stop) ) { $Stop = $z } }      # the dead lie still
+        if( $B.Dead.ContainsKey($Id) -and ($B.Dead[$Id] -lt $Stop) ) { $Stop = $B.Dead[$Id] }
         $i = 0; $j = 0; $lo = 0; $hi = 0; $Run = 0; $Since = 0
         for( $t = [Math]::Max($a1[0][0], $b1[0][0]) + 1000; $t -lt $Stop; $t += 100 ) {
             while( ($i + 1 -lt $a1.Count) -and ($a1[$i + 1][0] -le $t) ) { $i++ }
             while( ($j + 1 -lt $b1.Count) -and ($b1[$j + 1][0] -le $t) ) { $j++ }
+            $q = [Math]::Floor($t / 500)
+            if( $H.Skip.ContainsKey("_$q") -or $C.Skip.ContainsKey("_$q") -or (($Group -eq 'players') -and ($H.Skip.ContainsKey("${Who}_$q") -or $C.Skip.ContainsKey("${Who}_$q"))) ) { $Run = 0; continue }
             $Row = $G[(Kind $a1[$i][1])]; $Row[1]++
             $Mine = $b1[$j][1]
             if( $Mine -eq $a1[$i][1] ) { $Run = 0; continue }
@@ -96,6 +115,11 @@ for( $n = 0; $n -lt [Math]::Min($H.Levels.Count, $C.Levels.Count); $n++ ) {
     }
     foreach( $Who in $A.Place.Keys ) {
         if( -not $B.Place.ContainsKey($Who) ) { continue }
+        $x = Alive $A $Who; $y = Alive $B $Who
+        if( ($Who[0] -ne 'p') -and $x -and $y -and ([Math]::Min($x, $y) -lt $End - 3000) ) {
+            $Died++; $d = [Math]::Abs($x - $y)
+            if( $d -lt 1500 ) { $DiedOff = [Math]::Max($DiedOff, $d) } else { [void]$Lost.Add([string]::Format($Inv, '{0}: last alive {1:0.0} s {2} than on the host', $Who, ($d / 1000), $(if( $y -gt $x ) { 'later' } else { 'earlier' }))) }
+        }
         $a1 = $A.Place[$Who]; $b1 = $B.Place[$Who]; $j = 0
         for( $i = 0; $i + 1 -lt $a1.Count; $i++ ) {
             while( ($j -lt $b1.Count) -and ($b1[$j][0] -le $a1[$i][0]) ) { $j++ }
@@ -119,6 +143,7 @@ foreach( $Group in ($Rows.Keys | Sort-Object) ) {
 }
 $Pairs.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 12 | ForEach-Object { [void]$Text.Add([string]::Format($Inv, 'most often: {0}: {1:0.0} s', $_.Key, ($_.Value / 10))) }
 $FarWho.GetEnumerator() | Sort-Object { $_.Value[0] } -Descending | Select-Object -First 8 | ForEach-Object { [void]$Text.Add("another place: $($_.Key), up to $([int]$_.Value[0]) cm at $($_.Value[1])") }
+if( $Died ) { [void]$Text.Add([string]::Format($Inv, '{0} characters die or go when they do on the host: {1}, at most {2:0.0} s apart; {3}', $(if( $Lost.Count ) { 'FAIL' } else { 'PASS' }), $Died, ($DiedOff / 1000), $(if( $Lost.Count ) { @($Lost | Select-Object -First 6) -join '; ' } else { 'nobody else' }))) }
 [void]$Text.Add("$(if( ($nPlace -gt 20) -and ($Far -le 0.03 * $nPlace) ) { 'PASS' } else { 'FAIL' }) everybody stands where the host has him: $Far of $nPlace places more than 1 m off")
 $Text
 if( $Out ) { $Text | Set-Content $Out }
