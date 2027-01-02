@@ -267,8 +267,8 @@ if [ "$MODE" = sweep ] || [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" sweep "$OUT/a51_qa_bot.log" --level "${QA_LEVEL_ID##*,}" --probe "$RUN/a51_local_coop_probe.log" --shots "$OUT/shots.txt" > "$OUT/sweep.txt" 2>&1
   cat "$OUT/sweep.txt" | tee -a "$OUT/run.txt"
 fi
-python3 -I "$HERE/coopqa_online.py" same "$OUT/a51_qa_bot.log" > "$OUT/same.txt" 2>&1      # splitscreen: for information
-head -12 "$OUT/same.txt" | tee -a "$OUT/run.txt"
+[ "$MODE" = single ] || python3 -I "$HERE/coopqa_online.py" same "$OUT/a51_qa_bot.log" > "$OUT/same.txt" 2>&1      # splitscreen: for information
+head -12 "$OUT/same.txt" 2>/dev/null | tee -a "$OUT/run.txt"
 if [ -n "${STORY:-}" ]; then
   python3 -I "$HERE/coopqa_online.py" forms "$OUT/a51_qa_bot.log" "$STORY" | tee -a "$OUT/run.txt"
   exit "${PIPESTATUS[0]}"
