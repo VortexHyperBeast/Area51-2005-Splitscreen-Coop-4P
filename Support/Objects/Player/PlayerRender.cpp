@@ -357,11 +357,6 @@ void player::OnRender( void )
 
     UpdateWeaponPullback();
 
-#if defined( A51_LOCAL_COOP )
-    if( CoopHidden() )
-        return;
-#endif
-
 #ifndef X_EDITOR
     // If the rendering isn't short circuited then dead players will
     // still be rendered in split screen as their corpse falls out of them.
@@ -396,7 +391,12 @@ void player::OnRender( void )
     // We need to render debug stuff at least, if sniper zoom is enabled
     RenderAimAssistDebugInfo();
 
-    if( RenderSniperZoom()   ||                 // if we're in sniper mode, don't render player arms and such
+    if( 
+#if defined( A51_LOCAL_COOP )
+        // not earlier: GetL2W below turns him in a scene that carries him along (run 173: he faced backwards after it)
+        CoopHidden() ||
+#endif
+        RenderSniperZoom()   ||                 // if we're in sniper mode, don't render player arms and such
         IsCinemaRunning() ||                    // if we are playing a cinematic, don't draw arms
         (m_bHidePlayerArms && !IsAvatar()) )    // Has a trigger or something turned off our arms?
     {

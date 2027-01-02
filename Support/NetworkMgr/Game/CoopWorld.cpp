@@ -1122,7 +1122,9 @@ static void QaAnim( u16 ID, character& Char )
     loco* pLoco = Char.GetLocoPointer();
     if( (ID >= 2048) || !pLoco || !pLoco->IsAnimLoaded() || (s_nQaAnimLines > 9000) )
         return;
-    const s16 Now = (s16)( pLoco->m_Player.GetAnimIndex() + 1 );
+    s16 Now = (s16)( pLoco->m_Player.GetAnimIndex() + 1 );
+    for( const char* c = pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName(); c && *c; c++ )
+        Now = (s16)( Now * 31 + *c );
     if( s_QaAnim[ID] == Now )
         return;
     s_QaAnim[ID] = Now;
@@ -1714,7 +1716,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         S.Rate      = Anim.GetCurrAnim().GetRate();
         S.Motion    = MotionBits( Anim.GetCurrAnim() );
         const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
-        const char* pUsed = Anim.GetAnimGroupHandle().GetName();
+        const char* pUsed = Anim.GetCurrAnim().GetAnimGroupHandle().GetName();       // not the player's own: cover, lifts and scripts bring their animations along
         if( pOwn && pUsed && pUsed[0] && (x_strcmp( pOwn, pUsed ) != 0) )
         {
             S.Flags |= ST_OTHER_GROUP;
@@ -1733,7 +1735,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
             S.Flags    |= ST_SHOOTING;
         }
         loco_mask_controller& Mask = pLoco->GetMaskController();
-        if( Mask.IsPlaying() && (Mask.GetWeight() > 0.01f) )
+        if( Mask.IsPlaying() && (Mask.GetWeight() > 0.01f) && pOwn && Mask.GetAnimGroupHandle().GetName() && (x_strcmp( pOwn, Mask.GetAnimGroupHandle().GetName() ) == 0) )
             S.MaskAnim = (s16)Mask.GetAnimIndex();
     }
 
@@ -3479,7 +3481,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     //  Asleep on the host, out of sight here and already as he is there: nothing to do.  The joining PC moved every
     //  character of the level in every frame, the host only those near a player.
     if( !bScene && !(S.Flags & (ST_ACTIVE | ST_SCENE)) && (Char.TimeSinceVisible() > 1.0f) && !p->bFirst && pLoco && pLoco->IsAnimLoaded() && !p->PendingShots[0] && !p->PendingShots[1] &&
-        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) &&
+        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) && !(S.Flags & ST_OTHER_GROUP) &&
         ((pLoco->GetPosition() - S.Pos).LengthSquared() < 4.0f) && (x_abs( x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) ) < DEG_TO_RAD( 2.0f )) )
         return TRUE;
 
@@ -3499,7 +3501,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             if( S.Flags & ST_OTHER_GROUP )
                 hGroup.SetName( S.Group.c_str() );
             const anim_group* pGroup = hGroup.GetPointer();
-            const char*       pNow   = Anim.GetAnimGroupHandle().GetName();
+            const char*       pNow   = Anim.GetCurrAnim().GetAnimGroupHandle().GetName();
             // A line spoken with the whole body runs by the voice heard here.  It leads while the host
             // plays the same, and for a moment before he does or after he is through.
             loco_lip_sync_controller& Line = pLoco->GetLipSyncController( loco::ANIM_FLAG_MASK_TYPE_FULL_BODY );

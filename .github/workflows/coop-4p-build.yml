@@ -680,6 +680,23 @@ jobs:
           cmake "-DA51_BINARY=build/windows-msvc-x64/Apps/GameApp/Release/A51.exe" "-DA51_SHADER_KIT=build/shaders/GameApp/release" "-DA51_PACKAGE_DIR=build/packages/windows-x64-qa" -P cmake/PackageRuntime.cmake
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Test package for the owner's PC (draft, holds no game data)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="dist/Area51-online-test-run${{ github.run_number }}"
+          mkdir -p "$D/game" "$D/scripts"
+          cp -a build/packages/windows-x64-qa/. "$D/game/"
+          cp tools/coop-qa/Online-Test.ps1 tools/coop-qa/coopqa_online.py "$D/"
+          for r in host join join2 join3 host-looks join-looks host-turret join-turret; do
+            for n in 1 2 3; do python -I tools/coop-qa/coopqa_online.py gen "$r" "$D/scripts/$r-$n.txt" "$n"; done
+          done
+          (cd dist && 7z a -tzip -bso0 "../$(basename "$D").zip" "$(basename "$D")")
+          Z="$(basename "$D").zip"; sha256sum "$Z" | tee report/test-package.txt
+          gh release create "online-test-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "TEST TOOL, online, run ${{ github.run_number }} (not for playing)" --notes "Test build that plays by itself, for the owner's PC. SHA-256: $(cut -d' ' -f1 report/test-package.txt)" "$Z"
+
       - name: Software Vulkan (Mesa)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -723,6 +740,17 @@ jobs:
           $one = $LASTEXITCODE
           python tools/coop-qa/run_online_win.py build/packages/windows-x64-qa "$env:DATA_DIR" C:\pack\work report 1040 1+2
           if (($one -ne 0) -or ($LASTEXITCODE -ne 0)) { exit 1 }
+
+      - name: The test package's own script (a host and one joining copy, pictures not published)
+        if: always() && steps.play.conclusion != 'skipped'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Remove-Item C:\pack\work -Recurse -Force -ErrorAction SilentlyContinue
+          $d = (Get-ChildItem dist -Directory | Select-Object -First 1).FullName
+          Copy-Item build\packages\windows-x64-qa\vulkan-1.dll "$d\game\"
+          powershell -ExecutionPolicy Bypass -File "$d\Online-Test.ps1" -Game "$env:DATA_DIR" -Work C:\pack\pc -Players 1,1 -Size 320x240 -Minutes 25 -ShotEvery 60 -ShotSeries 2 2>&1 | Tee-Object report\pc-script.txt
+          Get-ChildItem C:\pack\pc\result_*\shots | Measure-Object Length -Sum -Average | Out-String | Tee-Object -Append report\pc-script.txt
+          exit 0
 
       - name: Publish test results (text only)
         if: always()

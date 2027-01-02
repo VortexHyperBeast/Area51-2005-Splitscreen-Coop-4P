@@ -413,7 +413,8 @@ void game_server::UpdateState(f32 DeltaTime)
                 // which will be detected by the client)
                 if( ClientState == STATE_CLIENT_INGAME )
                 {
-                    if( m_StateTime >= CONNECTION_COOLDOWN_TIMEOUT )
+                    // Online Co-op: his PC may be building shaders in one long picture (run 173: thrown out at a level's end)
+                    if( m_StateTime >= (OnlineCoop_IsActive() ? 45.0f : CONNECTION_COOLDOWN_TIMEOUT) )
                         m_pClients[i].Disconnect( GAME_EXIT_CONNECTION_LOST );
                     else
                         AllShutdown = FALSE;
