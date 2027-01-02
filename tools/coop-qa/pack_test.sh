@@ -14,6 +14,14 @@ cp "$HERE/Online-Test.ps1" "$HERE/Compare-Logs.ps1" "$HERE/coopqa_online.py" "$D
 for r in host join join2 join3 host-looks join-looks host-turret join-turret host-long join-long join2-long join3-long host-leave join-leave join2-leave host-npc join-npc join2-npc join3-npc host-team join-team; do
   for n in 1 2 3; do python3 -I "$HERE/coopqa_online.py" gen "$r" "$D/scripts/$r-$n.txt" "$n"; done
 done
+HD="$HERE/win/run_hd_test.ps1"      # the HD suits' waist test, with the same exe (folder game instead of pkg)
+if [ -f "$HD" ]; then
+  sed 's/\$here\\pkg\\/$here\\game\\/' "$HD" > "$D/run_hd_test.ps1"; grep -q 'here\\game' "$D/run_hd_test.ps1"
+  python3 -I "$HERE/coopqa_n.py" gen "$D/script.txt" --players 4; sed -i '/^quit /d' "$D/script.txt"
+  # the poses are written down once, in the workflow's HD package step
+  printf "$(grep -o "HD body pose test.*quit 150000" "$HERE/../../.github/workflows/coop-4p-build.yml" | sed 's/^/# /')\n" >> "$D/script.txt"
+  tail -1 "$D/script.txt" | grep -q '^quit 150000$'
+fi
 { cat "$READ"; echo; cat "$HERE/../../docs/coop/LEVELS.md"; } | sed 's/\r$//; s/$/\r/' > "$D/READ-ME.txt"
 zip -qr "$D.zip" "$D"
 for f in "$P" "$D.zip"; do sha256sum "$f" > "${f%.zip}.sha256.txt"; cp "$f" "${f%.zip}.sha256.txt" "$T/"; done
