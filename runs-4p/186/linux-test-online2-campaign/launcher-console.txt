@@ -1,0 +1,49 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29636 MB, load 2.05, MB per copy: 857+0 515+0 (+ swapped)
+65s free 28789 MB, load 3.65, MB per copy: 1079+0 1406+0 (+ swapped)
+126s free 28283 MB, load 5.08, MB per copy: 1484+0 1455+0 (+ swapped)
+186s free 28005 MB, load 6.08, MB per copy: 1238+0 1665+0 (+ swapped)
+246s free 27989 MB, load 5.94, MB per copy: 1442+0 1714+0 (+ swapped)
+306s free 27955 MB, load 5.99, MB per copy: 1268+0 1507+0 (+ swapped)
+367s free 27906 MB, load 6.24, MB per copy: 1506+0 1738+0 (+ swapped)
+427s free 27840 MB, load 5.72, MB per copy: 1521+0 1761+0 (+ swapped)
+487s free 27739 MB, load 5.72, MB per copy: 1609+0 1806+0 (+ swapped)
+548s free 27765 MB, load 6.15, MB per copy: 1601+0 1803+0 (+ swapped)
+608s free 27769 MB, load 6.06, MB per copy: 1397+0 1594+0 (+ swapped)
+668s free 27701 MB, load 5.30, MB per copy: 1638+0 1795+0 (+ swapped)
+729s free 27645 MB, load 5.59, MB per copy: 1626+0 1844+0 (+ swapped)
+789s free 27637 MB, load 5.77, MB per copy: 1675+0 1875+0 (+ swapped)
+849s free 27623 MB, load 5.50, MB per copy: 1634+0 1871+0 (+ swapped)
+910s free 27561 MB, load 6.40, MB per copy: 1679+0 1894+0 (+ swapped)
+970s free 27582 MB, load 6.90, MB per copy: 1644+0 1864+0 (+ swapped)
+1030s free 27579 MB, load 6.08, MB per copy: 1636+0 1816+0 (+ swapped)
+1090s free 27579 MB, load 6.52, MB per copy: 1467+0 1650+0 (+ swapped)
+1151s free 27575 MB, load 6.44, MB per copy: 1473+0 1668+0 (+ swapped)
+1211s free 27486 MB, load 6.81, MB per copy: 1525+0 1708+0 (+ swapped)
+1271s free 27459 MB, load 7.12, MB per copy: 1527+0 1710+0 (+ swapped)
+1332s free 27470 MB, load 6.52, MB per copy: 1527+0 1710+0 (+ swapped)
+1392s free 27465 MB, load 6.98, MB per copy: 1528+0 1710+0 (+ swapped)
+1452s free 27480 MB, load 6.83, MB per copy: 1528+0 1710+0 (+ swapped)
+1512s free 27469 MB, load 5.54, MB per copy: 1528+0 1710+0 (+ swapped)
+1573s free 27463 MB, load 5.46, MB per copy: 1528+0 1710+0 (+ swapped)
+1633s free 27471 MB, load 5.84, MB per copy: 1528+0 1710+0 (+ swapped)
+the host's script stands still at qt=431034, stopped
+tools/coop-qa/run_online.sh: line 164:  4412 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 1673s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 164:  4493 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1673s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 51 used, the host started 49, 47 ran; per level [('0', '0', '0'), ('0', '0', '0'), ('10', '7', '4'), ('3', '1', '1'), ('10', '2', '2'), ('8', '2', '2'), ('5', '3', '3'), ('8', '7', '4'), ('18', '10', '4'), ('11', '5', '4'), ('9', '8', '4'), ('14', '8', '4'), ('2', '2', '2'), ('8', '3', '3'), ('13', '10', '4'), ('6', '4', '4'), ('8', '6', '4'), ('4', '2', '2')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: PASS
+RESULT: PASS
