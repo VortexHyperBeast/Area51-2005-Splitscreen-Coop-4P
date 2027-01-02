@@ -1527,6 +1527,28 @@ void logic_campaign::QaCommand( const char* pName )
         return;
     }
 
+    if( x_strncmp( pName, "hdwatch", 7 ) == 0 && pName[7] >= '1' && pName[7] <= '3' )
+    {
+        // HD body pose test: player 1 is put 2.6 m behind partner N (1 to 3 = players 2 to 4) and looks at his whole
+        // body, whatever he is doing at that moment (the normal script makes the partners move, crouch and aim).
+        const s32 K = pName[7] - '0';
+        player* p0 = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[0] );
+        player* pK = (player*)g_ObjMgr.GetObjectByGuid( s_pQaCampaign->m_PlayerGuid[K] );
+        if( p0 && pK )
+        {
+            radian Pitch, Yaw;
+            pK->GetEyesPitchYaw( Pitch, Yaw );
+            vector3 Back( 0.0f, 0.0f, -260.0f );
+            Back.RotateY( Yaw );
+            p0->Teleport( pK->GetPosition() + Back, (zone_mgr::zone_id)pK->GetZone1(), (zone_mgr::zone_id)pK->GetZone2(),
+                          PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+            p0->SetYaw( Yaw );
+            p0->SetPitch( 0.15f );
+            qa_bot_Log( "%s: player 1 placed behind player %d", pName, K + 1 );
+        }
+        return;
+    }
+
     if( x_strcmp( pName, "hdpitch0" ) == 0 || x_strcmp( pName, "hdpitch1" ) == 0 || x_strcmp( pName, "hdpitch2" ) == 0 )
     {
         // HD body pose test: players 2 to 4 aim level (0), far up (1) or far down (2); their spines bend with the aim.

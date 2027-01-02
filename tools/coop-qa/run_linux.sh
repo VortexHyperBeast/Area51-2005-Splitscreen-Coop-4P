@@ -43,7 +43,7 @@ WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 # Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
 HDPOSE=""
-if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=40; fi
+if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1; fi
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -123,6 +123,13 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
+  if [ -n "${HD_WATCH:-}" ]; then
+    # free-camera look at the partners during the normal script: player 1 stands behind partner 1/2/3 in turn
+    for t in 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76; do
+      k=$(( (t / 4) % 3 + 1 ))
+      printf 'cmd %d000 hdwatch%d\n' "$t" "$k" >> "$WORK/script.txt"
+    done
+  fi
   if [ -n "$HDPOSE" ]; then
     # hdface 87.5 s; aim up 95 s; aim down 101 s; level again and move 107-115 s (player 2 strafes right, 3 walks backwards, 4 strafes left); facing again 117 s
     printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\nquit 132000\n' >> "$WORK/script.txt"
