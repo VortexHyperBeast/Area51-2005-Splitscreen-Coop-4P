@@ -17,6 +17,7 @@
 #include "Objects/LoreObject.hpp"
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include "NetworkMgr/Game/CoopWorld.hpp"
 #include "Objects/NetGhost.hpp"
 #if defined(A51_LOCAL_COOP_QA)
 #include "Input/backend/sdl/qa_bot.hpp"
@@ -58,6 +59,10 @@ xbool player::CoopHidden( void )
 #ifdef X_EDITOR
     return FALSE;
 #else
+#ifdef A51_LOCAL_COOP_QA
+    if( OnlineCoop_IsActive() && coop_world::QaMeet() )
+        return TRUE;
+#endif
     xbool bScene = FALSE;
     if( LocalCoop_IsActive() || OnlineCoop_IsActive() )
     {

@@ -1129,7 +1129,7 @@ static void QaAnim( u16 ID, character& Char )
     loco* pLoco = Char.GetLocoPointer();
     if( (ID >= 2048) || !pLoco || !pLoco->IsAnimLoaded() || (s_nQaAnimLines > 9000) )
         return;
-    s16 Now = (s16)( pLoco->m_Player.GetAnimIndex() + 1 );
+    s16 Now = (s16)( pLoco->m_Player.GetCurrAnim().GetAnimIndex() + 1 );
     for( const char* c = pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName(); c && *c; c++ )
         Now = (s16)( Now * 31 + *c );
     if( s_QaAnim[ID] == Now )
@@ -1139,7 +1139,7 @@ static void QaAnim( u16 ID, character& Char )
     const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
     const char* pUsed = pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName();
     qa_bot_Log( "enemy anim %d %s %s alive=%d index=%d own=%s used=%s", (int)ID, Char.GetLogicalName(), pLoco->m_Player.GetCurrAnim().GetAnimName(), (int)(Char.GetHealth() > 0.0f),
-                (int)pLoco->m_Player.GetAnimIndex(), pOwn ? pOwn : "", pUsed ? pUsed : "" );
+                (int)pLoco->m_Player.GetCurrAnim().GetAnimIndex(), pOwn ? pOwn : "", pUsed ? pUsed : "" );
 }
 #endif
 
@@ -1738,7 +1738,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         if( pLoco->GetAimController().GetWeight() > 0.5f )
             S.Flags |= ST_AIMING;
         S.MoveStyle = (u8)pLoco->GetMoveStyle();
-        S.Anim      = (s16)Anim.GetAnimIndex();
+        S.Anim      = (s16)Anim.GetCurrAnim().GetAnimIndex();
         S.Frame     = Anim.GetFrame();
         S.Rate      = Anim.GetCurrAnim().GetRate();
         S.Motion    = MotionBits( Anim.GetCurrAnim() );
@@ -2519,11 +2519,68 @@ static void Heard( s32 i )
     H.nPackets++;
 }
 
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY, for comparing pictures of several copies on one PC: A51_QA_MEET=<seconds>.  Every so
+//  many seconds by the PC's clock, for 4 s, each joining player sees exactly what the host sees and
+//  no player is drawn.  What is near him then goes into the log.
+static s64 MeetPhase( s64& Number )
+{
+    static const s64 s_Every = getenv( "A51_QA_MEET" ) ? 1000 * (s64)atoi( getenv( "A51_QA_MEET" ) ) : 0;
+    if( s_Every < 8000 )
+        return -1;
+    const s64 Now = std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() ).count();
+    Number = Now / s_Every;
+    return Now % s_Every;
+}
+
+xbool coop_world::QaMeet( void )
+{
+    s64       n;
+    const s64 Phase = s_bInLevel || IsHost() ? MeetPhase( n ) : -1;
+    return (Phase >= 0) && (Phase < 4000);
+}
+
+static void TickMeet( void )
+{
+    static s64 s_Done = 0;
+    s64        n      = 0;
+    const s64  Phase  = MeetPhase( n );
+    player*    pMe    = LocalPlayer();
+    if( !pMe || (Phase < 0) || (Phase >= 4000) )
+        return;
+    actor* pHost = g_NetworkMgr.IsServer() ? NULL : HostActor();
+    if( pHost && !pHost->IsDead() && !pMe->IsDead() && !pMe->IsCinemaRunning() && !pMe->InTurret() && (Phase < 3500) )
+        pMe->Teleport( pHost->GetPosition(), pHost->GetPitch(), pHost->GetYaw(), static_cast<zone_mgr::zone_id>( pHost->GetZone1() ),
+                       static_cast<zone_mgr::zone_id>( pHost->GetZone2() ), PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+    if( (Phase < 1200) || (n == s_Done) )
+        return;
+    s_Done = n;
+    const vector3 P = pMe->GetPosition();
+    qa_bot_Log( "picture %lld: level=%d at %.0f,%.0f,%.0f yaw=%.0f pitch=%.0f", (long long)n, (int)g_ActiveConfig.GetLevelID(), P.GetX(), P.GetY(), P.GetZ(),
+                RAD_TO_DEG( pMe->GetYaw() ), RAD_TO_DEG( pMe->GetPitch() ) );
+    const size_t nAll = g_NetworkMgr.IsServer() ? s_Enemies.size() : s_Puppets.size();
+    for( size_t i = 0; i < nAll; i++ )
+    {
+        const u16  ID    = g_NetworkMgr.IsServer() ? s_Enemies[i].ID : s_Puppets[i].ID;
+        character* pChar = FindCharacter( g_NetworkMgr.IsServer() ? s_Enemies[i].Guid : s_Puppets[i].Guid );
+        loco*      pLoco = pChar ? pChar->GetLocoPointer() : NULL;
+        if( !pLoco || !pLoco->IsAnimLoaded() || ((pChar->GetPosition() - P).LengthSquared() > (3000.0f * 3000.0f)) )
+            continue;
+        const vector3 E = pChar->GetPosition();
+        qa_bot_Log( "picture %lld: %s %d at %.0f,%.0f,%.0f yaw=%.0f health=%.0f %s frame %.0f", (long long)n, pChar->GetLogicalName(), (int)ID, E.GetX(), E.GetY(), E.GetZ(),
+                    RAD_TO_DEG( pChar->GetYaw() ), pChar->GetHealth(), pLoco->m_Player.GetCurrAnim().GetAnimName(), pLoco->m_Player.GetFrame() );
+    }
+}
+#endif
+
 //  A line every 5 seconds, and this PC's cutscenes: for a51_online.log.
 static void LogState( f32 DeltaTime )
 {
     static f32   s_Timer = 0.0f;
     static xbool s_bScene = FALSE;
+#ifdef A51_LOCAL_COOP_QA
+    TickMeet();
+#endif
     player* pMe = LocalPlayer();
     const xbool bScene = pMe && pMe->IsCinemaRunning();
     if( bScene != s_bScene )
@@ -3628,7 +3685,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     //  Asleep on the host, out of sight here and already as he is there: nothing to do.  The joining PC moved every
     //  character of the level in every frame, the host only those near a player.
     if( !bScene && !(S.Flags & (ST_ACTIVE | ST_SCENE)) && (Char.TimeSinceVisible() > 1.0f) && !p->bFirst && pLoco && pLoco->IsAnimLoaded() && !p->PendingShots[0] && !p->PendingShots[1] &&
-        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) &&
+        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetCurrAnim().GetAnimIndex() == S.Anim) &&
         (!(S.Flags & ST_OTHER_GROUP) || (x_strcmp( S.Group.c_str(), pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName() ) == 0)) &&
         ((pLoco->GetPosition() - S.Pos).LengthSquared() < 4.0f) && (x_abs( x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) ) < DEG_TO_RAD( 2.0f )) )
         return TRUE;
@@ -3651,7 +3708,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             pLoco->SetMoveStyle( (loco::move_style)S.MoveStyle );
 
         // the animation
-        if( bScene && (S.Flags & ST_SCENE) && (S.Anim == Anim.GetAnimIndex()) )
+        if( bScene && (S.Flags & ST_SCENE) && (S.Anim == Anim.GetCurrAnim().GetAnimIndex()) )
             pLoco->SetCinemaRelativeInfo( S.ScenePos, S.SceneYaw );
         if( !bScene && !bWait && (S.Anim >= 0) )
         {
@@ -3663,8 +3720,8 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             // A line spoken with the whole body runs by the voice heard here.  It leads while the host
             // plays the same, and for a moment before he does or after he is through.
             loco_lip_sync_controller& Line = pLoco->GetLipSyncController( loco::ANIM_FLAG_MASK_TYPE_FULL_BODY );
-            const xbool bLine    = Line.IsPlaying() && (Line.GetWeight() > 0.0f) && Line.IsFullBody() && (!Line.GetStartedOnMainTrack() || (Line.GetAnimIndex() == Anim.GetAnimIndex()));
-            const xbool bSame    = (Anim.GetAnimIndex() == S.Anim) && pNow && (x_strcmp( pNow, hGroup.GetName() ) == 0);
+            const xbool bLine    = Line.IsPlaying() && (Line.GetWeight() > 0.0f) && Line.IsFullBody() && (!Line.GetStartedOnMainTrack() || (Line.GetAnimIndex() == Anim.GetCurrAnim().GetAnimIndex()));
+            const xbool bSame    = (Anim.GetCurrAnim().GetAnimIndex() == S.Anim) && pNow && (x_strcmp( pNow, hGroup.GetName() ) == 0);
             p->OwnLine = (bLine && !bSame) ? (p->OwnLine + DeltaTime) : 0.0f;
             if( bLine && (p->OwnLine < 1.0f) )
             {
@@ -3674,7 +3731,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
                 const xbool bFresh = (p->StateAge <= DeltaTime * 1.5f);
                 //  the same one again (a second blow, another hit): from its start, blended, not a jump back
                 const xbool bAgain = bFresh && !(S.Motion & 64) && (S.Rate >= 0.05f) && (S.Frame < 12.0f) && (Anim.GetFrame() > S.Frame + 9.0f);
-                if( bAgain || (Anim.GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
+                if( bAgain || (Anim.GetCurrAnim().GetAnimIndex() != S.Anim) || !pNow || (x_strcmp( pNow, hGroup.GetName() ) != 0) )
                 {
                     Anim.SetAnim( hGroup, S.Anim, p->bFirst ? 0.0f : 0.15f, S.Rate,
                                   loco::ANIM_FLAG_TURN_OFF_RANDOM_SELECTION | loco::ANIM_FLAG_INTERRUPT_BLEND | loco::ANIM_FLAG_RESTART_IF_SAME_ANIM );
@@ -3736,7 +3793,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
         if( !bScene )
             Anim.StopChain();
 #ifdef A51_LOCAL_COOP_QA
-        const s32 Before = Anim.GetAnimIndex();
+        const s32 Before = Anim.GetCurrAnim().GetAnimIndex();
 #endif
         vector3 Ignored( 0.0f, 0.0f, 0.0f );
         if( !bScene )
@@ -3744,7 +3801,7 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
 #ifdef A51_LOCAL_COOP_QA
         s_nAnimFrames++;
         QaAnim( p->ID, Char );
-        s_nAnimStray += ((Anim.GetAnimIndex() != Before) && !pLoco->GetLipSyncController().IsPlaying()) ? 1 : 0;
+        s_nAnimStray += ((Anim.GetCurrAnim().GetAnimIndex() != Before) && !pLoco->GetLipSyncController().IsPlaying()) ? 1 : 0;
 #endif
 
         // where he is: a little ahead of the last state, and smooth
@@ -4179,7 +4236,7 @@ void coop_world::QaLog( void )
         const vector3 P = pChar->GetPosition();
         char Text[96];
         x_sprintf( Text, " %d:%d:%.0f,%.0f,%.0f:%.0f:%d", (int)ID, (int)pChar->IsActive(), P.GetX(), P.GetY(), P.GetZ(), pChar->GetHealth(),
-                   (int)( pChar->GetLocoPointer() ? pChar->GetLocoPointer()->m_Player.GetAnimIndex() : -1 ) );
+                   (int)( pChar->GetLocoPointer() ? pChar->GetLocoPointer()->m_Player.GetCurrAnim().GetAnimIndex() : -1 ) );
         Line += Text;
     }
     qa_bot_Log( "online world t=%d role=%s link=%d synced=%d alive=%d actions=%d bad=%d shots=%d hits=%d missing=%d list%s", (int)Ms,

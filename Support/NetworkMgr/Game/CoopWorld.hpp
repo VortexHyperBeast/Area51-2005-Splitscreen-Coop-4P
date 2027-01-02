@@ -111,6 +111,7 @@ public:
     static void     OnHostSpeak     ( guid Guid, const char* pName, const char* pAction, u8 Flags );
 
 #ifdef A51_LOCAL_COOP_QA
+    static xbool    QaMeet          ( void );                                   // all copies take the same picture now
     static void     QaLog           ( void );
     static xbool    QaCommand       ( const char* pName );
     static xbool    QaHoldsUse      ( class player& Me );

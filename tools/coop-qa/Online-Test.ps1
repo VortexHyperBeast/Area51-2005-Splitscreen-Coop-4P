@@ -6,7 +6,7 @@
 
     -Tests "1+1+1+1@1040","1+2@1040","1+1@1040:looks"
                        the tests, one after the other: players on each PC (the host first, up to 4 in all) @ level : kind
-                       kinds: looks = flashlight, mutant, grenade, melee, pause menu; turret; none = the usual round
+                       kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment; turret; none = the usual round
     -Minutes 12        time limit of each test
     -LevelMinutes 5    time limit until everybody is in the level
     -StuckSeconds 90   a copy whose log or picture stands still that long is stuck: its evidence is saved, a joining
@@ -21,7 +21,7 @@
 #>
 param(
     [Parameter(Mandatory=$true)][string]$Game,
-    [string[]]$Tests = @('1+2@1040','1+1+1+1@1040','2+1+1@1040','2+2@1040','1+3@1040','3+1@1040','1+1@1040:looks'),
+    [string[]]$Tests = @('1+2@1040','1+1+1+1@1040','2+1+1@1040','2+2@1040','1+3@1040','3+1@1040','1+1@1040:looks','1+1@1040:pictures'),
     [double]$Minutes = 12,
     [double]$LevelMinutes = 5,
     [int]$StuckSeconds = 90,
@@ -153,6 +153,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_ONLINE_ADDR'] = '127.0.0.1'
     $E['A51_QA_ONLINE_LOCAL'] = [string]$n
     $E['A51_QA_PADS'] = [string]$n
+    if( $Test.Kind -eq 'pictures' ) { $E['A51_QA_MEET'] = [string]$ShotEvery }      # all see the host's view while the pictures are taken
     $E['A51_QA_LEVEL_ID'] = $Test.Level
     $E['A51_QA_SKIP'] = '3000'                                              # everybody votes to skip a big movie
     $E['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'] = '1'
@@ -200,6 +201,12 @@ function Evidence($Runs, $Dir) {
 }
 function Stop-Copy($R) { if( $R.P -and -not $R.P.HasExited ) { $R.P.Kill(); [void]$R.P.WaitForExit(10000) } }
 
+#  Closes the window like a player would, so that the log is complete.
+function Close-Copy($R) {
+    if( $R.P -and -not $R.P.HasExited ) { [void]$R.P.CloseMainWindow(); [void]$R.P.WaitForExit(15000) }
+    Stop-Copy $R
+}
+
 function Run-Test($Test) {
     $Out   = Join-Path $All $Test.Name
     New-Item -ItemType Directory -Force $Out | Out-Null
@@ -229,6 +236,9 @@ function Run-Test($Test) {
             if( $Alive.Count -eq 0 ) { break }
             if( $Alive.Count -lt $Runs.Count ) {
                 if( -not $Gone ) { $Gone = Get-Date }
+                if( ($Alive.Count -eq 1) -and ($Alive[0].Index -eq 0) -and (((Get-Date) - $Gone).TotalSeconds -gt 15) ) {
+                    Close-Copy $Alive[0]; Say 'all joined copies are through, the host was closed'; break
+                }
                 if( ((Get-Date) - $Gone).TotalSeconds -gt 45 ) { $End = 'the others went on for 45 s after one copy had ended'; break }
             }
             foreach( $R in $Alive ) {
@@ -256,6 +266,11 @@ function Run-Test($Test) {
                 if( $End ) { break }
             }
             if( ($ShotEvery -gt 0) -and ((Get-Date) -ge $Next) -and $OnWindows ) {
+                if( $Test.Kind -eq 'pictures' ) {
+                    # the same moment by the clock as in the game (QaMeet), 1.3 to 3.3 s after each full step
+                    $Phase = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() % (1000 * $ShotEvery)
+                    if( ($Phase -lt 1300) -or ($Phase -gt 2300) ) { continue }
+                }
                 $nSeries++
                 $List = @()
                 for( $k = 0; $k -lt $ShotSeries; $k++ ) {
@@ -270,7 +285,7 @@ function Run-Test($Test) {
                 }
                 New-Item -ItemType Directory -Force (Join-Path $Out 'shots') | Out-Null
                 foreach( $x in $List ) { [OnlineTestWin]::Save($x[0], (Join-Path $Out "shots\$($x[1])")) }
-                $Next = (Get-Date).AddSeconds($ShotEvery)
+                $Next = (Get-Date).AddSeconds( $(if( $Test.Kind -eq 'pictures' ) { 4 } else { $ShotEvery }) )
             }
         }
         if( $End ) { Say "ended: $End" }
