@@ -800,6 +800,8 @@ def score_same(texts):
                 n, at = longest(ticks, lambda t: own[first][t][field] != own[q][t][field] and not story_may_differ(field, own[first][t], own[q][t]))
                 if n >= STORY_TICKS:
                     a, b = own[first][at], own[q][at]
+                    if field == "arms" and n <= 8 and not (a[field] and b[field]):
+                        continue        # Level Select: the first weapons come to everybody within the first seconds, not at the same moment
                     bad.append("%d %s: player %d has %x, player %d has %x for %d s" % (b["level"], field, first, a[field], q, b[field], 2 * n))
     for log in logs:
         for p, s in log[0].items():                 # a body of this PC, seen in the other view
