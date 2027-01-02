@@ -112,6 +112,15 @@ void game_server::Kill( void )
 
 //==============================================================================
 
+void game_server::SayGoodbye( void )
+{
+    for( s32 i = 0; i < m_MaxClients; i++ )
+        if( m_pClients[i].IsConnected() )
+            m_pClients[i].Disconnect( GAME_EXIT_SERVER_SHUTDOWN );
+}
+
+//==============================================================================
+
 net_address game_server::GetAddress( void )
 {
     return m_pLocal->GetAddress();

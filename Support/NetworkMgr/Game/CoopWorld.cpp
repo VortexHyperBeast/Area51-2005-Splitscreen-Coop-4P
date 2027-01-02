@@ -1178,7 +1178,8 @@ static const f32 SILENCE_NOTICE = 3.0f;
 //  through a doorway.  The floor below him knows better.
 //==============================================================================
 
-static xbool GroundZones( guid Self, const vector3& Position, s32& Zone1, s32& Zone2 )
+//  bAny: anything he stands on will do (a lift), for somebody who has no room at all.
+static xbool GroundZones( guid Self, const vector3& Position, s32& Zone1, s32& Zone2, xbool bAny = FALSE )
 {
     const vector3 Start = Position + vector3( 5.0f, 10.0f, 0.0f );      // as in actor::Teleport: not straight down, for seams
     g_CollisionMgr.RaySetup( Self, Start, Start + vector3( 10.0f, -500.0f, 11.0f ) );
@@ -1190,7 +1191,9 @@ static xbool GroundZones( guid Self, const vector3& Position, s32& Zone1, s32& Z
         object* p = g_ObjMgr.GetObjectByGuid( g_CollisionMgr.m_Collisions[i].ObjectHitGuid );
         if( !p || (p->GetType() == object::TYPE_INVISIBLE_WALL_OBJ) )
             continue;
-        if( p->GetType() != object::TYPE_PLAY_SURFACE )                 // a lift or a crate can be anywhere
+        if( bAny && (p->GetZone1() == 0) )
+            continue;
+        if( !bAny && (p->GetType() != object::TYPE_PLAY_SURFACE) )      // a lift or a crate can be anywhere
             return FALSE;
         Zone1 = p->GetZone1();
         Zone2 = p->GetZone2();
@@ -1204,6 +1207,9 @@ xbool coop_world::ZoneIsWrong( actor& Actor, s32& Zone1, s32& Zone2 )
 {
     const s32 Mine1 = Actor.GetZone1();
     const s32 Mine2 = Actor.GetZone2();
+    //  In no room at all: nothing is hidden behind walls and the whole level is drawn, every picture.
+    if( Mine1 == 0 )
+        return GroundZones( Actor.GetGuid(), Actor.GetPosition(), Zone1, Zone2, TRUE );
     if( !GroundZones( Actor.GetGuid(), Actor.GetPosition(), Zone1, Zone2 ) || (Zone1 == 0) )
         return FALSE;
     for( s32 i = 0; i < 5; i++ )
@@ -1248,7 +1254,7 @@ void coop_world::WatchZones( f32 DeltaTime )
         actor*  p     = ActorOfSlot( i );
         player* pMe   = ( p && (p->GetType() == object::TYPE_PLAYER) ) ? (player*)p : NULL;
         s32     Zone1 = 0, Zone2 = 0;
-        if( !p || p->IsDead() || (pMe && (pMe->IsCinemaRunning() || pMe->InTurret())) || !ZoneIsWrong( *p, Zone1, Zone2 ) )
+        if( !p || p->IsDead() || (pMe && (p->GetZone1() != 0) && (pMe->IsCinemaRunning() || pMe->InTurret())) || !ZoneIsWrong( *p, Zone1, Zone2 ) )
         {
             s_Wrong[i] = 0;
             continue;
@@ -4292,8 +4298,23 @@ xbool coop_world::QaHoldsUse( player& Me )
 
 //  wake: the host's nearest sleeping enemies start to act.   killenemy: the joining player's
 //  hits kill the nearest awake enemy, through the same path as his bullets.
+void sdleng_QaCloseWindow( void );              // sdleng_window.cpp
+
 xbool coop_world::QaCommand( const char* pName )
 {
+    if( x_strcmp( pName, "down" ) == 0 )        // needs somebody to revive him
+    {
+        player* pMe = LocalPlayer();
+        if( pMe && !pMe->IsDead() && !pMe->CoopIsDowned() && QaKill( *pMe ) )
+            qa_bot_Log( "online qa down: player %d", (int)pMe->net_GetSlot() );
+        return TRUE;
+    }
+    if( x_strcmp( pName, "closewindow" ) == 0 )
+    {
+        qa_bot_Log( "online qa closewindow" );
+        sdleng_QaCloseWindow();
+        return TRUE;
+    }
     if( x_strcmp( pName, "chat" ) == 0 )
     {
         coop_chat::QaType( IsHost() ? "All here? GO, 100%!" : "Hello from the LEVEL, a longer line that needs two rows here" );

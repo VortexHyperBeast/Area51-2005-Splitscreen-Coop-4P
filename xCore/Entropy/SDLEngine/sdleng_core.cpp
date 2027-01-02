@@ -94,6 +94,25 @@ struct sdleng_core_locals
 
 static sdleng_core_locals s;
 
+//  What the game still does when its window is closed (never in the middle of a picture).
+static void ( *s_pCloseFunction )( void ) = NULL;
+
+void eng_SetCloseFunction( void ( *pFunction )( void ) )
+{
+    s_pCloseFunction = pFunction;
+}
+
+static void CloseGame( void )
+{
+    void ( *pFunction )( void ) = s_pCloseFunction;
+    s_pCloseFunction            = NULL;
+    if( pFunction )
+    {
+        pFunction();
+    }
+    eng_Reboot( REBOOT_QUIT );
+}
+
 //==============================================================================
 //  LOCAL HELPERS
 //==============================================================================
@@ -891,9 +910,9 @@ xbool eng_BeginFrame( void )
                     // Collect input after the blocking acquire, not before it.
                     if( !sdleng_WindowPumpMessages() )
                     {
-                        eng_Reboot( REBOOT_QUIT );
                         sdleng_CancelFrame();
                         x_GetProfiler().CancelFrame();
+                        CloseGame();
                         return FALSE;
                     }
                 }
@@ -913,8 +932,8 @@ xbool eng_BeginFrame( void )
 
             if( !sdleng_WindowWaitForActivity() )
             {
-                eng_Reboot( REBOOT_QUIT );
                 x_GetProfiler().CancelFrame();
+                CloseGame();
                 return FALSE;
             }
         }

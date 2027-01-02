@@ -74,6 +74,7 @@ public:
     void                BeginLogin              ( void );
     void                ReenterGame             ( void );
     void                Disconnect              ( void );
+    void                SayGoodbye              ( void );       // the program ends now: only tells the other PCs
 
     xbool               IsServer                ( void ) const              { return (m_pServer != NULL); }
     xbool               IsClient                ( void ) const              { return (m_pClient != NULL); }

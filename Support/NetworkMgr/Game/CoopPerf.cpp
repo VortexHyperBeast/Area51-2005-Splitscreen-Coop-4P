@@ -146,7 +146,7 @@ static void WriteLine( const char* pWhy )
     }
     if( N.nLoaded != s_nLoaded )
     {
-        x_sprintf( Text, " loaded=%d, longest %s %.1f", (int)(N.nLoaded - s_nLoaded), N.Load, N.LoadMs );
+        x_sprintf( Text, " loaded=%d, longest %s %.1fms", (int)(N.nLoaded - s_nLoaded), N.Load, N.LoadMs );
         Line += Text;
     }
     Line += " |";

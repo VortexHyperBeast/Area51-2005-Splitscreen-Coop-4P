@@ -21,6 +21,8 @@ NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 # online<n>-lag50, -lag100, -lag200: so many ms there and back, lost packets, a break of 5 s and one of 20 s
 PING=""; case "${QA_LEVEL_ID:-}" in lag[0-9]*) PING="${QA_LEVEL_ID#lag}"; unset QA_LEVEL_ID; QA_ONLINE_LAG=1 ;; esac
 [ "${QA_LEVEL_ID:-}" = crash ] && { KIND=crash; unset QA_LEVEL_ID; }      # the host's game is killed and started again
+# somebody leaves (window closed) or his game is killed while another one is down
+case "${QA_LEVEL_ID:-}" in leave|drop) KIND=$QA_LEVEL_ID; unset QA_LEVEL_ID; export A51_COOP_BLEEDOUT=60 ;; esac
 ROLES="host join"; [ "$NP" -ge 3 ] && ROLES="$ROLES join2"; [ "$NP" -ge 4 ] && ROLES="$ROLES join3"
 SIZE=640x360; [ "$NP" -ge 3 ] && SIZE=320x240      # the smallest A51_QA_WINDOW takes; anything less opens the full size window (runs 94 to 109)
 L="${QA_ONLINE_LOCAL:-}"; LOCAL=(${L//+/ }); TOTAL=$NP
@@ -48,7 +50,8 @@ for ROLE in $ROLES; do
   mkdir -p "$I/SHADERS"; cp -a "$PKG/SHADERS/." "$I/SHADERS/"
   printf 'AutoCampaign=1\n' > "$I/Config.ini"
   printf 'online_name=Tester_%s\n' "$ROLE" > "$R/a51_coop.cfg"
-  python3 -I "$HERE/coopqa_online.py" gen "$ROLE${KIND:+-$KIND}" "$WORK/$ROLE/script.txt" "${LOCAL[$IDX]:-1}"
+  GEN="$ROLE${KIND:+-$KIND}"
+  python3 -I "$HERE/coopqa_online.py" gen "$GEN" "$WORK/$ROLE/script.txt" "${LOCAL[$IDX]:-1}"
   [ "${QA_LEVEL_ID:-}" = 1115 ] && sed -i 's/^18000 20000 0 ly/18000 18600 0 ly/' "$WORK/$ROLE/script.txt"      # a ferry over acid: not off its end
   while [ -e "/tmp/.X11-unix/X$N" ]; do N=$((N + 1)); done
   Xvfb ":$N" -screen 0 640x360x24 -nolisten tcp > /dev/null 2>&1 &
@@ -68,7 +71,7 @@ for ROLE in $ROLES; do
     EXTRA+=(A51_QA_ONLINE_RESUME=1)
   fi
   [ "$KIND$ROLE" = rejoinhost ] && EXTRA+=(A51_QA_ONLINE_ALONE=600)      # stays when the partner is gone
-  case "$KIND$ROLE" in backhost|cuthost|crashhost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
+  case "$KIND$ROLE" in backhost|cuthost|crashhost|leavehost|drophost) EXTRA+=(A51_QA_ONLINE_ALONE=200) ;; esac
   launch() {
     ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" \
         A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 \
@@ -78,7 +81,7 @@ for ROLE in $ROLES; do
   }
   if [ "$KIND$ROLE" = rejoinjoin ]; then
     # he leaves by himself, comes back, his game is cut off, and he comes back again
-    python3 -I "$HERE/coopqa_online.py" gen join-leave "$WORK/$ROLE/script.txt"
+    python3 -I "$HERE/coopqa_online.py" gen join-visit "$WORK/$ROLE/script.txt"
     launch; say "join, first time"
     for _ in $(seq 1 120); do kill -0 "${PIDS[join]}" 2>/dev/null || break; sleep 5; done
     say "left by himself: $(grep -c 'script finished' "$R/a51_qa_bot.log")"
@@ -139,11 +142,18 @@ while [ "$(running)" -gt 0 ]; do
     KILLED=1; pkill -KILL -f "$WORK/host/install/A51"; wait "${PIDS[host]}"; say "the host's game killed"
     sleep 20; ROLE=host; I="$WORK/host/install"; R="$WORK/host/run"; N=$HOSTN; EXTRA=("${HOSTEXTRA[@]}"); launch; say "the host starts again"
   fi
+  if [ "$KIND" = drop ]; then
+    [ -z "${DROPPED:-}" ] && grep -q "online qa down" "$WORK/host/run/a51_qa_bot.log" 2>/dev/null && { DROPPED=1; pkill -KILL -f "$WORK/join/install/A51"; say "the partner's game killed"; }
+    [ -z "${KILLED:-}" ] && grep -q "online qa down" "$WORK/join2/run/a51_qa_bot.log" 2>/dev/null && { KILLED=1; pkill -KILL -f "$WORK/host/install/A51"; say "the host's game killed"; }
+  fi
   [ "$FREE" -lt 2000 ] && { say "machine guard: ${FREE} MB left"; break; }
   # the host's script clock stands still for 8 minutes: whatever it waits for does not come
   QT=$(tail -c 4000 "$WORK/host/run/a51_qa_bot.log" 2>/dev/null | grep -a -oE ' qt=-?[0-9]+' | tail -1)
   if [ "$QT" != "${LASTQT:-}" ]; then LASTQT=$QT; MOVED=$(date +%s); fi
   [ $(( $(date +%s) - ${MOVED:-$(date +%s)} )) -gt 480 ] && { say "the host's script stands still at$QT, stopped"; break; }
+  case "$KIND" in leave|drop)
+    if [ "$NP" -ge 3 ]; then grep -q "online: back to the lobby as guest" "$WORK/join2/run/a51_qa_bot.log" 2>/dev/null && { sleep 10; say "player 3 is in the lobby, enough"; break; }; fi ;;
+  esac
   # one copy gone: the other gets 5 minutes to finish
   if [ "$(running)" -lt "$NP" ]; then
     : "${GONE:=$(date +%s)}"

@@ -1037,6 +1037,14 @@ void sdleng_WindowSetEventCallback( sdleng_window_event_fn* pCallback, void* pCo
 
 //==============================================================================
 
+#ifdef A51_LOCAL_COOP_QA
+//  As if the player had clicked the window's X.
+void sdleng_QaCloseWindow( void )
+{
+    s_Window.CloseRequested = TRUE;
+}
+#endif
+
 xbool sdleng_WindowIsCloseRequested( void )
 {
     return s_Window.CloseRequested;

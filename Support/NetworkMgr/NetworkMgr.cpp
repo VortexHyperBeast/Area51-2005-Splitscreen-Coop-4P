@@ -464,6 +464,19 @@ void network_mgr::Disconnect( void )
 
 //==============================================================================
 
+void network_mgr::SayGoodbye( void )
+{
+    if( m_pServer )
+        m_pServer->SayGoodbye();
+    if( m_pClient && m_pClient->IsConnected() )
+    {
+        m_CancelledConnections.Add( m_pClient->GetAddress(), m_pClient->GetConnectionID() );
+        m_CancelledConnections.Update( m_LocalSocket, 0.0f );
+    }
+}
+
+//==============================================================================
+
 voice_proxy& network_mgr::GetVoiceProxy( s32 ClientIndex )
 {
     ASSERT( m_pServer );

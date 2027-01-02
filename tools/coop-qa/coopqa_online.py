@@ -51,7 +51,7 @@ SCRIPTS = {
     "join-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 3500 0 rt 100", "5000 5400 0 x 100", "9000 9400 0 y 100", "12000 12400 0 rs 100",
                    "15000 15400 0 b 100", "cmd 19000 light", "cmd 25000 light", "cmd 28000 mutate", "cmd 36000 unmutate", "cmd 42000 menu", "quit 70000"],
     # he leaves and comes back (run_online.sh starts the copies)
-    "join-leave": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
+    "join-visit": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "host-rejoin": ["1000 1500 0 rx 0", "cmd 1000 medic", "cmd 1100 tough", "8000 11000 0 ly 100", "cmd 30000 wake", "quit 900000"],
     # the host quits to his menu and starts again: the guest waits in the lobby and is in the next game
     "host-back": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 14000 quitgame", "40000 43000 0 ly 100", "quit 900000"],
@@ -62,6 +62,11 @@ SCRIPTS = {
     # the host's game is killed: the guest waits in the lobby and is in the host's next game
     "host-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "20000 23000 0 ly 100", "28000 31000 0 ly -100", "cmd 30000 wake", "quit 900000"],
     "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
+    # somebody leaves while another one is down: first the client beside a host who is down, then (with
+    # three PCs) the host while player 3 is down.  leave: the window is closed; drop: run_online.sh kills them.
+    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "45000 48000 0 ly 100", "52000 55000 0 ly -100", "cmd 75000 closewindow", "quit 900000"],
+    "join-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 26000 closewindow", "quit 900000"],
+    "join2-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 lx 100", "cmd 36000 medic", "cmd 68000 down", "quit 900000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -77,6 +82,9 @@ for _r in ("host", "join", "join2", "join3"):
                           "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
+SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closewindow" not in x]
+SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
+SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
 KIND = ""        # of the test, where the logs do not show it
 
 
@@ -409,6 +417,31 @@ def score_rejoin(host_text, client_text):
     return res
 
 
+def score_leave(host_text, client_text, *more):
+    """Somebody leaves (or his game dies) while another one is down.  The rest goes on, nobody hangs."""
+    res = []
+    add = lambda n, ok, note: res.append((n, bool(ok), note))
+    add("the host goes down", "online qa down" in host_text and "coop downed slot=" in host_text, "")
+    h = parse(host_text)
+    hdown = [s["t"] for s in h if s["all"].get(s["me"], (0, 0, 0))[2]]
+    last = parse(client_text)[-1]["t"] if parse(client_text) else 0
+    add("his partner leaves meanwhile", hdown and last and hdown[0] < last, "down at %s, partner's last word at %s" % (hdown[:1], last))
+    after = [s for s in h if s["t"] > last + 15000]
+    up = [s for s in after if not s["dead"] and not s["all"].get(s["me"], (0, 0, 1))[2]]
+    add("the host plays on", len(up) > 20, "%d samples on his feet" % len(up))
+    if KIND == "leave":
+        add("the partner's window closes", "online qa closewindow" in client_text, "")
+        add("the host hears it at once", after and not re.search(r"nothing heard from player 1 ", host_text), "")
+    if more:
+        add("player 3 revives the host", "coop revived slot=" in host_text, "")
+        g = parse(more[0])
+        gdown = [s["t"] for s in g if s["all"].get(s["me"], (0, 0, 0))[2]]
+        end = h[-1]["t"] if h else 0
+        add("player 3 is down when the host goes", "online qa down" in more[0] and gdown and abs(end - gdown[-1]) < 60000, "")
+        add("player 3 is back in the lobby", "online: back to the lobby as guest" in more[0], "")
+    return res
+
+
 def score_back(host_text, client_text):
     """The game ended for the guest without his doing; he came back through the lobby by himself."""
     res = []
@@ -511,7 +544,7 @@ def score_lobby(host_text, texts):
 
 
 def score(host_text, client_text, *more):
-    if "online lobby host:" in host_text:
+    if "online lobby host:" in host_text and KIND != "leave":
         return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
     return score_game(host_text, client_text, *more)
 
@@ -580,6 +613,9 @@ def score_rules(texts, add):
         "%d died on joining PCs (%d of %d with a body there), %d taken away by the level, %s" % (dies, sum(x > 0 for x in near), len(near), gone, nobody[:1]))
     zones = [x for t in texts for x in re.findall(r"zone: player \d+ was in .*", t)]
     add("everyone's room is right", len(zones) < 12 * len(texts), "%d corrected %s" % (len(zones), zones[:1]))
+    rooms = [[int(x) for x in re.findall(r"view \d+ viewport=.* room=(\d+)", t)] for t in texts]
+    none = [sum(x == 0 for x in r) for r in rooms]
+    add("every view starts in a room (else the whole level is drawn)", all(n <= 3 + len(r) // 10 for n, r in zip(none, rooms)), "without: %s" % ["%d of %d" % (n, len(r)) for n, r in zip(none, rooms)])
     late = [m.groups() for t in texts for m in re.finditer(r"online: all in, (\d+) of (\d+) after (\S+) s", t)]
     add("the level waits for everyone", all(a == b for a, b, c in late), ", ".join("%s of %s after %s s" % x for x in late))
 
@@ -722,6 +758,8 @@ def score_enemy_anims(host_text, client_text):
 def score_game(host_text, client_text, *more):
     if KIND == "skip":
         return score_skip(host_text, [client_text, *more])
+    if KIND in ("leave", "drop"):
+        return score_leave(host_text, client_text, *more)
     if KIND == "boss":
         return score_boss(host_text, client_text, *more)
     if KIND == "monkey":
@@ -945,7 +983,7 @@ def score_campaign(host_text, client_text, *more):
     used = sum(int(x) for x in re.findall(r"online qa press: .*, (\d+) used", client_text))
     took = len(re.findall(r"online world: a partner used .* starts", host_text))
     runs = len(re.findall(r"online world: partner's script \S+ runs", host_text))
-    res.append(("consoles and lifts answer to the joining player", used > 0 and took >= used and runs > 0,
+    res.append(("consoles and lifts answer to the joining player", used > 0 and took >= 0.85 * used and runs > 0,       # the level may end in the same frame
                 "%d used, the host started %d, %d ran; per level %s" % (used, took, runs, re.findall(r"online qa press: (\d+) consoles, (\d+) with.*?(\d+) used", client_text))))
     died = len(re.findall(r"online qa killboss: \S+ active", host_text))
     res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
