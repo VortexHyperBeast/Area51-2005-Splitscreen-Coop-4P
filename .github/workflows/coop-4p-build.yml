@@ -698,13 +698,15 @@ jobs:
           mkdir -p "$D/game" "$D/scripts"
           cp -a build/packages/windows-x64-qa/. "$D/game/"
           cp tools/coop-qa/Online-Test.ps1 tools/coop-qa/coopqa_online.py "$D/"
-          for r in host join join2 join3 host-looks join-looks host-turret join-turret; do
+          for r in host join join2 join3 host-looks join-looks host-turret join-turret host-long join-long join2-long join3-long; do
             for n in 1 2 3; do python -I tools/coop-qa/coopqa_online.py gen "$r" "$D/scripts/$r-$n.txt" "$n"; done
           done
           (cd dist && 7z a -tzip -bso0 "../$(basename "$D").zip" "$(basename "$D")")
           Z="$(basename "$D").zip"; sha256sum "$Z" | tee report/test-package.txt
           gh release create "online-test-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
             --title "TEST TOOL, online, run ${{ github.run_number }} (not for playing)" --notes "Test build that plays by itself, for the owner's PC. SHA-256: $(cut -d' ' -f1 report/test-package.txt)" "$Z"
+          P=build/windows-msvc-x64/Apps/GameApp/Release/A51.pdb      # to read a crash in the test build
+          if [ -f "$P" ]; then gh release upload "online-test-${{ github.run_number }}" --repo "$GITHUB_REPOSITORY" "$P"; fi
 
       - name: Software Vulkan (Mesa)
         env:
@@ -757,8 +759,8 @@ jobs:
           Remove-Item C:\pack\work -Recurse -Force -ErrorAction SilentlyContinue
           $d = (Get-ChildItem dist -Directory | Select-Object -First 1).FullName
           Copy-Item build\packages\windows-x64-qa\vulkan-1.dll "$d\game\"
-          powershell -ExecutionPolicy Bypass -File "$d\Online-Test.ps1" -Game "$env:DATA_DIR" -Work C:\pack\pc -Players 1,1 -Size 320x240 -Minutes 25 -ShotEvery 60 -ShotSeries 2 2>&1 | Tee-Object report\pc-script.txt
-          Get-ChildItem C:\pack\pc\result_*\shots | Measure-Object Length -Sum -Average | Out-String | Tee-Object -Append report\pc-script.txt
+          powershell -ExecutionPolicy Bypass -File "$d\Online-Test.ps1" -Game "$env:DATA_DIR" -Work C:\pack\pc -Tests 1+1@1040 -Size 320x240 -Minutes 25 -ShotEvery 60 -ShotSeries 2 2>&1 | Tee-Object report\pc-script.txt
+          Get-ChildItem C:\pack\pc\result_* -Recurse -Filter *.jpg | Measure-Object Length -Sum -Average | Out-String | Tee-Object -Append report\pc-script.txt
           exit 0
 
       - name: Publish test results (text only)

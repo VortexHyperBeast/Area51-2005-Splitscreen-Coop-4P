@@ -17,6 +17,7 @@
 #include "Objects/Render/PostEffectMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/Game/CoopLog.hpp"
 #ifdef A51_LOCAL_COOP
 #include "InputMgr/GamePad.hpp"
 #endif
@@ -707,7 +708,7 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
             pActor->net_EquipWeapon2( Equip );
     }
 
-    LocalCoop_Probe( "online: player %d in at (%.0f, %.0f, %.0f) local=%d leader=%d", (int)PlayerIndex,
+    coop_log::Line( "online: player %d in at (%.0f, %.0f, %.0f) local=%d leader=%d", (int)PlayerIndex,
                      Position.GetX(), Position.GetY(), Position.GetZ(), (int)bLocal, pLeader ? 1 : 0 );
 #ifdef A51_LOCAL_COOP_QA
     qa_bot_Log( "online: player %d in at (%.0f, %.0f, %.0f) local=%d leader=%d", (int)PlayerIndex,
@@ -758,7 +759,7 @@ void logic_campaign::OnlineAdvance( f32 DeltaTime )
             s_OnlineFallY[i] = Y;
             if( s_OnlineFall[i] >= 5 )
             {
-                LocalCoop_Probe( "online: player %d fell out of the level", (int)i );
+                coop_log::Line( "online: player %d fell out of the level", (int)i );
 #ifdef A51_LOCAL_COOP_QA
                 qa_bot_Log( "online: player %d fell out of the level", (int)i );
 #endif

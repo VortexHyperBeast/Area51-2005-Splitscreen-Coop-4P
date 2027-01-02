@@ -869,6 +869,7 @@ void obj_mgr::AdvanceSimulation( f32 DeltaTime )
             coop_perf::scope Perf( (i == object::TYPE_PLAYER) ? coop_perf::PLAYERS : (i == object::TYPE_NET_GHOST) ? coop_perf::GHOSTS :
                                    (i == object::TYPE_ANIM_SURFACE) ? coop_perf::SURFACES :
                                    (pPerf && (pPerf->GetAttrBits() & object::ATTR_CHARACTER_OBJECT)) ? coop_perf::CHARACTERS : coop_perf::OBJECTS );
+            coop_perf::kind_scope Kind( m_ObjectType[i].pDesc->GetTypeName() );
 #endif
 
             while( SlotID != SLOT_NULL )

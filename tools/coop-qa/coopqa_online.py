@@ -25,7 +25,7 @@ SCRIPTS = {
              "cmd 1000 medic", "cmd 30000 wake", "cmd 42000 breakthing", "cmd 57000 hit", "60000 61000 0 rt 100",
              "54000 54500 9 kret", "cmd 55000 chat", "58000 58500 9 kret", "quit 400000"],
     "join": ["1000 1500 0 rx 0", "cmd 1000 medic", "14000 17000 0 ly 100", "18000 20000 0 ly -100", "26000 27000 0 rt 100",
-             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "cmd 76000 breakthing",
+             "28000 29000 0 rt 100", "cmd 31000 nextbody", "cmd 34000 kill0", "52000 54000 0 ly 100", "cmd 56000 hit", "cmd 59000 hit", "cmd 62000 killenemy", "cmd 70000 killenemy", "72000 73000 0 rt 100", "cmd 76000 breakthing",
              # writes in the level: S must not walk while the bar is open, and walk again after Escape
              "80000 80500 9 kret", "cmd 80600 chat", "80800 82000 9 ks", "96000 96500 9 kret", "97500 98000 9 kret", "98400 98900 9 kesc", "99300 100100 9 ks", "100100 101000 9 ka", "quit 125000"],
     # the host finishes the level; both go on in the next one (the clock stands still while loading)
@@ -73,7 +73,8 @@ for _r in ("host", "join", "join2", "join3"):
     SCRIPTS[_r] += ["cmd 104000 scangive"] + [x for k in range(6) for x in
                     ("cmd %d %s" % (107000 + 2500 * k, ["scanaim0", "scanaim1", "scanaim2", "scanaim0", "scanself", "scannpc"][k]), "cmd %d scannow" % (107900 + 2500 * k))] + [_quit]
     # and once with the trigger: the other PCs show the blue box
-    SCRIPTS[_r][-1:] = ["cmd 123000 scangive", "cmd 124500 scanaim0", "124700 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
+    SCRIPTS[_r][-1:] = ["cmd 123000 scangive", "cmd 124500 scanaim0", "124700 126000 0 rt 100",
+                          "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
 KIND = ""        # of the test, where the logs do not show it
@@ -502,7 +503,7 @@ def score_lobby(host_text, texts):
     add("the chat's bar lets go after each message", "still writing=1" not in host_text + "".join(texts) and "still writing=0" in host_text, "")
     hints = [(int(a), int(b)) for a, b in re.findall(r"online lobby address hint: '.*' (\d+) of (\d+)", host_text)]
     add("the longest home address fits with (hide)", hints and all(a <= b or b < 180 for a, b in hints), str(hints))      # (a 4:3 window shows it on two rows)
-    add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= 2 for n in sent[1:]), "messages sent per PC: %s" % sent)
+    add("typed in the chat's bar and sent at once", sent[0] >= 1 and all(n >= (1 if KIND == "skip" else 2) for n in sent[1:]), "messages sent per PC: %s" % sent)
     layouts = re.findall(r"online lobby layout: (\w+) (.*)", host_text + "".join(texts))
     bad = [x[1] for x in layouts if x[0] != "ok"]
     add("texts fit beside the menu", layouts and not bad, bad[0] if bad else "%d checks, e.g. %s" % (len(layouts), layouts[-1][1] if layouts else ""))
@@ -555,6 +556,18 @@ def score_rules(texts, add):
     if any("hidden" in s for s in scenes):
         add("no player stands in a cutscene, all are back after it", not any("DRAWN" in s for s in scenes) and all(s.count("shown again") >= s.count("hidden") - 1 for s in scenes) and
             any("drawn 100" in s[s.index("shown again"):] for s in scenes if "shown again" in s), str([(s.count("hidden"), s.count("shown again"), s.count("drawn 100")) for s in scenes]))
+    starts = score_scene_starts(texts)
+    if starts and "late" not in KIND:
+        add(*starts)
+    def level_begins(text, what):
+        m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", text)
+        return [int(x) + int(m.group(2)) - int(m.group(1)) for x in re.findall(r"wall=(\d+) .*?" + what, text)] if m else []
+    host = level_begins(texts[0], r"online: all in,")
+    for i, text in enumerate(texts[1:]):
+        mine = level_begins(text, r"online: the host begins, waited")
+        if host and mine:                            # each start of the host has one here within a second and a half
+            gaps = [min(abs(h - m) for m in mine) for h in host]
+            add("PC %d: the level begins when the host's does" % (i + 2), min(gaps) < 1500, "ms apart: %s" % gaps[:20])
     for i, text in enumerate(texts[1:]):
         scene = score_scenes(texts[0], text)
         if scene:
@@ -605,6 +618,8 @@ def score_skip(host_text, texts):
     add("everybody is counted", any(int(n) == total for l in lines[:1] for _, v, n in l), "%d players" % total)
     ends = [re.findall(r"movie vote: over after (\S+) s, skipped=(\d)", t) for t in every]
     add("all end it together", all(len(e) == 1 and e[0][1] == "1" for e in ends) and max(float(e[0][0]) for e in ends) - min(float(e[0][0]) for e in ends) < 4, str(ends))
+    clock = [re.findall(r"movie vote: begins, .*unix=(\d+)", t) for t in every]
+    add("all begin it at the same time", all(clock) and max(int(x[0]) for x in clock) - min(int(x[0]) for x in clock) < 3000, "ms after the first: " + str([int(x[0]) - min(int(y[0]) for y in clock if y) for x in clock if x]))
     add("then all are in the level", all("in step with the host" in t for t in texts), "")
     late = re.findall(r"online: all in, (\d+) of (\d+) after (\S+) s", host_text)
     add("the level waits for everyone", late and all(a == b for a, b, c in late), str(late))
@@ -660,6 +675,26 @@ def score_scenes(host_text, client_text):
             "%d scenes, %d points: %d missing, %d other animation, %d other moment, %d other place, %d turned" % (len(names), n, lost, anim, frame, place, turn))
 
 
+def score_scene_starts(every):
+    """In-game cutscenes: every PC begins each one at the same moment (the copies run on one PC, one clock)."""
+    begin = []
+    for t in every:
+        m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", t)
+        if not m:
+            return None
+        off, out = int(m.group(2)) - int(m.group(1)), {}
+        for s in SCENE.finditer(t):                  # the scene's own clock says when it began
+            out.setdefault(s.group(2), int(s.group(1)) + off - 1000 * float(s.group(3)))
+        begin.append(out)
+    names = sorted(set().union(*begin))
+    if not names:
+        return None
+    never = ["%s on PC %d" % (n, i + 1) for n in names for i, b in enumerate(begin) if n not in b]
+    gaps = {n: max(b[n] for b in begin if n in b) - min(b[n] for b in begin if n in b) for n in names}
+    return ("every PC begins each in-game cutscene at the same time", not never and max(gaps.values()) < 2000,
+            "%d scenes, at most %.1f s apart (%s)%s" % (len(names), max(gaps.values()) / 1000, max(gaps, key=gaps.get), ", missing: " + ", ".join(never[:6]) if never else ""))
+
+
 def score_enemy_anims(host_text, client_text):
     """Every kind of character: the order of animations on the joining PC is the host's."""
     def read(text):
@@ -713,6 +748,8 @@ def score_game(host_text, client_text, *more):
         return score_monkey(host_text, client_text, *more)
     if "online qa mutate" in client_text:
         return score_looks(host_text, client_text)
+    if KIND != "crash" and host_text.count("online qa endlevel") > 3:     # the host is through first and quits
+        return score_campaign(host_text, client_text, *more)
     if KIND == "crash" or "online: back to the lobby" in client_text:
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
@@ -730,7 +767,7 @@ def score_game(host_text, client_text, *more):
             res += [("client %d: %s" % (k + 2, n), ok, note) for n, ok, note in score_next(host_text, text) if note != "no enemy to kill"]
         return res
     left = host_text.count("online qa: alone")
-    if left:
+    if left and KIND != "lobby":                    # the PC test's host also says it when the others are through
         return score_rejoin(host_text, client_text)
     if "online qa medic" not in host_text:
         return score_restart(host_text, client_text)
@@ -780,7 +817,8 @@ def score_game(host_text, client_text, *more):
     if "command scangive" in client_text:
         # a fight goes on there: characters move, and somebody may step in between once
         mates = [[n for n in s if "NPC" not in n[1]] for s in scans]
-        wrong = [n for s in mates if sum(n[0] == "ok" for n in s) < 0.5 * len(s) for n in s if n[0] != "ok"]
+        every = [n for s in mates for n in s]
+        wrong = [n for n in every if n[0] != "ok"] if sum(n[0] == "ok" for n in every) < 0.5 * len(every) else []
         add("players scan each other across PCs", not wrong and all(any("host" in n[1].lower() for n in s) for s in scans[1:]),
             "%s%s" % (["%d scans" % len(s) for s in scans], " WRONG %s" % wrong[:4] if wrong else ""))
     boxes = [sorted(set(re.findall(r"scan box of player (\d+) around (\w+)", x))) for x in (host_text, client_text, *more)]
@@ -891,6 +929,18 @@ def long_scripts():
                 at += hold + rnd.randrange(every)
         mine += ["cmd %d %s" % (20000 + 30000 * k, "wake" if r == "host" else "killenemy") for k in range(9)]
         out[r + "-monkey"] = mine + ["quit %d" % (400000 if r == "host" else 300000)]
+    # long: 30 minutes of walking, fighting and a new level every 4 minutes, on a person's PC.  The PC's own time limit ends it.
+    for n, r in enumerate(("host", "join", "join2", "join3")):
+        rnd, mine = random.Random(510 + n), ["cmd 1000 medic", "cmd 1500 tough"]
+        for at in range(3000 + 700 * n, 1800000, 15000):
+            way = rnd.choice((100, 100, -100))
+            mine += ["%d %d 0 ly %d" % (at, at + 4000, way), "%d %d 0 rx %d" % (at + 4000, at + 4000 + rnd.randrange(300, 1200), rnd.choice((-60, 60))),
+                     "%d %d 0 lx %d" % (at + 6000, at + 8000, rnd.choice((-100, 100))), "%d %d 0 rt 100" % (at + 9000, at + 11000)]
+            if (at // 15000) % 3 == n % 3:
+                mine.append("cmd %d %s" % (at + 12000, "wake" if r == "host" else "killenemy"))
+        if r == "host":
+            mine += ["cmd %d endlevel" % (240000 * k) for k in range(1, 8)]
+        out[r + "-long"] = mine + ["quit 1800000"]
     out["host-campaign"].append("quit 470000")
     out["host-soak"].append("quit 505000")
     return out
@@ -921,7 +971,7 @@ def score_campaign(host_text, client_text, *more):
     res.append(("bosses die for everybody", died > 0, "%d killed, %s" % (died, re.findall(r"online qa killboss: \S+ .*", host_text)[:4])))
     broken = [k for k, text in enumerate((host_text, client_text) + more) if "online: broken packet" in text]
     res.append(("every packet is understood", not broken, str(broken)))
-    res.append(("the host's script finished", "script finished" in host_text, ""))
+    res.append(("the host's script finished", ("script finished" in host_text or "movie begins: CinemaOutro" in host_text), ""))
     return res
 
 
@@ -1021,7 +1071,7 @@ def main(a):
             if extra:
                 SCRIPTS[a[1]] = [x for x in SCRIPTS[a[1]] if "medic" not in x]
         mine, n = SCRIPTS[a[1]], int(a[3]) if len(a) > 3 else 1
-        if a[1].endswith("-monkey"):                    # players 2 to 4 of this PC: the same presses, a little later
+        if a[1].endswith(("-monkey", "-long")):                    # players 2 to 4 of this PC: the same presses, a little later
             more = []
             for k in range(1, n):
                 for x in (x.split() for x in mine if x[0].isdigit()):

@@ -10703,6 +10703,23 @@ void character::OnEnumProp ( prop_enum& List )
 
 //=============================================================================
 
+void character::CoopSetAnimPackage( const char* pName )
+{
+    anim_group::handle hGroup;
+    hGroup.SetName( pName );
+    if( !hGroup.GetPointer() || !GetLocoPointer() )
+        return;
+    m_hAnimGroup.SetName( pName );
+    const vector3 Pos = GetLocoPointer()->GetPosition();
+    const radian  Yaw = GetLocoPointer()->GetYaw();
+    GetLocoPointer()->OnInit( m_SkinInst.GetGeom(), m_hAnimGroup.GetName(), GetGuid() );
+    GetLocoPointer()->SetPosition( Pos );
+    GetLocoPointer()->SetYaw( Yaw );
+    SetupShoulderLight();
+}
+
+//=============================================================================
+
 void character::SetAnimPackage(  const char* animPackageName )
 {   
     m_hAnimGroup.SetName( animPackageName );

@@ -669,6 +669,8 @@ inline virtual void     ControlUpperBody        ( xbool bControl, f32 BlendTime 
 
 
         
+public:
+            void        CoopSetAnimPackage      ( const char* pName );   // Online Co-op: the host says so; nothing else of him starts again
 protected:
     
             void        SetAnimPackage          ( const char* animPackageName );

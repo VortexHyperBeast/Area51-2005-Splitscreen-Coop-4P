@@ -12,8 +12,22 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 6. Small cutscenes wrong on the joining PC: built.
 7. Enemies and soldiers play wrong animations on the joining PC: cause proven in run 173. Cover, scripts and scenes bring their own set of animations, the host sent only the number in it, so "take cover" became "hit in the face". Built.
 8. Joining PC slows down now and then, never with its menu open: cause unknown. Joining PC does less work per frame, `a51_frames.log` names the slow part. In the cloud its game logic costs less than the host's, so look at the graphics side.
-9. Host crashes at a level change: built.
-10. A PC that builds shaders for long at the end of a level is thrown out after 5 s: built (45 s).
+9. Host crashes at a level change: fixed (cloud 175, whole campaign).
+10. A PC that builds shaders for long at the end of a level is thrown out after 5 s: fixed (45 s, cloud 175).
 11. Joining PC crashed when a boss died, empty grey world: likely causes fixed in v0.95.62, no crash file.
-12. Lobby: a chat line once went out in two halves (run 171): open, seen once.
-13. Scanning another PC's player hit the wrong one twice in run 173 (fight going on): open, look again.
+12. Lobby: a chat line once went out in two halves (run 171): test fault, the bot's own A button sent it half typed.
+13. Scanning another PC's player hit the wrong one twice in run 173 (fight going on): open, look again. Run 177 and PC 3+1: the blue box missing was test timing (the partner had just been moved); the test now aims twice.
+
+## Round 2 (collecting)
+1. Animations jump when the joining PC is 9 or more frames off: built (catches up smoothly).
+2. To do with the next workflow change (never while a run goes): `Online-Test.ps1` takes `-Tests`, no longer `-Players`; keep the test build's .pdb in the online-test draft.
+3. Cause of the remaining wrong animations (about 1 in 10, in 1050 most of a grunt's): a character's own set of animations changes on the host (he throws his weapon away, a script), the joining PC kept the old one and played the same number of another set. Built: the host tells it, and names the set while an animation is new. Run 177: that works (1050 passes). Second cause: the host sent the number of the animation asked for next with the name of the one still playing (8 to 25% wrong). Built.
+4. PCs don't begin a level together: the host waited, but PCs that were ready already played (owner and PC test, v0.95.69: two in the level, one not). Built: everybody stands still until all are in (90 s at most), "Waiting for players (2 of 4 ready)".
+5. First movie only on the host, joiners after it (v0.95.69): fixed in round 1 (cloud 171, 2 PCs). To test with 3 and 4. New test: all PCs begin it, each level and each scene at the same time by the clock.
+6. Online problems can't be seen in the play build's logs: built, `a51_online.log` (joins, lobby, waiting, movies, scenes, places of players every 5 s, packets and longest gap; no names or addresses).
+7. At a level's start a PC saw no other player nearby, others did (PC test, v0.95.69): open, compare the places in the new log.
+8. 100 ms, run 175: not downed: test fault, the host was down at the same moment.
+9. Controls page on the host: once no question "save?", once stuck on the gamepad page (run 177, 2+2 never began): test fault, the bot's own A button. Fixed in the test.
+10. Host with 2 or 3 splitscreen players drops to 44 to 78 fps, step "submit" 20 to 28 ms (PC test, v0.95.80, four copies on one PC): open, maybe only the shared PC.
+11. Host's test script never ended on the PC: test fault (it waits 300 s for a copy to come back); the script now closes it. New test kind `pictures`: all copies show the host's view at the same moment, places and animations of everybody near in the log.
+12. A joining PC (PC test, 162 fps) had one frame with 42.7 ms in "objects" 30 s after the start, while enemies appeared: open. `a51_frames.log` now names the slowest kind of object, what was created (how many enemies) and what was loaded from disk. New test kind `long` (30 minutes, a new level every 4) for the PC.

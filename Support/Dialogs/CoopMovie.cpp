@@ -8,8 +8,10 @@
 #if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
 
 #include <stdlib.h>
+#include <chrono>
 #include "e_Input.hpp"
 #include "NetworkMgr/Game/CoopLobby.hpp"
+#include "NetworkMgr/Game/CoopLog.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "UI/ui_font.hpp"
@@ -17,9 +19,9 @@
 #include "UI/ui_renderer.hpp"
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
-#define MOVIE_LOG( ... ) qa_bot_Log( __VA_ARGS__ )
+#define MOVIE_LOG( ... ) do { qa_bot_Log( __VA_ARGS__ ); if( s_Id ) coop_log::Line( __VA_ARGS__ ); } while( 0 )
 #else
-#define MOVIE_LOG( ... ) ((void)0)
+#define MOVIE_LOG( ... ) do { if( s_Id ) coop_log::Line( __VA_ARGS__ ); } while( 0 )
 #endif
 
 namespace
@@ -77,7 +79,8 @@ void coop_movie::Begin( const char* pFile )
     if( s_Id )
     {
         coop_lobby::MovieBegin( s_Id, LocalCoop_PlayerCount() );
-        MOVIE_LOG( "movie vote: begins, movie %d, %d players here", (int)s_Id, (int)LocalCoop_PlayerCount() );
+        MOVIE_LOG( "movie vote: begins, movie %d, %d players here unix=%lld", (int)s_Id, (int)LocalCoop_PlayerCount(),
+                   (long long)std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() ).count() );
     }
 }
 
@@ -191,7 +194,11 @@ void coop_movie::RenderHold( void )
 {
     if( !coop_world::HoldStart() )
         return;
-    RenderLine( "Waiting for the other players..." );
+    s32 nReady = 0, nAll = 0;
+    coop_world::HoldCount( nReady, nAll );
+    char Line[64];
+    x_sprintf( Line, "Waiting for players (%d of %d ready)", (int)nReady, (int)nAll );
+    RenderLine( Line );
 }
 
 #endif
