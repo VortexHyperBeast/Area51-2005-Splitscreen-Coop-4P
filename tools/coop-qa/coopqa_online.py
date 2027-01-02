@@ -755,6 +755,7 @@ def parse_story(text):
         if m:
             tick, level = int(m.group(1)), int(m.group(2))
             f = {k: int(v, 16 if k in ("body", "arms", "items") else 10) for k, v in re.findall(r"(\w+)=(-?\w+)", m.group(4))}
+            f["arms"] = f.get("arms", 0) & ~0x54        # not the second pistol, rifle or shotgun: it goes when his own ammo runs out
             f["level"] = level
             f["held"] = f.get("held", 0) or -1                  # nothing in his hands: 0 here, -1 in others' logs
             f["qt"] = int((re.search(r" qt=(-?\d+)", line) or [0, -1])[1])
