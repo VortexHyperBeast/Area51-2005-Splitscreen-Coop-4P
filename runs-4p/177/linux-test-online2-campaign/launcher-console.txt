@@ -1,0 +1,41 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 7 probe lines
+join started on display :121
+5s free 29581 MB, load 1.75, MB per copy: 858+0 515+0 (+ swapped)
+65s free 28439 MB, load 3.19, MB per copy: 1414+0 1415+0 (+ swapped)
+125s free 28235 MB, load 5.51, MB per copy: 1446+0 1416+0 (+ swapped)
+186s free 27817 MB, load 5.73, MB per copy: 1268+0 1641+0 (+ swapped)
+246s free 27811 MB, load 5.97, MB per copy: 1469+0 1832+0 (+ swapped)
+306s free 27802 MB, load 5.51, MB per copy: 1473+0 1604+0 (+ swapped)
+366s free 27780 MB, load 6.10, MB per copy: 1517+0 1836+0 (+ swapped)
+427s free 27706 MB, load 6.73, MB per copy: 1498+0 1844+0 (+ swapped)
+487s free 27739 MB, load 7.28, MB per copy: 1481+0 1674+0 (+ swapped)
+547s free 27645 MB, load 6.88, MB per copy: 1559+0 1865+0 (+ swapped)
+608s free 27651 MB, load 7.14, MB per copy: 1379+0 1686+0 (+ swapped)
+668s free 27489 MB, load 5.66, MB per copy: 1605+0 1974+0 (+ swapped)
+728s free 27343 MB, load 5.56, MB per copy: 1632+0 2054+0 (+ swapped)
+788s free 27347 MB, load 6.13, MB per copy: 1605+0 1997+0 (+ swapped)
+849s free 27352 MB, load 5.77, MB per copy: 1632+0 2028+0 (+ swapped)
+909s free 27366 MB, load 6.18, MB per copy: 1613+0 2017+0 (+ swapped)
+969s free 27368 MB, load 6.32, MB per copy: 1618+0 1997+0 (+ swapped)
+1030s free 27367 MB, load 6.57, MB per copy: 1424+0 1780+0 (+ swapped)
+1090s free 27346 MB, load 6.54, MB per copy: 1460+0 2024+0 (+ swapped)
+1150s free 27364 MB, load 5.74, MB per copy: 1576+0 2012+0 (+ swapped)
+1210s free 27361 MB, load 6.03, MB per copy: 1433+0 1796+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1266s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 154:  4485 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1266s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 48 used, the host started 48, 46 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('10', '7', '4'), ('3', '1', '1'), ('3', '1', '1'), ('10', '2', '2'), ('5', '3', '3'), ('8', '7', '4'), ('18', '10', '4'), ('11', '5', '4'), ('9', '8', '4'), ('14', '8', '4'), ('2', '2', '2'), ('8', '3', '3'), ('13', '10', '4'), ('6', '4', '4'), ('4', '2', '2'), ('4', '2', '2')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: PASS
+RESULT: PASS
