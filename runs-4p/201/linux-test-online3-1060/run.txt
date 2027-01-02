@@ -1,0 +1,70 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+host ended: exit code 1 after 336s
+host crashed: 0
+join ended: exit code 1 after 336s
+join crashed: 0
+join2 ended: exit code 1 after 336s
+join2 crashed: 0
+PASS Controls in the host's menu: PASS, toggle kept=1, asked to save=1, autosave=1
+PASS names: Tester_host, Tester_join, Tester_join2
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 2973, seen moving 2961, median error 0, 90% 31 (cm, 621 samples)
+PASS client sees the host move: moved 2811, seen moving 2830, median error 0, 90% 13 (cm, 632 samples)
+PASS host sees the client fire: 0 weapon events
+PASS client sees the host fire: 0 weapon events
+PASS client goes down, the host revives him: down: 6.8 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 23 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 255 of 255 samples
+PASS enemies stand in the same places: median 0, 90% 28, worst 506 cm (5439 samples, 1518 awake, 85% of those in the same animation)
+PASS host's enemies act: 0 shots on the host, 0 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 9 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 299 on the host since he joined, 0 missed, 30 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 991184DE:CE21AC01 (1), partner too; client broke 1926015A:40D5DC01 (1), partner too
+PASS players scan each other across PCs: ['5 scans', '5 scans', '5 scans']
+PASS the blue box is seen on the other PCs: [[('1', 'NPC'), ('1', 'NetGhost'), ('2', 'NetGhost')], [('0', 'NPC'), ('0', 'NetGhost'), ('2', 'Player')], [('0', 'NPC'), ('0', 'Player'), ('1', 'NPC'), ('1', 'Player')]]
+PASS the host's message in the level reaches the others: [True, True]
+PASS the client's message in the level reaches the others: [True, True]
+PASS writing moves nobody: moved [22, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('0', '0'), ('584', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-99,-38,611,486 width=300
+PASS each kind of enemy moves as on the host: Civilian (1): 1 animations, 0 not the host's, 0 missed, Leaper (7): 889 animations, 0 not the host's, 0 missed
+PASS PC 2: characters move as on the host: 33431 frames, 882 changes by the host, 892 set here, 0 jumps, 0 own ideas
+PASS each kind of enemy moves as on the host: Civilian (1): 1 animations, 0 not the host's, 0 missed, Leaper (7): 876 animations, 0 not the host's, 2 missed
+PASS PC 3: characters move as on the host: 30573 frames, 868 changes by the host, 876 set here, 0 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 482 checks, up to 0 allies, bad: []
+PASS everybody turns into the mutant in One of Them: PC 1: 0:111111 1:111111 2:111111; PC 2: 0:b11111 1:011111 2:111111; PC 3: 0:b11111 1:011111 2:011111
+PASS the same story for everybody: 225 moments compared, 0 differences: 
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 0, without the fix: {('refused', 'none'): 8}
+PASS the same music everywhere: LVL_BLACK_AMB_03 LVL_BLACK_AMB_03 LVL_BLACK_AMB_03 | LVL_BLACK_AMB_03 LVL_BLACK_AMB_03 LVL_BLACK_AMB_03 | LVL_BLACK_AMB_03 LVL_BLACK_AMB_03 LVL_BLACK_AMB_03
+PASS the dead leave a body: 6 died on joining PCs (6 of 6 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 2 corrected ['zone: player 1 was in 0/0, the floor says 2/0']
+PASS every view starts in a room (else the whole level is drawn): without: ['0 of 310', '0 of 282', '0 of 279']
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS hints on every PC: [1, 1, 1]
+PASS no raw key tags in texts: [10, 5, 6] texts shown
+PASS everyone has his own place: players on each PC: [[0], [1], [2]]
+PASS everyone sees all players: 3, 3, 3
+PASS PC 3 sees player 1 move: moved 2811, seen 2821, median error 0 (629 samples)
+PASS PC 3 sees player 2 move: moved 2973, seen 2967, median error 0 (630 samples)
+PASS PC 1 sees player 3 move: moved 2960, seen 2995, median error 0 (614 samples)
+PASS PC 2 sees player 3 move: moved 2942, seen 2989, median error 0 (624 samples)
+PASS player 3: client gets the host's world: 23 characters, 0 of them unknown here
+PASS player 3: every packet is understood: broken ones at: none
+PASS player 3: same enemies alive on both: 265 of 265 samples
+PASS player 3: enemies stand in the same places: median 0, 90% 25, worst 398 cm (5641 samples, 1566 awake, 85% of those in the same animation)
+PASS player 3: host's enemies act: 0 shots on the host, 0 shown to the client
+PASS player 3: client kills an enemy: 1 of 1 dead on both, 9 hits taken by the host, 0 ignored by protected enemies
+PASS player 3: scripted events reach the client: 294 on the host since he joined, 0 missed, 30 past ones replayed, 0 not found here
+PASS player 3 finished: True
+ONLINE: PASS
+RESULT: PASS
