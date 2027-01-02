@@ -1,0 +1,28 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+join2 started on display :122
+5s free 36982 MB, load 1.03, MB per copy: 942+0 513+0 514+0 (+ swapped)
+65s free 35416 MB, load 4.78, MB per copy: 1265+0 1144+0 1243+0 (+ swapped)
+tools/coop-qa/run_online.sh: line 174:  4666 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+the partner's game killed
+126s free 36591 MB, load 5.14, MB per copy: 1285+0 1238+0 (+ swapped)
+the host's game killed
+tools/coop-qa/run_online.sh: line 12:  4591 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+player 3 is in the lobby, enough
+host ended: exit code 137 after 191s
+host crashed: 0
+join ended: exit code 137 after 191s
+join crashed: 0
+tools/coop-qa/run_online.sh: line 175:  4690 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join2 ended: exit code 137 after 191s
+join2 crashed: 0
+PASS the host goes down: 
+PASS his partner leaves meanwhile: down at [71436811], partner's last word at 71438889
+PASS the host plays on: 71 samples on his feet
+PASS player 3 revives the host: 
+PASS player 3 is down when the host goes: 
+PASS player 3 is back in the lobby: 
+ONLINE: PASS
+RESULT: PASS
