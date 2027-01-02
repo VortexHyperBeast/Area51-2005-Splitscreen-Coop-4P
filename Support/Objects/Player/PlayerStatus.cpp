@@ -15,6 +15,9 @@
 #include "NetworkMgr/NetworkMgr.hpp"
 #include "InputMgr/GamePad.hpp"
 #include "x_math.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 
 //=========================================================================
 
@@ -117,6 +120,9 @@ void player::DoBasicPainFeedback( f32 Force )
     g_PostEffectMgr.StartPainBlur( GetLocalSlot(),
         MIN(EffectForce * 20.0f, 20.0f),
         xcolor( (u8)MIN(255, 200 + (EffectForce * 55.0f) ), 128, 128, (u8)MIN(180, 100 + (EffectForce * 80.0f) ) ) );
+#ifdef A51_LOCAL_COOP_QA
+    qa_bot_Log( "pain blur: view %d force=%.2f hp=%.0f", (int)GetLocalSlot(), Force, GetHealth() );
+#endif
 }
 
 void player::RespondToPain( const pain& Pain )
