@@ -126,6 +126,7 @@ while (-not $p.HasExited) {
   }
   if (((Get-Date) - $t0).TotalSeconds -gt ($MaxSeconds + 240)) { "time limit, stopping the game process that was started here"; Stop-Process -Id $p.Id -Force; break }
 }
+$p.Refresh(); "exit code $($p.ExitCode)"
 "game ended after $([int]((Get-Date) - $t0).TotalSeconds) s, $n pictures ($skipped skipped because the game window was not available)"
 foreach ($f in "a51_qa_bot.log", "a51_local_coop_probe.log", "a51_crash.txt") { if (Test-Path "$GameDir\$f") { Copy-Item "$GameDir\$f" $Out -Force } }
 "results in $Out  (send a51_local_coop_probe.log, a51_qa_bot.log and the shot-*.png)"
