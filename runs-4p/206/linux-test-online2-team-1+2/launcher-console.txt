@@ -1,0 +1,74 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 37515 MB, load 1.54, MB per copy: 952+0 516+0 (+ swapped)
+65s free 37014 MB, load 3.92, MB per copy: 1089+0 1079+0 (+ swapped)
+126s free 36809 MB, load 4.30, MB per copy: 1249+0 1094+0 (+ swapped)
+186s free 36755 MB, load 5.51, MB per copy: 1305+0 1106+0 (+ swapped)
+246s free 36746 MB, load 5.99, MB per copy: 1245+0 1104+0 (+ swapped)
+306s free 36688 MB, load 6.02, MB per copy: 1309+0 1136+0 (+ swapped)
+367s free 36692 MB, load 6.09, MB per copy: 1313+0 1075+0 (+ swapped)
+427s free 36683 MB, load 6.21, MB per copy: 1249+0 1103+0 (+ swapped)
+487s free 36674 MB, load 6.44, MB per copy: 1328+0 1078+0 (+ swapped)
+547s free 36670 MB, load 6.64, MB per copy: 1322+0 1080+0 (+ swapped)
+608s free 36672 MB, load 6.33, MB per copy: 1325+0 1106+0 (+ swapped)
+668s free 36668 MB, load 6.52, MB per copy: 1326+0 1084+0 (+ swapped)
+host ended: exit code 1 after 683s
+host crashed: 0
+join ended: exit code 1 after 683s
+join crashed: 0
+PC 2
+  characters: kind, times seen on the host, seconds, seconds with another animation here, longest stretch
+    die           never seen
+    hit              38 x    41.1 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    melee           218 x   416.6 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    reload        never seen
+    shoot           447 x   484.9 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    jump          never seen
+    crouch         1010 x  1603.9 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    strafe          502 x   417.0 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    run             716 x  2307.1 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    walk          never seen
+    turn            319 x   252.5 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    aim             500 x   306.3 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    stand           180 x   161.9 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    talk or scene    78 x   127.1 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+  players: kind, times seen on the host, seconds, seconds with another animation here, longest stretch
+    die           never seen
+    hit           never seen
+    melee            12 x     9.2 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    reload            3 x    11.2 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    shoot         never seen
+    jump             19 x    25.2 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    crouch           14 x     6.7 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    strafe          136 x    82.8 s, wrong    0.4 s ( 0.5 %), longest 0.2 s p2 at 15:40:14 UTC: host RFL_RUN_MOVE_RIGHT, here RFL_RUN_MOVE_BACK
+    run             143 x    73.2 s, wrong    3.1 s ( 4.2 %), longest 0.5 s p0 at 15:46:28 UTC: host PST_RUN_MOVE_FRONT, here PST_RUN_MOVE_LEFT
+    walk          never seen
+    turn              5 x     3.5 s, wrong    0.0 s ( 0.0 %), longest 0.0 s 
+    aim           never seen
+    stand           264 x  1680.9 s, wrong    2.0 s ( 0.1 %), longest 0.5 s p1 at 15:45:56 UTC: host PST_RUN_IDLE, here PST_RUN_MOVE_LEFT
+    talk or scene never seen
+  most often: host PST_RUN_MOVE_FRONT, here PST_RUN_MOVE_LEFT: 0.9 s
+  most often: host PST_RUN_IDLE, here PST_RUN_MOVE_LEFT: 0.7 s
+  most often: host PST_RUN_MOVE_BACK, here PST_RUN_MOVE_LEFT: 0.6 s
+  most often: host RFL_RUN_IDLE, here RFL_RUN_MOVE_RIGHT: 0.5 s
+  most often: host PST_RUN_IDLE, here PST_RUN_MOVE_RIGHT: 0.5 s
+  most often: host PST_RUN_MOVE_BACK, here PST_RUN_MOVE_RIGHT: 0.4 s
+  most often: host PST_RUN_MOVE_FRONT, here PST_RUN_MOVE_RIGHT: 0.4 s
+  most often: host RFL_RUN_MOVE_FRONT, here RFL_RUN_MOVE_RIGHT: 0.4 s
+  most often: host DUL_RUN_MOVE_FRONT, here DUL_RUN_MOVE_BACK: 0.3 s
+  most often: host RFL_RUN_MOVE_RIGHT, here RFL_RUN_MOVE_BACK: 0.2 s
+  most often: host RFL_RUN_MOVE_LEFT, here RFL_RUN_MOVE_FRONT: 0.2 s
+  most often: host RFL_RUN_IDLE, here RFL_RUN_IDLE+RFL_SMP_RELOAD: 0.2 s
+  another place: 10, 1 times, up to 714 cm at 15:40:11 UTC
+  another place: 6, 1 times, up to 589 cm at 15:40:11 UTC
+  another place: 17, 1 times, up to 117 cm at 15:43:11 UTC
+PASS PC 2: characters show the host's animation at the same time: 6118 s compared, 0.0 s other (0.0 %), longest 0.0 s
+PASS PC 2: players show the host's animation at the same time: 1893 s compared, 5.5 s other (0.3 %), longest 0.5 s
+PASS PC 2: characters die or go when they do on the host: 83, at most 1.3 s apart; nobody else
+PASS PC 2: everybody stands where the host has him: 3 of 12046 places more than 1 m off
+PASS every PC sees the others: [['1', '2'], ['0']]
+PASS the script is finished: 
+ONLINE: PASS
+RESULT: PASS
