@@ -52,10 +52,6 @@ on:
         description: 'OFFICIAL RELEASE: name after the version, e.g. Harder_Co-op -> v0.95.55_Harder_Co-op'
         type: string
         default: ''
-      windows_hd_qa:
-        description: 'Also build the HD body test package for a real Windows PC (test build with the bot, run by a PowerShell script; draft release, no game data)'
-        type: boolean
-        default: false
       stable_build:
         description: 'STABLE ROLLBACK POINT: the test build number to keep as a Stable draft, e.g. 56 (nothing is rebuilt; later builds never remove it)'
         type: string
@@ -434,7 +430,7 @@ jobs:
           exit "${PIPESTATUS[0]}"
 
       - name: Keep the HD body screenshots (draft release, not public)
-        if: ${{ always() && (matrix.mode == 'coop-hd' || matrix.mode == 'coop4-hd' || matrix.mode == 'coop4-hdswap' || matrix.mode == 'coop4-hdwaist' || matrix.mode == 'coop4-hdpose') }}
+        if: ${{ always() && (matrix.mode == 'coop-hd' || matrix.mode == 'coop4-hd' || matrix.mode == 'coop4-hdswap' || matrix.mode == 'coop4-hdwaist') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -653,19 +649,11 @@ jobs:
           echo "job status: ${{ job.status }}" >> report/meta.txt
           bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-smoke"
 
-<<<<<<< HEAD
   windows-online:
     name: Online Co-op on Windows (test build, two copies)
     if: ${{ inputs.windows_online }}
     runs-on: windows-2022
     timeout-minutes: 340
-=======
-  windows-hd-qa:
-    name: HD body test package for Windows (test build with the bot, no game data)
-    if: ${{ inputs.windows_hd_qa }}
-    runs-on: windows-2022
-    timeout-minutes: 300
->>>>>>> origin/claude/project-thread-9u3lbv
     env:
       _CL_: '/w'
     steps:
@@ -691,7 +679,6 @@ jobs:
       - name: Build the test build
         run: |
           $ErrorActionPreference = 'Continue'
-<<<<<<< HEAD
           New-Item -ItemType Directory -Force report | Out-Null
           cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_COOP_BUILD=${{ github.run_number }}
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -703,43 +690,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test package for the owner's PC (draft, holds no game data)
-=======
-          cmake --preset windows-msvc-x64 -DA51_LOCAL_COOP=ON -DA51_LOCAL_COOP_QA=ON -DA51_COOP_BUILD=${{ github.run_number }}
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build build/windows-msvc-x64 --config Release --target A51 --parallel 4 -- /p:WarningLevel=0 /clp:ErrorsOnly /nologo
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake "-DA51_BINARY=build/windows-msvc-x64/Apps/GameApp/Release/A51.exe" "-DA51_SHADER_KIT=build/shaders/GameApp/release" "-DA51_PACKAGE_DIR=build/packages/windows-x64-qa" -P cmake/PackageRuntime.cmake
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Check the PowerShell script parses
-        shell: pwsh
-        run: |
-          $errs = $null; $tok = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\tools\coop-qa\win\run_hd_test.ps1", [ref]$tok, [ref]$errs)
-          if ($errs.Count -gt 0) { $errs | ForEach-Object { $_.ToString() }; exit 1 }
-          "script parses"
-
-      - name: Assemble the HD test package
-        shell: bash
-        run: |
-          set -e
-          mkdir -p hdqa/pkg
-          cp -a build/packages/windows-x64-qa/. hdqa/pkg/
-          python -I tools/coop-qa/coopqa_n.py gen hdqa/script.txt --players 4
-          sed -i '/^quit /d' hdqa/script.txt
-          printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\ncmd 130000 hdside\ncmd 140000 hdback\nquit 150000\n' >> hdqa/script.txt
-          cp tools/coop-qa/win/run_hd_test.ps1 tools/coop-qa/win/README.txt hdqa/
-          cd hdqa && 7z a -tzip ../Area51-HD-Test-win-${{ github.run_number }}.zip . > /dev/null
-          cd .. && sha256sum Area51-HD-Test-win-${{ github.run_number }}.zip | tee hdqa-sha256.txt
-          ls -l Area51-HD-Test-win-${{ github.run_number }}.zip
-
-      - name: Keep the package (draft release, not public)
->>>>>>> origin/claude/project-thread-9u3lbv
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-<<<<<<< HEAD
           D="dist/Area51-online-test-run${{ github.run_number }}"
           mkdir -p "$D/game" "$D/scripts"
           cp -a build/packages/windows-x64-qa/. "$D/game/"
@@ -816,9 +770,6 @@ jobs:
           mkdir -p report
           echo "job status: ${{ job.status }}" >> report/meta.txt
           bash tools/coop-qa/publish_results.sh report "runs-4p/${{ github.run_number }}/windows-online"
-=======
-          gh release create "hd-qa-win-${{ github.run_number }}" --draft --title "HD body test package for Windows, run ${{ github.run_number }}" --notes "Test package with the bot (no game data). SHA-256: $(cut -d' ' -f1 hdqa-sha256.txt). Commit ${{ github.sha }}. See README.txt inside." "Area51-HD-Test-win-${{ github.run_number }}.zip"
->>>>>>> origin/claude/project-thread-9u3lbv
 
   nexus-package:
     name: NexusMods package (drop-in files, A51.exe alone)
