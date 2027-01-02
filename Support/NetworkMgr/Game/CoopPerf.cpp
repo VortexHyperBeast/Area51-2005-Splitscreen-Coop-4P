@@ -137,6 +137,10 @@ static void WriteLine( const char* pWhy )
                (int)LocalCoop_PlayerCount(), (int)s_nViews, (int)(s_nMenu > 0), 1000.0f / MAX( Ms, 0.01f ), Ms, s_Usual, s_Worst, s_PartName[s_WorstPart],
                (int)nActive, (int)nAll, (int)nCorpses, (int)Queue, (int)Silent, (int)(g_CoopLatePipelines - s_nLate) );
     std::string Line = Text;
+    s32 XRes = 0, YRes = 0;
+    eng_GetRes( XRes, YRes );
+    x_sprintf( Text, " size=%dx%d", (int)XRes, (int)YRes );
+    Line += Text;
     const coop_perf::note_state& N = coop_perf::g_Notes;
     if( s_pWorstKind )
     {
