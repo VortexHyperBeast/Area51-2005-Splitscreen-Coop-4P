@@ -38,6 +38,9 @@ static f32          s_Worst     = 0.0f;
 static s32          s_WorstPart = 0;
 static const char*  s_pWorstKind  = NULL;   // the longest frame's slowest kind of object
 static f32          s_WorstKindMs = 0.0f;
+static f32          s_WorstStepMs = 0.0f;       // the longest event or script action of this second
+static char         s_WorstStep[40] = {};
+static s32          s_WorstStepID = 0;
 static s32          s_nCreated = 0, s_nEnemies = 0, s_nLoaded = 0;     // at this second's start
 static f32          s_Usual     = 0.0f;     // ms a frame takes here when all is well
 static s32          s_nMenu     = 0;
@@ -96,6 +99,7 @@ static void StartSecond( void )
     s_nLoaded  = coop_perf::g_Notes.nLoaded;
     s_pWorstKind  = NULL;
     s_WorstKindMs = 0.0f;
+    s_WorstStepMs = 0.0f;
     coop_perf::g_Notes.LoadMs  = 0.0f;
     coop_perf::g_Notes.Load[0] = 0;
 }
@@ -137,6 +141,11 @@ static void WriteLine( const char* pWhy )
     if( s_pWorstKind )
     {
         x_sprintf( Text, " slowest=%s(%.1f)", s_pWorstKind, s_WorstKindMs );
+        Line += Text;
+    }
+    if( s_WorstStepMs > 2.0f )
+    {
+        x_sprintf( Text, " step=%s %d(%.1f)", s_WorstStep, (int)s_WorstStepID, s_WorstStepMs );
         Line += Text;
     }
     if( N.nCreated != s_nCreated )
@@ -214,6 +223,14 @@ void coop_perf::Frame( xbool bMenu, s32 nViews )
     }
     for( s32 i = 0; i < PARTS; i++ )
         s_Before[i] = g_Clock.Time[i];
+    if( g_Notes.pStep && (x_TicksToMs( g_Notes.StepTime ) > s_WorstStepMs) )
+    {
+        s_WorstStepMs = x_TicksToMs( g_Notes.StepTime );
+        x_strncpy( s_WorstStep, g_Notes.pStep, sizeof( s_WorstStep ) - 1 );
+        s_WorstStepID = g_Notes.StepID;
+    }
+    g_Notes.StepTime = 0;
+    g_Notes.pStep    = NULL;
     g_Notes.KindTime = 0;
     g_Notes.pKind    = NULL;
     if( s_Sum < 1000.0f )

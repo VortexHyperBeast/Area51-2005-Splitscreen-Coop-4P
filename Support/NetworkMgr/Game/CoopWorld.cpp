@@ -9,6 +9,7 @@
 #include "Entropy.hpp"
 #include "CoopWorld.hpp"
 #include "CoopLog.hpp"
+#include "CoopPerf.hpp"
 
 #ifdef A51_LOCAL_COOP
 #ifdef A51_LOCAL_COOP_QA
@@ -3934,6 +3935,7 @@ void coop_world::RunActions( f32 DeltaTime )
         }
 
         pAct->ResetErrorRegister();
+        coop_perf::step_scope Step( pAct->GetTypeInfo(), (s32)P.Action.Index );
         const xbool bDone = pAct->Execute( DeltaTime );
         P.Age += MAX( DeltaTime, 0.001f );
         if( bDone || (P.Age > 60.0f) )
@@ -4002,12 +4004,16 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     }
 
     // the host's events, in order.  Scripts run before the next enemy event, as on the host.
-    while( !s_Link.In.empty() )
+    // Many at once (a room full of enemies wakes up) are spread over a few frames, or the picture jerks.
+    const xtick Begin = x_GetTime();
+    const f32   Most  = MAX( 6.0f, 500.0f * DeltaTime );        // ms; a slow PC must still keep up
+    while( !s_Link.In.empty() && (s_bReplay || !s_bSynced || (x_TicksToMs( x_GetTime() - Begin ) < Most)) )
     {
         const coop_event E = s_Link.In.front();
         s_Link.In.pop_front();
         if( (E.Type != EV_ACTION) && !s_Pending.empty() )
             RunActions( 0.0f );
+        coop_perf::step_scope Step( "event", (s32)E.Type );
         ApplyEvent( E.Type, E.Data.empty() ? NULL : &E.Data[0], (s32)E.Data.size() );
         if( E.Type == EV_SYNC_DONE )
             s_bReplay = FALSE;

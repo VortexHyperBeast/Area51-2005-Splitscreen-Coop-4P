@@ -42,3 +42,7 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 6. Host "crashed" after the partners had left (PC test): the test script closed its window; the game then called exit() in the middle of a picture, also for a player who uses X or Alt+F4, and lost saves still waiting. Built: the picture is finished first, saves are written, the partners are told. New tests `-leave` (window closed) and `-drop` (killed) while somebody is down, both directions.
 7. Joining PC at 23 to 40 fps on 1020, 1030, 1060, 1090 (host 165): the cloud shows it too (drawing 38 against 5 ms at the same place). His player had no room, so nothing behind walls was hidden; the check for wrong rooms took "no room" for right. Built; the log's `view` lines now name the room and the scorer checks it.
 8. HUD and voice files loaded in the middle of the action (1 to 9 ms in all, not seconds): built, loaded with the level.
+
+## Round 4 (collecting)
+1. Joining PC: one frame of 108 ms when 21 characters appear at once (PC test, v0.95.85, level 1000): built after build 186, the host's news is spread over several frames, and `a51_frames.log` names the slowest event or script action (`step=`).
+2. HUD files took 1.1 s to read from that PC's disk in the middle of the fight (round 3, 8 said ms for the cloud only): loaded with the level since build 186; check that `loaded=` names no HUD file during play.
