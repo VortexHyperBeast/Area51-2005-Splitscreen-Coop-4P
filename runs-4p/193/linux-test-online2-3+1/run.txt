@@ -1,0 +1,54 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 1 after 251s
+host crashed: 0
+join ended: exit code 1 after 251s
+join crashed: 0
+PASS Controls in the host's menu: PASS, toggle kept=1, asked to save=0, autosave=1
+PASS names: Tester_host (1), Tester_host (2), Tester_host (3), Tester_join
+PASS host sees the client's new body: online qa nextbody: player 3 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  3 of 4')]
+PASS host sees the client move: moved 2700, seen moving 2818, median error 0, 90% 63 (cm, 147 samples)
+PASS client sees the host move: moved 2494, seen moving 2494, median error 0, 90% 52 (cm, 323 samples)
+PASS host sees the client fire: 12 weapon events
+PASS client sees the host fire: 9 weapon events
+PASS client goes down, the host revives him: down: 4.6 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 9 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 75 of 75 samples
+PASS enemies stand in the same places: median 0, 90% 52, worst 271 cm (1035 samples, 850 awake, 92% of those in the same animation)
+PASS host's enemies act: 492 shots on the host, 452 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 131 on the host since he joined, 0 missed, 16 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 after the client had finished; client broke A91CA599:644CC401 (1), partner too
+FAIL players scan each other across PCs: ['0 scans', '6 scans'] WRONG [('WRONG', 'NetGhost'), ('WRONG', 'NetGhost'), ('WRONG', 'NetGhost'), ('WRONG', 'NetGhost')]
+PASS the blue box is seen on the other PCs: scanned after the others had finished
+PASS the host's message in the level reaches the others: written after the others had finished
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [0, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('744', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-223,-38,735,486 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 1), (1, 1, 1)]
+PASS each kind of enemy moves as on the host: Grunt_Spec4 (24): 246 animations, 0 not the host's, 4 missed, Hazmat (2): 139 animations, 0 not the host's, 1 missed, Spec4 (4): 190 animations, 0 not the host's, 5 missed
+PASS PC 2: characters move as on the host: 21694 frames, 559 changes by the host, 741 set here, 71 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 267 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 9, without the fix: {('refused', 'yes'): 10, ('refused', 'none'): 30}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 18 died on joining PCs (18 of 18 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS every view starts in a room (else the whole level is drawn): without: ['0 of 555', '0 of 194']
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS hints on every PC: [3, 1]
+PASS no raw key tags in texts: [12, 3] texts shown
+PASS everyone has his own place: players on each PC: [[0, 1, 2], [3]]
+PASS everyone sees all players: 4, 4
+PASS PC 2 sees player 2 move: moved 952, seen 952, median error 0 (323 samples)
+PASS PC 2 sees player 3 move: moved 970, seen 972, median error 0 (323 samples)
+ONLINE: FAIL
+RESULT: FAIL
