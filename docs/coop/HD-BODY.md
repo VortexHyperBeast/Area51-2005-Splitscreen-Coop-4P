@@ -64,3 +64,10 @@ Next: diagnostic build v0.95.77 (hashes of the built suit, posed matrices in a51
 - Branch claude/project-thread-9u3lbv. Newest Windows draft: v0.95.77 (test build 172), waist per skin 1 m, 2 none, 3 g, 4 r; probe log a51_local_coop_probe.log has COOP-HD-HASH and COOP-HD-POSE lines. Saved in project files test-builds/ with cloud fingerprints.
 - Windows HD test package (job windows-hd-qa, input windows_hd_qa): bot + PowerShell runner, pictures of the game window only, everything inside the test copy; Level via -Level.
 - Next when HD resumes: compare hashes/matrices cloud vs Vortex's PC; decide the waist fix from that (no more blind weight variants); then the open list above in one build.
+
+## State 2027-01-02 ~11:00 UTC: waist fault, UNFINISHED (paused at Vortex's request, PC needed)
+- Win-188 package ran on the main PC (4 players, no crash). Pictures (hd-shot-033, hd-shot-010 in project files): partners near player 1 in the start corridor, crouched/aiming, upper body turned far away from the legs, floor visible between, cloth sheet dragged sideways. All 8 COOP-HD-HASH lines equal the cloud; sampled COOP-HD-POSE matrices equal too (slot 0 ~3 cm, timing). So mesh and bone maths match; the fault is a pose the cloud pictures never showed.
+- Ruled out: the per-skin waist weights (skins 1-4 use m / none / g / r and ALL show the fault), wrong model, PC-only hash difference, bind rotations/positions.
+- Working theory (not proven): large torso-vs-legs twist (or crouch lean) in the NORMAL script part (before `hdface`, looking/firing phases) over a thin waist ring. My cloud pictures only kept the time after `hdface`.
+- Done: QA keeps `early-NN.jpg` crops (HD_EARLY=40) of player 1's view before hdface in mode coop4-hdpose (run_linux.sh). A cloud run (dispatched ~10:37 UTC, run after 188) may still finish: look at draft release hd-shots-<N>-coop4-hdpose, early-*.jpg.
+- Next: find the twisted pose in those crops (script time/phase), compare HD vs MP body (player 4 is the MP reference) bone by bone hips to chest, fix the cause, check pictures of all four skins, then tell the coordinator the commit for the round 5 build. No Windows build of our own.
