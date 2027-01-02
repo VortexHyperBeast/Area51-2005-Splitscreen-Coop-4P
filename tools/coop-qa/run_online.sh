@@ -17,6 +17,7 @@ NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
 # online2-<kind>-1+2: any kind with several players on a PC
 case "${QA_ONLINE_LOCAL:-}" in *-*+*)
   KIND="${QA_ONLINE_LOCAL%-*}"; QA_ONLINE_LOCAL="${QA_ONLINE_LOCAL##*-}"
+  case "$KIND" in *[a-z][0-9][0-9][0-9][0-9]) export QA_LEVEL_ID="${KIND: -4}"; KIND="${KIND%????}" ;; esac      # rejoin1060: that in this level
   case "$KIND" in
     campaign) export QA_LEVEL_ID=1000; MAX=7200 ;;
     soak) MAX=5400 ;;
