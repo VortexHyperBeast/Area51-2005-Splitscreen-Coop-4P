@@ -20,7 +20,7 @@
 #>
 param(
     [Parameter(Mandatory=$true)][string]$Game,
-    [string[]]$Tests = @('1+1+1+1@1040','1+2@1040','1+1@1040:looks'),
+    [string[]]$Tests = @('1+2@1040','1+1+1+1@1040','2+1+1@1040','2+2@1040','1+3@1040','3+1@1040','1+1@1040:looks'),
     [double]$Minutes = 12,
     [double]$LevelMinutes = 5,
     [int]$StuckSeconds = 90,
