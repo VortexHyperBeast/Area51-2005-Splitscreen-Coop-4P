@@ -1,0 +1,53 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29467 MB, load 2.27, MB per copy: 941+0 515+0 (+ swapped)
+66s free 28981 MB, load 3.98, MB per copy: 1285+0 973+0 (+ swapped)
+126s free 28949 MB, load 6.24, MB per copy: 1261+0 962+0 (+ swapped)
+186s free 28910 MB, load 5.99, MB per copy: 1278+0 1004+0 (+ swapped)
+246s free 28674 MB, load 6.66, MB per copy: 1293+0 1158+0 (+ swapped)
+307s free 29952 MB, load 4.61, MB per copy: 1320+0 (+ swapped)
+host ended: exit code 1 after 337s
+host crashed: 0
+join ended: exit code 1 after 337s
+join crashed: 0
+PASS Controls in the host's menu: PASS, toggle kept=1, asked to save=1, autosave=1
+PASS names: Tester_host, Tester_join
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 1644, seen moving 1815, median error 0, 90% 4 (cm, 352 samples)
+PASS client sees the host move: moved 1797, seen moving 1797, median error 0, 90% 12 (cm, 560 samples)
+PASS host sees the client fire: 13 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 5.5 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 15 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 153 of 155 samples
+PASS enemies stand in the same places: median 0, 90% 70, worst 605 cm (2016 samples, 1759 awake, 88% of those in the same animation)
+PASS host's enemies act: 1419 shots on the host, 1039 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 158 on the host since he joined, 0 missed, 20 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too; client broke 6E887960:055B45ED (1), partner too
+PASS players scan each other across PCs: ['4 scans', '4 scans']
+PASS the blue box is seen on the other PCs: [[('1', 'Player')], []]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [3, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('708', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-223,-38,735,486 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 1), (1, 1, 1)]
+FAIL each kind of enemy moves as on the host: Grunt_Spec4 (38): 519 animations, 100 not the host's, 74 missed, Hazmat (2): 347 animations, 122 not the host's, 120 missed, Spec4 (4): 440 animations, 231 not the host's, 252 missed
+PASS PC 2: characters move as on the host: 21632 frames, 1300 changes by the host, 1427 set here, 1505 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 199 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 14, without the fix: {('refused', 'none'): 32, ('refused', 'yes'): 8}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 33 died on joining PCs (33 of 33 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
