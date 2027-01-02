@@ -753,7 +753,12 @@ jobs:
           python -c "import os,shutil; shutil.copytree(os.environ['DATA_DIR'], r'C:\pack\copy', copy_function=os.link)"
           Set-Content -Path C:\pack\copy\A51.exe -Value 'placeholder' -Encoding Ascii   # the Asset Pack has no play exe; a real test copy has one
           pwsh -File hdqa\run_hd_test.ps1 -GameDir C:\pack\copy -Window 640x360 -MaxSeconds 600 2>&1 | Tee-Object report\run.txt
-          Get-ChildItem C:\pack\copy\hd-test-out-* -ErrorAction SilentlyContinue | Out-Null
+          $d = "report\debug.txt"
+          "--- files in the copy, newest first" | Set-Content $d -Encoding Ascii
+          Get-ChildItem C:\pack\copy -File | Sort-Object LastWriteTime -Descending | Select-Object -First 15 | ForEach-Object { "$($_.LastWriteTime) $($_.Length) $($_.Name)" } | Add-Content $d -Encoding Ascii
+          foreach ($f in "a51_crash.txt","a51_qa_bot.log","a51_local_coop_probe.log") { if (Test-Path "C:\pack\copy\$f") { "--- tail of $f" | Add-Content $d -Encoding Ascii; Get-Content "C:\pack\copy\$f" -Tail 40 | Add-Content $d -Encoding Ascii } }
+          "--- application errors of A51.exe" | Add-Content $d -Encoding Ascii
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2} -MaxEvents 30 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'A51' } | Select-Object -First 3 | ForEach-Object { $_.Message -replace "`r?`n", ' | ' } | Add-Content $d -Encoding Ascii
           foreach ($f in "a51_local_coop_probe.log","a51_qa_bot.log","a51_crash.txt") { if (Test-Path "C:\pack\copy\$f") { Get-Content "C:\pack\copy\$f" -TotalCount 400000 | Set-Content "report\$f" -Encoding Ascii } }
           Select-String -Path C:\pack\copy\a51_local_coop_probe.log -Pattern 'COOP-HD' -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { $_.Line } | Set-Content report\coop-hd-lines.txt -Encoding Ascii
           $hd = (Get-Content report\coop-hd-lines.txt -ErrorAction SilentlyContinue | Measure-Object).Count
