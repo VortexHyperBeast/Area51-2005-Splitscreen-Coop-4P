@@ -1,0 +1,65 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 37312 MB, load 1.01, MB per copy: 1115+0 515+0 (+ swapped)
+65s free 36345 MB, load 3.57, MB per copy: 1292+0 1504+0 (+ swapped)
+125s free 36301 MB, load 6.12, MB per copy: 1325+0 1543+0 (+ swapped)
+186s free 36295 MB, load 7.17, MB per copy: 1330+0 1555+0 (+ swapped)
+246s free 36293 MB, load 7.15, MB per copy: 1332+0 1547+0 (+ swapped)
+306s free 36266 MB, load 5.49, MB per copy: 1343+0 1569+0 (+ swapped)
+366s free 36216 MB, load 6.06, MB per copy: 1369+0 1578+0 (+ swapped)
+427s free 36177 MB, load 6.31, MB per copy: 1386+0 1614+0 (+ swapped)
+487s free 36161 MB, load 6.33, MB per copy: 1394+0 1614+0 (+ swapped)
+547s free 36123 MB, load 6.50, MB per copy: 1410+0 1636+0 (+ swapped)
+607s free 36088 MB, load 6.56, MB per copy: 1237+0 1660+0 (+ swapped)
+668s free 36094 MB, load 6.46, MB per copy: 1239+0 1635+0 (+ swapped)
+host ended: exit code 1 after 688s
+host crashed: 0
+join ended: exit code 1 after 688s
+join crashed: 0
+PASS Controls in the host's menu: PASS, toggle kept=1, asked to save=1, autosave=1
+PASS names: Tester_host, Tester_join (1), Tester_join (2)
+PASS host sees the client's new body: online qa nextbody: player 1 body 6
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 1271, seen moving 1292, median error 0, 90% 11 (cm, 726 samples)
+PASS client sees the host move: moved 1242, seen moving 1238, median error 0, 90% 0 (cm, 550 samples)
+PASS host sees the client fire: 63 weapon events
+PASS client sees the host fire: 29 weapon events
+FAIL client goes down, the host revives him: down: 18.7 s, seen by the host: True, revived: True, health after: [], died: False
+PASS client gets the host's world: 48 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 188 of 188 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 248 cm (5451 samples, 777 awake, 72% of those in the same animation)
+PASS host's enemies act: 2939 shots on the host, 2718 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 35 on the host since he joined, 0 missed, 17 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 8E897298:B099E800 (1), partner too; client broke 8E897DD8:668F5453 (1), partner too
+PASS players scan each other across PCs: ['5 scans', '10 scans']
+PASS the blue box is seen on the other PCs: [[('1', 'NetGhost')], [('0', 'Player')]]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [355, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('310', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=426 area=-721,-38,1233,502 width=300
+PASS each kind of enemy moves as on the host: BlackOp_Leader (1): 6 animations, 0 not the host's, 5 missed, BlackOps (10): 1636 animations, 0 not the host's, 14 missed, Leaper (3): 9 animations, 0 not the host's, 1 missed
+PASS PC 2: characters move as on the host: 29816 frames, 1643 changes by the host, 1780 set here, 30 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 455 checks, up to 1 allies, bad: []
+PASS the same story for everybody: 462 moments compared, 0 differences: 
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 0, without the fix: {('refused', 'none'): 12, ('taken', 'yes'): 28}
+PASS the same music everywhere: LVL_BLACK_AMB_COMBO_1 LVL_BLACK_AMB_COMBO_1 BLACK_COMBAT_COMBO_1 | LVL_BLACK_AMB_COMBO_1 BLACK_COMBAT_COMBO_1
+PASS the dead leave a body: 4 died on joining PCs (4 of 4 with a body there), 1 taken away by the level, []
+PASS everyone's room is right: 2 corrected ['zone: player 1 was in 0/0, the floor says 25/0']
+PASS every view starts in a room (else the whole level is drawn): without: ['0 of 621', '39 of 1041']
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS hints on every PC: [1, 2]
+PASS no raw key tags in texts: [7, 9] texts shown
+PASS everyone has his own place: players on each PC: [[0], [1, 2]]
+PASS everyone sees all players: 3, 3
+PASS PC 1 sees player 3 move: moved 1344, seen 1363, median error 0 (726 samples)
+ONLINE: FAIL
+RESULT: FAIL
