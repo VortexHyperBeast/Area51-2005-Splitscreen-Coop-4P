@@ -1,0 +1,53 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+host ended: exit code 1 after 653s
+host crashed: 0
+join ended: exit code 1 after 653s
+join crashed: 0
+  Grunt_Spec4 29: RUN_IDLE only here (host then: ['RUN_MOVE_FRONT', 'RUN_IDLE', 'RUN_MOVE_FRONT', 'RUN_IDLE', 'COVER_ENTER', 'COVER_IDLE'])
+  Grunt_Spec4 40: RUN_IDLE only here (host then: ['RUN_MOVE_FRONT', 'RUN_IDLE', 'COVER_ENTER', 'COVER_IDLE', 'COVER_EXIT', 'RUN_MOVE_FRONT'])
+  Grunt_Spec4 53: RUN_IDLE only here (host then: ['RUN_MOVE_FRONT', 'RUN_IDLE', 'COVER_ENTER', 'COVER_IDLE', 'COVER_EXIT', 'RUN_MOVE_FRONT'])
+PASS Controls in the host's menu: PASS, toggle kept=1, asked to save=1, autosave=1
+PASS names: Tester_host, Tester_join (1), Tester_join (2)
+PASS host sees the client's new body: online qa nextbody: player 1 body 4
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 2742, seen moving 2904, median error 0, 90% 0 (cm, 696 samples)
+PASS client sees the host move: moved 2487, seen moving 2487, median error 0, 90% 0 (cm, 565 samples)
+PASS host sees the client fire: 50 weapon events
+PASS client sees the host fire: 13 weapon events
+PASS client goes down, the host revives him: down: 9.1 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 10 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 189 of 190 samples
+PASS enemies stand in the same places: median 0, 90% 124, worst 614 cm (1918 samples, 1668 awake, 78% of those in the same animation)
+PASS host's enemies act: 2327 shots on the host, 1942 shown to the client
+PASS client kills an enemy: 2 of 2 dead on both, 8 hits taken by the host, 0 ignored by protected enemies
+PASS scripted events reach the client: 263 on the host since he joined, 0 missed, 20 past ones replayed, 0 not found here
+PASS broken objects agree: host broke 2A1C74D9:BE14D801 (1), partner too
+PASS players scan each other across PCs: ['4 scans', '10 scans']
+PASS the blue box is seen on the other PCs: [[('1', 'NetGhost')], []]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [0, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('465', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=426 area=-721,-38,1233,502 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 1), (1, 1, 1)]
+PASS each kind of enemy moves as on the host: Grunt_Spec4 (70): 953 animations, 33 not the host's, 16 missed, Hazmat (2): 613 animations, 0 not the host's, 9 missed, Spec4 (4): 742 animations, 0 not the host's, 11 missed
+PASS PC 2: characters move as on the host: 17675 frames, 2308 changes by the host, 2402 set here, 129 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 465 checks, up to 6 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 2 times 3 hits, arrived ['10.0', '10.0', '10.0', '10.0', '10.0', '10.0', '400.0', '400.0'], the host's own ['10.00'], cries of pain 12, without the fix: {('refused', 'yes'): 2, ('refused', 'none'): 38}
+PASS the same music everywhere: BLUE_AMB_COMBO_2 BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 | BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL BLUE_AMB_COMBO_2 BLUE_COMBATLOOP_ALL
+PASS the dead leave a body: 68 died on joining PCs (68 of 68 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+PASS everyone has his own place: players on each PC: [[0], [1, 2]]
+PASS everyone sees all players: 3, 3
+PASS PC 1 sees player 3 move: moved 2941, seen 2931, median error 0 (696 samples)
+ONLINE: PASS
+RESULT: PASS
