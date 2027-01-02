@@ -43,7 +43,7 @@ WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 # Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
 HDPOSE=""
-if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1; fi
+if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1 A51_COOP_SKIN_DIAG=1; fi
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -265,6 +265,7 @@ kill "$XPID" 2>/dev/null || true
 if [ -f "$RUN/a51_qa_bot.log" ]; then head -c 3000000 "$RUN/a51_qa_bot.log" > "$OUT/a51_qa_bot.log"; else echo "(the game wrote no a51_qa_bot.log)" > "$OUT/a51_qa_bot.log"; fi
 if [ -f "$WORK/machine.txt" ]; then { head -n 20 "$WORK/machine.txt"; echo ...; tail -n 60 "$WORK/machine.txt"; } > "$OUT/machine.txt"; fi
 if [ -f "$RUN/a51_local_coop_probe.log" ]; then tail -n 120 "$RUN/a51_local_coop_probe.log" > "$OUT/probe-tail.txt"; fi
+if [ -f "$RUN/a51_local_coop_probe.log" ]; then grep -a "COOP-SKIN" "$RUN/a51_local_coop_probe.log" | head -n 200 > "$OUT/coop-skin.txt"; fi
 {
   echo "=== first 150 lines"
   head -n 150 "$WORK/game-output.txt"
