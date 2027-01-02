@@ -1,0 +1,38 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 6 probe lines
+join started on display :121
+5s free 37802 MB, load 1.41, MB per copy: 861+0 515+0 (+ swapped)
+65s free 36795 MB, load 4.42, MB per copy: 1360+0 1082+0 (+ swapped)
+125s free 36184 MB, load 5.90, MB per copy: 1487+0 1437+0 (+ swapped)
+185s free 35802 MB, load 5.24, MB per copy: 1283+0 1538+0 (+ swapped)
+246s free 35582 MB, load 5.13, MB per copy: 1430+0 1702+0 (+ swapped)
+306s free 35574 MB, load 5.22, MB per copy: 1481+0 2002+0 (+ swapped)
+366s free 35487 MB, load 5.58, MB per copy: 1503+0 2043+0 (+ swapped)
+426s free 35444 MB, load 5.65, MB per copy: 1564+0 2080+0 (+ swapped)
+487s free 35429 MB, load 6.49, MB per copy: 1390+0 1680+0 (+ swapped)
+547s free 35344 MB, load 6.48, MB per copy: 1620+0 2116+0 (+ swapped)
+607s free 35276 MB, load 5.37, MB per copy: 1654+0 2294+0 (+ swapped)
+668s free 35258 MB, load 5.79, MB per copy: 1641+0 2203+0 (+ swapped)
+728s free 35238 MB, load 5.12, MB per copy: 1633+0 2257+0 (+ swapped)
+788s free 35258 MB, load 5.80, MB per copy: 1639+0 2216+0 (+ swapped)
+848s free 35258 MB, load 5.27, MB per copy: 1614+0 2113+0 (+ swapped)
+909s free 35251 MB, load 5.99, MB per copy: 1593+0 2296+0 (+ swapped)
+969s free 35270 MB, load 5.85, MB per copy: 1450+0 1777+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 1 after 1009s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 176:  5011 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1009s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS everybody turns into the mutant in One of Them: PC 1: 0:111111 1:0b1111 2:0b1111; PC 2: 0:b11111 1:111111 2:111111
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 27 used, the host started 27, 24 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('1', '0', '0'), ('3', '1', '1'), ('10', '2', '2'), ('5', '3', '3'), ('18', '10', '4'), ('17', '5', '4'), ('14', '8', '4'), ('8', '3', '3'), ('6', '4', '4'), ('4', '2', '2')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: PASS
+RESULT: PASS
