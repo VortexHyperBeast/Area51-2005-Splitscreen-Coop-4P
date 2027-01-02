@@ -59,3 +59,8 @@ Next: diagnostic build v0.95.77 (hashes of the built suit, posed matrices in a51
 - HD Hazmat 5 (Delta team, Last Stand suit): needs a skin id outside 0-15, "HD" text, mutant body.
 - Online partners: net_ghost uses actor::CoopSetHDBody (voice/combined thread), HD skins first in the lobby.
 - Cole face only on look 0; check glasses on the others.
+
+## State 2027-01-02 ~02:00 UTC (HD work PAUSED after the test package; online co-op has priority, Vortex)
+- Branch claude/project-thread-9u3lbv. Newest Windows draft: v0.95.77 (test build 172), waist per skin 1 m, 2 none, 3 g, 4 r; probe log a51_local_coop_probe.log has COOP-HD-HASH and COOP-HD-POSE lines. Saved in project files test-builds/ with cloud fingerprints.
+- Windows HD test package (job windows-hd-qa, input windows_hd_qa): bot + PowerShell runner, pictures of the game window only, everything inside the test copy; Level via -Level.
+- Next when HD resumes: compare hashes/matrices cloud vs Vortex's PC; decide the waist fix from that (no more blind weight variants); then the open list above in one build.
