@@ -1,0 +1,29 @@
+selftest: good run True, faults missed: none
+host started on display :120
+join started on display :121
+join2 started on display :122
+5s free 39007 MB, load 1.94, MB per copy: 122+0 122+0 122+0 (+ swapped)
+65s free 37901 MB, load 7.17, MB per copy: 508+0 510+0 510+0 (+ swapped)
+126s free 37897 MB, load 8.31, MB per copy: 508+0 516+0 515+0 (+ swapped)
+186s free 37917 MB, load 8.65, MB per copy: 508+0 517+0 510+0 (+ swapped)
+247s free 37905 MB, load 9.07, MB per copy: 509+0 513+0 510+0 (+ swapped)
+307s free 37915 MB, load 9.06, MB per copy: 509+0 510+0 510+0 (+ swapped)
+368s free 37907 MB, load 9.16, MB per copy: 508+0 519+0 510+0 (+ swapped)
+428s free 37906 MB, load 8.59, MB per copy: 508+0 510+0 512+0 (+ swapped)
+489s free 37911 MB, load 9.13, MB per copy: 508+0 514+0 518+0 (+ swapped)
+the host's script stands still at qt=-1, stopped
+tools/coop-qa/run_online.sh: line 177:  5217 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 494s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 177:  5243 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 494s
+join crashed: 0
+tools/coop-qa/run_online.sh: line 175:  5267 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join2 ended: exit code 137 after 494s
+join2 crashed: 0
+FAIL the host's settings count: never received
+FAIL client bleeds out: False
+FAIL host restarts: restart ordered: False, level begun again: False
+FAIL client is back in the same level: levels: 
+ONLINE: FAIL
+RESULT: FAIL
