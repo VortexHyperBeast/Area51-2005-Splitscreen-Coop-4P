@@ -21,3 +21,9 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 ## Round 2 (collecting)
 1. Animations jump when the joining PC is 9 or more frames off: built (catches up smoothly).
 2. To do with the next workflow change (never while a run goes): `Online-Test.ps1` takes `-Tests`, no longer `-Players`; keep the test build's .pdb in the online-test draft.
+3. Cause of the remaining wrong animations (about 1 in 10, in 1050 most of a grunt's): a character's own set of animations changes on the host (he throws his weapon away, a script), the joining PC kept the old one and played the same number of another set. Built: the host tells it, and names the set while an animation is new.
+4. PCs don't begin a level together: the host waited, but PCs that were ready already played (owner and PC test, v0.95.69: two in the level, one not). Built: everybody stands still until all are in (90 s at most), "Waiting for players (2 of 4 ready)".
+5. First movie only on the host, joiners after it (v0.95.69): fixed in round 1 (cloud 171, 2 PCs). To test with 3 and 4. New test: all PCs begin it, each level and each scene at the same time by the clock.
+6. Online problems can't be seen in the play build's logs: built, `a51_online.log` (joins, lobby, waiting, movies, scenes, places of players every 5 s, packets and longest gap; no names or addresses).
+7. At a level's start a PC saw no other player nearby, others did (PC test, v0.95.69): open, compare the places in the new log.
+8. 100 ms, run 175: the joining player was not downed in the test: open, look whether the test or the game.

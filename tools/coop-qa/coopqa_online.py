@@ -535,6 +535,18 @@ def score_rules(texts, add):
     if any("hidden" in s for s in scenes):
         add("no player stands in a cutscene, all are back after it", not any("DRAWN" in s for s in scenes) and all(s.count("shown again") >= s.count("hidden") - 1 for s in scenes) and
             any("drawn 100" in s[s.index("shown again"):] for s in scenes if "shown again" in s), str([(s.count("hidden"), s.count("shown again"), s.count("drawn 100")) for s in scenes]))
+    starts = score_scene_starts(texts)
+    if starts and "late" not in KIND:
+        add(*starts)
+    def level_begins(text, what):
+        m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", text)
+        return [int(x) + int(m.group(2)) - int(m.group(1)) for x in re.findall(r"wall=(\d+) .*?" + what, text)] if m else []
+    host = level_begins(texts[0], r"online: all in,")
+    for i, text in enumerate(texts[1:]):
+        mine = level_begins(text, r"online: the host begins, waited")
+        if host and mine:                            # each start of the host has one here within a second and a half
+            gaps = [min(abs(h - m) for m in mine) for h in host]
+            add("PC %d: the level begins when the host's does" % (i + 2), min(gaps) < 1500, "ms apart: %s" % gaps[:20])
     for i, text in enumerate(texts[1:]):
         scene = score_scenes(texts[0], text)
         if scene:
@@ -585,6 +597,8 @@ def score_skip(host_text, texts):
     add("everybody is counted", any(int(n) == total for l in lines[:1] for _, v, n in l), "%d players" % total)
     ends = [re.findall(r"movie vote: over after (\S+) s, skipped=(\d)", t) for t in every]
     add("all end it together", all(len(e) == 1 and e[0][1] == "1" for e in ends) and max(float(e[0][0]) for e in ends) - min(float(e[0][0]) for e in ends) < 4, str(ends))
+    clock = [re.findall(r"movie vote: begins, .*unix=(\d+)", t) for t in every]
+    add("all begin it at the same time", all(clock) and max(int(x[0]) for x in clock) - min(int(x[0]) for x in clock) < 3000, "ms after the first: " + str([int(x[0]) - min(int(y[0]) for y in clock if y) for x in clock if x]))
     add("then all are in the level", all("in step with the host" in t for t in texts), "")
     late = re.findall(r"online: all in, (\d+) of (\d+) after (\S+) s", host_text)
     add("the level waits for everyone", late and all(a == b for a, b, c in late), str(late))
@@ -638,6 +652,26 @@ def score_scenes(host_text, client_text):
         print("  scene differs: " + x)
     return ("characters in in-game cutscenes do the same as on the host", n > 0 and lost + anim + frame + place + turn <= 0.05 * n + 1,
             "%d scenes, %d points: %d missing, %d other animation, %d other moment, %d other place, %d turned" % (len(names), n, lost, anim, frame, place, turn))
+
+
+def score_scene_starts(every):
+    """In-game cutscenes: every PC begins each one at the same moment (the copies run on one PC, one clock)."""
+    begin = []
+    for t in every:
+        m = re.search(r"wall=(\d+) .*?enemy anims: new level unix=(\d+)", t)
+        if not m:
+            return None
+        off, out = int(m.group(2)) - int(m.group(1)), {}
+        for s in SCENE.finditer(t):                  # the scene's own clock says when it began
+            out.setdefault(s.group(2), int(s.group(1)) + off - 1000 * float(s.group(3)))
+        begin.append(out)
+    names = sorted(set().union(*begin))
+    if not names:
+        return None
+    never = ["%s on PC %d" % (n, i + 1) for n in names for i, b in enumerate(begin) if n not in b]
+    gaps = {n: max(b[n] for b in begin if n in b) - min(b[n] for b in begin if n in b) for n in names}
+    return ("every PC begins each in-game cutscene at the same time", not never and max(gaps.values()) < 2000,
+            "%d scenes, at most %.1f s apart (%s)%s" % (len(names), max(gaps.values()) / 1000, max(gaps, key=gaps.get), ", missing: " + ", ".join(never[:6]) if never else ""))
 
 
 def score_enemy_anims(host_text, client_text):

@@ -74,7 +74,8 @@ public:
     static s32      PlayerCount     ( void );                       // in the game now
     static xbool    TellChat        ( const char* pName, const char* pText );   // to every other PC; FALSE: no connection yet
 
-    static xbool    HoldStart       ( void );                                   // host: not every PC has loaded the level
+    static xbool    HoldStart       ( void );                                   // not every PC has loaded the level: the world stands still on all of them
+    static void     HoldCount       ( s32& nReady, s32& nAll );                 // players in the level, and how many it waits for
     // downed and revive (each PC decides about its own player)
     static xbool    IsDown          ( object* pObject );            // a player on any PC
     static xbool    AnyoneElseUp    ( class player& Me );

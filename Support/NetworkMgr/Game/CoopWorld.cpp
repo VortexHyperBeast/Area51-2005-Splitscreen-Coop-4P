@@ -8,9 +8,11 @@
 
 #include "Entropy.hpp"
 #include "CoopWorld.hpp"
+#include "CoopLog.hpp"
 
 #ifdef A51_LOCAL_COOP
 #ifdef A51_LOCAL_COOP_QA
+#include <chrono>
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
 #ifndef X_EDITOR
@@ -162,6 +164,7 @@ enum
     EV_ORB_GONE,
     EV_RESTART,             // the attempt is over: fade out, the last checkpoint follows
     EV_CHAT,                // both ways: somebody wrote (CoopChat.cpp)
+    EV_PACKAGE,             // a character's own set of animations (he threw his weapon away, or a script changed it)
     // client to host
     EV_DAMAGE = 100,
     EV_READY,               // he has caught up with the level
@@ -321,6 +324,7 @@ struct coop_enemy                       // host
     f32         SentAt[3];              // s_Clock, for each partner
     u8          Fire[2];
     xbool       bSeen;
+    std::string Package;                // his own animations, as last told
 };
 
 struct coop_puppet                      // client
@@ -341,6 +345,7 @@ struct coop_puppet                      // client
     xbool       bFiring;                // inside a shot that the host ordered
     s16         MaskSeen;               // the host's upper-body animation already started here
     f32         SceneWait;              // seconds that the host's cutscene with him runs and this PC's doesn't
+    std::string Package;                // EV_PACKAGE, not done here yet
     f32         OwnLine;                // seconds that a line spoken here leads, not the host's animation
 };
 
@@ -415,6 +420,8 @@ static xbool                            s_bApplyingDamage   = FALSE;
 static xbool                            s_bHold             = FALSE;    // host: the level waits for the other PCs
 static f64                              s_HoldFrom          = 0.0;
 static s32                              s_nHoldFor          = 0;        // that many players; 0: whoever is connected
+static s32                              s_nHoldReady        = 0;        // players in the level, and how many it waits for (all PCs)
+static s32                              s_nHoldAll          = 0;        // 0: it runs
 
 //  Who is down, and who is reviving whom: each PC tells about its own player, the host passes it on.
 struct coop_member
@@ -455,9 +462,9 @@ static s32 s_nAnimSets = 0, s_nAnimNews = 0, s_nAnimJumps = 0, s_nAnimStray = 0,
 static s32 s_nActions = 0, s_nActionsBad = 0, s_nShots = 0, s_nHits = 0, s_nNoTemplate = 0;
 
 #ifdef A51_LOCAL_COOP_QA
-#define COOP_LOG(...)   qa_bot_Log( __VA_ARGS__ )
+#define COOP_LOG(...)   do { qa_bot_Log( __VA_ARGS__ ); coop_log::Line( __VA_ARGS__ ); } while( 0 )
 #else
-#define COOP_LOG(...)   do {} while( 0 )
+#define COOP_LOG(...)   coop_log::Line( __VA_ARGS__ )
 #endif
 
 //==============================================================================
@@ -1129,7 +1136,10 @@ static void QaAnim( u16 ID, character& Char )
         return;
     s_QaAnim[ID] = Now;
     s_nQaAnimLines++;
-    qa_bot_Log( "enemy anim %d %s %s alive=%d", (int)ID, Char.GetLogicalName(), pLoco->m_Player.GetCurrAnim().GetAnimName(), (int)(Char.GetHealth() > 0.0f) );
+    const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
+    const char* pUsed = pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName();
+    qa_bot_Log( "enemy anim %d %s %s alive=%d index=%d own=%s used=%s", (int)ID, Char.GetLogicalName(), pLoco->m_Player.GetCurrAnim().GetAnimName(), (int)(Char.GetHealth() > 0.0f),
+                (int)pLoco->m_Player.GetAnimIndex(), pOwn ? pOwn : "", pUsed ? pUsed : "" );
 }
 #endif
 
@@ -1458,6 +1468,7 @@ static void ResetAll( void )
     }
     s_HostSilence    = 0.0f;
     s_bHostCinema    = FALSE;
+    s_nHoldReady     = s_nHoldAll = 0;
     s_bSawCinema     = FALSE;
     s_CinemaOver     = 0.0f;
     for( s32 i = 0; i < 32; i++ )
@@ -1488,7 +1499,7 @@ static void ResetAll( void )
     s_Clock         = 0.0f;
 #ifdef A51_LOCAL_COOP_QA
     x_memset( s_QaAnim, 0, sizeof(s_QaAnim) );
-    qa_bot_Log( "enemy anims: new level" );
+    qa_bot_Log( "enemy anims: new level unix=%lld", (long long)std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::system_clock::now().time_since_epoch() ).count() );
 #endif
     s_nActions = s_nActionsBad = s_nShots = s_nHits = s_nNoTemplate = 0;
     for( s32 i = 0; i < 64; i++ )
@@ -1549,6 +1560,10 @@ xbool coop_world::HoldStart( void )
         return FALSE;
     if( !IsHost() )
     {
+        //  Here with everything that happened: this PC stands still too until the host begins.
+        if( IsClient() && s_bInLevel && (s_bReplay || (s_nHoldAll > 0)) && (x_GetTimeSec() - s_HoldFrom < 100.0) )
+            return !s_bReplay;
+        COOP_LOG( "online: the host begins, waited %.1f s", x_GetTimeSec() - s_HoldFrom );
         s_bHold = FALSE;
         return FALSE;
     }
@@ -1563,11 +1578,21 @@ xbool coop_world::HoldStart( void )
         nReady += (s_Partners[i].Link.Nonce && s_Partners[i].bReady) ? s_Partners[i].nSlots : 0;
     const f64 Waited = x_GetTimeSec() - s_HoldFrom;
     if( (nReady < nOthers) && (Waited < 90.0) )
+    {
+        s_nHoldReady = nReady + LocalCount();
+        s_nHoldAll   = nOthers + LocalCount();
         return TRUE;
-    s_bHold = FALSE;
+    }
+    s_bHold    = FALSE;
+    s_nHoldAll = 0;
     COOP_LOG( "online: all in, %d of %d after %.1f s", (int)nReady, (int)nOthers, Waited );
-    LocalCoop_Probe( "online: all in, %d of %d after %.1f s", (int)nReady, (int)nOthers, Waited );
     return FALSE;
+}
+
+void coop_world::HoldCount( s32& nReady, s32& nAll )
+{
+    nReady = s_nHoldReady;
+    nAll   = s_nHoldAll;
 }
 
 void coop_world::ClientReset( void )
@@ -1575,6 +1600,8 @@ void coop_world::ClientReset( void )
     ResetAll();
     s_bInLevel = TRUE;
     s_bReplay  = TRUE;
+    s_bHold    = TRUE;
+    s_HoldFrom = x_GetTimeSec();
     COOP_LOG( "online: client level begins, level=%d", (int)g_ActiveConfig.GetLevelID() );
     s_NonceCounter++;
     s_Link.Reset( ((u32)x_GetTime() * 2654435761u + s_NonceCounter) | 1u );
@@ -1717,7 +1744,8 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         S.Motion    = MotionBits( Anim.GetCurrAnim() );
         const char* pOwn  = pLoco->GetAnimGroupHandle().GetName();
         const char* pUsed = Anim.GetCurrAnim().GetAnimGroupHandle().GetName();       // not the player's own: cover, lifts and scripts bring their animations along
-        if( pOwn && pUsed && pUsed[0] && (x_strcmp( pOwn, pUsed ) != 0) )
+        // Also while it is new, his own or not: the own one of the character over there can be another.
+        if( pOwn && pUsed && pUsed[0] && ((S.Frame < 20.0f) || (x_strcmp( pOwn, pUsed ) != 0)) )
         {
             S.Flags |= ST_OTHER_GROUP;
             S.Group  = pUsed;
@@ -1757,7 +1785,7 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
 //------------------------------------------------------------------------------
 //  Who is down.
 
-enum { TEAM_BYTES = 33, CLIENT_BYTES = 56 };
+enum { TEAM_BYTES = 34, CLIENT_BYTES = 56 };
 
 static void MyState( coop_member& M, s32 Index )
 {
@@ -1811,6 +1839,7 @@ static void WriteTeam( coop_writer& W )
             Slots.push_back( i );
     player* pMe = LocalPlayer();
     W.U8( (u8)(pMe ? (pMe->CoopMutationBits() | (pMe->IsCinemaRunning() ? 0x80 : 0)) : 0) );
+    W.U8( (u8)((s_nHoldReady << 4) | s_nHoldAll) );
     W.U8( (u8)Slots.size() );
     for( size_t i = 0; i < Slots.size(); i++ )
     {
@@ -1825,7 +1854,13 @@ static void ReadTeam( coop_reader& R )
     if( !R.Bad )
         s_Awareness = Awareness;
     const u8  Bits = R.U8();
+    const u8  Hold = R.U8();
     const s32 n    = R.U8();
+    if( !R.Bad )
+    {
+        s_nHoldReady = Hold >> 4;
+        s_nHoldAll   = Hold & 15;
+    }
     for( s32 i = 0; (i < n) && !R.Bad; i++ )
     {
         const s32         Slot = R.U8();
@@ -2092,6 +2127,9 @@ void coop_world::Send( conn_mgr& Conn, f32 DeltaTime )
 
 //------------------------------------------------------------------------------
 
+static void Heard( s32 i );
+static void PackageEvent( coop_writer& W, const coop_enemy& E );
+
 void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
 {
     const xbool bServer = Conn.IsServer();
@@ -2176,6 +2214,12 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
                 W.U8( (u8)pChar->GetWeaponItem() );
                 WriteState( *pChar, E.ID, &W );
                 s_Link.Push( EV_ADD, W );
+                if( !E.Package.empty() )
+                {
+                    coop_writer Own;
+                    PackageEvent( Own, E );
+                    s_Link.Push( EV_PACKAGE, Own );
+                }
                 nAlive++;
             }
             coop_things::PushAll( s_Link );
@@ -2197,6 +2241,7 @@ void coop_world::Receive( conn_mgr& Conn, netstream& Stream )
         return;
 
     (pPartner ? pPartner->Silence : s_HostSilence) = 0.0f;
+    Heard( pPartner ? (s32)(pPartner - s_Partners) : 0 );
     coop_link& Link = pPartner ? pPartner->Link : s_Link;
     Link.Acked( Ack );
     if( !Link.ReadEvents( R ) )
@@ -2297,6 +2342,12 @@ void coop_world::OnPinned( character& Char, guid Killer )
     }
 }
 
+static void PackageEvent( coop_writer& W, const coop_enemy& E )
+{
+    W.U16( E.ID );
+    W.S  ( E.Package.c_str() );
+}
+
 void coop_world::HostScan( void )
 {
     std::vector<character*> List;
@@ -2336,6 +2387,21 @@ void coop_world::HostScan( void )
             }
         }
         pEnemy->bSeen = TRUE;
+        loco*       pLoco = Char.GetLocoPointer();
+        const char* pOwn  = (pLoco && pLoco->IsAnimLoaded()) ? pLoco->GetAnimGroupHandle().GetName() : NULL;
+        if( pOwn && (x_strcmp( pOwn, pEnemy->Package.c_str() ) != 0) )
+        {
+            const xbool bNew = pEnemy->Package.empty();
+            pEnemy->Package  = pOwn;
+            if( !bNew )
+                COOP_LOG( "online world: enemy %d has other animations now: %s", (int)pEnemy->ID, pOwn );
+            if( HasPartner() )
+            {
+                coop_writer W;
+                PackageEvent( W, *pEnemy );
+                Tell( EV_PACKAGE, W );
+            }
+        }
 
         if( !pEnemy->bDead && (Char.GetHealth() <= 0.0f) )
             OnHostDeath( Char );
@@ -2434,6 +2500,71 @@ void coop_world::HostDamage( character& Char, f32 Damage, f32 Force, const vecto
 
 //  A long frame here is not the other PC's fault: it counts little.
 
+//  The connection of the last seconds, per other PC (on a joining PC the host is the first).
+struct coop_heard
+{
+    s32     nPackets;
+    f64     Last;
+    f64     Longest;            // without one
+};
+static coop_heard s_Heard[ MAX_PARTNERS ];
+
+static void Heard( s32 i )
+{
+    coop_heard& H   = s_Heard[i];
+    const f64   Now = x_GetTimeSec();
+    if( H.Last > 0.0 )
+        H.Longest = MAX( H.Longest, Now - H.Last );
+    H.Last = Now;
+    H.nPackets++;
+}
+
+//  A line every 5 seconds, and this PC's cutscenes: for a51_online.log.
+static void LogState( f32 DeltaTime )
+{
+    static f32   s_Timer = 0.0f;
+    static xbool s_bScene = FALSE;
+    player* pMe = LocalPlayer();
+    const xbool bScene = pMe && pMe->IsCinemaRunning();
+    if( bScene != s_bScene )
+    {
+        s_bScene = bScene;
+        coop_log::Line( "cutscene %s here", bScene ? "begins" : "ends" );
+    }
+    s_Timer -= DeltaTime;
+    if( s_Timer > 0.0f )
+        return;
+    s_Timer = 5.0f;
+
+    std::string Text;
+    char        Part[128];
+    for( s32 i = 0; i < 32; i++ )
+    {
+        actor* p = ActorOfSlot( i );
+        if( !p )
+            continue;
+        const vector3 P = p->GetPosition();
+        snprintf( Part, sizeof(Part), " | player %d%s at %.0f,%.0f,%.0f room %d health %.0f%s", (int)i, g_NetworkMgr.IsLocal( i ) ? " (here)" : "", P.GetX(), P.GetY(), P.GetZ(),
+                  (int)p->GetZone1(), p->GetHealth(), coop_world::IsDown( p ) ? " down" : "" );
+        Text += Part;
+    }
+    const f64 Now = x_GetTimeSec();
+    for( s32 i = 0; i < MAX_PARTNERS; i++ )
+    {
+        coop_heard& H = s_Heard[i];
+        if( H.Last > 0.0 )
+        {
+            snprintf( Part, sizeof(Part), " | PC %d: %d packets, longest gap %.0f ms", (int)i, (int)H.nPackets, 1000.0 * MAX( H.Longest, Now - H.Last ) );
+            Text += Part;
+        }
+        H.nPackets = 0;
+        H.Longest  = 0.0;
+        if( Now - H.Last > 30.0 )
+            H.Last = 0.0;
+    }
+    coop_log::Line( "level %d, %d characters%s", (int)g_ActiveConfig.GetLevelID(), (int)(g_NetworkMgr.IsServer() ? s_Enemies.size() : s_Puppets.size()), Text.c_str() );
+}
+
 static void TickSilence( f32& Silence, f32 DeltaTime, s32 Slot )
 {
     const f32 Before = Silence;
@@ -2491,6 +2622,7 @@ void coop_world::HostAdvance( f32 DeltaTime )
     }
     UpdateTeam( DeltaTime );
     UpdateGunners();
+    LogState( DeltaTime );
 #ifdef A51_LOCAL_COOP_QA
     for( size_t i = 0; HasPartner() && (i < s_Enemies.size()); i++ )
         if( character* pChar = s_Enemies[i].bDead ? NULL : FindCharacter( s_Enemies[i].Guid ) )
@@ -3272,6 +3404,16 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         }
         break;
 
+    case EV_PACKAGE:
+        {
+            const u16         ID   = R.U16();
+            const std::string Name = R.S();
+            coop_puppet*      p    = R.Bad ? NULL : PuppetByID( ID );
+            if( p )
+                p->Package = Name;
+        }
+        break;
+
     case EV_SCAN:
         ApplyScan( R );
         break;
@@ -3388,6 +3530,11 @@ void coop_world::ApplySnapshots( void )
                 p->PendingShots[i] = MIN( p->PendingShots[i] + New, 4 );
             }
             s_nAnimNews += (S.Anim != p->State.Anim) ? 1 : 0;
+            if( !(S.Flags & ST_OTHER_GROUP) && p->bHasState && (S.Anim == p->State.Anim) && (p->State.Flags & ST_OTHER_GROUP) )
+            {
+                S.Flags |= ST_OTHER_GROUP;          // said when it began
+                S.Group  = p->State.Group;
+            }
             p->State     = S;
             p->StateTime = Time;
             p->StateAge  = 0.0f;
@@ -3481,9 +3628,20 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     //  Asleep on the host, out of sight here and already as he is there: nothing to do.  The joining PC moved every
     //  character of the level in every frame, the host only those near a player.
     if( !bScene && !(S.Flags & (ST_ACTIVE | ST_SCENE)) && (Char.TimeSinceVisible() > 1.0f) && !p->bFirst && pLoco && pLoco->IsAnimLoaded() && !p->PendingShots[0] && !p->PendingShots[1] &&
-        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) && !(S.Flags & ST_OTHER_GROUP) &&
+        (p->StateAge > DeltaTime * 1.5f) && (pLoco->m_Player.GetAnimIndex() == S.Anim) &&
+        (!(S.Flags & ST_OTHER_GROUP) || (x_strcmp( S.Group.c_str(), pLoco->m_Player.GetCurrAnim().GetAnimGroupHandle().GetName() ) == 0)) &&
         ((pLoco->GetPosition() - S.Pos).LengthSquared() < 4.0f) && (x_abs( x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) ) < DEG_TO_RAD( 2.0f )) )
         return TRUE;
+
+    if( !p->Package.empty() && pLoco && pLoco->IsAnimLoaded() && !bScene && !bWait )
+    {
+        if( !pLoco->GetAnimGroupHandle().GetName() || (x_strcmp( pLoco->GetAnimGroupHandle().GetName(), p->Package.c_str() ) != 0) )
+        {
+            COOP_LOG( "online world: enemy %d gets other animations: %s", (int)p->ID, p->Package.c_str() );
+            Char.CoopSetAnimPackage( p->Package.c_str() );
+        }
+        p->Package.clear();
+    }
 
     if( pLoco && pLoco->IsAnimLoaded() )
     {
@@ -3728,6 +3886,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
         return;
     s_Clock += DeltaTime;
     TickSilence( s_HostSilence, DeltaTime, -1 );
+    LogState( DeltaTime );
 
     // what the player does, for the host's scripts
     for( s32 i = 0; i < 64; i++ )

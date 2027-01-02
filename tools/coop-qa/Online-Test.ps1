@@ -192,7 +192,7 @@ function Evidence($Runs, $Dir) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
     foreach( $R in $Runs ) {
         Snap $R (Join-Path $Dir "$($R.Role).jpg")
-        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_crash.txt' ) { if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Dir "$($R.Role)-$f") } }
+        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt' ) { if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Dir "$($R.Role)-$f") } }
         if( -not $R.P.HasExited ) { Add-Content (Join-Path $Dir 'state.txt') "$($R.Role): responding=$($R.P.Responding) processor time=$([int]$R.P.TotalProcessorTime.TotalSeconds) s memory=$([int]($R.P.WorkingSet64 / 1MB)) MB" }
     }
 }
@@ -241,7 +241,7 @@ function Run-Test($Test) {
                     # before the level there is no running game to join
                     if( ($R.Index -eq 0) -or ($R.Again -gt 0) -or -not $Runs[0].InLevel ) { $End = "$($R.Role) was stuck"; break }
                     $R.Again++
-                    foreach( $f in 'a51_qa_bot.log','a51_frames.log' ) { Remove-Item (Join-Path $R.Dir $f) -ErrorAction SilentlyContinue }
+                    foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log' ) { Remove-Item (Join-Path $R.Dir $f) -ErrorAction SilentlyContinue }
                     Launch $R $Test $Total $true
                     Say "$($R.Role) started again, joins the running game"
                 }
@@ -272,7 +272,7 @@ function Run-Test($Test) {
     # what happened
     $Logs = @(); $Levels = @()
     foreach( $R in $Runs ) {
-        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_crash.txt','a51_local_coop_probe.log' ) {
+        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt','a51_local_coop_probe.log' ) {
             if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Out "$($R.Role)-$f") }
         }
         $T = ReadLog (Join-Path $R.Dir 'a51_qa_bot.log')

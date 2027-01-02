@@ -14,6 +14,7 @@
 
 #include "Entropy.hpp"
 #include "CoopLobby.hpp"
+#include "CoopLog.hpp"
 
 #ifdef A51_LOCAL_COOP
 
@@ -793,6 +794,14 @@ void coop_lobby::Update( f32 DeltaTime )
         }
     }
 
+    static s32 s_LoggedLink = -1, s_LoggedPhase = -1, s_LoggedPlayers = -1;
+    if( (s_LoggedLink != (s32)s_LinkNow) || (s_LoggedPhase != (s32)s_Phase) || (s_LoggedPlayers != s_nPlayers) )
+    {
+        s_LoggedLink    = (s32)s_LinkNow;
+        s_LoggedPhase   = (s32)s_Phase;
+        s_LoggedPlayers = s_nPlayers;
+        coop_log::Line( "lobby: link=%d phase=%d players=%d", (int)s_LinkNow, (int)s_Phase, (int)s_nPlayers );
+    }
 #ifdef A51_LOCAL_COOP_QA
     static u32 s_Logged = 0;
     if( (s_Logged != s_Revision) && (s_Phase != PHASE_INGAME) )
