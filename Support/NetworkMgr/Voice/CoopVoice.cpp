@@ -195,6 +195,11 @@ static void CloseCapture( void )
 static void OpenCapture( void )
 {
     Load();
+#ifdef A51_LOCAL_COOP_QA
+    // The test build never listens to a real microphone (the tone stands in for it) unless A51_VOICE_REAL_MIC=1 is set.
+    if( !(x_getenv( "A51_VOICE_REAL_MIC" ) && x_getenv( "A51_VOICE_REAL_MIC" )[0] == '1') )
+        return;
+#endif
     if( !InitSdl() )
         return;
     ReadMics();
