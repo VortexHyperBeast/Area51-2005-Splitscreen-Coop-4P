@@ -1,0 +1,32 @@
+selftest: good run True, faults missed: none
+host started on display :120
+join started on display :121
+host ended: exit code 1 after 703s
+host crashed: 0
+join ended: exit code 1 after 703s
+join crashed: 0
+PASS host waits in his menu and starts when all are there: 
+PASS address names: 
+PASS the home address is covered until clicked: 010: ok
+PASS another version of the mod is named: 
+PASS everyone sees the same lobby: ['Tester_host=2', 'Tester_join (1)=4', 'Tester_join (2)=1'] | ['Tester_host=2', 'Tester_join (1)=4', 'Tester_join (2)=1']
+PASS no two alike: [1, 2, 4]
+PASS the bodies chosen there are worn in the game: [1, 2, 4] in the lobby, {0: 2, 1: 4, 2: 1} in the game
+PASS player on PC 2 leaves and comes back: 
+PASS player on PC 2 is sent back when the host closes: 
+PASS player on PC 2 reads the host: 
+PASS the host reads everyone: 8 lines
+PASS the chat's bar lets go after each message: 
+PASS the longest home address fits with (hide): [(193, 241)]
+PASS typed in the chat's bar and sent at once: messages sent per PC: [1, 3]
+PASS texts fit beside the menu: 23 checks, e.g. screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=219 of 241 info=0 rows chat=7 of 12 rows line=18
+PASS every PC shows the movie once: [[('1', '1')], [('1', '2')]]
+PASS the line names the key: ['Skip: 0 of 3  (press A or Space)', 'Skip: 0 of 3  (press A or Space)']
+PASS one press does not end it: 0/3,1/3,2/3,3/3 | 0/3,1/3,1/3,2/3,2/3,3/3
+PASS everybody is counted: 3 players
+PASS all end it together: [[('9.1', '1')], [('9.1', '1')]]
+PASS all begin it at the same time: ms after the first: [0, 41]
+PASS then all are in the level: 
+PASS the level waits for everyone: [('2', '2', '20.9')]
+ONLINE: PASS
+RESULT: PASS
