@@ -107,6 +107,10 @@ public:
                     void            StopAnims                   ( void );
                     xbool           AreAnimsDone                ( void );
                     void            PopCharactersToEndMarkers   ( void );
+#ifdef A51_LOCAL_COOP
+    static          xbool           CoopPlays                   ( guid Object );    // a cutscene here moves this object now
+                    void            CoopHandOver                ( guid Object );    // another cutscene takes it over
+#endif
                     
 #ifdef X_EDITOR
                     void            UpdateEnumString            ( void );

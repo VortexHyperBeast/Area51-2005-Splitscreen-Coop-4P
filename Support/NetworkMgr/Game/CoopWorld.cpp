@@ -45,6 +45,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "Objects/NetGhost.hpp"
 #include "Objects/Render/PostEffectMgr.hpp"
 #include "Objects/FocusObject.hpp"
+#include "Objects/Cinema.hpp"
 #include "Objects/NewWeapon.hpp"
 #include "Objects/Turret.hpp"
 #include "Objects/AnimSurface.hpp"
@@ -303,9 +304,11 @@ struct coop_state
     s8          Weapon;
     u8          Zone[2];
     std::string Group;                  // the animation's package, when it is not his own
+    vector3     ScenePos;               // ST_SCENE: the spot that the cutscene's movement starts from
+    radian      SceneYaw;
 };
 
-enum { ST_ACTIVE = 1, ST_AIMING = 2, ST_OTHER_GROUP = 4, ST_SHOOTING = 8 };
+enum { ST_ACTIVE = 1, ST_AIMING = 2, ST_OTHER_GROUP = 4, ST_SHOOTING = 8, ST_SCENE = 16 /* a cutscene moves him */ };
 
 struct coop_enemy                       // host
 {
@@ -336,6 +339,7 @@ struct coop_puppet                      // client
     f32         ShotTimer;
     xbool       bFiring;                // inside a shot that the host ordered
     s16         MaskSeen;               // the host's upper-body animation already started here
+    f32         SceneWait;              // seconds that the host's cutscene with him runs and this PC's doesn't
     f32         OwnLine;                // seconds that a line spoken here leads, not the host's animation
 };
 
@@ -1080,6 +1084,8 @@ static void ApplySurface( guid Guid, s32 iAnim, f32 Frame, f32 Rate, xbool bLoop
     object* pObj = g_ObjMgr.GetObjectByGuid( Guid );
     if( !pObj || (pObj->GetType() != object::TYPE_ANIM_SURFACE) )
         return;
+    if( cinema_object::CoopPlays( Guid ) )
+        return;                                     // the cutscene here moves it, by its own clock
     anim_surface* p = (anim_surface*)pObj;
     if( !p->GetAnimGroupHandlePtr()->IsLoaded() )
         return;
@@ -1552,6 +1558,15 @@ void coop_world::ClientReset( void )
 //  NETWORK
 //==============================================================================
 
+//  A cutscene on this PC moves his whole body now.
+static xbool InScene( loco* pLoco )
+{
+    if( !pLoco || !pLoco->IsAnimLoaded() )
+        return FALSE;
+    loco_lip_sync_controller& Line = pLoco->GetLipSyncController();
+    return Line.IsPlaying() && Line.IsFullBody() && (Line.GetAnimFlags() & loco::ANIM_FLAG_CINEMA);
+}
+
 static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
 {
     W.U16( ID );
@@ -1576,6 +1591,11 @@ static void WriteStateBytes( coop_writer& W, u16 ID, const coop_state& S )
     W.U8 ( S.Zone[1] );
     if( S.Flags & ST_OTHER_GROUP )
         W.S( S.Group.c_str() );
+    if( S.Flags & ST_SCENE )
+    {
+        W.V( S.ScenePos );
+        W.A( S.SceneYaw );
+    }
 }
 
 static u16 ReadStateBytes( coop_reader& R, coop_state& S )
@@ -1601,6 +1621,13 @@ static u16 ReadStateBytes( coop_reader& R, coop_state& S )
     S.Zone[0]   = R.U8();
     S.Zone[1]   = R.U8();
     S.Group     = ( S.Flags & ST_OTHER_GROUP ) ? R.S() : std::string();
+    S.ScenePos.Zero();
+    S.SceneYaw  = 0.0f;
+    if( S.Flags & ST_SCENE )
+    {
+        S.ScenePos = R.V();
+        S.SceneYaw = R.A();
+    }
     return ID;
 }
 
@@ -1644,6 +1671,12 @@ void coop_world::WriteState( character& Char, u16 ID, void* pOut )
         {
             S.Flags |= ST_OTHER_GROUP;
             S.Group  = pUsed;
+        }
+        if( InScene( pLoco ) )
+        {
+            S.Flags   |= ST_SCENE;
+            S.ScenePos = pLoco->GetCinemaRelativePos();
+            S.SceneYaw = pLoco->GetCinemaRelativeYaw();
         }
         loco_additive_controller& Shoot = pLoco->GetAdditiveController( actor::ANIM_FLAG_SHOOT_CONTROLLER );
         if( Shoot.GetWeight() > 0.01f )
@@ -3049,6 +3082,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
             P.bFirst          = TRUE;
             P.MaskSeen        = -1;
             P.OwnLine         = 0.0f;
+            P.SceneWait       = 0.0f;
             P.bDying          = FALSE;
             P.DyingTime       = 0.0f;
             P.StateTime       = 0;
@@ -3290,14 +3324,39 @@ void coop_world::ApplySnapshots( void )
 //------------------------------------------------------------------------------
 //  One enemy on the joining PC, instead of his own logic.
 
+static void PuppetTransform( character& Char, loco* pLoco )
+{
+    matrix4 L2W;
+    L2W.Identity();
+    L2W.SetTranslation( pLoco->GetPosition() );
+    L2W.SetRotation( radian3( 0, pLoco->GetYaw() + R_180, 0 ) );
+    Char.OnTransform( L2W );
+}
+
 xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
 {
     if( !IsClient() )
         return FALSE;
 
-    coop_puppet* p = PuppetByGuid( Char.GetGuid() );
-    if( !p )
-        return TRUE;                    // not known yet: he waits
+    //  In a cutscene this PC's own scene moves him, as in splitscreen: animation, place and turn belong
+    //  to the voice and the camera here.  The host's came too early or too late for them, and pulled
+    //  him out of the scene (owner 2027-01-02).
+    const xbool  bScene = InScene( Char.GetLocoPointer() );
+    coop_puppet* p      = PuppetByGuid( Char.GetGuid() );
+    if( !p )                            // not known yet: he waits
+    {
+        if( bScene )
+        {
+            Char.GetLocoPointer()->OnAdvance( DeltaTime );
+            Char.m_bIgnoreLocoInTransform = TRUE;
+            PuppetTransform( Char, Char.GetLocoPointer() );
+            Char.m_bIgnoreLocoInTransform = FALSE;
+            Char.m_BBox = Char.GetLocoPointer()->m_Player.ComputeBBox();
+            Char.SendAnimEvents();
+            Char.actor::OnAdvanceSimulation( DeltaTime );
+        }
+        return TRUE;
+    }
     if( p->bDying )
         return FALSE;
 
@@ -3306,7 +3365,11 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     loco*             pLoco = Char.GetLocoPointer();
     p->StateAge += DeltaTime;
 
-    if( Char.IsActive() != ((S.Flags & ST_ACTIVE) != 0) )
+    //  The same scene starts here a moment after the host's, and ends after his: he waits for it.
+    p->SceneWait = ((S.Flags & ST_SCENE) && !bScene && !p->bFirst) ? (p->SceneWait + DeltaTime) : 0.0f;
+    const xbool bWait = (p->SceneWait > 0.0f) && (p->SceneWait < 2.0f);
+
+    if( !bScene && (Char.IsActive() != ((S.Flags & ST_ACTIVE) != 0)) )
         Char.SetIsActive( (S.Flags & ST_ACTIVE) != 0 );
     if( S.Health > 0.0f )
         Char.m_Health.Reset( S.Health );
@@ -3344,11 +3407,13 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
     {
         loco_char_anim_player& Anim = pLoco->m_Player;
 
-        if( (S.MoveStyle != (u8)pLoco->GetMoveStyle()) && (S.MoveStyle < loco::MOVE_STYLE_COUNT) )
+        if( !bScene && !bWait && (S.MoveStyle != (u8)pLoco->GetMoveStyle()) && (S.MoveStyle < loco::MOVE_STYLE_COUNT) )
             pLoco->SetMoveStyle( (loco::move_style)S.MoveStyle );
 
         // the animation
-        if( S.Anim >= 0 )
+        if( bScene && (S.Flags & ST_SCENE) && (S.Anim == Anim.GetAnimIndex()) )
+            pLoco->SetCinemaRelativeInfo( S.ScenePos, S.SceneYaw );
+        if( !bScene && !bWait && (S.Anim >= 0) )
         {
             anim_group::handle hGroup = pLoco->GetAnimGroupHandle();
             if( S.Flags & ST_OTHER_GROUP )
@@ -3401,6 +3466,9 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
             }
         }
 
+        if( bScene )
+            pLoco->OnAdvance( DeltaTime );
+
         // aim and upper-body animations
         const xbool bAim = (S.Flags & ST_AIMING) != 0;
         if( bAim != (pLoco->GetAimController().GetWeight() > 0.5f) )
@@ -3418,12 +3486,14 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
 
         // Without this each character here picked his next animation himself, at random, and the host's
         // came back a frame later: over and over (owner 2027-01-02).
-        Anim.StopChain();
+        if( !bScene )
+            Anim.StopChain();
 #ifdef A51_LOCAL_COOP_QA
         const s32 Before = Anim.GetAnimIndex();
 #endif
         vector3 Ignored( 0.0f, 0.0f, 0.0f );
-        Anim.Advance( DeltaTime, Ignored );
+        if( !bScene )
+            Anim.Advance( DeltaTime, Ignored );
 #ifdef A51_LOCAL_COOP_QA
         s_nAnimFrames++;
         s_nAnimStray += ((Anim.GetAnimIndex() != Before) && !pLoco->GetLipSyncController().IsPlaying()) ? 1 : 0;
@@ -3433,21 +3503,20 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
         const vector3 Want = S.Pos + p->Velocity * MIN( p->StateAge, 0.25f );
         vector3       Pos  = pLoco->GetPosition();
         const vector3 Gap  = Want - Pos;
-        const xbool   bJump = p->bFirst || (Gap.LengthSquared() > (300.0f * 300.0f));
-        if( bJump )
+        xbool         bJump = p->bFirst || (Gap.LengthSquared() > (300.0f * 300.0f));
+        if( bScene || bWait )
+            bJump = FALSE;
+        else if( bJump )
             Pos = Want;
         else
             Pos += Gap * MIN( 1.0f, DeltaTime * 12.0f );
-        pLoco->SetPosition( Pos );
-        const radian Yaw = p->bFirst ? S.Yaw : pLoco->GetYaw() + x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) * MIN( 1.0f, DeltaTime * 14.0f );
-        pLoco->SetYaw( Yaw );
-
-        matrix4 L2W;
-        L2W.Identity();
-        L2W.SetTranslation( Pos );
-        L2W.SetRotation( radian3( 0, Yaw + R_180, 0 ) );
+        if( !bScene && !bWait )
+        {
+            pLoco->SetPosition( Pos );
+            pLoco->SetYaw( p->bFirst ? S.Yaw : pLoco->GetYaw() + x_MinAngleDiff( S.Yaw, pLoco->GetYaw() ) * MIN( 1.0f, DeltaTime * 14.0f ) );
+        }
         Char.m_bIgnoreLocoInTransform = TRUE;
-        Char.OnTransform( L2W );
+        PuppetTransform( Char, pLoco );
         Char.m_bIgnoreLocoInTransform = FALSE;
         if( bJump )
         {

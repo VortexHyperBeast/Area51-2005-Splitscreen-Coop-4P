@@ -530,6 +530,9 @@ def score_rules(texts, add):
         add("no player stands in a cutscene, all are back after it", not any("DRAWN" in s for s in scenes) and all(s.count("shown again") >= s.count("hidden") - 1 for s in scenes) and
             any("drawn 100" in s[s.index("shown again"):] for s in scenes if "shown again" in s), str([(s.count("hidden"), s.count("shown again"), s.count("drawn 100")) for s in scenes]))
     for i, text in enumerate(texts[1:]):
+        scene = score_scenes(texts[0], text)
+        if scene:
+            add(*scene)
         name, ok, note = score_anims(text)
         add("PC %d: %s" % (i + 2, name), ok, note)
     """What splitscreen does by itself: one side, one world, bodies, readable hints, one start."""
@@ -586,6 +589,46 @@ def score_anims(text):
         return ("characters move as on the host", False, "no count")
     n, news, sets, jumps, own = (int(x) for x in last[-1])
     return ("characters move as on the host", own == 0 and sets <= 1.3 * news + 40, "%d frames, %d changes by the host, %d set here, %d jumps, %d own ideas" % (n, news, sets, jumps, own))
+
+
+SCENE = re.compile(r"wall=(\d+) .*?scene (\S+) t=([\d.]+) who=(\d+) active=(\d) anim=(-?\d+) frame=([-\d.]+) pos=(-?\d+),(-?\d+),(-?\d+) yaw=(-?\d+)")
+
+
+def scene_points(text):
+    out = {}
+    for m in SCENE.finditer(text):
+        v = m.groups()
+        out.setdefault((v[1], int(float(v[2])), int(v[3])), (float(v[2]), int(v[4]), int(v[5]), float(v[6]), [int(x) for x in v[7:10]], int(v[10])))
+    return out
+
+
+def score_scenes(host_text, client_text):
+    """In-game cutscenes: each character, second by second, as on the host."""
+    h, c = scene_points(host_text), scene_points(client_text)
+    names = {k[0] for k in h} & {k[0] for k in c}
+    if not names:
+        return None
+    last = {n: max(k[1] for k in c if k[0] == n) for n in names}        # the test may end inside a scene
+    lost = anim = frame = place = turn = n = 0
+    bad = []
+    for k, a in h.items():
+        if k[0] not in names or k[1] > last[k[0]]:
+            continue
+        n += 1
+        b = c.get(k)
+        if not b:
+            lost += 1
+            bad.append("%s t=%d who=%d missing" % k)
+            continue
+        dt = 30 * (b[0] - a[0])
+        off = (a[2] != b[2], a[2] == b[2] and abs(b[3] - a[3] - dt) > 6, max(abs(x - y) for x, y in zip(a[4], b[4])) > 40 + 20 * abs(dt) / 3, abs((a[5] - b[5] + 180) % 360 - 180) > 20)
+        anim, frame, place, turn = anim + off[0], frame + off[1], place + off[2], turn + off[3]
+        if any(off):
+            bad.append("%s t=%d who=%d" % k + " host=%s join=%s" % (a[1:], b[1:]))
+    for x in bad[:12]:
+        print("  scene differs: " + x)
+    return ("characters in in-game cutscenes do the same as on the host", n > 0 and lost + anim + frame + place + turn <= 0.05 * n + 1,
+            "%d scenes, %d points: %d missing, %d other animation, %d other moment, %d other place, %d turned" % (len(names), n, lost, anim, frame, place, turn))
 
 
 def score_game(host_text, client_text, *more):
