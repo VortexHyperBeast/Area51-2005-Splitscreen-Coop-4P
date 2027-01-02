@@ -1,0 +1,26 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 37798 MB, load 1.39, MB per copy: 948+0 514+0 (+ swapped)
+65s free 37455 MB, load 2.82, MB per copy: 1038+0 986+0 (+ swapped)
+125s free 37085 MB, load 4.32, MB per copy: 1271+0 1108+0 (+ swapped)
+186s free 36696 MB, load 4.35, MB per copy: 1453+0 1328+0 (+ swapped)
+246s free 36294 MB, load 5.23, MB per copy: 1428+0 1713+0 (+ swapped)
+306s free 36220 MB, load 4.54, MB per copy: 1486+0 1571+0 (+ swapped)
+367s free 36209 MB, load 5.43, MB per copy: 1502+0 1568+0 (+ swapped)
+host ended: exit code 1 after 382s
+host crashed: 0
+join ended: exit code 1 after 382s
+join crashed: 0
+PASS client changes weapon: weapons seen: 4, 4, 1, 1, 1, -1, 1
+PASS client's flashlight: switched on: True, seen: 0001000
+PASS client's melee, grenade and reload: not seen: none
+PASS client turns mutant and back: seen: 0000010
+PASS host changes weapon: weapons seen: 4, 2, 4, 4, 4
+PASS host's flashlight: switched on: True, seen: 00010
+PASS host's melee, grenade and reload: not seen: none
+PASS the menu of one does not stop the other: host moved 1191 meanwhile
+PASS both scripts finished: 
+ONLINE: PASS
+RESULT: PASS
