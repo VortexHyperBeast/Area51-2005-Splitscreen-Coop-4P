@@ -183,7 +183,6 @@ static void WriteLine( const char* pWhy )
 
 void coop_perf::Frame( xbool bMenu, s32 nViews )
 {
-    g_nPictures++;
     if( !LocalCoop_IsActive() && !OnlineCoop_IsActive() )
     {
         g_Clock.Since = 0;

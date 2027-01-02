@@ -453,7 +453,8 @@ static std::vector<coop_pending_action> s_Pending;
 static xbool                            s_bInLevel          = FALSE;
 static xbool                            s_bSynced           = FALSE;
 static xbool                            s_bReplay           = FALSE;
-static u32                              s_ReadyAt           = 0;        // joining PC: tells the host it is ready at this picture
+static u32                              s_ReadyAt           = 0;        // joining PC: tells the host it is ready at this picture of the level
+static f64                              s_ReadyFrom         = 0.0;      // ... or 15 s after this
 static xbool                            s_bCreating         = FALSE;    // the module itself creates an enemy
 static f32                              s_CleanTimer        = 0.0f;
 static f32                              s_ButtonLatch[64];
@@ -2697,7 +2698,8 @@ void coop_world::HostAdvance( f32 DeltaTime )
             P.Reset( 0, NULL );
             continue;
         }
-        TickSilence( P.Silence, DeltaTime, P.Slots[0] );
+        if( P.NoPlayer == 0.0f )                // (he said goodbye: nobody waits to hear from him)
+            TickSilence( P.Silence, DeltaTime, P.Slots[0] );
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
@@ -3536,6 +3538,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         s_bSynced    = TRUE;
         s_bGoingBack = FALSE;
         s_ReadyAt    = coop_perf::g_nPictures + 3;
+        s_ReadyFrom  = x_GetTimeSec();
         s_CatchTime = 20.0f;
         for( s32 i = 0; i < 4; i++ )
             s_SettleTime[i] = 4.0f;
@@ -4025,7 +4028,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     if( !s_Pending.empty() )
         RunActions( DeltaTime );
     //  Ready only when the first pictures are through: they can take seconds (run 184: one PC began 4.6 s late).
-    if( s_ReadyAt && (coop_perf::g_nPictures >= s_ReadyAt) )
+    if( s_ReadyAt && ((coop_perf::g_nPictures >= s_ReadyAt) || (x_GetTimeSec() - s_ReadyFrom > 15.0)) )
     {
         s_ReadyAt = 0;
         s_Link.Push( EV_READY, coop_writer() );

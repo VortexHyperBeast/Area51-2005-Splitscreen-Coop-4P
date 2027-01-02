@@ -1840,6 +1840,9 @@ void RunGame( void )
                 g_LevelLoader.IsPipelinePrewarmComplete() &&
                 g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE )
             {
+#ifdef A51_LOCAL_COOP
+                coop_perf::g_nPictures++;
+#endif
                 RenderGame();
             }
             // render the pause

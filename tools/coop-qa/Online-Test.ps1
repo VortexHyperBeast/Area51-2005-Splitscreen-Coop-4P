@@ -9,6 +9,7 @@
                        kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment;
                        leave = the host is down, a joining copy's window is closed; then (three copies) the host's, with player 3 down;
                        long = walks, fights and changes levels until -Minutes is over; turret; none = the usual round
+                       3@1040 = the host alone with 3 players on his PC, online, nobody joins: what the online part costs
     -Minutes 12        time limit of each test
     -LevelMinutes 5    time limit until everybody is in the level
     -StuckSeconds 90   a copy whose log or picture stands still that long is stuck: its evidence is saved, a joining
@@ -150,7 +151,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_WINDOW'] = $R.Size
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })
     $E['A51_QA_ONLINE_PLAYERS'] = [string]$Total
-    if( -not $Again ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
+    if( -not $Again -and ($Test.Players.Count -gt 1) ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
     if( -not $R.Index ) { $E['A51_QA_ONLINE_ALONE'] = '300' }               # waits for a joining copy that is started again
     $E['A51_QA_ONLINE_ADDR'] = '127.0.0.1'
     $E['A51_QA_ONLINE_LOCAL'] = [string]$n
