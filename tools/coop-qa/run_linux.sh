@@ -43,7 +43,7 @@ WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 # Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
 HDPOSE=""
-if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000; fi
+if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=60 HD_WATCH=1 A51_COOP_SKIN_DIAG=1; fi
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -126,6 +126,13 @@ fi
 if [ "$MODE" = coop4-hd ]; then
   # HD body check: after the usual script, player 2 walks back, then players 1 and 2 face each other.
   sed -i '/^quit /d' "$WORK/script.txt"
+  if [ -n "${HD_WATCH:-}" ]; then
+    # free-camera look at the partners during the normal script: player 1 stands behind partner 1/2/3 in turn
+    for t in 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76; do
+      k=$(( (t / 4) % 3 + 1 ))
+      printf 'cmd %d000 hdwatch%d\n' "$t" "$k" >> "$WORK/script.txt"
+    done
+  fi
   if [ -n "$HDPOSE" ]; then
     # hdface 87.5 s; aim up 95 s; aim down 101 s; level again and move 107-115 s (player 2 strafes right, 3 walks backwards, 4 strafes left); facing again 117 s
     printf '# HD body pose test\n84000 86500 1 ly -100\ncmd 87500 hdface\ncmd 95000 hdpitch1\ncmd 101000 hdpitch2\ncmd 107000 hdpitch0\n107500 114500 1 lx 100\n107500 114500 2 ly 100\n107500 114500 3 lx -100\ncmd 118000 hdface\nquit 132000\n' >> "$WORK/script.txt"
@@ -260,6 +267,7 @@ kill "$XPID" 2>/dev/null || true
 if [ -f "$RUN/a51_qa_bot.log" ]; then head -c 3000000 "$RUN/a51_qa_bot.log" > "$OUT/a51_qa_bot.log"; else echo "(the game wrote no a51_qa_bot.log)" > "$OUT/a51_qa_bot.log"; fi
 if [ -f "$WORK/machine.txt" ]; then { head -n 20 "$WORK/machine.txt"; echo ...; tail -n 60 "$WORK/machine.txt"; } > "$OUT/machine.txt"; fi
 if [ -f "$RUN/a51_local_coop_probe.log" ]; then tail -n 120 "$RUN/a51_local_coop_probe.log" > "$OUT/probe-tail.txt"; fi
+if [ -f "$RUN/a51_local_coop_probe.log" ]; then grep -a "COOP-SKIN" "$RUN/a51_local_coop_probe.log" | head -n 200 > "$OUT/coop-skin.txt"; fi
 {
   echo "=== first 150 lines"
   head -n 150 "$WORK/game-output.txt"
@@ -294,6 +302,13 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
     c=0
     for idx in $(awk -v h="$HFW" -v HDPOSE_T="${HD_FACE_T:-0}" '$2+0 >= h+4000 && $2+0 <= h+(HDPOSE_T?HDPOSE_T:44000) {print $1}' "$SHOTS/times.txt" | awk -v M="${HD_FACE_N:-8}" '{a[NR]=$0} END{n=NR; m=(n<M)?n:M; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
       c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/face-$c.jpg" 2>/dev/null
+    done
+  fi
+  # HD_EARLY=N: N crops of player 1's view spread over the time BEFORE the hdface command (the normal script: looking, moving, firing)
+  if [ -n "${HD_EARLY:-}" ] && [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
+    c=0
+    for idx in $(awk -v h="$HFW" '$2+0 >= 8000 && $2+0 <= h {print $1}' "$SHOTS/times.txt" | awk -v M="$HD_EARLY" '{a[NR]=$0} END{n=NR; m=(n<M)?n:M; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
+      c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/early-$(printf '%02d' $c).jpg" 2>/dev/null
     done
   fi
   for k in 1 2 3; do
