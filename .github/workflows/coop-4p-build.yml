@@ -759,6 +759,14 @@ jobs:
           foreach ($f in "a51_crash.txt","a51_qa_bot.log","a51_local_coop_probe.log") { if (Test-Path "C:\pack\copy\$f") { "--- tail of $f" | Add-Content $d -Encoding Ascii; Get-Content "C:\pack\copy\$f" -Tail 40 | Add-Content $d -Encoding Ascii } }
           "--- application errors of A51.exe" | Add-Content $d -Encoding Ascii
           Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2} -MaxEvents 30 -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'A51' } | Select-Object -First 3 | ForEach-Object { $_.Message -replace "`r?`n", ' | ' } | Add-Content $d -Encoding Ascii
+          $ev = Get-Content $d | Select-String -Pattern 'Fault offset: (0x[0-9a-f]+)' | Select-Object -First 1
+          if ($ev) {
+            $off = $ev.Matches[0].Groups[1].Value
+            $tool = "C:\Program Files\LLVM\bin\llvm-symbolizer.exe"
+            $exe = "$env:GITHUB_WORKSPACE\build\windows-msvc-x64\Apps\GameApp\Release\A51.exe"
+            "--- symbolized fault offset $off" | Add-Content $d -Encoding Ascii
+            if ((Test-Path $tool) -and (Test-Path $exe)) { & $tool --relative-address --no-inlines -f=linkage -e $exe $off 2>&1 | Add-Content $d -Encoding Ascii } else { "no symbolizer or exe" | Add-Content $d -Encoding Ascii }
+          }
           foreach ($f in "a51_local_coop_probe.log","a51_qa_bot.log","a51_crash.txt") { if (Test-Path "C:\pack\copy\$f") { Get-Content "C:\pack\copy\$f" -TotalCount 400000 | Set-Content "report\$f" -Encoding Ascii } }
           Select-String -Path C:\pack\copy\a51_local_coop_probe.log -Pattern 'COOP-HD' -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { $_.Line } | Set-Content report\coop-hd-lines.txt -Encoding Ascii
           $hd = (Get-Content report\coop-hd-lines.txt -ErrorAction SilentlyContinue | Measure-Object).Count
