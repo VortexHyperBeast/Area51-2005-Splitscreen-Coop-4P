@@ -424,18 +424,31 @@ inline void LocalCoop_ApplyInputSettings( void )
 //  The skin list of the co-op body choice: "HD Hazmat 1-4" (skin ids 12-15, once the unused Grey
 //  aliens) first, then the 12 multiplayer bodies (ids 0-11, unchanged so that saved profiles keep theirs).
 //  HD Hazmat 5 (Cole's suit of The Last Stand, the Delta team) is skin id 16, listed after HD Hazmat 4.
-inline s32 LocalCoop_SkinListAt( s32 Pos )
+//  Online: the network code writes a skin as a ranged value 0..SKIN_END_PLAYERS (15) until it is widened to 16
+//  (round 6).  Until then the online lobby calls the list functions with bAllowHD5 = FALSE (16 entries, no id 16)
+//  and sends every skin through LocalCoop_SkinOnlineSafe.
+inline s32 LocalCoop_SkinListAt( s32 Pos, xbool bAllowHD5 = TRUE )
 {
-    Pos = ((Pos % 17) + 17) % 17;
+    const s32 N = bAllowHD5 ? 17 : 16;
+    Pos = ((Pos % N) + N) % N;
     if( Pos < 4 )  return 12 + Pos;
-    if( Pos == 4 ) return 16;
-    return Pos - 5;
+    if( bAllowHD5 )
+    {
+        if( Pos == 4 ) return 16;
+        return Pos - 5;
+    }
+    return Pos - 4;
 }
-inline s32 LocalCoop_SkinListPos( s32 Skin )
+inline s32 LocalCoop_SkinListPos( s32 Skin, xbool bAllowHD5 = TRUE )
 {
     if( (Skin >= 12) && (Skin <= 15) ) return Skin - 12;
-    if( Skin == 16 ) return 4;
-    return ((Skin >= 0) && (Skin < 12)) ? (Skin + 5) : 5;
+    if( Skin == 16 ) return bAllowHD5 ? 4 : 0;
+    return ((Skin >= 0) && (Skin < 12)) ? (Skin + (bAllowHD5 ? 5 : 4)) : (bAllowHD5 ? 5 : 4);
+}
+//  A skin id that may go over the network while the range is 0..15: HD Hazmat 5 (16) becomes HD Hazmat 2 (13, blue).
+inline s32 LocalCoop_SkinOnlineSafe( s32 Skin )
+{
+    return (Skin == 16) ? 13 : Skin;
 }
 
 //  Test override of a player's body, -1 if not set.
