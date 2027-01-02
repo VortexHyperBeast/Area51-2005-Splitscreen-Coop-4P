@@ -723,6 +723,11 @@ def score_story(texts):
     return ("everybody turns into the mutant in One of Them", ok, "; ".join(notes)) if seen else None
 
 
+def looks_mutant(mask):
+    """A mutant's body uses only the odd mesh bits; an HD suit (always human) mixes odd and even ones."""
+    return bool(mask & 0xAAAAAAAA) and not mask & 0x55555555
+
+
 # What the story makes of a player must be the same for everybody.  The short list of what may differ:
 # the weapon in his hands, ammunition, grenades, health, mutagen (never compared), and below.
 STORY_TICKS = 5         # so many samples in a row, 2 s apart: a difference only counts when it lasts
@@ -798,13 +803,13 @@ def score_same(texts):
                     bad.append("%d %s: player %d has %x, player %d has %x for %d s" % (b["level"], field, first, a[field], q, b[field], 2 * n))
     for log in logs:
         for p, s in log[0].items():                 # a body of this PC, seen in the other view
-            n, at = longest(sorted(s), lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"])) if len(log[0]) > 1 else (0, 0)
+            n, at = longest(sorted(s), lambda t: looks_mutant(s[t]["body"]) != bool(s[t]["mutant"])) if len(log[0]) > 1 else (0, 0)
             if n >= STORY_TICKS and not changing(s, at, n):
                 bad.append("%d body: player %d mutant=%d, his body %x for %d s" % (s[at]["level"], p, s[at]["mutant"], s[at]["body"], 2 * n))
         for p, s in log[1].items():
             ticks = [t for t in sorted(s) if p in own and t in own[p] and own[p][t]["level"] == s[t]["level"] and own[p][t]["up"]]
             for field, differ in (("mutant", lambda t: s[t]["mutant"] != own[p][t]["mutant"]), ("held", lambda t: s[t]["held"] != own[p][t]["held"] and not own[p][t]["seat"]),
-                                  ("body", lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"]))):
+                                  ("body", lambda t: looks_mutant(s[t]["body"]) != bool(s[t]["mutant"]))):
                 n, at = longest(ticks, differ)
                 if n >= STORY_TICKS and not (field == "body" and changing(s, at, n)):
                     bad.append("%d %s: player %d is %d, seen by player %d as %d for %d s" % (s[at]["level"], field, p, own[p][at].get(field, 0), min(log[0] or {-1: 0}), s[at][field], 2 * n))
@@ -1126,12 +1131,14 @@ def score_watch(host_text, client_text, slack=300):
                         if d > f[1]:
                             f[1], f[2] = d, hour(a[0])
     died, off, lost = 0, [], []                     # dead on the host: how much later here (the host writes twice a second)
-    for (_, hp, _), (_, cp, _) in zip(watch_read(host_text), watch_read(client_text)):
+    for (_, hp, _), (_, cp, dead) in zip(watch_read(host_text), watch_read(client_text)):
         end = min([max(v[-1][0] for v in d.values()) for d in (hp, cp) if d] or [0]) - 3000
         for who in set(hp) & set(cp):
             a, b = (max([x[0] for x in d[who] if x[4] > 0] or [0]) for d in (hp, cp))
             if who[0] != "p" and a and b and min(a, b) < end:
                 died += 1
+                if who in dead and b < a < dead[who] + 1500:        # he writes the moment itself; his last sign of life before it can be seconds old
+                    b = a if dead[who] - a < 3000 else dead[who]
                 (off if abs(a - b) < 1500 else lost).append((b - a) if abs(a - b) < 1500 else "%s: last alive %.1f s %s than on the host" % (who, abs(b - a) / 1000, "later" if b > a else "earlier"))
     out, res = [], []
     for group, rows in sorted(table.items()):

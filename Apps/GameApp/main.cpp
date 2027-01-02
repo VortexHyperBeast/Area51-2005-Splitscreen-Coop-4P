@@ -2085,6 +2085,11 @@ void AppMain( s32 argc, char* argv[] )
             bFullLevelLoad = FALSE;
             LoadEntireLevel = TRUE;
         }
+#ifdef A51_LOCAL_COOP
+        // Online Co-op host: an old checkpoint of this level must not arm the others (OnlineSpawn).
+        if( bFullLevelLoad && OnlineCoop_IsActive() && !g_NetworkMgr.IsClient() )
+            g_CheckPointMgr.m_Level.iCurrentCheckPoint = -1;
+#endif
 
 #ifdef A51_LOCAL_COOP
         if( s_KeptLevelID != -1 )
