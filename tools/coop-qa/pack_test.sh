@@ -17,9 +17,8 @@ done
 HD="$HERE/win/run_hd_test.ps1"      # the HD suits' waist test, with the same exe (folder game instead of pkg)
 if [ -f "$HD" ]; then
   sed 's/\$here\\pkg\\/$here\\game\\/' "$HD" > "$D/run_hd_test.ps1"; grep -q 'here\\game' "$D/run_hd_test.ps1"
-  python3 -I "$HERE/coopqa_n.py" gen "$D/script.txt" --players 4; sed -i '/^quit /d' "$D/script.txt"
-  # the poses are written down once, in the workflow's HD package step
-  printf "$(grep -o "HD body pose test.*quit 150000" "$HERE/../../.github/workflows/coop-4p-build.yml" | sed 's/^/# /')\n" >> "$D/script.txt"
+  python3 -I "$HERE/coopqa_n.py" gen "$D/script.txt" --players 4; sed -i '/^quit /d; /^cmd [0-9]* scan/d' "$D/script.txt"     # no scans: they come between the poses
+  cat "$HERE/win/hd_pose_script.txt" >> "$D/script.txt"
   tail -1 "$D/script.txt" | grep -q '^quit 150000$'
 fi
 { cat "$READ"; echo; cat "$HERE/../../docs/coop/LEVELS.md"; } | sed 's/\r$//; s/$/\r/' > "$D/READ-ME.txt"
