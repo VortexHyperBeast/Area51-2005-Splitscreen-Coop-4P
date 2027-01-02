@@ -1501,6 +1501,18 @@ static void QaScanCommand( const char* pName )
             qa_bot_Log( "scan player %d: %s wanted %s got %s dist=%.0f", (int)Net, (Got == s_QaScanWant[i]) ? "ok" : "WRONG",
                         pWant ? pWant->GetTypeDesc().GetTypeName() : "gone", pGot ? pGot->GetTypeDesc().GetTypeName() : "nothing",
                         pWant ? (pWant->GetPosition() - Me.GetPosition()).Length() : 0.0f );
+            if( pWant && (Got != s_QaScanWant[i]) )
+            {
+                // why: where he looks, and what stands between
+                const vector3 Eyes = Me.GetEyesPosition(), From = Me.GetSimulationView().GetPosition();
+                const vector3 To   = pWant->GetBBox().GetCenter() + vector3( 0.0f, 40.0f, 0.0f );
+                g_CollisionMgr.RaySetup( Me.GetGuid(), Eyes, To );
+                g_CollisionMgr.CheckCollisions( object::TYPE_ALL_TYPES, object::ATTR_BLOCKS_PLAYER_LOS, object::ATTR_LIVING );
+                object* pBlock = (g_CollisionMgr.m_nCollisions > 0) ? g_ObjMgr.GetObjectByGuid( g_CollisionMgr.m_Collisions[0].ObjectHitGuid ) : NULL;
+                qa_bot_Log( "scan why player %d: angle=%.2f eyes to view=%.0f far=%.0f blocked=%d by %s", (int)Net,
+                            v3_AngleBetween( Me.GetSimulationView().GetViewZ(), To - From ), (Eyes - From).Length(), (To - From).Length(),
+                            (int)g_CollisionMgr.m_nCollisions, pBlock ? pBlock->GetTypeDesc().GetTypeName() : "nothing" );
+            }
             continue;
         }
         s_QaScanWant[i] = NULL_GUID;

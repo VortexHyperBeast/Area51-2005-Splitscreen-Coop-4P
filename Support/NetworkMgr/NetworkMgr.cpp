@@ -262,6 +262,16 @@ void network_mgr::BeginFrame( f32 RealDeltaTime )
                 }
 
                 // Bail out if we're spending too long in the receive loop.
+#ifdef A51_LOCAL_COOP
+                // Online Co-op: three joining PCs with voice chat send more than 20 packets while the
+                // host draws one slow picture. What stays behind is late for ever: hits and steps
+                // arrived 15 to 25 s later (run 193).
+                if( OnlineCoop_IsActive() && (MaxCount < 1000) && (t.ReadMs() < 10.0f) )
+                {
+                    MaxCount++;
+                    continue;
+                }
+#endif
                 if( ++MaxCount > 20 )
                 {
                     LOG_WARNING( "network_mgr::BeginFrame",

@@ -129,6 +129,9 @@ void msg_client::DisplayMsg( const msg& Msg )
 
         if( !Hud.m_Initialized )
         {
+#ifdef A51_LOCAL_COOP_QA
+            qa_bot_Log( "hud text lost: message %d, the HUD is not ready", (int)Msg.m_MsgID );
+#endif
             return;
         }
 
