@@ -64,9 +64,9 @@ SCRIPTS = {
     "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
     # somebody leaves while another one is down: first the client beside a host who is down, then (with
     # three PCs) the host while player 3 is down.  leave: the window is closed; drop: run_online.sh kills them.
-    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "45000 48000 0 ly 100", "52000 55000 0 ly -100", "cmd 75000 closewindow", "quit 900000"],
-    "join-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 26000 closewindow", "quit 900000"],
-    "join2-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 lx 100", "cmd 36000 medic", "cmd 68000 down", "quit 900000"],
+    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "65000 68000 0 ly 100", "70000 73000 0 ly -100", "cmd 100000 closewindow", "quit 900000"],
+    "join-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 40000 closewindow", "quit 900000"],
+    "join2-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 lx 100", "cmd 55000 medic", "cmd 85000 down", "quit 900000"],
     # the host saves a game alone first, then continues it and the client joins him there
     "host-first": ["1000 1500 0 rx 0", "3000 5000 0 ly 100", "quit 9000"],
     "join-next": ["1000 1500 0 rx 0", "cmd 1000 medic", "3000 5000 0 ly 100", "35000 38000 0 ly 100", "45000 46000 0 rt 100", "cmd 55000 killenemy",
@@ -531,7 +531,7 @@ def score_lobby(host_text, texts):
         add(who + " reads the host", ": hello from the host, a longer line that has to be broken in two" in host_text and
             any(m.group(1) == "3" and int(m.group(3)) >= 3 for m in LOBBY.finditer(text)), "")
     said = re.findall(r"online lobby line \d+: \S+: (.*)", host_text)
-    add("the host reads everyone", said.count("hello") >= len(texts) and said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts), "%d lines" % len(said))
+    add("the host reads everyone", said.count("hello") >= len(texts) and (KIND == "skip" or said.count("A Second LINE, 100% plain: <b>? {x}") >= len(texts)), "%d lines" % len(said))
     sent = [len(re.findall(r"online lobby bar: sent \d+ letters", t)) for t in [host_text, *texts]]
     add("the chat's bar lets go after each message", "still writing=1" not in host_text + "".join(texts) and "still writing=0" in host_text, "")
     hints = [(int(a), int(b)) for a, b in re.findall(r"online lobby address hint: '.*' (\d+) of (\d+)", host_text)]

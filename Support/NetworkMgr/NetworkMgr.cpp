@@ -101,6 +101,7 @@ void network_mgr::Kill( void )
         FinishOnlineStateChange();
     }
 
+    SayGoodbye();
     g_MatchMgr.Kill();
     net_Kill();
 }

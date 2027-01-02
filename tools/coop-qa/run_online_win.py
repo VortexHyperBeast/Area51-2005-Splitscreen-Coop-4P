@@ -104,7 +104,7 @@ def main(a):
     ok = 1
     if len(runs) == len(roles):
         tag = "%s-%s-" % (level, "".join(map(str, local)))
-        r = subprocess.run([sys.executable, "-I", BOT, "score"] + [os.path.join(out, tag + x + "-bot.log") for x in roles], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-I", BOT, "score", "kind=lag"] + [os.path.join(out, tag + x + "-bot.log") for x in roles], capture_output=True, text=True)
         say(r.stdout.strip())
         ok = r.returncode
     ok = 0 if ok == 0 and not crashed else 1
