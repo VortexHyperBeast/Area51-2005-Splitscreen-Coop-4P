@@ -12,6 +12,7 @@ param(
   [int]$MaxSeconds = 1500,
   [string]$Window = "1600x900",
   [string]$Level = "",              # campaign level id to start in (empty = the usual test level), e.g. 1110
+  [switch]$BoneCopy,                # test switch: copy each body's bones when it is submitted (run once without and once with it)
   [switch]$Restore
 )
 $ErrorActionPreference = 'Stop'
@@ -55,6 +56,8 @@ $env:A51_QA_PADS = "4"             # four virtual pads, whatever real pads are p
 Remove-Item Env:A51_COOP_KBM_SEPARATE -ErrorAction SilentlyContinue
 $env:A51_COOP_HD = "1"            # every player wears the HD suit of his slot
 $env:A51_COOP_HD_DUMP = "1"
+$env:A51_COOP_SKIN_DIAG = "1"
+if ($BoneCopy) { $env:A51_COOP_BONE_COPY = "1" }
 $env:A51_QA_SETUP_SELFTEST = "1"
 if ($Level) { $env:A51_QA_LEVEL_ID = $Level }
 $env:SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS = "1"
@@ -130,4 +133,4 @@ $p.Refresh(); "exit code $($p.ExitCode)"
 "game ended after $([int]((Get-Date) - $t0).TotalSeconds) s, $n pictures ($skipped skipped because the game window was not available)"
 foreach ($f in "a51_qa_bot.log", "a51_local_coop_probe.log", "a51_crash.txt") { if (Test-Path "$GameDir\$f") { Copy-Item "$GameDir\$f" $Out -Force } }
 "results in $Out  (send a51_local_coop_probe.log, a51_qa_bot.log and the shot-*.png)"
-foreach ($v in "A51_DATA_ROOT","A51_QA_SCRIPT","A51_QA_MAX_SECONDS","A51_QA_WINDOW","A51_LOCAL_COOP","A51_COOP_PLAYERS","A51_QA_PADS","A51_COOP_HD","A51_COOP_HD_DUMP","A51_QA_SETUP_SELFTEST","SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS","A51_QA_LEVEL_ID") { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }
+foreach ($v in "A51_DATA_ROOT","A51_QA_SCRIPT","A51_QA_MAX_SECONDS","A51_QA_WINDOW","A51_LOCAL_COOP","A51_COOP_PLAYERS","A51_QA_PADS","A51_COOP_HD","A51_COOP_HD_DUMP","A51_COOP_SKIN_DIAG","A51_COOP_BONE_COPY","A51_QA_SETUP_SELFTEST","SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS","A51_QA_LEVEL_ID") { Remove-Item "Env:$v" -ErrorAction SilentlyContinue }

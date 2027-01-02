@@ -9,6 +9,8 @@
 //=========================================================================
 
 #include "NetworkMgr/Game/LocalCoop.hpp"
+#include <vector>
+#include <cstdlib>
 #include "Font/FontMgr.hpp"
 #include "ResourceMgr/ResourceMgr.hpp"
 #include "Entropy.hpp"
@@ -2018,6 +2020,102 @@ void RenderSubmission::AddRigidInstance( xhandle hInst, u32 const* pCol, matrix4
 
 //=========================================================================
 
+
+#ifdef A51_LOCAL_COOP
+//=========================================================================
+//  CO-OP TEST SWITCHES for the HD body waist fault (skin pose at submit time)
+//   A51_COOP_BONE_COPY=1  copy the bone matrices of every skin instance when it is submitted (instead of reading
+//                         the game's array later, at frame compile time).
+//   A51_COOP_SKIN_DIAG=1  skin the big meshes (player suits) on the CPU with the matrices that really get
+//                         uploaded and log the worst edge stretch (COOP-SKIN lines in the probe log).
+//=========================================================================
+static matrix4 const* CoopSkinPose( skin_geom* pGeom, matrix4 const* pBone, s32 BoneCount )
+{
+    static s32 s_Copy = -1, s_Diag = -1;
+    if( s_Copy < 0 )
+    {
+        const char* c = getenv( "A51_COOP_BONE_COPY" );
+        const char* d = getenv( "A51_COOP_SKIN_DIAG" );
+        s_Copy = ( c && c[0] == '1' ) ? 1 : 0;
+        s_Diag = ( d && d[0] == '1' ) ? 1 : 0;
+    }
+    if( !s_Copy && !s_Diag ) return pBone;
+
+    if( s_Copy )
+    {
+        static const s32 kRing = 8192;
+        static matrix4*  s_pRing = new matrix4[kRing];
+        static s32       s_Next  = 0;
+        if( BoneCount <= kRing )
+        {
+            if( s_Next + BoneCount > kRing ) s_Next = 0;
+            matrix4* pDst = s_pRing + s_Next;
+            x_memcpy( pDst, pBone, BoneCount * sizeof( matrix4 ) );
+            s_Next += BoneCount;
+            pBone = pDst;
+        }
+    }
+
+    if( s_Diag && pGeom->m_nVertexData > 800 && pGeom->m_nSections >= 4 )
+    {
+        static const void* s_Geom[32]; static s32 s_Calls[32]; static s32 s_nGeom = 0;
+        s32 g = 0;
+        while( g < s_nGeom && s_Geom[g] != pGeom ) g++;
+        if( g == s_nGeom )
+        {
+            if( s_nGeom >= 32 ) return pBone;
+            s_Geom[g] = pGeom; s_Calls[g] = 0; s_nGeom++;
+        }
+        if( (s_Calls[g]++ % 45) == 0 )
+        {
+            // skinned position of every vertex with the uploaded matrices
+            std::vector<vector3> Pos( pGeom->m_nVertexData );
+            for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+            {
+                const skin_geom::section& S = pGeom->m_pSection[sIdx];
+                for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+                {
+                    const skin_geom::vertex& V = pGeom->m_pVertex[v];
+                    vector3 P( V.Position.X, V.Position.Y, V.Position.Z ), Out( 0, 0, 0 );
+                    for( s32 k = 0; k < 2; k++ )
+                    {
+                        const f32 W = k ? V.Weights.Y : V.Weights.X;
+                        if( W == 0.0f || V.Bones[k] >= S.nBones ) continue;
+                        const u16 b = pGeom->m_pBonePalette[S.FirstBone + V.Bones[k]];
+                        if( b == 0xffffu || b >= BoneCount ) continue;
+                        Out += pBone[b].Transform( P ) * W;
+                    }
+                    Pos[v] = Out;
+                }
+            }
+            f32 Worst = 0.0f; s32 nBad = 0, nEdges = 0; s32 WorstSection = -1;
+            for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+            {
+                const skin_geom::section& S = pGeom->m_pSection[sIdx];
+                for( s32 i = 0; i + 2 < S.nIndices; i += 3 )
+                {
+                    for( s32 e = 0; e < 3; e++ )
+                    {
+                        const u32 a = pGeom->m_pIndex[S.FirstIndex + i + e], b = pGeom->m_pIndex[S.FirstIndex + i + (e + 1) % 3];
+                        const skin_geom::vertex& A = pGeom->m_pVertex[a]; const skin_geom::vertex& B = pGeom->m_pVertex[b];
+                        const f32 L0 = vector3( A.Position.X - B.Position.X, A.Position.Y - B.Position.Y, A.Position.Z - B.Position.Z ).Length();
+                        if( L0 < 1.0f ) continue;
+                        const f32 R = (Pos[a] - Pos[b]).Length() / L0;
+                        nEdges++;
+                        if( R > 3.0f ) nBad++;
+                        if( R > Worst ) { Worst = R; WorstSection = sIdx; }
+                    }
+                }
+            }
+            LocalCoop_Probe( "COOP-SKIN geom %d sections %d verts %d bones %d copy %d: worst edge stretch %.2f (section %d), edges >3x: %d of %d\n",
+                             g, (int)pGeom->m_nSections, (int)pGeom->m_nVertexData, (int)BoneCount, (int)s_Copy,
+                             (double)Worst, (int)WorstSection, (int)nBad, (int)nEdges );
+        }
+    }
+    return pBone;
+}
+#endif
+
 void RenderSubmission::AddSkinInstance( xhandle hInst, matrix4 const* pBone, s32 BoneCount, u64 mask, u32 vTextureMask, u32 flags,
                               xcolor const& ambient, render::RenderContributionPolicy ContributionPolicy )
 {
@@ -2043,6 +2141,10 @@ void RenderSubmission::AddSkinInstance( xhandle hInst, matrix4 const* pBone, s32
         RENDER_THROW( "RenderSubmission", "invalid skin pose bone count %d (geometry: %d)", BoneCount, pGeom->m_nBones );
         return;
     }
+
+#ifdef A51_LOCAL_COOP
+    pBone = CoopSkinPose( pGeom, pBone, BoneCount );
+#endif
 
     // calculate lighting
     RenderLightingHandle Lighting = platform_CalculateSkinLighting( flags, pBone[0], pGeom->m_BBox, ambient );
