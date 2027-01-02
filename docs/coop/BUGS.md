@@ -17,3 +17,7 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 11. Joining PC crashed when a boss died, empty grey world: likely causes fixed in v0.95.62, no crash file.
 12. Lobby: a chat line once went out in two halves (run 171): open, seen once.
 13. Scanning another PC's player hit the wrong one twice in run 173 (fight going on): open, look again.
+
+## Round 2 (collecting)
+1. Animations jump when the joining PC is 9 or more frames off: built (catches up smoothly).
+2. To do with the next workflow change (never while a run goes): `Online-Test.ps1` takes `-Tests`, no longer `-Players`; keep the test build's .pdb in the online-test draft.

@@ -3541,14 +3541,16 @@ xbool coop_world::PuppetAdvance( character& Char, f32 DeltaTime )
                     // same animation: correct the frame only when it is far off (or it was started again)
                     const anim_info& Info   = Anim.GetAnimInfo();
                     const f32        nFrames = (f32)Info.GetNFrames();
-                    f32              Off    = x_abs( Anim.GetFrame() - S.Frame );
+                    f32              Behind = S.Frame - Anim.GetFrame();
                     SetMotionBits( Anim.GetCurrAnim(), S.Motion );
-                    if( S.Motion & 64 )
-                        Off = MIN( Off, x_abs( nFrames - Off ) );
-                    s_nAnimJumps += (Off > 9.0f) ? 1 : 0;
-                    if( Off > 9.0f )
+                    if( (S.Motion & 64) && (x_abs( Behind ) > nFrames * 0.5f) )
+                        Behind += (Behind > 0.0f) ? -nFrames : nFrames;
+                    const f32 Off = x_abs( Behind );
+                    s_nAnimJumps += (Off > 20.0f) ? 1 : 0;
+                    if( Off > 20.0f )
                         Anim.SetCurrAnimFrame( MINMAX( 0.0f, S.Frame, MAX( 0.0f, nFrames - 2.0f ) ) );
-                    Anim.GetCurrAnim().SetRate( S.Rate );
+                    // less than that is caught up by running a little faster or slower: a jump is seen
+                    Anim.GetCurrAnim().SetRate( (Off > 20.0f) || (Off < 2.0f) ? S.Rate : S.Rate * (1.0f + MINMAX( -0.3f, Behind * 0.04f, 0.3f )) );
                 }
             }
         }
