@@ -2089,6 +2089,20 @@ static matrix4 const* CoopSkinPose( skin_geom* pGeom, matrix4 const* pBone, s32 
                 }
             }
             f32 Worst = 0.0f; s32 nBad = 0, nEdges = 0; s32 WorstSection = -1;
+            // dominant bone of every vertex (bone index of the bigger weight) and a histogram of the bad edges by bone pair
+            std::vector<s32> Dom( pGeom->m_nVertexData, -1 );
+            for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
+            {
+                const skin_geom::section& S = pGeom->m_pSection[sIdx];
+                for( s32 v = S.FirstVertex; v < S.FirstVertex + S.nVertices; v++ )
+                {
+                    const skin_geom::vertex& V = pGeom->m_pVertex[v];
+                    const s32 k = (V.Weights.X >= V.Weights.Y) ? 0 : 1;
+                    if( V.Bones[k] < S.nBones ) Dom[v] = (s32)pGeom->m_pBonePalette[S.FirstBone + V.Bones[k]];
+                }
+            }
+            s32 PairCount[32][32]; x_memset( PairCount, 0, sizeof( PairCount ) );
+            f32 PairWorst[32][32]; x_memset( PairWorst, 0, sizeof( PairWorst ) );
             for( s32 sIdx = 0; sIdx < pGeom->m_nSections; sIdx++ )
             {
                 const skin_geom::section& S = pGeom->m_pSection[sIdx];
@@ -2103,9 +2117,22 @@ static matrix4 const* CoopSkinPose( skin_geom* pGeom, matrix4 const* pBone, s32 
                         const f32 R = (Pos[a] - Pos[b]).Length() / L0;
                         nEdges++;
                         if( R > 3.0f ) nBad++;
+                        if( R > 2.0f && Dom[a] >= 0 && Dom[b] >= 0 && Dom[a] < 32 && Dom[b] < 32 )
+                        {
+                            const s32 lo = Dom[a] < Dom[b] ? Dom[a] : Dom[b], hi = Dom[a] < Dom[b] ? Dom[b] : Dom[a];
+                            PairCount[lo][hi]++; if( R > PairWorst[lo][hi] ) PairWorst[lo][hi] = R;
+                        }
                         if( R > Worst ) { Worst = R; WorstSection = sIdx; }
                     }
                 }
+            }
+            for( s32 t = 0; t < 4; t++ )
+            {
+                s32 bl = -1, bh = -1, bc = 0;
+                for( s32 lo = 0; lo < 32; lo++ ) for( s32 hi = lo; hi < 32; hi++ ) if( PairCount[lo][hi] > bc ) { bc = PairCount[lo][hi]; bl = lo; bh = hi; }
+                if( bc <= 0 ) break;
+                LocalCoop_Probe( "COOP-SKIN geom %d stretched edges (>2x) between bones %d and %d: %d, worst %.2f\n", g, bl, bh, bc, (double)PairWorst[bl][bh] );
+                PairCount[bl][bh] = 0;
             }
             LocalCoop_Probe( "COOP-SKIN geom %d sections %d verts %d bones %d copy %d: worst edge stretch %.2f (section %d), edges >3x: %d of %d\n",
                              g, (int)pGeom->m_nSections, (int)pGeom->m_nVertexData, (int)BoneCount, (int)s_Copy,
