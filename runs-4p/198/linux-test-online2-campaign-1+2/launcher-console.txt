@@ -1,0 +1,51 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 37775 MB, load 2.39, MB per copy: 861+0 514+0 (+ swapped)
+65s free 36395 MB, load 3.94, MB per copy: 1428+0 1659+0 (+ swapped)
+125s free 36068 MB, load 5.67, MB per copy: 1420+0 1687+0 (+ swapped)
+186s free 35917 MB, load 5.95, MB per copy: 1311+0 1286+0 (+ swapped)
+246s free 35541 MB, load 6.08, MB per copy: 1495+0 2151+0 (+ swapped)
+306s free 35585 MB, load 6.41, MB per copy: 1469+0 1721+0 (+ swapped)
+367s free 35579 MB, load 6.84, MB per copy: 1521+0 2032+0 (+ swapped)
+427s free 35483 MB, load 7.14, MB per copy: 1511+0 2080+0 (+ swapped)
+487s free 35529 MB, load 7.26, MB per copy: 1497+0 2043+0 (+ swapped)
+547s free 35470 MB, load 6.18, MB per copy: 1576+0 2081+0 (+ swapped)
+608s free 35478 MB, load 6.76, MB per copy: 1387+0 1689+0 (+ swapped)
+668s free 35358 MB, load 6.38, MB per copy: 1656+0 2139+0 (+ swapped)
+728s free 35304 MB, load 6.64, MB per copy: 1640+0 2124+0 (+ swapped)
+789s free 35339 MB, load 6.39, MB per copy: 1692+0 2221+0 (+ swapped)
+849s free 35195 MB, load 6.46, MB per copy: 1490+0 1768+0 (+ swapped)
+909s free 35203 MB, load 6.39, MB per copy: 1650+0 2190+0 (+ swapped)
+969s free 35178 MB, load 5.90, MB per copy: 1655+0 2171+0 (+ swapped)
+1030s free 35189 MB, load 5.59, MB per copy: 1478+0 2077+0 (+ swapped)
+1090s free 35161 MB, load 5.59, MB per copy: 1628+0 2298+0 (+ swapped)
+1150s free 35195 MB, load 5.06, MB per copy: 1458+0 1783+0 (+ swapped)
+1211s free 35088 MB, load 5.49, MB per copy: 1516+0 1835+0 (+ swapped)
+1271s free 35105 MB, load 5.72, MB per copy: 1516+0 1835+0 (+ swapped)
+1331s free 35102 MB, load 5.72, MB per copy: 1516+0 1835+0 (+ swapped)
+1391s free 35102 MB, load 6.20, MB per copy: 1516+0 1835+0 (+ swapped)
+1451s free 35091 MB, load 6.12, MB per copy: 1516+0 1835+0 (+ swapped)
+1512s free 35094 MB, load 5.97, MB per copy: 1516+0 1835+0 (+ swapped)
+1572s free 35096 MB, load 6.30, MB per copy: 1516+0 1835+0 (+ swapped)
+1632s free 35105 MB, load 5.89, MB per copy: 1516+0 1835+0 (+ swapped)
+the host's script stands still at qt=431043, stopped
+tools/coop-qa/run_online.sh: line 176:  4440 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+host ended: exit code 137 after 1647s
+host crashed: 0
+tools/coop-qa/run_online.sh: line 176:  4518 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 1647s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS everybody turns into the mutant in One of Them: PC 1: 0:111111 1:0b1111 2:0b1111; PC 2: 0:b11111 1:111111 2:111111
+FAIL the same story for everybody: 900 moments compared, 41 differences: 1000 arms: player 0 has 2, player 1 has 0 for 62 s; 1000 arms: player 0 has 2, player 2 has 0 for 62 s; 1000 held: player 1 is 0, seen by player 0 as -1 for 126 s; 1000 held: player 2 is 0, seen by player 0 as -1 for 126 s; 1010 arms: player 0 has 2, player 1 has 0 for 62 s; 1010 arms: player 0 has 2, player 2 has 0 for 62 s; 1020 arms: player 0 has 2, player 1 has b for 24 s; 1020 arms: player 0 has 2, player 2 has b for 24 s; 1030 arms: player 0 has 2, player 1 has b for 32 s; 1030 arms: player 0 has 2, player 2 has b for 32 s; 1040 arms: player 0 has 2, player 1 has b for 40 s; 1040 arms: player 0 has 2, player 2 has b for 40 s; 1050 arms: player 0 has 2, player 1 has 2b for 64 s; 1050 arms: player 0 has 2, player 2 has 2b for 64 s; 1060 arms: player 0 has 822, player 1 has 801 for 72 s; 1060 arms: player 0 has 822, player 2 has 801 for 72 s; 1060 body: player 0 is 1, seen by player 1 as 1 for 10 s; 1060 body: player 1 mutant=1, his body 1 for 10 s; 1060 body: player 2 mutant=1, his body 1 for 10 s; 1070 arms: player 0 has 822, player 1 has 80b for 62 s; 1070 arms: player 0 has 822, player 2 has 80b for 62 s; 1075 arms: player 0 has 822, player 1 has 82b for 38 s; 1075 arms: player 0 has 822, player 2 has 82b for 38 s; 1080 arms: player 0 has 822, player 1 has 8ab for 76 s; 1080 arms: player 0 has 822, player 2 has 8ab for 76 s
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+FAIL client 1 gets the world in every level: not in: 1090
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 30 used, the host started 30, 30 ran; per level [('0', '0', '0'), ('1', '0', '0'), ('10', '7', '4'), ('3', '2', '2'), ('5', '3', '3'), ('18', '10', '4'), ('11', '5', '4'), ('14', '8', '4'), ('8', '3', '3'), ('6', '4', '4'), ('4', '2', '2')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: FAIL
+RESULT: FAIL
