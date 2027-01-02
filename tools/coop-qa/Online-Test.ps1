@@ -14,7 +14,8 @@
     -ShotEvery 15      seconds between two series of pictures (0 = none), from the games' own windows only
     -ShotSeries 6      pictures in a series, all copies at the same moment
     -ShotGap 200       ms between two of them
-    -Size 800x450      window size of each copy
+    -Size 800x450      window size of each copy (default: two copies one above the other over the whole width,
+                       three or four in quarters; two players on one copy are shown side by side)
     -Sound             with sound (off otherwise)
     -Work <folder>     default: <game>\..\online_test  (must be on the same drive as the game)
 #>
@@ -27,7 +28,7 @@ param(
     [int]$ShotEvery = 15,
     [int]$ShotSeries = 6,
     [int]$ShotGap = 200,
-    [string]$Size = "800x450",
+    [string]$Size = "",
     [switch]$Sound,
     [string]$Work = ""
 )
@@ -68,6 +69,7 @@ public static class OnlineTestWin {
     [DllImport("user32.dll")] static extern bool PrintWindow( IntPtr w, IntPtr dc, uint flags );
     [DllImport("user32.dll")] static extern bool SetWindowPos( IntPtr w, IntPtr after, int x, int y, int cx, int cy, uint flags );
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern int GetSystemMetrics( int i );
     // no change of size or order, no focus taken
     public static void Move( IntPtr w, int x, int y ) { SetWindowPos( w, IntPtr.Zero, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010 ); }
     // the window's own picture, not the desktop's: also right when something lies over it
@@ -143,7 +145,8 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_DATA_ROOT'] = $R.Dir
     $E['A51_QA_SCRIPT'] = $Script
     $E['A51_QA_MAX_SECONDS'] = [string][int]($Minutes * 60)
-    $E['A51_QA_WINDOW'] = $Size
+    $E['A51_QA_WINDOW'] = $R.Size
+    $E['A51_QA_SIDE_BY_SIDE'] = '1'
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })
     $E['A51_QA_ONLINE_PLAYERS'] = [string]$Total
     if( -not $Again ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
@@ -203,13 +206,19 @@ function Run-Test($Test) {
     New-Item -ItemType Directory -Force $Out | Out-Null
     $Total = ($Test.Players | Measure-Object -Sum).Sum
     $Roles = @('host','join','join2','join3')
-    $W, $H = $Size.Split('x') | ForEach-Object { [int]$_ }
+    $Cols = if( $Test.Players.Count -eq 2 -and -not $Size ) { 1 } else { 2 }
+    if( $Size ) { $W, $H = $Size.Split('x') | ForEach-Object { [int]$_ } }
+    else {
+        $W = 1600; $H = 900
+        if( $OnWindows ) { $W = [OnlineTestWin]::GetSystemMetrics(16); $H = [OnlineTestWin]::GetSystemMetrics(17) }      # the desktop without the taskbar
+        $W = [Math]::Max( 640, [int][Math]::Floor( $W / $Cols ) - 16 ); $H = [Math]::Max( 360, [int][Math]::Floor( $H / 2 ) - 24 )
+    }
     $Runs  = @(); $Notes = @(); $nSeries = 0; $Ok = $true
     Say ""; Say "== $($Test.Name)"
     try {
         for( $i = 0; $i -lt $Test.Players.Count; $i++ ) {
             $R = New-Object PSObject -Property @{ Role = $Roles[$i]; Index = $i; Dir = (Prepare $Roles[$i]); P = $null; Placed = $false; LogSize = -1; LogAt = $null; Clock = ''; ClockAt = $null
-                Picture = ''; PictureAt = $null; InLevel = $false; StartedAt = $null; Again = 0; X = ($i % 2) * ($W + 16); Y = [int][Math]::Floor($i / 2) * ($H + 40) }
+                Picture = ''; PictureAt = $null; InLevel = $false; StartedAt = $null; Again = 0; X = ($i % $Cols) * ($W + 16); Y = [int][Math]::Floor($i / $Cols) * ($H + 36); Size = "${W}x$H" }
             $Runs += $R
         }
         foreach( $R in $Runs ) { Launch $R $Test $Total $false }
