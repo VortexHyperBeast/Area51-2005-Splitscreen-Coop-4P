@@ -740,7 +740,7 @@ struct skin_geom_loader : public rsc_loader
             // The suit is stored in a campaign level's resource folder, which is only mounted
             // while that level is loaded: mount it for the moment, read the suit, unmount.
             // Colour 4 (HD Hazmat 5): Cole's suit of The Last Stand, from that level's folder.
-            static char const* const kSuitFS = ( Variant == 4 ) ? "LEVELS\\CAMPAIGN\\LASTSTND\\RESOURCE" : "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
+            char const* const kSuitFS = ( Variant == 4 ) ? "LEVELS\\CAMPAIGN\\LASTSTND\\RESOURCE" : "LEVELS\\CAMPAIGN\\DREAMLND\\RESOURCE";
             xbool bMounted = FALSE;
             if( g_IOFSMgr.GetFileSystemIndex( kSuitFS ) < 0 )
                 bMounted = g_IOFSMgr.MountFileSystem( kSuitFS, 3 );
