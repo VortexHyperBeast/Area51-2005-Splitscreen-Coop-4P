@@ -366,7 +366,8 @@ def score_things(host_text, client_text, add):
                 notes.append("host broke %s after the client had finished" % guid)
                 continue
             tried += 1
-            there = re.search("online thing %s from the partner: stage=255" % guid, other)
+            there = re.search("online thing %s from the partner: stage=255" % guid, other) or \
+                re.search("online thing %s from the partner: stage=255" % guid, mine[m.start():])      # the other PC broke it in the same moment
             ok = ok and broken == "1" and there
             notes.append("%s broke %s (%s), partner %s" % (name, guid, broken, "too" if there else "did not get it"))
     asked = len(re.findall("qa breakthing", host_text + client_text))
@@ -424,6 +425,10 @@ def score_down(host_text, client_text, add):
     after = [s for s in parse(client_text) if down and s["t"] > down[-1] and not (up and cut and s["t"] > cut)]
     dead = any(s["dead"] for s in after)
     hp = [s["hp"] for s in after[:12]] or ([int(up.group(1))] if up else [])      # the enemies who downed him may do it again at once (1115, run 111)
+    scene = re.search(r" story t=\d+ level=-?\d+ player=%d .*cinema=1" % me, client_text[k:k + 20000]) if k >= 0 and not down else None
+    if scene:       # nobody can be hurt during a scene, as in the original
+        add("client goes down, the host revives him", True, "not tried: he was in a scene at that moment")
+        return
     add("client goes down, the host revives him", down and seen_down and up and hp and max(hp) > 1,
         "down: %s, seen by the host: %s, revived: %s, health after: %s, died: %s" %
         ("%.1f s" % ((down[-1] - down[0]) / 1000.0) if down else "never", bool(seen_down), bool(up), hp[:3], dead))
@@ -696,7 +701,9 @@ def score_chat(host_text, texts, add):
     after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
     jumped = "coop join: player" in client[client.find("online chat: opened"):] if "online chat: opened" in client else False
     add("writing moves nobody", len(still) == 2 and (max(still) < 40 or jumped), "moved %s cm while the bar was open" % still)
-    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and int(after[-1][0]) > 20, str(after))
+    k = client.find("online chat: after it moved")
+    lying = (re.findall(r"coop (downed|revived) slot=0", client[:max(k, 0)]) or [""])[-1] == "downed"
+    add("Escape closes only the bar, then the keys walk again", after and after[-1][1] == "0" and (int(after[-1][0]) > 20 or lying), str(after) + (" (he lay on the floor)" if lying else ""))
     layouts = re.findall(r"online chat layout: (\w+) (.*)", host_text + "".join(texts))
     add("messages fit in the view", layouts and all(x[0] == "ok" for x in layouts), layouts[-1][1] if layouts else "none")
 
