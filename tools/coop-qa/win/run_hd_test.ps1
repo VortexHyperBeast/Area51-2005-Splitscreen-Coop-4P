@@ -12,6 +12,7 @@ param(
   [int]$MaxSeconds = 1500,
   [string]$Window = "1600x900",
   [string]$Level = "",              # campaign level id to start in (empty = the usual test level), e.g. 1110
+  [int]$ShotEvery = 5,              # seconds between pictures (2 = more chances to catch the waist flap)
   [switch]$BoneCopy,                # test switch: copy each body's bones when it is submitted (run once without and once with it)
   [switch]$Restore
 )
@@ -101,10 +102,10 @@ function Save-GameWindow($hwnd, $path) {
   return $true
 }
 $p = Start-Process -FilePath "$GameDir\A51.exe" -WorkingDirectory $GameDir -PassThru
-"started, pid $($p.Id); pictures of the game window every 5 s into $Out"
+"started, pid $($p.Id); pictures of the game window every $ShotEvery s into $Out"
 $n = 0; $skipped = 0; $checked = $false; $t0 = Get-Date
 while (-not $p.HasExited) {
-  Start-Sleep -Seconds 5
+  Start-Sleep -Seconds $ShotEvery
   $p.Refresh()
   if ((Test-Path "$GameDir\a51_qa_bot.log") -and $p.MainWindowHandle -ne [IntPtr]::Zero) {
     try {
