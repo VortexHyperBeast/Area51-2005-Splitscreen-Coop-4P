@@ -773,12 +773,12 @@ xbool coop_lobby_panel::Accept( void )
         return TRUE;                            // Update sends it
     if( !IsFocused() )
         return FALSE;
+#ifdef A51_LOCAL_COOP_QA
+    if( m_bWriting && (m_QaNext < m_QaKeys.GetLength()) )
+        return TRUE;                            // the bot's blind A must not cut the test's line in two, or stop it before its first letter
+#endif
     if( m_bWriting && (m_nSay > 0) && (g_UiMgr->GetInputDevice( m_UserID ) == ui_input_device::Gamepad) )
     {
-#ifdef A51_LOCAL_COOP_QA
-        if( m_QaNext < m_QaKeys.GetLength() )
-            return TRUE;                        // the bot's blind A must not cut the test's line in two
-#endif
         SendLine();                             // typed on the keyboard, sent with A
         return TRUE;
     }
