@@ -22,6 +22,29 @@ if( WIN32 )
     list( APPEND A51_GAME_APP_WINDOWS_RESOURCES
         "${CMAKE_CURRENT_LIST_DIR}/A51.rc"
     )
+    if( MSVC AND A51_LOCAL_COOP )
+        # Merged by the linker into its own manifest (which asks for no administrator rights).
+        list( APPEND A51_GAME_APP_WINDOWS_RESOURCES
+            "${CMAKE_CURRENT_LIST_DIR}/A51.manifest"
+        )
+    endif()
+    # Version numbers of A51.rc, counted as in the menu and the zip's name.
+    set( A51_RC_BUILD 0 )
+    if( DEFINED A51_COOP_BUILD AND "${A51_COOP_BUILD}" MATCHES "^[0-9]+$" )
+        set( A51_RC_BUILD ${A51_COOP_BUILD} )
+    endif()
+    if( A51_RC_BUILD GREATER 95 )
+        math( EXPR A51_RC_PATCH "${A51_RC_BUILD} - 95" )
+        set( A51_RC_NUMBERS "0,95,${A51_RC_PATCH},0" )
+        set( A51_RC_TEXT "0.95.${A51_RC_PATCH}" )
+    else()
+        set( A51_RC_NUMBERS "0,${A51_RC_BUILD},0,0" )
+        set( A51_RC_TEXT "0.${A51_RC_BUILD}" )
+    endif()
+    file( CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/A51Version.h" @ONLY CONTENT
+"#define A51_RC_VERSION      @A51_RC_NUMBERS@
+#define A51_RC_VERSION_TEXT \"@A51_RC_TEXT@\"
+" )
 elseif( CMAKE_SYSTEM_NAME STREQUAL "Linux" )
     list( APPEND A51_GAME_APP_PLATFORM_SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/GameAppPlatform_Linux.cpp"
@@ -91,4 +114,5 @@ a51_add_project( ${A51_GAME_APP_TARGET} ${A51_GAME_APP_TYPE} ${A51_GAME_APP_OPTI
         ${A51_GAME_APP_DEPENDENCIES}
     PRIVATE_INCLUDE_DIRECTORIES
         "${CMAKE_SOURCE_DIR}/xCore/3rdParty/SDL3/include"
+        "${CMAKE_CURRENT_BINARY_DIR}"
 )
