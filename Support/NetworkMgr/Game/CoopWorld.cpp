@@ -43,6 +43,7 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "NetworkMgr/Connection/GameServer.hpp"
 #include "NetworkMgr/Game/GameMgr.hpp"
 #include "NetworkMgr/Replication/NetObjMgr.hpp"
+#include "Objects/HudObject.hpp"
 #include "Objects/Player/Player.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "Objects/NetGhost.hpp"
@@ -4233,7 +4234,9 @@ void coop_world::QaLog( void )
 
     // which kinds of things this level has, once per level (to see what the two PCs have to share)
     static s32 s_KindsLevel = -1;
-    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) )
+    const slot_id HudSlot = g_ObjMgr.GetFirst( object::TYPE_HUD_OBJECT );       // not ready while the level waits for the others
+    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) &&
+        (HudSlot != SLOT_NULL) && ((hud_object*)g_ObjMgr.GetObjectBySlot( HudSlot ))->m_Initialized )
     {
         s_KindsLevel = g_ActiveConfig.GetLevelID();
         char Line[900];

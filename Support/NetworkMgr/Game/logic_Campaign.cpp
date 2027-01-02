@@ -1449,6 +1449,7 @@ static void QaScanAim( player& Me, actor& Target )
     (Chest - Me.GetEyesPosition()).GetPitchYaw( Pitch, Yaw );
     Me.SetYaw( Yaw );
     Me.SetPitch( Pitch );
+    Me.GetSimulationView().SetRotation( radian3( Pitch, Yaw, R_0 ) );      // else he still looks where he looked a picture ago
 }
 
 static void QaScanCommand( const char* pName )
