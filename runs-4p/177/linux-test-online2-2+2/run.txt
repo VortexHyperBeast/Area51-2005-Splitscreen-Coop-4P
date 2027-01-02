@@ -1,0 +1,17 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 0 probe lines
+the host never got into a level:
+wall=7059 qt=-1 setup saved: players=2 kbm=0 separate=0 assign=2,3,0,0 ingame=0
+wall=7060 qt=-1 online: hosting with 2 players on this PC
+wall=7066 qt=-1 state SM_ONLINE_COOP_MENU -> SM_CAMPAIGN_MENU
+wall=7066 qt=-1 campaign menu title: Online Co-op
+wall=7100 qt=-1 online lobby: link=1 phase=0 lines=0 players=2 Tester_host (1)=0/mine/host Tester_host (2)=1/mine/host
+wall=7370 qt=-1 online lobby layout: ok screen=-159,-10,671,458 menu=116..396 panel=406..659 widest=235 of 241 info=5 rows chat=0 of 6 rows line=18
+wall=7784 qt=-1 state SM_CAMPAIGN_MENU -> SM_CAMPAIGN_PROFILE_CONTROLS
+wall=8197 qt=-1 controls tour: page 'CONTROLS'
+wall=8197 qt=-1 state SM_CAMPAIGN_PROFILE_CONTROLS -> SM_PROFILE_GAMEPAD_CONTROLS
+wall=8638 qt=-1 state SM_PROFILE_GAMEPAD_CONTROLS -> SM_CAMPAIGN_PROFILE_CONTROLS
+wall=9014 qt=-1 state SM_CAMPAIGN_PROFILE_CONTROLS -> SM_PROFILE_GAMEPAD_CONTROLS
+wall=12425 qt=-1 controls tour: FAIL step 3 in state 50
+RESULT: FAIL
