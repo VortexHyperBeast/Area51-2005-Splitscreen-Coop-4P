@@ -2785,8 +2785,19 @@ xbool coop_world::QaWatching( void )
     return s_Watch >= 0;
 }
 
+static f64 s_QaEndAt = 0.0;         // endlevel was asked for: not before everybody is in this level (run 198: 1090 was over while the other PC still loaded it)
+
 static void TickWatch( void )
 {
+    if( (s_QaEndAt > 0.0) && s_bHold )
+        s_QaEndAt = x_GetTimeSec() + 5.0;
+    else if( (s_QaEndAt > 0.0) && (x_GetTimeSec() >= s_QaEndAt) )
+    {
+        s_QaEndAt = 0.0;
+        if( QaHost() && GameMgr.GameInProgress() )
+            GameMgr.EndGame();
+    }
+
     // each change of a player's animation, legs and upper body
     static char s_Anim[32][96];
     static s32  s_nLines = 0;
@@ -4870,8 +4881,7 @@ xbool coop_world::QaCommand( const char* pName )
     if( x_strcmp( pName, "endlevel" ) == 0 )
     {
         qa_bot_Log( "online qa endlevel: level=%d", (int)g_ActiveConfig.GetLevelID() );
-        if( IsHost() && GameMgr.GameInProgress() )
-            GameMgr.EndGame();
+        s_QaEndAt = x_GetTimeSec();
         return TRUE;
     }
     if( x_strcmp( pName, "quitgame" ) == 0 )

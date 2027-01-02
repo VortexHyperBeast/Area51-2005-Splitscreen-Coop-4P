@@ -2427,7 +2427,8 @@ void logic_campaign::QaEquipPlayers( void )
                         (int)pPlayer->GetInventory2().GetAmount( INVEN_WEAPON_DESERT_EAGLE ) );
     }
 
-    for( s32 i = 0; i < LocalCoop_PlayerCount(); i++ )
+    // online only the host comes here: he would have a weapon the others lack
+    for( s32 i = 0; (i < LocalCoop_PlayerCount()) && !OnlineCoop_IsActive(); i++ )
     {
         player* pPlayer = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
         if( !pPlayer )

@@ -742,11 +742,13 @@ def parse_story(text):
             tick, level = int(m.group(1)), int(m.group(2))
             f = {k: int(v, 16 if k in ("body", "arms", "items") else 10) for k, v in re.findall(r"(\w+)=(-?\w+)", m.group(4))}
             f["level"] = level
+            f["held"] = f.get("held", 0) or -1                  # nothing in his hands: 0 here, -1 in others' logs
+            f["qt"] = int((re.search(r" qt=(-?\d+)", line) or [0, -1])[1])
             own.setdefault(int(m.group(3)), {})[tick] = f
             continue
         m = re.search(r" story seen t=(\d+) level=(-?\d+) player=(\d+) mutant=(\d) body=(\w+) held=(-?\d+)", line)
         if m:
-            seen.setdefault(int(m.group(3)), {})[int(m.group(1))] = {"mutant": int(m.group(4)), "body": int(m.group(5), 16), "held": int(m.group(6)), "level": int(m.group(2))}
+            seen.setdefault(int(m.group(3)), {})[int(m.group(1))] = {"mutant": int(m.group(4)), "body": int(m.group(5), 16), "held": int(m.group(6)) or -1, "qt": int((re.search(r" qt=(-?\d+)", line) or [0, -1])[1]), "level": int(m.group(2))}
             continue
         m = re.search(r" hud text player (\d+): \x18\s*(.*)", line)
         if m and tick is not None and "TEST" not in m.group(2):
@@ -764,6 +766,12 @@ def longest(ticks, differ):
         else:
             n = 0
     return best
+
+
+def changing(s, at, n):
+    """Under 3 s of the game's own time (a slow test machine needs far longer for it): he is just turning into the other body."""
+    last = max(t for t in s if t < at + n)
+    return s[at]["qt"] >= 0 and s[last]["qt"] - s[at]["qt"] < 3000
 
 
 def score_same(texts):
@@ -789,14 +797,14 @@ def score_same(texts):
     for log in logs:
         for p, s in log[0].items():                 # a body of this PC, seen in the other view
             n, at = longest(sorted(s), lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"])) if len(log[0]) > 1 else (0, 0)
-            if n >= STORY_TICKS:
+            if n >= STORY_TICKS and not changing(s, at, n):
                 bad.append("%d body: player %d mutant=%d, his body %x for %d s" % (s[at]["level"], p, s[at]["mutant"], s[at]["body"], 2 * n))
         for p, s in log[1].items():
             ticks = [t for t in sorted(s) if p in own and t in own[p] and own[p][t]["level"] == s[t]["level"] and own[p][t]["up"]]
             for field, differ in (("mutant", lambda t: s[t]["mutant"] != own[p][t]["mutant"]), ("held", lambda t: s[t]["held"] != own[p][t]["held"] and not own[p][t]["seat"]),
                                   ("body", lambda t: bool(s[t]["body"] & 0xAA) != bool(s[t]["mutant"]))):
                 n, at = longest(ticks, differ)
-                if n >= STORY_TICKS:
+                if n >= STORY_TICKS and not (field == "body" and changing(s, at, n)):
                     bad.append("%d %s: player %d is %d, seen by player %d as %d for %d s" % (s[at]["level"], field, p, own[p][at].get(field, 0), min(log[0] or {-1: 0}), s[at][field], 2 * n))
     said = {p: list(s) for log in logs for p, s in log[2].items()}
     if len(texts) == 1:
