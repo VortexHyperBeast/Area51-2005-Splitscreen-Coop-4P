@@ -1,0 +1,58 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 2 probe lines
+join started on display :121
+5s free 29679 MB, load 1.87, MB per copy: 857+0 515+0 (+ swapped)
+66s free 28504 MB, load 3.59, MB per copy: 1330+0 1435+0 (+ swapped)
+126s free 28256 MB, load 4.08, MB per copy: 1448+0 1519+0 (+ swapped)
+186s free 28268 MB, load 5.97, MB per copy: 1456+0 1526+0 (+ swapped)
+247s free 28269 MB, load 5.52, MB per copy: 1458+0 1424+0 (+ swapped)
+307s free 28252 MB, load 4.60, MB per copy: 1354+0 1531+0 (+ swapped)
+367s free 28230 MB, load 4.98, MB per copy: 1420+0 1312+0 (+ swapped)
+427s free 29839 MB, load 5.35, MB per copy: 1425+0 (+ swapped)
+488s free 29831 MB, load 3.59, MB per copy: 1240+0 (+ swapped)
+host ended: exit code 1 after 498s
+host crashed: 0
+join ended: exit code 1 after 498s
+join crashed: 0
+  Spec4 9: WALK_IDLE_FIDGET only here (host then: ['WALK_IDLE_FIDGET', 'WALK_IDLE', 'WALK_IDLE_FIDGET', 'WALK_IDLE', 'WALK_IDLE_FIDGET', 'WALK_IDLE'])
+  Spec4 8: WALK_IDLE only here (host then: ['WALK_IDLE', 'MIL_MELEE_SHORT', 'WALK_IDLE', 'MIL_MELEE_SHORT', 'WALK_IDLE', 'MIL_MELEE_SHORT'])
+  Spec4 6: WALK_IDLE_FIDGET only here (host then: ['WALK_IDLE_FIDGET', 'WALK_IDLE', 'WALK_IDLE_FIDGET', 'WALK_IDLE', 'WALK_IDLE_FIDGET', 'WALK_IDLE'])
+PASS names: Tester_host, Tester_join
+PASS host sees the client's new body: online qa nextbody: player 1 body 5
+PASS connected: found by itself
+PASS the Join page lists the host once, by name: [('0', 'Tester_host  1 of 4')]
+PASS host sees the client move: moved 3087, seen moving 3076, median error 0, 90% 0 (cm, 345 samples)
+PASS client sees the host move: moved 1951, seen moving 1960, median error 0, 90% 0 (cm, 496 samples)
+PASS host sees the client fire: 0 weapon events
+PASS client sees the host fire: 8 weapon events
+PASS client goes down, the host revives him: down: 7.0 s, seen by the host: True, revived: True, health after: [35, 35, 35], died: False
+PASS client gets the host's world: 35 characters, 0 of them unknown here
+PASS every packet is understood: broken ones at: none
+PASS same enemies alive on both: 120 of 120 samples
+PASS enemies stand in the same places: median 0, 90% 0, worst 83 cm (4081 samples, 2007 awake, 97% of those in the same animation)
+PASS host's enemies act: 32 shots on the host, 23 shown to the client
+PASS client kills an enemy: no enemy to kill
+PASS scripted events reach the client: 334 on the host since he joined, 0 missed, 83 past ones replayed, 2 not found here
+PASS broken objects agree: host broke 4F0C6FDD:7DD3FC05 (1), partner too; client broke 8E8975DB:EC984805 (1), partner too
+FAIL players scan each other across PCs: ['4 scans', '4 scans'] WRONG [('WRONG', 'NetGhost'), ('WRONG', 'NetGhost'), ('WRONG', 'Friendly Scientist')]
+FAIL the blue box is seen on the other PCs: [[], []]
+PASS the host's message in the level reaches the others: [True]
+PASS the client's message in the level reaches the others: [True]
+PASS writing moves nobody: moved [0, 0] cm while the bar was open
+PASS Escape closes only the bar, then the keys walk again: [('722', '0')]
+PASS messages fit in the view: view=0 rows=0 of 10 top=410 area=-223,-38,735,486 width=300
+PASS no player stands in a cutscene, all are back after it: [(1, 1, 1), (0, 0, 1)]
+PASS each kind of enemy moves as on the host: BlackOps (1): 2 animations, 0 not the host's, 0 missed, Civilian (8): 48 animations, 0 not the host's, 0 missed, Hazmat (2): 56 animations, 0 not the host's, 5 missed, Spec4 (8): 139 animations, 4 not the host's, 0 missed
+PASS PC 2: characters move as on the host: 43480 frames, 226 changes by the host, 250 set here, 1358 jumps, 0 own ideas
+PASS everyone is on the soldiers' side: 203 checks, up to 34 allies, bad: []
+PASS hints name the key: ['Press R to reload, Q / E to lean, left mouse button to fire']
+PASS a joining player's shots do damage: 0 times 3 hits, arrived [], the host's own [], cries of pain 0, without the fix: {}
+PASS the same music everywhere:  | 
+PASS the dead leave a body: 1 died on joining PCs (1 of 1 with a body there), 0 taken away by the level, []
+PASS everyone's room is right: 0 corrected []
+PASS the level waits for everyone: 
+PASS both scripts finished: host True, client True
+PASS joined at the first try: 1 logins
+ONLINE: FAIL
+RESULT: FAIL
