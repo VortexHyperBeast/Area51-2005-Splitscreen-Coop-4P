@@ -11,7 +11,7 @@ P="Area51-SplitscreenCoop-v$V.zip"; D="Area51-online-test-v$V"
 get "$(id "coop-4p-run$N")" "$P"; get "$(id "online-test-$N")" t.zip
 mkdir u; unzip -q t.zip -d u; mv u/* "$D"
 cp "$HERE/Online-Test.ps1" "$HERE/coopqa_online.py" "$D/"; rm -rf "$D/scripts"; mkdir "$D/scripts"
-for r in host join join2 join3 host-looks join-looks host-turret join-turret host-long join-long join2-long join3-long host-leave join-leave join2-leave; do
+for r in host join join2 join3 host-looks join-looks host-turret join-turret host-long join-long join2-long join3-long host-leave join-leave join2-leave host-npc join-npc join2-npc join3-npc host-team join-team; do
   for n in 1 2 3; do python3 -I "$HERE/coopqa_online.py" gen "$r" "$D/scripts/$r-$n.txt" "$n"; done
 done
 { cat "$READ"; echo; cat "$HERE/../../docs/coop/LEVELS.md"; } | sed 's/\r$//; s/$/\r/' > "$D/READ-ME.txt"

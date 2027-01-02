@@ -1440,6 +1440,7 @@ namespace render
 //  TEST ONLY: scangive (everybody holds the scanner and stands beside player 1), scanaim<k> (looks
 //  at the k-th other player), scanself (looks at his feet), scannpc (beside a character), scannow.
 static guid s_QaScanWant[4];
+static guid s_QaLast = 0;
 static void QaScanAim( player& Me, actor& Target )
 {
     if( &Target == (actor*)&Me )
@@ -1530,7 +1531,20 @@ static void QaScanCommand( const char* pName )
             f32 Best = F32_MAX;
             for( actor* p = actor::m_pFirstActive; p; p = p->m_pNextActive )
             {
-                const f32 D = (p->GetPosition() - Me.GetPosition()).Length();
+                f32 D = (p->GetPosition() - Me.GetPosition()).Length();
+                // all copies take pictures of the characters: one after the other, not always the nearest
+                static const xbool      s_bTour = (getenv( "A51_QA_MEET" ) != NULL);
+                static std::vector<guid> s_Seen;
+                if( p == actor::m_pFirstActive && s_bTour && (i == 0) && (s_QaLast != NULL_GUID) )
+                {
+                    s_Seen.push_back( s_QaLast );
+                    s_QaLast = NULL_GUID;
+                    if( s_Seen.size() > 24 )
+                        s_Seen.erase( s_Seen.begin() );
+                }
+                for( size_t k = 0; s_bTour && (k < s_Seen.size()); k++ )
+                    if( s_Seen[k] == p->GetGuid() )
+                        D += 10000.0f;
                 if( p->IsKindOf( character::GetRTTI() ) && !p->IsDead() && (D < Best) )
                 {
                     Best    = D;
@@ -1559,6 +1573,8 @@ static void QaScanCommand( const char* pName )
         if( !pTarget )
             continue;
         s_QaScanWant[i] = pTarget->GetGuid();
+        if( i == 0 )
+            s_QaLast = pTarget->GetGuid();
         QaScanAim( Me, *pTarget );
     }
 }

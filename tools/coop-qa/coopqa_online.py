@@ -83,6 +83,110 @@ for _r in ("host", "join", "join2", "join3"):
                           "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
+def watch_scripts(n):
+    """npc: everybody goes to the nearest character, steps back to 2 to 4 m and keeps him in view; by the
+    clock all PCs then take the same picture of the host's view (A51_QA_MEET).  He talks, walks, is
+    woken, shot at and dies.  team: one player after the other walks, strafes, runs, crouches, looks up
+    and down, fires, reloads, hits and jumps, the others stand around him and look at him."""
+    npc = {}
+    for role in ("host", "join"):
+        s = ["1000 1500 0 rx 0", "cmd 1000 tough"]
+        for k in range(22):           # the game takes 64 commands (v0.95.98)
+            t = 12000 + 12000 * k
+            for a in (t, t + 6000):
+                s += ["cmd %d scannpc" % a] + ["%d %d %d ly -100" % (a + 250, a + 700 + 60 * p, p) for p in range(n)]
+            if k >= 12 and k % 2:                       # the second half: a fight
+                s += ["cmd %d %s" % (t + 1500, "wake" if role == "host" else "killenemy")]
+                s += ["%d %d %d rt 100" % (t + 8000, t + 9000, p) for p in range(n)] if role == "host" else []
+            s += ["%d %d %d ly 100" % (t + 9500, t + 11600, p) for p in range(n)]      # on, to somebody else
+        npc[role] = s + ["quit %d" % (900000 if role == "host" else 285000)]
+    return npc
+
+
+TEAM_MOVES = [("strafe left", "lx", -60, 900), ("strafe right", "lx", 60, 900), ("walk forward", "ly", 50, 700), ("walk back", "ly", -50, 900),
+              ("run left", "lx", -100, 700), ("run right", "lx", 100, 700), ("crouch", "ls", 100, 300), ("crouched left", "lx", -100, 900), ("crouched right", "lx", 100, 900),
+              ("stand up", "ls", 100, 300), ("look up", "ry", 50, 700), ("look down", "ry", -50, 900), ("fire", "rt", 100, 1300), ("reload", "x", 100, 300),
+              ("melee", "rs", 100, 300), ("melee again", "rs", 100, 300), ("jump", "a", 100, 300), ("other weapon", "y", 100, 300), ("fire", "rt", 100, 1000)]
+
+
+def team_script(role, n):
+    """Players 1 and 2 of the first joining PC, then the host, twice."""
+    s, step, t = ["1000 1500 0 rx 0", "cmd 1000 tough"], 2200, 9000
+    for actor, pad in (("join", 0), ("join", 1), ("host", 0)) * 2:
+        if actor == role and pad >= n or (role == "host" and pad == 1 and n > 1):
+            t += 6000 + step * len(TEAM_MOVES)
+            continue
+        aim = "scanaim%d" % (pad if role == "host" and actor == "join" else 0) if not (role != "host" and actor == "host") else "scanaim%d" % (n - 1)
+        s += ["cmd %d %s" % (t, "scanaim0" if role == "host" else "scanaim%d" % (n - 1))]       # everybody around the host
+        s += ["%d %d 0 ly -100" % (t + 400, t + 800)] if role == "host" else []
+        for i, (_, axis, value, ms) in enumerate(TEAM_MOVES):
+            a = t + 4000 + step * i
+            s += ["cmd %d %s" % (a - 300, aim)] if i % 3 == 0 else []
+            if actor == role:
+                s += ["%d %d %d %s %d" % (a, a + ms, pad, axis, value)]
+        t += 6000 + step * len(TEAM_MOVES)
+    return s + ["quit %d" % (900000 if role == "host" else t + 3000)]
+
+
+def clock(text):
+    """wall= of a log line -> ms of the day (UTC), from the probes, which hold both."""
+    m = re.search(r"wall=(\d+) \S+ online probe t=(\d+)", text)
+    day = re.search(r"unix=(\d{13})", text)
+    if not m or not day:
+        return None
+    base = int(day.group(1)) // 100000000 * 100000000
+    at = min((base + k * 100000000 + int(m.group(2)) for k in (-1, 0, 1)), key=lambda x: abs(x - int(day.group(1)) - 300000))
+    return lambda wall: at + wall - int(m.group(1))
+
+
+def score_pictures(texts):
+    """The characters near the host in each common picture: the same animation, place and direction on every PC."""
+    pics = []
+    for t in texts:
+        mine = {}
+        for n, name, who, pos, yaw, hp, anim, frame in re.findall(r"picture (\d+): (\S.*?) (\d+) at (\S+) yaw=(-?\d+) health=(-?\d+) (\S+) frame (-?\d+)", t):
+            mine.setdefault(int(n), {})[int(who)] = (name, [float(x) for x in pos.split(",")], int(yaw), int(hp), anim, int(frame))
+        pics.append(mine)
+    lines, both, other, apart, turned = [], 0, {}, 0, 0
+    for n in sorted(pics[0]):
+        for who, h in sorted(pics[0][n].items()):
+            row = []
+            for k, mine in enumerate(pics[1:]):
+                if n not in mine:
+                    continue
+                j = mine[n].get(who)
+                if not j:
+                    row.append("PC %d: not there" % (k + 2))
+                    continue
+                both += 1
+                off, turn = dist(h[1], j[1]), abs((h[2] - j[2] + 180) % 360 - 180)
+                same = h[4] == j[4]
+                apart, turned = apart + (off > 100), turned + (turn > 45)
+                if not same:
+                    other[(h[4], j[4])] = other.get((h[4], j[4]), 0) + 1
+                row.append("PC %d: %s%s frame %d, %d cm off, turned %d" % (k + 2, "" if same else "OTHER ", j[4], j[5], off, turn))
+            lines.append((n, "%s %d: host %s frame %d health %d | %s" % (h[0], who, h[4], h[5], h[3], " | ".join(row) or "no picture on the other PC")))
+    wrong = sum(other.values())
+    res = [("characters have the same animation in the pictures", both > 20 and wrong <= 0.1 * both, "%d compared, %d other: %s" % (both, wrong, ", ".join("%s/%s %d" % (*k, v) for k, v in sorted(other.items(), key=lambda x: -x[1])[:8]))),
+           ("and stand in the same place", both > 20 and apart <= 0.05 * both, "%d of %d more than 1 m off" % (apart, both)),
+           ("and look the same way", both > 20 and turned <= 0.1 * both, "%d of %d turned by more than 45 degrees" % (turned, both))]
+    return res, lines
+
+
+def picture_list(texts, names, every):
+    """For whoever looks at the pictures: what is on them, by the time in their names (local time of this PC)."""
+    from datetime import datetime
+    out = []
+    for n, line in score_pictures(texts)[1]:
+        out.append((n * every * 1000 + 1300, line))
+    for name, t in zip(names, texts):
+        at = clock(t)
+        for wall, what in re.findall(r"wall=(\d+) \S+ (pad \d \w+ = -?\d+|command (?!scan)\w+|online look: .*)", t) if at else []:
+            if not what.endswith(" = 0"):
+                out.append((at(int(wall)), "%s: %s" % (name, what)))
+    return ["%s  %s" % (datetime.fromtimestamp(ms / 1000).strftime("%H%M%S_") + "%03d" % (ms % 1000), line) for ms, line in sorted(out)]
+
+
 SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closeframe" not in x]
 SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
 SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
@@ -564,6 +668,12 @@ def score_lobby(host_text, texts):
 
 
 def score(host_text, client_text, *more):
+    if KIND in ("npc", "team"):
+        texts = [host_text, client_text, *more]
+        res = score_pictures(texts)[0] if KIND == "npc" else []
+        seen = [set(re.findall(r"online look: player (\d+)", t)) for t in texts]
+        res.append(("every PC sees the others", all(seen), str([sorted(s) for s in seen])))
+        return res + [("the script is finished", any("script finished" in t for t in texts[1:]), "")]
     if "online lobby host:" in host_text and KIND != "leave":
         return score_lobby(host_text, [client_text, *more]) + score_game(host_text, client_text, *more)
     return score_game(host_text, client_text, *more)
@@ -1244,6 +1354,17 @@ def splitscreen(n):
 
 
 def main(a):
+    if a[:1] == ["gen"] and a[1].split("-")[-1] in ("npc", "team"):
+        role, kind = a[1].split("-")
+        n = int(a[3]) if len(a) > 3 else 1
+        mine = watch_scripts(n)[role if role == "host" else "join"] if kind == "npc" else team_script(role, n)
+        with open(a[2], "w") as f:
+            f.write("\n".join(mine) + "\n")
+        return 0
+    if a[:1] == ["pictures"]:       # pictures <seconds between them> <log of the host> <logs of the others>: what is on them
+        texts = [open(p, errors="replace").read() for p in a[2:]]
+        print("\n".join(picture_list(texts, ["host", "join", "join2", "join3"], int(a[1]))))
+        return 0
     if a[:1] == ["gen"]:
         if a[1] not in SCRIPTS:
             if a[1] not in SCRIPTS and a[1].endswith(("-campaign", "-soak")):

@@ -1221,7 +1221,7 @@ namespace qa
 
     static script_event  s_Events[MAX_EVENTS];
 
-    static s32 const MAX_COMMANDS = 64;
+    static s32 const MAX_COMMANDS = 256;
     struct script_command
     {
         s32   AtMs;
