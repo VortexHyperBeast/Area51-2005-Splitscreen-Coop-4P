@@ -522,7 +522,7 @@ virtual f32             GetSpawnFadeTime        ( void ) { return m_SpawnFadeTim
         xbool           HasSpawnInvulnerability ( void ) const { return (m_SpawnNeutralTime > 0)?TRUE:FALSE; }
         void            SetSpawnNeutralTime     ( f32 Time ) { m_SpawnNeutralTime = Time; }
 
-#if !defined(CONFIG_RETAIL)
+#if !defined(CONFIG_RETAIL) || defined(A51_LOCAL_COOP_QA)
         void            DebugSuicide            ( void );
 #endif
 
