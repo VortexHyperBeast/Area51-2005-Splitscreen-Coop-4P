@@ -43,7 +43,7 @@ WINDOW="${QA_WINDOW:-640x360}"
 if [ "$MODE" = coop4-hdwaist ]; then MODE=coop4-hd; export A51_COOP_HD_WAIST=m,0,g,m; fi   # waist methods per colour: yellow m (avatar weights), blue none (build 148), red g (gradient, build 155), green m
 # Pose test: the partners aim up and down and strafe / walk backwards, and player 4 wears the normal multiplayer body as the reference.
 HDPOSE=""
-if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000; fi
+if [ "$MODE" = coop4-hdpose ]; then MODE=coop4-hd; HDPOSE=1; export A51_COOP_HD_MPSLOT=3 HD_FACE_N=24 HD_FACE_T=270000 HD_EARLY=40; fi
 if [ "$MODE" = coop4-hdswap ]; then MODE=coop4-hd; export A51_HD_MASKS=889,445,113,223; fi   # same test, but with the campaign pairings per soldier (Ramirez, McCann, Crispy, Crispy head gear) to see each look
 case "$MODE" in coop4-hd) WINDOW="${QA_WINDOW:-1280x720}" ;; esac
 CYCLES="${QA_CYCLES:-3}"
@@ -292,6 +292,13 @@ if [ -n "${KEEP_SHOTS:-}" ] && [ "$NSHOTS" -gt 0 ] && command -v convert >/dev/n
     c=0
     for idx in $(awk -v h="$HFW" -v HDPOSE_T="${HD_FACE_T:-0}" '$2+0 >= h+4000 && $2+0 <= h+(HDPOSE_T?HDPOSE_T:44000) {print $1}' "$SHOTS/times.txt" | awk -v M="${HD_FACE_N:-8}" '{a[NR]=$0} END{n=NR; m=(n<M)?n:M; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
       c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/face-$c.jpg" 2>/dev/null
+    done
+  fi
+  # HD_EARLY=N: N crops of player 1's view spread over the time BEFORE the hdface command (the normal script: looking, moving, firing)
+  if [ -n "${HD_EARLY:-}" ] && [ -n "$HFW" ] && [ -f "$SHOTS/times.txt" ]; then
+    c=0
+    for idx in $(awk -v h="$HFW" '$2+0 >= 8000 && $2+0 <= h {print $1}' "$SHOTS/times.txt" | awk -v M="$HD_EARLY" '{a[NR]=$0} END{n=NR; m=(n<M)?n:M; for(i=0;i<m;i++) print a[int(i*n/m)+1]}'); do
+      c=$((c+1)); convert "$SHOTS/$idx.ppm" -crop 50%x50%+0+0 +repage -quality 85 "$KEEP/early-$(printf '%02d' $c).jpg" 2>/dev/null
     done
   fi
   for k in 1 2 3; do
