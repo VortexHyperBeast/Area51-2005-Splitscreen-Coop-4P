@@ -1384,6 +1384,28 @@ xbool PostProcessFeature::ExecutePainDownsamplePass( RenderPassContext& Context,
 
 //=========================================================================
 
+//  The part of the source that belongs to this view, half a texel inside its edges (splitscreen: each player has
+//  only a part of the picture, and the rest of a blur target is never drawn).
+static void SetPainBlurBounds( PostFilterConstants& Constants, RenderPassContext& Context, const rtarget& Source )
+{
+    const RenderView* pView = Context.GetView();
+    rdraw_viewport    Viewport;
+
+    if( !pView || !Context.GetFrame().GetViewport( Viewport, Source, pView->ViewIndex ) )
+    {
+        Constants.Params4.Set( 0.0f, 0.0f, 1.0f, 1.0f );
+        return;
+    }
+
+    const f32 Width  = static_cast<f32>( Source.Desc.Width );
+    const f32 Height = static_cast<f32>( Source.Desc.Height );
+    Constants.Params4.Set( ( Viewport.TopLeftX + 0.5f ) / Width, ( Viewport.TopLeftY + 0.5f ) / Height,
+                           ( Viewport.TopLeftX + Viewport.Width - 0.5f ) / Width,
+                           ( Viewport.TopLeftY + Viewport.Height - 0.5f ) / Height );
+}
+
+//=========================================================================
+
 xbool PostProcessFeature::ExecutePainHorizontalPass( RenderPassContext& Context, PostProcessFeature* pPost )
 {
     const rtarget* pSource = pPost ? Context.Read( pPost->m_FilterPain ) : NULL;
@@ -1400,6 +1422,7 @@ xbool PostProcessFeature::ExecutePainHorizontalPass( RenderPassContext& Context,
     Constants.Params3.Set( ColorData.R / 255.0f, ColorData.G / 255.0f, ColorData.B / 255.0f,
                            static_cast<f32>( ColorData.A / 2 ) / 255.0f );
     Constants.Params5.Set( 0.0f, 0.0f, pPost->m_PainFilter.Offset[Palette] / ( kPainBlurReferenceWidth * 8.0f ), 0.0f );
+    SetPainBlurBounds( Constants, Context, *pSource );
 
     if( !BindFilterConstants( pPost->m_FilterResources.PainBlurPS, Constants ) )
     {
@@ -1430,6 +1453,7 @@ xbool PostProcessFeature::ExecutePainVerticalPass( RenderPassContext& Context, P
     Constants.Params5.Set( 0.0f, 0.0f, 0.0f,
                            pPost->m_PainFilter.Offset[Palette] / ( kPainBlurReferenceHeight * 8.0f ) );
     Constants.Params6.Set( 1.0f, 0.0f, 0.0f, 0.0f );
+    SetPainBlurBounds( Constants, Context, *pSource );
 
     if( !BindFilterConstants( pPost->m_FilterResources.PainBlurPS, Constants ) )
     {

@@ -371,6 +371,10 @@ public:
     // player inventory
     void                    BackupPlayerInventory           ( void );
     void                    RestorePlayerInventory          ( void );
+#ifdef A51_LOCAL_COOP
+    // Between two levels: what player 1 takes along, until RestorePlayerInventory has given it back (else NULL).
+    const inventory2*       CoopStoredInventory             ( inven_item& Held ) const              { Held = m_CurrentWeaponItem; return m_bInventoryIsStored ? &m_StoredPlayerInventory : NULL; }
+#endif
 
     void                    EnableDefaultLoadOut            ( void )                                { m_bDoDefaultLoadOut = TRUE;  }
     // Level Select: give the level's starting weapons once the level runs (logic_campaign).

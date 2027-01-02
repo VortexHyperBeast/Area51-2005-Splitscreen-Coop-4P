@@ -670,12 +670,43 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
         }
         pActor->OnSpawn();
 
-        // the level's starting weapons, as when the host starts it from Level Select
+        // What the host carries, as in splitscreen.  At the start of a level his own player gets it back
+        // only after this: from the level before, or from the checkpoint.
         pActor->ClearInventory2();
-        inven_item Equip = OnlineCoop_GiveLevelWeapons( g_ActiveConfig.GetLevelPath(), *pActor );
-        // and what the host carries (from the levels before, or from the checkpoint), as in splitscreen
-        player* pHost = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[0] );
-        if( pHost )
+        inven_item  Equip = INVEN_NULL;
+        player*     pHost = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[0] );
+        inventory2  Own;
+        inven_item  Held  = INVEN_NULL;
+        Own.Clear();
+        const inventory2*         pStored = g_StateMgr.CoopStoredInventory( Held );
+        const level_check_points& Saved   = g_CheckPointMgr.m_Level;
+        if( pStored )
+        {
+            Own = *pStored;
+        }
+        else if( pHost )
+        {
+            Own  = pHost->GetInventory2();
+            Held = pHost->GetCurrentWeapon2();
+        }
+        const auto HasGun = [&Own]( void )
+        {
+            for( s32 i = INVEN_WEAPON_FIRST; i <= INVEN_WEAPON_LAST; i++ )
+                if( (i != INVEN_WEAPON_MUTATION) && (i != INVEN_WEAPON_SCANNER) && (Own.GetAmount( (inven_item)i ) > 0) )
+                    return true;
+            return false;
+        };
+        if( !pStored && !HasGun() && (Saved.MapID == g_ActiveConfig.GetLevelID()) &&
+            IN_RANGE( 0, Saved.iCurrentCheckPoint, MAX_CHECKPOINTS - 1 ) && Saved.CheckPoints[ Saved.iCurrentCheckPoint ].bIsValid )
+        {
+            const check_point& CP = Saved.CheckPoints[ Saved.iCurrentCheckPoint ];
+            for( s32 i = 0; i < INVEN_COUNT; i++ )
+                Own.SetAmount( (inven_item)i, CP.Inventory[i] );
+            Held = (inven_item)CP.CurrWeapon;
+        }
+        // a level begun from Level Select: its starting weapons, which the host gets a moment later too
+        if( !HasGun() )
+            Equip = OnlineCoop_GiveLevelWeapons( g_ActiveConfig.GetLevelPath(), *pActor );
         {
             static const struct { inven_item Weapon, Ammo; f32 Amount; } s_Ammo[] =
             {
@@ -687,7 +718,6 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
                 { INVEN_WEAPON_SCANNER,      INVEN_NULL,              0.0f   },
             };
             inventory2& His = pActor->GetInventory2();
-            inventory2& Own = pHost->GetInventory2();
             for( s32 i = 0; i < (s32)( sizeof(s_Ammo) / sizeof(s_Ammo[0]) ); i++ )
             {
                 if( Own.GetAmount( s_Ammo[i].Weapon ) <= 0 )
@@ -699,9 +729,14 @@ void logic_campaign::OnlineSpawn( s32 PlayerIndex, xbool bAlive )
             for( s32 i = INVEN_GRENADE_FIRST; i <= INVEN_GRENADE_LAST; i++ )
                 if( Own.GetAmount( (inven_item)i ) > His.GetAmount( (inven_item)i ) )
                     His.SetAmount( (inven_item)i, (f32)Own.GetAmount( (inven_item)i ) );
-            const inven_item Held = pHost->GetCurrentWeapon2();
+            for( s32 i = INVEN_GLOVES; i < INVEN_COUNT; i++ )       // key cards and the like
+                His.SetAmount( (inven_item)i, (Own.GetAmount( (inven_item)i ) > 0) ? 1.0f : 0.0f );
             if( IN_RANGE( INVEN_WEAPON_FIRST, Held, INVEN_WEAPON_LAST ) && (Held != INVEN_WEAPON_MUTATION) && (Held != INVEN_WEAPON_SCANNER) )
                 Equip = Held;
+            else if( Equip == INVEN_NULL )      // the host is a mutant or scans: the best he has
+                for( s32 i = 0; (i < (s32)( sizeof(s_Ammo) / sizeof(s_Ammo[0]) )) && (Equip == INVEN_NULL); i++ )
+                    if( His.GetAmount( s_Ammo[i].Weapon ) > 0 )
+                        Equip = s_Ammo[i].Weapon;
         }
         pActor->ReloadAllWeapons();
         if( (Equip != INVEN_NULL) && (pActor->GetInventory2().GetAmount( Equip ) > 0) )
