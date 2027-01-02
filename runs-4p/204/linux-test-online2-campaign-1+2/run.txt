@@ -1,0 +1,21 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 3 probe lines
+join started on display :121
+the host would go on waiting, stopped
+host ended: exit code 1 after 1236s
+host crashed: 0
+join ended: exit code 137 after 1236s
+join crashed: 0
+PASS the host goes through the whole campaign: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS everybody turns into the mutant in One of Them: PC 1: 0:111111 1:bb1111 2:bb1111; PC 2: 0:b11111 1:111111 2:111111
+FAIL the same story for everybody: 964 moments compared, 28 differences: 1020 arms: player 0 has 0, player 1 has b for 10 s; 1020 arms: player 0 has 0, player 2 has b for 10 s; 1060 items: player 0 has 140, player 1 has 0 for 74 s; 1060 items: player 0 has 140, player 2 has 0 for 74 s; 1070 items: player 0 has 140, player 1 has 0 for 66 s; 1070 items: player 0 has 140, player 2 has 0 for 66 s; 1075 items: player 0 has 150, player 1 has 0 for 42 s; 1075 items: player 0 has 150, player 2 has 0 for 42 s; 1080 items: player 0 has 150, player 1 has 0 for 74 s; 1080 items: player 0 has 150, player 2 has 0 for 74 s; 1090 items: player 0 has 150, player 1 has 0 for 50 s; 1090 items: player 0 has 150, player 2 has 0 for 50 s; 1095 items: player 0 has 150, player 1 has 0 for 42 s; 1095 items: player 0 has 150, player 2 has 0 for 42 s; 1100 items: player 0 has 150, player 1 has 0 for 42 s; 1100 items: player 0 has 150, player 2 has 0 for 42 s; 1105 items: player 0 has 150, player 1 has 0 for 60 s; 1105 items: player 0 has 150, player 2 has 0 for 60 s; 1110 items: player 0 has 150, player 1 has 0 for 44 s; 1110 items: player 0 has 150, player 2 has 0 for 44 s; 1115 items: player 0 has 150, player 1 has 0 for 44 s; 1115 items: player 0 has 150, player 2 has 0 for 44 s; 1120 items: player 0 has 150, player 1 has 0 for 38 s; 1120 items: player 0 has 150, player 2 has 0 for 38 s; 1125 items: player 0 has 150, player 1 has 0 for 40 s
+PASS client 1 follows through every level: 19 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100 1105 1110 1115 1120 1125 1130
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 35 used, the host started 35, 32 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('10', '7', '4'), ('3', '1', '1'), ('10', '2', '2'), ('8', '7', '4'), ('18', '10', '4'), ('17', '5', '4'), ('14', '8', '4'), ('2', '2', '2'), ('13', '10', '4'), ('8', '6', '4'), ('4', '2', '2')]
+PASS bosses die for everybody: 1 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+PASS the host's script finished: 
+ONLINE: FAIL
+RESULT: FAIL
