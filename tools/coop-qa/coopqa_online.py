@@ -85,6 +85,7 @@ for _r in ("host", "join", "join2", "join3"):
 SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closewindow" not in x]
 SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
 SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
+PLAYERS = 2      # in the whole game
 KIND = ""        # of the test, where the logs do not show it
 
 
@@ -407,7 +408,7 @@ def score_rejoin(host_text, client_text):
     ht = ht[:ht.find("online qa: alone")] if "online qa: alone" in ht else ht
     h, c = parse(ht), parse(client_text)
     late = h[len(h) * 3 // 4:]
-    add("nobody left over", late and max(len(s["all"]) for s in late) == 2, "%d players" % (max(len(s["all"]) for s in late) if late else 0))
+    add("nobody left over", late and max(len(s["all"]) for s in late) == PLAYERS, "%d players" % (max(len(s["all"]) for s in late) if late else 0))
     for name, owner, viewer in (("host sees the client move", c, h), ("client sees the host move", h, c)):
         r = seen(owner, viewer)
         add(name, r and r["median"] < 100 and (r["own"] < 100 or r["view"] > 0.5 * r["own"]), str(r))
@@ -469,7 +470,7 @@ def score_back(host_text, client_text):
         r = seen(owner, viewer)
         add(name, r and r["median"] < 100 and (r["own"] < 100 or r["view"] > 0.5 * r["own"]), str(r))
     late = h[len(h) * 3 // 4:]
-    add("nobody left over", late and max(len(s["all"]) for s in late) == 2, "")
+    add("nobody left over", late and max(len(s["all"]) for s in late) == PLAYERS, "")
     score_world(ht, ct, add)
     add("client's script finished", "script finished" in client_text, "")
     return res
@@ -1103,6 +1104,9 @@ def main(a):
         if a[1].startswith("kind="):
             global KIND
             KIND = a.pop(1)[5:]
+        if a[1].startswith("players="):
+            global PLAYERS
+            PLAYERS = int(a.pop(1)[8:])
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))

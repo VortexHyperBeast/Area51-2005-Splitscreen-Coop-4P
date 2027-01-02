@@ -14,6 +14,17 @@ python3 -I "$HERE/coopqa_online.py" selftest | tee -a "$OUT/run.txt"
 
 case "${QA_ONLINE_LOCAL:-}" in skip-*) QA_LEVEL_ID=skip; QA_ONLINE_LOCAL="${QA_ONLINE_LOCAL#skip-}" ;; esac      # online2-skip-1+2
 NP="${QA_ONLINE_PLAYERS:-2}"; KIND="${QA_ONLINE_KIND:-}"
+# online2-<kind>-1+2: any kind with several players on a PC
+case "${QA_ONLINE_LOCAL:-}" in *-*+*)
+  KIND="${QA_ONLINE_LOCAL%-*}"; QA_ONLINE_LOCAL="${QA_ONLINE_LOCAL##*-}"
+  case "$KIND" in
+    campaign) export QA_LEVEL_ID=1000; MAX=7200 ;;
+    soak) MAX=5400 ;;
+    turret) export QA_LEVEL_ID=1050 ;;
+    next|restart|resume|rejoin|looks|back|cut|late) ;;
+    *) QA_LEVEL_ID="$KIND"; KIND="" ;;       # lag100, leave, drop, crash, boss, 1060
+  esac ;;
+esac
 # online<n>-skip: all meet in the lobby, the host starts the campaign, everybody presses a button to end its movie
 [ "$KIND" = monkey ] || export A51_QA_SKIP=3000      # every player wants to skip a big movie after so many ms
 [ "${QA_LEVEL_ID:-}" = boss ] && { KIND=boss; export QA_LEVEL_ID=1125 A51_QA_BOSS=1; }
@@ -174,7 +185,7 @@ for ROLE in $ROLES; do
   grep -q 'in sys_thread_Destroy' "$WORK/$ROLE/output.txt" && grep -q 'in x_Kill' "$WORK/$ROLE/output.txt" && N_CRASH=$((N_CRASH - 1))
   say "$ROLE crashed: $N_CRASH"
 done
-python3 -I "$HERE/coopqa_online.py" score "kind=${KIND:-${PING:+lag}}" $(for r in $ROLES; do echo "$OUT/$r-bot.log"; done) | tee -a "$OUT/run.txt"
+python3 -I "$HERE/coopqa_online.py" score "kind=${KIND:-${PING:+lag}}" "players=$TOTAL" $(for r in $ROLES; do echo "$OUT/$r-bot.log"; done) | tee -a "$OUT/run.txt"
 RC=${PIPESTATUS[0]}
 grep -q "crashed: [1-9]" "$OUT/run.txt" && RC=1
 if [ "$RC" = 0 ]; then say "RESULT: PASS"; else say "RESULT: FAIL"; fi
