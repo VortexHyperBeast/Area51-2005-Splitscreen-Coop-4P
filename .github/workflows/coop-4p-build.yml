@@ -751,7 +751,7 @@ jobs:
           $ErrorActionPreference = 'Continue'
           New-Item -ItemType Directory -Force report | Out-Null
           python -c "import os,shutil; shutil.copytree(os.environ['DATA_DIR'], r'C:\pack\copy', copy_function=os.link)"
-          Copy-Item hdqa\script.txt hdqa\run_hd_test.ps1 C:\pack\ -Force
+          Set-Content -Path C:\pack\copy\A51.exe -Value 'placeholder' -Encoding Ascii   # the Asset Pack has no play exe; a real test copy has one
           pwsh -File hdqa\run_hd_test.ps1 -GameDir C:\pack\copy -Window 640x360 -MaxSeconds 600 2>&1 | Tee-Object report\run.txt
           Get-ChildItem C:\pack\copy\hd-test-out-* -ErrorAction SilentlyContinue | Out-Null
           foreach ($f in "a51_local_coop_probe.log","a51_qa_bot.log","a51_crash.txt") { if (Test-Path "C:\pack\copy\$f") { Get-Content "C:\pack\copy\$f" -TotalCount 400000 | Set-Content "report\$f" -Encoding Ascii } }
