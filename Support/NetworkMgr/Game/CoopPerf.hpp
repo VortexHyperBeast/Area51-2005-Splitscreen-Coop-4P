@@ -142,6 +142,7 @@ namespace coop_perf
         }
     };
 
+    inline u32 g_nPictures = 0;                 // since the program began
     void Frame ( xbool bMenu, s32 nViews );     // main loop, once a frame
     void Flush ( void );                        // the level ends
 }

@@ -46,3 +46,4 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 ## Round 4 (collecting)
 1. Joining PC: one frame of 108 ms when 21 characters appear at once (PC test, v0.95.85, level 1000): built after build 186, the host's news is spread over several frames, and `a51_frames.log` names the slowest event or script action (`step=`).
 2. HUD files took 1.1 s to read from that PC's disk in the middle of the fight (round 3, 8 said ms for the cloud only): loaded with the level since build 186; check that `loaded=` names no HUD file during play.
+3. A joining PC began the level 4.6 s after the others (run 184, online3-lobby): it said "ready" before its first picture, which took that long. Built: it says so after three pictures.
