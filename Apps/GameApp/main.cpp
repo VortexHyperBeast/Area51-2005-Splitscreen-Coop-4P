@@ -1840,6 +1840,9 @@ void RunGame( void )
                 g_LevelLoader.IsPipelinePrewarmComplete() &&
                 g_ActiveConfig.GetExitReason() == GAME_EXIT_CONTINUE )
             {
+#ifdef A51_LOCAL_COOP
+                coop_perf::g_nPictures++;
+#endif
                 RenderGame();
             }
             // render the pause
@@ -2185,6 +2188,11 @@ void AppMain( s32 argc, char* argv[] )
 #ifdef TARGET_DESKTOP
         if( g_Input.GetFrameSnapshot().IsPressed( INPUT_MSG_EXIT ) )
         {
+#ifdef A51_LOCAL_COOP
+            // Online Co-op: the others hear it now, not after the level has been taken down.
+            if( OnlineCoop_IsActive() )
+                g_NetworkMgr.SayGoodbye();
+#endif
             g_LevelLoader.UnloadLevel( TRUE );
             break;
         }

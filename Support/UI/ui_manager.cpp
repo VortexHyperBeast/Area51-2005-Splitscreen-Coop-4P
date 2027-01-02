@@ -33,6 +33,7 @@
 #include "ResourceMgr/ResourceMgr.hpp"
 #include "StateMgr/StateMgr.hpp"
 #include "InputMgr/GamePad.hpp"
+#include "NetworkMgr/Game/LocalCoop.hpp"
 
 #include "Bitmap/aux_Bitmap.hpp"
 
@@ -3682,6 +3683,23 @@ void ui_manager::BuildTextData( const xwchar* pString,
                     pSourceOffsets->Append() = i;
                 }
             }
+#ifdef A51_LOCAL_COOP
+            else if( OnlineCoop_IsActive() )
+            {
+                // Keyboard: no picture for it, and "Press  to reload" says nothing.
+                const xwstring Name = input_GetActionText( Token, 0 );
+
+                for( s32 k = 0; k < Name.GetLength(); k++ )
+                {
+                    Literal += Name.GetAt( k );
+
+                    if( pSourceOffsets )
+                    {
+                        pSourceOffsets->Append() = i;
+                    }
+                }
+            }
+#endif
 
             i = End + 1;
         }

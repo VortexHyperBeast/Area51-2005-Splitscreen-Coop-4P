@@ -843,6 +843,13 @@ xbool focus_object::TestPress( void )
         {
             //pString = (const xwchar*)xwstring( "You touched me!" );
         }
+#ifdef A51_LOCAL_COOP
+        else if( OnlineCoop_IsActive() && !g_StringTableMgr.FindString( g_StringMgr.GetString( m_pCurrState->m_InteractStrTable ),
+                                                                       g_StringMgr.GetString( m_pCurrState->m_InteractStrTitle ) ) )
+        {
+            // No text for it: the joining PCs showed "<:>".
+        }
+#endif
         else
         {
             MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)pString );

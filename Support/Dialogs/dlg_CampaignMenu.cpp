@@ -1061,7 +1061,7 @@ xbool dlg_campaign_menu::QaLobbyReady( void )
     const char* pWait = x_getenv( "A51_QA_ONLINE_LOBBY" );
     static s32  s_Step = 0;
     static s32  s_Frames = 0;
-    if( !pWait || (s_Step == 4) )
+    if( !pWait || (s_Step == 4) || (coop_lobby::LocalCount() >= x_atoi( pWait )) )      // (all of them on this PC)
         return TRUE;
     if( g_UiMgr->IsScreenScaling() || !m_Lobby.IsOn() || (m_State != DIALOG_STATE_ACTIVE) )
         return FALSE;

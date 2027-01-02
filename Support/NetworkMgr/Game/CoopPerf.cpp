@@ -137,6 +137,10 @@ static void WriteLine( const char* pWhy )
                (int)LocalCoop_PlayerCount(), (int)s_nViews, (int)(s_nMenu > 0), 1000.0f / MAX( Ms, 0.01f ), Ms, s_Usual, s_Worst, s_PartName[s_WorstPart],
                (int)nActive, (int)nAll, (int)nCorpses, (int)Queue, (int)Silent, (int)(g_CoopLatePipelines - s_nLate) );
     std::string Line = Text;
+    s32 XRes = 0, YRes = 0;
+    eng_GetRes( XRes, YRes );
+    x_sprintf( Text, " size=%dx%d", (int)XRes, (int)YRes );
+    Line += Text;
     const coop_perf::note_state& N = coop_perf::g_Notes;
     if( s_pWorstKind )
     {
@@ -183,7 +187,6 @@ static void WriteLine( const char* pWhy )
 
 void coop_perf::Frame( xbool bMenu, s32 nViews )
 {
-    g_nPictures++;
     if( !LocalCoop_IsActive() && !OnlineCoop_IsActive() )
     {
         g_Clock.Since = 0;
@@ -246,8 +249,13 @@ void coop_perf::Frame( xbool bMenu, s32 nViews )
     const xbool bSlow = (Mean > s_Usual * 1.3f) || (s_Worst > 3.0f * s_Usual + 20.0f);
     s_SinceLine += s_Sum * 0.001f;
     s_SinceFile += s_Sum * 0.001f;
+    static s32 s_Level = 0;
+    const xbool bNewLevel = (s_Level != g_ActiveConfig.GetLevelID());
+    s_Level = g_ActiveConfig.GetLevelID();
     if( bSlow )
         WriteLine( "SLOW" );
+    else if( bNewLevel )
+        WriteLine( "level" );
     else if( bMenu != s_bWasMenu )
         WriteLine( bMenu ? "menu" : "play" );
     else if( s_bWasSlow || (s_SinceLine > 60.0f) )

@@ -20,6 +20,7 @@
 #include "x_threads.hpp"
 
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #if defined(TARGET_POSIX)
@@ -102,6 +103,10 @@ void eng_SetCloseFunction( void ( *pFunction )( void ) )
     s_pCloseFunction = pFunction;
 }
 
+#ifdef A51_LOCAL_COOP_QA
+xbool g_bQaCloseInFrame = FALSE;        // TEST ONLY: as if the window was closed while a picture begins, not while input is read
+#endif
+
 static void CloseGame( void )
 {
     void ( *pFunction )( void ) = s_pCloseFunction;
@@ -110,7 +115,12 @@ static void CloseGame( void )
     {
         pFunction();
     }
-    eng_Reboot( REBOOT_QUIT );
+
+    //  The level is still there: exit() would run the destructors of everything global in an order
+    //  nobody made for that (v0.95.91, a host's window closed in a level: the surfaces took their
+    //  instances off a renderer that was already gone).  The system takes back what is left.
+    fflush( NULL );
+    _Exit( REBOOT_QUIT );
 }
 
 //==============================================================================
@@ -908,7 +918,14 @@ xbool eng_BeginFrame( void )
                     X_PROFILE_SCOPE_CATEGORY( "Frame", "WindowEvents" );
 
                     // Collect input after the blocking acquire, not before it.
-                    if( !sdleng_WindowPumpMessages() )
+                    xbool bOpen = sdleng_WindowPumpMessages();
+#ifdef A51_LOCAL_COOP_QA
+                    if( g_bQaCloseInFrame )
+                    {
+                        bOpen = FALSE;
+                    }
+#endif
+                    if( !bOpen )
                     {
                         sdleng_CancelFrame();
                         x_GetProfiler().CancelFrame();

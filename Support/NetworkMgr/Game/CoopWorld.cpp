@@ -68,6 +68,8 @@ void CoopWriteRanged( bitstream& BS, const char* pName, s32 Value, s32 Min, s32 
 #include "InputMgr/GamePad.hpp"
 #include "PainMgr/Pain.hpp"
 #include "TemplateMgr/TemplateMgr.hpp"
+#include "StringMgr/StringMgr.hpp"
+#include "NetworkMgr/Messages/MsgMgr.hpp"
 #include "TriggerEx/TriggerEx_Object.hpp"
 #include "TriggerEx/TriggerEx_Actions.hpp"
 #include "TriggerEx/Actions/action_man_turret.hpp"
@@ -452,7 +454,8 @@ static std::vector<coop_pending_action> s_Pending;
 static xbool                            s_bInLevel          = FALSE;
 static xbool                            s_bSynced           = FALSE;
 static xbool                            s_bReplay           = FALSE;
-static u32                              s_ReadyAt           = 0;        // joining PC: tells the host it is ready at this picture
+static u32                              s_ReadyAt           = 0;        // joining PC: tells the host it is ready at this picture of the level
+static f64                              s_ReadyFrom         = 0.0;      // ... or 15 s after this
 static xbool                            s_bCreating         = FALSE;    // the module itself creates an enemy
 static f32                              s_CleanTimer        = 0.0f;
 static f32                              s_ButtonLatch[64];
@@ -2578,8 +2581,8 @@ static void TickMeet( void )
         return;
     s_Done = n;
     const vector3 P = pMe->GetPosition();
-    qa_bot_Log( "picture %lld: level=%d at %.0f,%.0f,%.0f yaw=%.0f pitch=%.0f", (long long)n, (int)g_ActiveConfig.GetLevelID(), P.GetX(), P.GetY(), P.GetZ(),
-                RAD_TO_DEG( pMe->GetYaw() ), RAD_TO_DEG( pMe->GetPitch() ) );
+    qa_bot_Log( "picture %lld: level=%d at %.0f,%.0f,%.0f yaw=%.0f pitch=%.0f eyes=%.0f crouch=%d", (long long)n, (int)g_ActiveConfig.GetLevelID(), P.GetX(), P.GetY(), P.GetZ(),
+                RAD_TO_DEG( pMe->GetYaw() ), RAD_TO_DEG( pMe->GetPitch() ), pMe->GetEyesPosition().GetY() - P.GetY(), (int)pMe->IsCrouching() );
     const size_t nAll = g_NetworkMgr.IsServer() ? s_Enemies.size() : s_Puppets.size();
     for( size_t i = 0; i < nAll; i++ )
     {
@@ -2697,7 +2700,8 @@ void coop_world::HostAdvance( f32 DeltaTime )
             P.Reset( 0, NULL );
             continue;
         }
-        TickSilence( P.Silence, DeltaTime, P.Slots[0] );
+        if( P.NoPlayer == 0.0f )                // (he said goodbye: nobody waits to hear from him)
+            TickSilence( P.Silence, DeltaTime, P.Slots[0] );
         HostEvents( i );
     }
     UpdateTeam( DeltaTime );
@@ -3536,6 +3540,7 @@ void coop_world::ApplyEvent( u8 Type, const u8* pData, s32 Length )
         s_bSynced    = TRUE;
         s_bGoingBack = FALSE;
         s_ReadyAt    = coop_perf::g_nPictures + 3;
+        s_ReadyFrom  = x_GetTimeSec();
         s_CatchTime = 20.0f;
         for( s32 i = 0; i < 4; i++ )
             s_SettleTime[i] = 4.0f;
@@ -4026,7 +4031,7 @@ void coop_world::ClientAdvance( f32 DeltaTime )
     if( !s_Pending.empty() )
         RunActions( DeltaTime );
     //  Ready only when the first pictures are through: they can take seconds (run 184: one PC began 4.6 s late).
-    if( s_ReadyAt && (coop_perf::g_nPictures >= s_ReadyAt) )
+    if( s_ReadyAt && ((coop_perf::g_nPictures >= s_ReadyAt) || (x_GetTimeSec() - s_ReadyFrom > 15.0)) )
     {
         s_ReadyAt = 0;
         s_Link.Push( EV_READY, coop_writer() );
@@ -4188,6 +4193,22 @@ void coop_world::ClientAdvance( f32 DeltaTime )
 
 #ifdef A51_LOCAL_COOP_QA
 
+//  Each {Input:...} tag of all loaded texts: is there a key and a button name for it?
+static s32 s_nTags = 0;
+static void QaCheckText( const char* pTable, const char* pID, const xwstring& Text )
+{
+    const xwstring Open( "{Input:" );
+    for( s32 Start = Text.Find( Open ); Start != -1; Start = Text.Find( Open, Start + 1 ) )
+    {
+        const s32 From = Start + Open.GetLength();
+        const s32 End  = Text.Find( (xwchar)'}', From );
+        s_nTags++;
+        const xwstring Token = (End == -1) ? xwstring( "?" ) : Text.Mid( From, End - From );
+        if( (End == -1) || !input_QaPromptKnown( Token, FALSE ) || !input_QaPromptKnown( Token, TRUE ) )
+            qa_bot_Log( "online tag unknown: %s in %s %s", (const char*)xstring( Token ), pTable, pID );
+    }
+}
+
 //  Every half second: who is here and where, by the shared number.
 void coop_world::QaLog( void )
 {
@@ -4211,6 +4232,29 @@ void coop_world::QaLog( void )
         if( Look != s_Look[i] )
             qa_bot_Log( "online look: player %d weapon=%d mutant=%d light=%d", (int)i, (int)Weapon, (int)p->CoopIsMutant(), (int)p->IsFlashlightOn() );
         s_Look[i] = Look;
+    }
+
+    // which kinds of things this level has, once per level (to see what the two PCs have to share)
+    static s32 s_KindsLevel = -1;
+    if( (g_ActiveConfig.GetLevelID() != s_KindsLevel) && (s_Clock > 20.0f) )
+    {
+        s_KindsLevel = g_ActiveConfig.GetLevelID();
+        char Line[900];
+        s32  Used = 0;
+        for( s32 t = object::TYPE_NULL + 1; t < object::TYPE_END_OF_LIST; t++ )
+        {
+            const slot_id ID = g_ObjMgr.GetFirst( (object::type)t );
+            object* pObj = (ID != SLOT_NULL) ? g_ObjMgr.GetObjectBySlot( ID ) : NULL;
+            if( !pObj || (Used > (s32)sizeof(Line) - 64) )
+                continue;
+            Used += x_sprintf( Line + Used, " %.40s=%d", pObj->GetTypeDesc().GetTypeName(), (int)g_ObjMgr.GetNumInstances( (object::type)t ) );
+        }
+        qa_bot_Log( "online kinds: level=%d%s", (int)s_KindsLevel, Used ? Line : "" );
+        s_nTags = 0;
+        g_StringTableMgr.QaEachText( QaCheckText );
+        qa_bot_Log( "online tags: %d checked", (int)s_nTags );
+        // the same way as a level's hint
+        MsgMgr.Message( MSG_GOAL_STRING, 0, (saddr)(const xwchar*)xwstring( "TEST: {Input:PARASITE} while mutated" ) );
     }
 
     // who is whose friend: no ally may take a player for an enemy, and no reticle is red on one
@@ -4316,6 +4360,7 @@ xbool coop_world::QaHoldsUse( player& Me )
 //  wake: the host's nearest sleeping enemies start to act.   killenemy: the joining player's
 //  hits kill the nearest awake enemy, through the same path as his bullets.
 void sdleng_QaCloseWindow( void );              // sdleng_window.cpp
+extern xbool g_bQaCloseInFrame;                 // sdleng_core.cpp
 
 xbool coop_world::QaCommand( const char* pName )
 {
@@ -4330,6 +4375,12 @@ xbool coop_world::QaCommand( const char* pName )
     {
         qa_bot_Log( "online qa closewindow" );
         sdleng_QaCloseWindow();
+        return TRUE;
+    }
+    if( x_strcmp( pName, "closeframe" ) == 0 )
+    {
+        qa_bot_Log( "online qa closeframe" );
+        g_bQaCloseInFrame = TRUE;
         return TRUE;
     }
     if( x_strcmp( pName, "chat" ) == 0 )

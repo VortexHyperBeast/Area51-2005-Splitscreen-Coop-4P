@@ -9,6 +9,8 @@
                        kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment;
                        leave = the host is down, a joining copy's window is closed; then (three copies) the host's, with player 3 down;
                        long = walks, fights and changes levels until -Minutes is over; turret; none = the usual round
+                       3@1040 = the host alone with 3 players on his PC, online, nobody joins: what the online part costs
+                       3@1040:plain = the same walk, window and settings in plain splitscreen, to compare with it (use -ShotEvery 0 for both)
     -Minutes 12        time limit of each test
     -LevelMinutes 5    time limit until everybody is in the level
     -StuckSeconds 90   a copy whose log or picture stands still that long is stuck: its evidence is saved, a joining
@@ -44,9 +46,10 @@ if( (Test-Path $Work) -and -not (Test-Path $Mark) -and (Get-ChildItem $Work -For
 if( ($Work + '\').StartsWith($Game + '\', 'OrdinalIgnoreCase') ) { throw "the work folder must not be inside the game folder" }
 $Tests = @($Tests | ForEach-Object { $_ -split ',' } | Where-Object { $_ })      # -File hands a list over as one text
 $Plan  = @(foreach( $t in $Tests ) {
-    if( $t -notmatch '^([1-4](?:\+[1-4]){1,3})@(\d{4})(?::(\w+))?$' ) { throw "a test looks like 1+2@1040 or 1+1@1040:looks, not '$t'" }
+    if( $t -notmatch '^([1-4](?:\+[1-4]){0,3})@(\d{4})(?::(\w+))?$' ) { throw "a test looks like 1+2@1040, 1+1@1040:looks or 3@1040 (one copy alone), not '$t'" }
     $n = @($Matches[1].Split('+') | ForEach-Object { [int]$_ })
     if( ($n | Measure-Object -Sum).Sum -gt 4 ) { throw "at most 4 players: '$t'" }
+    if( ($Matches[3] -eq 'plain') -and ($n.Count -ne 1) ) { throw "plain splitscreen is one copy: 3@1040:plain, not '$t'" }
     New-Object PSObject -Property @{ Name = ($t -replace '[@:]', '_'); Players = $n; Level = $Matches[2]; Kind = [string]$Matches[3] }
 })
 $OnWindows = [IO.Path]::DirectorySeparatorChar -eq '\'
@@ -148,12 +151,15 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_SCRIPT'] = $Script
     $E['A51_QA_MAX_SECONDS'] = [string][int]($Minutes * 60)
     $E['A51_QA_WINDOW'] = $R.Size
+    if( $Test.Kind -eq 'plain' ) { $E['A51_LOCAL_COOP'] = [string]$n }
+    else {
     $E['A51_QA_ONLINE'] = $(if( $R.Index ) { 'join' } else { 'host' })
     $E['A51_QA_ONLINE_PLAYERS'] = [string]$Total
-    if( -not $Again ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
+    if( -not $Again -and ($Test.Players.Count -gt 1) ) { $E['A51_QA_ONLINE_LOBBY'] = [string]$Total }        # all meet in the lobby, then the host starts
     if( -not $R.Index ) { $E['A51_QA_ONLINE_ALONE'] = '300' }               # waits for a joining copy that is started again
     $E['A51_QA_ONLINE_ADDR'] = '127.0.0.1'
     $E['A51_QA_ONLINE_LOCAL'] = [string]$n
+    }
     $E['A51_QA_PADS'] = [string]$n
     if( $Test.Kind -eq 'pictures' ) { $E['A51_QA_MEET'] = [string]$ShotEvery }      # all see the host's view while the pictures are taken
     if( $Test.Kind -eq 'leave' ) { $E['A51_COOP_BLEEDOUT'] = '60' }
@@ -167,7 +173,7 @@ function Launch($R, $Test, $Total, $Again) {
 }
 
 #  Why this copy counts as stuck, or nothing.
-function Stuck($R) {
+function Stuck($R, $Plain) {
     $Now  = Get-Date
     $File = Join-Path $R.Dir 'a51_qa_bot.log'
     $Size = if( Test-Path $File ) { (Get-Item $File).Length } else { 0 }
@@ -178,7 +184,7 @@ function Stuck($R) {
         $q = [regex]::Matches($Tail, ' qt=(-?\d+)')
         $c = if( $q.Count ) { $q[$q.Count - 1].Groups[1].Value } else { '' }
         if( $c -ne $R.Clock ) { $R.Clock = $c; $R.ClockAt = $Now }
-        if( -not $R.InLevel -and $Text.Contains('online probe') ) { $R.InLevel = $true; $R.PictureAt = $Now; $R.ClockAt = $Now }
+        if( -not $R.InLevel -and ($Text.Contains('online probe') -or ($Plain -and ($Text -match ' qt=\d'))) ) { $R.InLevel = $true; $R.PictureAt = $Now; $R.ClockAt = $Now }
     }
     # the game writes a line every 5 s from its main loop, also in menus; a level may load for longer
     $Limit = if( $R.InLevel ) { $StuckSeconds } else { [Math]::Max($StuckSeconds, 180) }
@@ -252,7 +258,7 @@ function Run-Test($Test) {
             if( (Get-Date) -ge $Check ) {
                 $Check = (Get-Date).AddSeconds(5)
                 foreach( $R in $Alive ) {
-                    $Why = Stuck $R
+                    $Why = Stuck $R ($Test.Kind -eq 'plain')
                     if( -not $Why ) { continue }
                     $Ok = $false
                     $n  = @(Get-ChildItem $Out -Directory -Filter 'stuck*').Count + 1
@@ -305,16 +311,20 @@ function Run-Test($Test) {
         $Logs += Join-Path $Out "$($R.Role)-a51_qa_bot.log"
         $Most = 0
         foreach( $m in [regex]::Matches($T, 'online probe .* all (.*)') ) { $n = [regex]::Matches($m.Groups[1].Value, '(^|\s)\d+:-?\d').Count; if( $n -gt $Most ) { $Most = $n } }
-        $Lv = @([regex]::Matches($T, 'frames: .*? level=(\d+) (host|joined)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
+        # a line every 5 seconds says the level (a51_frames.log has lines for slow moments only)
+        $Lv = @([regex]::Matches((ReadLog (Join-Path $R.Dir 'a51_online.log')), 'level (\d+), \d+ characters') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
         $Levels += $Lv
         $Crash = Test-Path (Join-Path $R.Dir 'a51_crash.txt')
         $Slow  = [regex]::Matches((ReadLog (Join-Path $R.Dir 'a51_frames.log')), 'SLOW').Count
         Say "$($R.Role): saw $Most of $Total players, level $Lv, crashed: $Crash, slow seconds: $Slow, script finished: $($T.Contains('script finished'))"
-        if( ($Most -ne $Total) -or $Crash ) { $Ok = $false }
+        if( (($Most -ne $Total) -and ($Test.Kind -ne 'plain')) -or $Crash ) { $Ok = $false }
     }
-    if( @($Levels | Select-Object -Unique).Count -ne 1 ) { $Ok = $false; Say "not everybody was in the same level" }
+    # the time may be over while somebody still loads the host's newest level
+    $Before = if( $Levels[0].Contains(',') ) { $Levels[0].Substring(0, $Levels[0].LastIndexOf(',')) } else { $Levels[0] }
+    if( @($Levels | Where-Object { ($_ -ne $Levels[0]) -and -not ($End -and ($_ -eq $Before)) }).Count ) { $Ok = $false; Say "not everybody was in the same level" }
     $Py = Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
-    if( $Py -and (-not $Test.Kind -or ($Test.Kind -eq 'leave')) ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
+    # one copy alone has nobody to compare with
+    if( $Py -and ($Logs.Count -gt 1) -and (-not $Test.Kind -or ($Test.Kind -eq 'leave')) ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
     Say "$($Test.Name), all together in one level and nothing stuck: $(if( $Ok ) { 'PASS' } else { 'FAIL' })"
     $script:Summary += "$($Test.Name): $(if( $Ok ) { 'PASS' } else { 'FAIL' })$(if( $nFail ) { ", $nFail of the checks failed" })"
     if( -not $Ok ) { $script:Bad++ }

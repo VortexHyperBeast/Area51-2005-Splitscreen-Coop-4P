@@ -21,6 +21,10 @@
 
 #include "NetworkMgr/NetLimits.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
+#include "NetworkMgr/Game/CoopLog.hpp"
+#ifdef A51_LOCAL_COOP_QA
+#include "Input/backend/sdl/qa_bot.hpp"
+#endif
 #include "NetworkMgr/Game/LocalCoop.hpp"
 
 //#include "Entropy/VoIP/VoIP.hpp"
@@ -115,7 +119,7 @@ void game_server::Kill( void )
 void game_server::SayGoodbye( void )
 {
     for( s32 i = 0; i < m_MaxClients; i++ )
-        if( m_pClients[i].IsConnected() )
+        if( m_pClients[i].IsConnected() && (m_pClients[i].GetState() != STATE_CLIENT_DISCONNECT) )
             m_pClients[i].Disconnect( GAME_EXIT_SERVER_SHUTDOWN );
 }
 
@@ -498,6 +502,12 @@ xbool game_server::ReceivePacket( const net_address& Remote, netstream& BitStrea
             if( m_pClients[i].IsConnected() && (Remote == m_pClients[i].GetAddress()) &&
                 (m_pClients[i].m_ConnMgr.GetConnectionID() == ConnectionID) )
             {
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                coop_log::Line( "online: PC %d says goodbye", (int)i );
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "online: PC %d says goodbye", (int)i );
+#endif
+#endif
                 m_pClients[i].Disconnect( GAME_EXIT_PLAYER_QUIT );
                 m_pClients[i].Kill();
             }

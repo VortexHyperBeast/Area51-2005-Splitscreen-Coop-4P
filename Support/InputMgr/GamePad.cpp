@@ -1477,6 +1477,27 @@ static xwstring GetPromptText( const xwstring& Token, s32 PlayerIndex, xbool bPa
 
 //=========================================================================
 
+xwstring input_GetActionText( const xwchar* pToken, s32 PlayerIndex )
+{
+    const prompt_definition* pPrompt = FindPromptToken( pToken );
+    if( !pPrompt || (pPrompt->Map != prompt_map::Gameplay) || !IN_RANGE( 0, PlayerIndex, MAX_LOCAL_PLAYERS - 1 ) )
+        return xwstring( "" );
+    return GetPromptText( xwstring( pToken ), PlayerIndex, s_bPadUsedLast[PlayerIndex] );
+}
+
+#ifdef A51_LOCAL_COOP_QA
+//  TEST ONLY: a tag of the game's texts that no key or button name exists for.
+xbool input_QaPromptKnown( const xwstring& Token, xbool bPad )
+{
+    const prompt_definition* pPrompt = FindPromptToken( (const xwchar*)Token );
+    if( !pPrompt )
+        return FALSE;
+    return ( pPrompt->Map != prompt_map::Gameplay ) || ( GetActionName( pPrompt->LogicalID, 0, bPad ).GetLength() > 0 );
+}
+#endif
+
+//=========================================================================
+
 void input_ExpandPrompts( xwstring& Text, s32 PlayerIndex )
 {
     if( !IN_RANGE( 0, PlayerIndex, MAX_LOCAL_PLAYERS - 1 ) )

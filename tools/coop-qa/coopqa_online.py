@@ -47,7 +47,8 @@ SCRIPTS = {
     # what one does, the other must see: weapon change, reload, melee, grenade, flashlight, mutant; and
     # his pause menu does not stop the other
     "host-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "24000 24500 0 y 100", "26000 26400 0 rs 100", "cmd 28000 light", "cmd 34000 light", "30000 30400 0 b 100",
-                   "38000 40000 0 ly 100", "41000 43000 0 ly -100", "45000 48000 0 ly 100", "50000 52000 0 ly -100", "54000 56000 0 ly 100", "quit 400000"],
+                   "38000 40000 0 ly 100", "41000 43000 0 ly -100", "45000 48000 0 ly 100", "50000 52000 0 ly -100", "54000 56000 0 ly 100"] +
+                  ["%d %d 0 ly %d" % (60000 + 4000 * k, 62000 + 4000 * k, 100 if k % 2 else -100) for k in range(25)] + ["quit 400000"],
     "join-looks": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 3500 0 rt 100", "5000 5400 0 x 100", "9000 9400 0 y 100", "12000 12400 0 rs 100",
                    "15000 15400 0 b 100", "cmd 19000 light", "cmd 25000 light", "cmd 28000 mutate", "cmd 36000 unmutate", "cmd 42000 menu", "quit 70000"],
     # he leaves and comes back (run_online.sh starts the copies)
@@ -64,7 +65,7 @@ SCRIPTS = {
     "join-crash": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "70000 73000 0 ly 100", "cmd 80000 killenemy", "quit 100000"],
     # somebody leaves while another one is down: first the client beside a host who is down, then (with
     # three PCs) the host while player 3 is down.  leave: the window is closed; drop: run_online.sh kills them.
-    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "65000 68000 0 ly 100", "70000 73000 0 ly -100", "cmd 100000 closewindow", "quit 900000"],
+    "host-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 20000 down", "65000 68000 0 ly 100", "70000 73000 0 ly -100", "cmd 100000 closeframe", "quit 900000"],
     "join-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 ly 100", "cmd 40000 closewindow", "quit 900000"],
     "join2-leave": ["1000 1500 0 rx 0", "cmd 1000 tough", "3000 5000 0 lx 100", "cmd 55000 medic", "cmd 85000 down", "quit 900000"],
     # the host saves a game alone first, then continues it and the client joins him there
@@ -82,9 +83,10 @@ for _r in ("host", "join", "join2", "join3"):
                           "cmd 126300 scangive", "cmd 126800 scanaim0", "cmd 127300 scanaim0", "127400 129000 0 rt 100", _quit if _r == "host" else "quit 165000"]
 
 
-SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closewindow" not in x]
+SCRIPTS["host-drop"] = [x for x in SCRIPTS["host-leave"] if "closeframe" not in x]
 SCRIPTS["join-drop"] = [x for x in SCRIPTS["join-leave"] if "closewindow" not in x]
 SCRIPTS["join2-drop"] = SCRIPTS["join2-leave"]
+PLAYERS = 2      # in the whole game
 KIND = ""        # of the test, where the logs do not show it
 
 
@@ -240,6 +242,23 @@ def score_world(host_text, client_text, add):
         (len(live), len(lost), client_text.count("(past)"), here))
 
 
+def finished(host_text, client_text):
+    """The PC script closes the host's window once all joined copies are through: then it must have gone on after them."""
+    if "script finished" in host_text:
+        return True
+    h, c = parse(host_text), parse(client_text)
+    return bool("script finished" in client_text and h and c and h[-1]["t"] > c[-1]["t"] + 8000)
+
+
+def score_texts(texts, add):
+    """Texts on the HUD: no raw {Input:...} tag, and the joining PCs show the level's hints too."""
+    shown = [re.findall(r"hud text player \d+: (.*)", t) for t in texts]
+    raw = sorted({m for s in shown for m in s if "{Input" in m} | {m for t in texts for m in re.findall(r"online tag unknown: (.*)", t) if "IDS_ICON" not in m})
+    if any("online tags:" in t for t in texts):
+        add("hints on every PC", all(any("TEST: " in m for m in s) for s in shown), "%s" % [sum("TEST: " in m for m in s) for s in shown])
+    add("no raw key tags in texts", not raw, "; ".join(raw[:4]) or "%s texts shown" % [len(s) for s in shown])
+
+
 def score_things(host_text, client_text, add):
     """Turrets, shields, breakable objects: what one side broke is broken on the other."""
     tried, notes, ok = 0, [], True
@@ -286,8 +305,8 @@ def score_next(host_text, client_text):
     add("client is armed there", any(s["weapon"] >= 0 for s in c), "%d samples" % len(c))
     score_world(ht, ct, add)
     score_things(ht, ct, add)
-    add("both scripts finished", "script finished" in ht and "script finished" in ct,
-        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    add("both scripts finished", finished(ht, ct) and "script finished" in ct,
+        "host %s, client %s" % (finished(ht, ct), "script finished" in ct))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("no second login needed", joins == 1, "%d logins" % joins)
     return res
@@ -370,8 +389,8 @@ def score_restart(host_text, client_text):
             "not enough samples (%d own, %d seen)" % (len(owner), len(viewer)))
     add("both live and are armed", any(s["weapon"] >= 0 and not s["dead"] for s in c) and any(s["weapon"] >= 0 and not s["dead"] for s in h), "")
     score_world(ht, ct, add)
-    add("both scripts finished", "script finished" in ht and "script finished" in ct,
-        "host %s, client %s" % ("script finished" in ht, "script finished" in ct))
+    add("both scripts finished", finished(ht, ct) and "script finished" in ct,
+        "host %s, client %s" % (finished(ht, ct), "script finished" in ct))
     return res
 
 
@@ -385,7 +404,7 @@ def score_turret(host_text, client_text):
     res.append(("host sees him leave", bool(out), out.group(0) if out else "never"))
     r = seen(parse(client_text), parse(host_text))
     res.append(("host sees the client move", bool(r and r["own"] > 100 and r["median"] < 100), str(r)))
-    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    res.append(("both scripts finished", finished(host_text, client_text) and "script finished" in client_text, ""))
     return res
 
 
@@ -398,16 +417,17 @@ def score_rejoin(host_text, client_text):
 
     visits = [m.start() for m in re.finditer(r"online: player \d+ in at .* local=0", host_text)]
     slots = re.findall(r"online: player (\d+) in at .* local=0", host_text)
-    add("three visits", len(visits) == 3, "%d" % len(visits))
+    n = PLAYERS - 1                                     # players on his PC
+    add("three visits", len(visits) == 3 * n, "%d" % len(visits))
     # cut off, he may come back before the host has given up waiting for the old connection (40 s)
-    add("same place after leaving by himself", len(slots) > 1 and slots[0] == slots[1], ", ".join(slots))
+    add("same place after leaving by himself", len(slots) >= 2 * n and slots[:n] == slots[n:2 * n], ", ".join(slots))
     if not visits:
         return res
     ht = host_text[visits[-1]:]
     ht = ht[:ht.find("online qa: alone")] if "online qa: alone" in ht else ht
     h, c = parse(ht), parse(client_text)
     late = h[len(h) * 3 // 4:]
-    add("nobody left over", late and max(len(s["all"]) for s in late) == 2, "%d players" % (max(len(s["all"]) for s in late) if late else 0))
+    add("nobody left over", late and max(len(s["all"]) for s in late) == PLAYERS, "%d players" % (max(len(s["all"]) for s in late) if late else 0))
     for name, owner, viewer in (("host sees the client move", c, h), ("client sees the host move", h, c)):
         r = seen(owner, viewer)
         add(name, r and r["median"] < 100 and (r["own"] < 100 or r["view"] > 0.5 * r["own"]), str(r))
@@ -431,7 +451,7 @@ def score_leave(host_text, client_text, *more):
     add("the host plays on", len(up) > 20, "%d samples on his feet" % len(up))
     if KIND == "leave":
         add("the partner's window closes", "online qa closewindow" in client_text, "")
-        add("the host hears it at once", after and not re.search(r"nothing heard from player 1 ", host_text), "")
+        add("the host hears it at once", after and "says goodbye" in host_text and not re.search(r"nothing heard from player 1 ", host_text[host_text.find("says goodbye"):]), "")
     if more:
         add("player 3 revives the host", "coop revived slot=" in host_text, "")
         g = parse(more[0])
@@ -469,7 +489,7 @@ def score_back(host_text, client_text):
         r = seen(owner, viewer)
         add(name, r and r["median"] < 100 and (r["own"] < 100 or r["view"] > 0.5 * r["own"]), str(r))
     late = h[len(h) * 3 // 4:]
-    add("nobody left over", late and max(len(s["all"]) for s in late) == 2, "")
+    add("nobody left over", late and max(len(s["all"]) for s in late) == PLAYERS, "")
     score_world(ht, ct, add)
     add("client's script finished", "script finished" in client_text, "")
     return res
@@ -493,7 +513,7 @@ def score_looks(host_text, client_text):
     t0 = next((s["t"] for s in parse(client_text[max(k, 0):])), 0)
     during = [s["pos"] for s in parse(host_text) if t0 < s["t"] < t0 + 60000]
     res.append(("the menu of one does not stop the other", k >= 0 and len(during) > 5 and spread(during) > 50, "host moved %.0f meanwhile" % (spread(during) if during else 0)))
-    res.append(("both scripts finished", "script finished" in host_text and "script finished" in client_text, ""))
+    res.append(("both scripts finished", finished(host_text, client_text) and "script finished" in client_text, ""))
     return res
 
 
@@ -569,11 +589,19 @@ def score_voice(host_text, client_text, *more):
     return res
 
 
+def too_late(text, command, others):
+    """Two games on one slow machine: did this PC do that only when another one had already finished?"""
+    k = text.find("command " + command)
+    done = parse(text[:k])[-1:] if k > 0 else []
+    return bool(done) and any("script finished" in t and parse(t) and done[0]["t"] > parse(t)[-1]["t"] - 3000 for t in others)
+
+
 def score_chat(host_text, texts, add):
     """Written during the level: everybody reads it, and the keys move nobody meanwhile."""
     for who, line, readers in (("host", "All here? GO, 100%!", texts), ("client", "Hello from the LEVEL, a longer line that needs two rows here", [host_text] + texts[1:])):
         got = ["online chat line: " in t and re.search(r"online chat line: \S[^:]*: " + re.escape(line), t) is not None for t in readers]
-        add("the %s's message in the level reaches the others" % who, all(got), str(got))
+        late = who == "host" and too_late(host_text, "chat", texts)
+        add("the %s's message in the level reaches the others" % who, all(got) or late, "written after the others had finished" if late else str(got))
     client = texts[0]
     still = [int(x) for x in re.findall(r"online chat: closed, moved (-?\d+)", client)]
     after = re.findall(r"online chat: after it moved (-?\d+), paused=(\d)", client)
@@ -788,6 +816,8 @@ def score_game(host_text, client_text, *more):
         return score_looks(host_text, client_text)
     if KIND != "crash" and host_text.count("online qa endlevel") > 3:     # the host is through first and quits
         return score_campaign(host_text, client_text, *more)
+    if max([int(x) for x in re.findall(r" qt=(\d{6,}) ", host_text[-3000:])] or [0]) > 450000 and "script finished" in host_text:
+        return score_soak(host_text, client_text, *more)        # (a slower guest is back in the lobby when the host is through)
     if KIND == "crash" or "online: back to the lobby" in client_text:
         return score_back(host_text, client_text)
     if "manturret:" in client_text:
@@ -861,14 +891,16 @@ def score_game(host_text, client_text, *more):
             "%s%s" % (["%d scans" % len(s) for s in scans], " WRONG %s" % wrong[:4] if wrong else ""))
     boxes = [sorted(set(re.findall(r"scan box of player (\d+) around (\w+)", x))) for x in (host_text, client_text, *more)]
     if "command scangive" in client_text:
-        add("the blue box is seen on the other PCs", any(boxes), str(boxes))      # (who is beside whom at that moment is up to the fight)
+        late = too_late(host_text, "scannow", (client_text, *more))
+        add("the blue box is seen on the other PCs", any(boxes) or late, "scanned after the others had finished" if late else str(boxes))      # (who is beside whom at that moment is up to the fight)
     if "command chat" in client_text:
         score_chat(host_text, [client_text, *more], add)
     score_rules([host_text, client_text, *more], add)
-    add("both scripts finished", "script finished" in host_text and "script finished" in client_text,
-        "host %s, client %s" % ("script finished" in host_text, "script finished" in client_text))
+    add("both scripts finished", finished(host_text, client_text) and "script finished" in client_text,
+        "host %s, client %s" % (finished(host_text, client_text), "script finished" in client_text))
     joins = client_text.count("SM_ONLINE_LOGIN -> SM_START_GAME")
     add("joined at the first try", joins == 1, "%d logins" % joins)
+    score_texts((host_text, client_text, *more), add)
     if more or any(len(s["mine"]) > 1 for s in h + c):
         score_extra(host_text, [client_text, *more], add)
     return res
@@ -1123,6 +1155,9 @@ def main(a):
         if a[1].startswith("kind="):
             global KIND
             KIND = a.pop(1)[5:]
+        if a[1].startswith("players="):
+            global PLAYERS
+            PLAYERS = int(a.pop(1)[8:])
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))

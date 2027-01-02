@@ -1534,7 +1534,13 @@ static void QaScanCommand( const char* pName )
                 if( (All[n] != (actor*)&Me) && (k-- == 0) )
                     pTarget = All[n];
             if( pTarget && ((pTarget->GetPosition() - Me.GetPosition()).Length() > 250.0f) )
-                pTarget = NULL;                         // not beside him (yet)
+            {
+                if( Net > 0 )                           // one of them went to a character meanwhile
+                    Me.Teleport( OnlineFreeSpotNear( pTarget->GetPosition(), pTarget->GetYaw() + R_90 * (f32)Net, Me.GetGuid() ),
+                                 (zone_mgr::zone_id)pTarget->GetZone1(), (zone_mgr::zone_id)pTarget->GetZone2(), PlayerTeleportVelocityPolicy::Clear, FALSE, FALSE );
+                else
+                    pTarget = NULL;                     // not beside him (yet)
+            }
         }
         if( !pTarget )
             continue;
