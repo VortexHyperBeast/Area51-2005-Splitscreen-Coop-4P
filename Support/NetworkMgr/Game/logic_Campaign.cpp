@@ -2472,6 +2472,23 @@ void logic_campaign::WriteQaProbe( f32 DeltaTime )
     }
     m_QaProbeTimer = 0.5f;
 
+    // human or mutant, each player and his body
+    if( !OnlineCoop_IsActive() )
+    {
+        static s32 s_FormTick = 0;
+        char Line[128];
+        s32  Used = 0;
+        Line[0] = 0;
+        for( s32 i = 0; (i < LocalCoop_PlayerCount()) && ((s_FormTick % 4) == 0); i++ )
+        {
+            player* p = (player*)g_ObjMgr.GetObjectByGuid( m_PlayerGuid[i] );
+            if( p )
+                Used += x_sprintf( Line + Used, " %d:%d:%x:%d", (int)i, (int)p->IsMutated(), (unsigned)p->CoopBodyMeshMask(), (int)p->CoopMutationAbilities() );
+        }
+        if( (s_FormTick++ % 4) == 0 )
+            qa_bot_Log( "forms%s", Line );
+    }
+
     // Audio: voices in use (a leak would make sounds cut out and finally stop;
     // the owner heard that in a co-op cutscene, not in single player).
     {

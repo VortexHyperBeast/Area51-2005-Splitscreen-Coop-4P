@@ -602,8 +602,9 @@ def score_story(texts):
             rest = t[m.end():]
             rest = rest[:(re.search(r"campaign BeginGame done|client level begins", rest) or re.search(r"\Z", rest)).start()]
             forms = {}
-            for p, mutant in re.findall(r"online friends: player (\d+) faction=\w+ mutant=(\d)", rest):
-                forms.setdefault(p, []).append(mutant)
+            mine = (re.search(r" mine=([\d,]+)", rest) or re.search("()", "")).group(1).split(",")     # alone on his PC his own body is never drawn
+            for p, mutant, body in re.findall(r"online friends: player (\d+) faction=\w+ mutant=(\d)[^\n]*?(?: body=(\w+))?\n", rest):
+                forms.setdefault(p, []).append("b" if mutant == "1" and body and p not in mine and not int(body, 16) & 0xAAAAAAAA else mutant)      # b: a mutant who looks human
             if not forms or max(len(v) for v in forms.values()) < 4:
                 continue
             seen = True
@@ -611,6 +612,14 @@ def score_story(texts):
             ok = ok and not human and len(forms) >= len(texts)
             notes.append("PC %d: %s" % (k + 1, " ".join("%s:%s" % (p, "".join(v[:6])) for p, v in sorted(forms.items()))))
     return ("everybody turns into the mutant in One of Them", ok, "; ".join(notes)) if seen else None
+
+
+def score_forms(text, players):
+    """The same in plain splitscreen (run_linux.sh story2 to story4)."""
+    rows = [re.findall(r" (\d):(\d):(\w+):(\d+)", line) for line in re.findall(r"forms(.*)", text)]
+    rows = [r for r in rows if len(r) == players][:15]           # the first 30 s
+    human = [p for p in range(players) if not any(r[p][1] == "1" and int(r[p][2], 16) & 0xAAAAAAAA for r in rows)]
+    return bool(rows) and not human, " | ".join(" ".join("%s:%s:%s:%s" % x for x in r) for r in rows[:6])
 
 
 def score_rules(texts, add):
@@ -1029,6 +1038,9 @@ def score_campaign(host_text, client_text, *more):
     for text in (client_text,) + more:
         levels.append(re.findall(r"online: client level begins, level=(\d+)", text))
     res.append(("the host goes through the whole campaign", len(set(levels[0])) == 19, "%d levels: %s" % (len(set(levels[0])), " ".join(levels[0]))))
+    story = score_story((host_text, client_text) + more)
+    if story:
+        res.append(story)
     for k, mine in enumerate(levels[1:]):
         res.append(("client %d follows through every level" % (k + 1), mine == levels[0], "%d levels: %s" % (len(set(mine)), " ".join(mine))))
     for k, text in enumerate((client_text,) + more):
@@ -1163,6 +1175,11 @@ def main(a):
             global PLAYERS
             PLAYERS = int(a.pop(1)[8:])
         return report(score(*[open(p, errors="replace").read() for p in a[1:]]))
+    if a[:1] == ["forms"]:
+        ok, note = score_forms(open(a[1], errors="replace").read(), int(a[2]))
+        print("%s everybody turns into the mutant in One of Them (player:mutant:body:abilities): %s" % ("PASS" if ok else "FAIL", note))
+        print("RESULT: %s" % ("PASS" if ok else "FAIL"))
+        return 0 if ok else 1
     if a[:1] == ["selftest"]:
         good = all(r[1] for r in score(*simulate()))
         bad = [f for f in ("frozen", "norespawn", "nofire", "enemyfar", "nokill", "ghosts", "noevents", "nobreak", "foe", "anims") if all(r[1] for r in score(*simulate(f)))]

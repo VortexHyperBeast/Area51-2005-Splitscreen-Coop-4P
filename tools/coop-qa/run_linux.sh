@@ -42,6 +42,9 @@ STARTUP_SECONDS="${QA_STARTUP_SECONDS:-1200}"
 WINDOW="${QA_WINDOW:-640x360}"
 CYCLES="${QA_CYCLES:-3}"
 
+# story2 to story4: One of Them (1060) with so many players: the level makes everybody a mutant at once
+case "$MODE" in story[2-4]) STORY=${MODE#story}; MODE=sweep; QA_LEVEL_ID=1060; SWEEP_PLAYERS=$STORY ;; esac
+
 case "$MODE" in
   coop)   EXPECT=coop ;;
   coop3)  EXPECT=coopn; NPLAYERS=3 ;;   # 3 local players (coopqa_n.py): own pads, layout, bodies
@@ -263,6 +266,10 @@ say "cutscene sound: $(head -c 2000 "$OUT/audio.txt")"
 if [ "$MODE" = sweep ] || [ "$MODE" = chain ]; then
   python3 -I "$HERE/coopqa.py" sweep "$OUT/a51_qa_bot.log" --level "${QA_LEVEL_ID##*,}" --probe "$RUN/a51_local_coop_probe.log" --shots "$OUT/shots.txt" > "$OUT/sweep.txt" 2>&1
   cat "$OUT/sweep.txt" | tee -a "$OUT/run.txt"
+fi
+if [ -n "${STORY:-}" ]; then
+  python3 -I "$HERE/coopqa_online.py" forms "$OUT/a51_qa_bot.log" "$STORY" | tee -a "$OUT/run.txt"
+  exit "${PIPESTATUS[0]}"
 fi
 if [ "$EXPECT" = probe ]; then
   grep "level list\|campaign BeginGame" "$OUT/a51_qa_bot.log" | head -30 >> "$OUT/run.txt"

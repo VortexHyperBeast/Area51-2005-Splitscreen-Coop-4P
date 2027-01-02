@@ -4348,8 +4348,8 @@ void coop_world::QaLog( void )
             for( s32 k = 0; k < 32; k++ )
                 if( actor* q = ActorOfSlot( k ) )
                     nPlayers += ((q != p) && q->IsEnemyFaction( p->GetFaction() )) ? 1 : 0;
-            qa_bot_Log( "online friends: player %d faction=%X mutant=%d allies=%d hostile=%d red=%d playersagainst=%d", (int)i, (unsigned)p->GetFaction(),
-                        (int)p->CoopIsMutant(), (int)nAllies, (int)nHostile, (int)nRed, (int)nPlayers );
+            qa_bot_Log( "online friends: player %d faction=%X mutant=%d allies=%d hostile=%d red=%d playersagainst=%d body=%x", (int)i, (unsigned)p->GetFaction(),
+                        (int)p->CoopIsMutant(), (int)nAllies, (int)nHostile, (int)nRed, (int)nPlayers, (unsigned)p->CoopBodyMeshMask() );
         }
         static xbool s_bHint = FALSE;
         if( !s_bHint )
