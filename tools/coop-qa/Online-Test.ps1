@@ -213,7 +213,7 @@ function Run-Test($Test) {
         if( $OnWindows ) { $W = [OnlineTestWin]::GetSystemMetrics(16); $H = [OnlineTestWin]::GetSystemMetrics(17) }      # the desktop without the taskbar
         $W = [Math]::Max( 640, [int][Math]::Floor( $W / $Cols ) - 16 ); $H = [Math]::Max( 360, [int][Math]::Floor( $H / 2 ) - 24 )
     }
-    $Runs  = @(); $Notes = @(); $nSeries = 0; $Ok = $true
+    $Runs  = @(); $Notes = @(); $nSeries = 0; $Ok = $true; $nFail = 0
     Say ""; Say "== $($Test.Name)"
     try {
         for( $i = 0; $i -lt $Test.Players.Count; $i++ ) {
@@ -297,9 +297,9 @@ function Run-Test($Test) {
     }
     if( @($Levels | Select-Object -Unique).Count -ne 1 ) { $Ok = $false; Say "not everybody was in the same level" }
     $Py = Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
-    if( $Py -and -not $Test.Kind ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=lobby" @Logs 2>&1) | ForEach-Object { Say "  $_" } }
+    if( $Py -and -not $Test.Kind ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=lobby" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
     Say "$($Test.Name), all together in one level and nothing stuck: $(if( $Ok ) { 'PASS' } else { 'FAIL' })"
-    $script:Summary += "$($Test.Name): $(if( $Ok ) { 'PASS' } else { 'FAIL' })"
+    $script:Summary += "$($Test.Name): $(if( $Ok ) { 'PASS' } else { 'FAIL' })$(if( $nFail ) { ", $nFail of the checks failed" })"
     if( -not $Ok ) { $script:Bad++ }
 }
 

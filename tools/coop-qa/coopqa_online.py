@@ -744,7 +744,7 @@ def score_game(host_text, client_text, *more):
             res += [("client %d: %s" % (k + 2, n), ok, note) for n, ok, note in score_next(host_text, text) if note != "no enemy to kill"]
         return res
     left = host_text.count("online qa: alone")
-    if left:
+    if left and KIND != "lobby":                    # the PC test's host also says it when the others are through
         return score_rejoin(host_text, client_text)
     if "online qa medic" not in host_text:
         return score_restart(host_text, client_text)
