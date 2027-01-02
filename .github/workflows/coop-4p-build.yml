@@ -681,6 +681,14 @@ jobs:
           cmake "-DA51_BINARY=build/windows-msvc-x64/Apps/GameApp/Release/A51.exe" "-DA51_SHADER_KIT=build/shaders/GameApp/release" "-DA51_PACKAGE_DIR=build/packages/windows-x64-qa" -P cmake/PackageRuntime.cmake
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Check the PowerShell script parses
+        shell: pwsh
+        run: |
+          $errs = $null; $tok = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\tools\coop-qa\win\run_hd_test.ps1", [ref]$tok, [ref]$errs)
+          if ($errs.Count -gt 0) { $errs | ForEach-Object { $_.ToString() }; exit 1 }
+          "script parses"
+
       - name: Assemble the HD test package
         shell: bash
         run: |

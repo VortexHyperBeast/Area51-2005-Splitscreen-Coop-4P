@@ -19,17 +19,18 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $GameDir = (Resolve-Path $GameDir).Path
 if ($Restore) {
   if (Test-Path "$GameDir\A51.exe.play") { Copy-Item "$GameDir\A51.exe.play" "$GameDir\A51.exe" -Force; "original A51.exe put back" } else { "nothing to restore" }
+  if (Test-Path "$GameDir\Config.ini.play") { Copy-Item "$GameDir\Config.ini.play" "$GameDir\Config.ini" -Force; "original Config.ini put back" }
   return
 }
 if (-not (Test-Path "$GameDir\A51.exe")) { throw "no A51.exe in $GameDir (give the test copy of the game folder)" }
 if (-not $Out) { $Out = Join-Path $GameDir ("hd-test-out-" + (Get-Date -Format "yyyyMMdd-HHmmss")) }
-New-Item -ItemType Directory -Force $Out | Out-Null
-$Out = (Resolve-Path $Out).Path
+$Out = [System.IO.Path]::GetFullPath($Out)
 if (-not $Out.StartsWith($GameDir + "\", [System.StringComparison]::OrdinalIgnoreCase)) { throw "-Out must be inside -GameDir" }
 New-Item -ItemType Directory -Force $Out | Out-Null
 if (-not (Test-Path "$GameDir\A51.exe.play")) { Copy-Item "$GameDir\A51.exe" "$GameDir\A51.exe.play" }
 # the test build's files into the test copy
 Copy-Item "$here\pkg\*" $GameDir -Recurse -Force
+if ((Test-Path "$GameDir\Config.ini") -and -not (Test-Path "$GameDir\Config.ini.play")) { Copy-Item "$GameDir\Config.ini" "$GameDir\Config.ini.play" }
 Set-Content -Path "$GameDir\Config.ini" -Value "AutoCampaign=1" -Encoding Ascii   # starts the campaign by itself, skips logos and movies
 Copy-Item "$here\script.txt" "$Out\script.txt"
 Remove-Item "$GameDir\a51_qa_bot.log", "$GameDir\a51_local_coop_probe.log" -ErrorAction SilentlyContinue
