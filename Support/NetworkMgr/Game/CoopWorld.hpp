@@ -62,6 +62,7 @@ public:
     static void     WatchZones      ( f32 DeltaTime );              // also in splitscreen
     // who is who
     static xbool    IsHost          ( void );
+    static xbool    StillLoading    ( const class conn_mgr& Conn );         // host: that PC hasn't got the level yet
     static xbool    InLevel         ( void );                       // the joining PC has begun the level
     static void     PerfInfo        ( s32& Queue, s32& Silent );    // events waiting, ms without news (CoopPerf.cpp)
     static xbool    Resting         ( character& Char );            // joining PC: asleep on the host too

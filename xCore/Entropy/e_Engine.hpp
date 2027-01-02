@@ -166,6 +166,7 @@ split_date      eng_SplitDate           ( datestamp DateStamp );
 datestamp       eng_JoinDate            ( const split_date& DateStamp );
 
 void            eng_Reboot              ( reboot_reason ExitCode );
+void            eng_SetCloseFunction    ( void (*pFunction)( void ) );      // called once when the window is closed, before the program ends
 s32             eng_GetProductCode      ( void );
 const char*     eng_GetProductKey       ( void );
 xbool           eng_OpenURL             ( const char* pURL );

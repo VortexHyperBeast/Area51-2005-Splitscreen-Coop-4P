@@ -28,13 +28,15 @@
 #include "NetworkMgr/Game/LocalCoop.hpp"
 #include "NetworkMgr/Game/CoopWorld.hpp"
 
-static inline f32 AliveTimeout( void )
+static inline f32 AliveTimeout( const conn_mgr& Conn )
 {
     if( !OnlineCoop_IsActive() )
         return CONFIRM_ALIVE_TIMEOUT;
     // A host who has just loaded builds his shaders in the first picture (over a minute on a slow PC).
     const xbool bWaiting = g_NetworkMgr.IsClient() && !coop_world::InLevel();
-    return (GameMgr.GameInProgress() && !bWaiting) ? COOP_ALIVE_TIMEOUT : COOP_LEVEL_TIMEOUT;
+    if( GameMgr.GameInProgress() && !bWaiting )
+        return coop_world::StillLoading( Conn ) ? COOP_JOIN_TIMEOUT : COOP_ALIVE_TIMEOUT;
+    return COOP_LEVEL_TIMEOUT;
 }
 
 //==============================================================================
@@ -1100,7 +1102,7 @@ void conn_mgr::ProcessGameData(netstream& BitStream)
 
 void conn_mgr::ResetTimeouts( void )
 {
-    m_ConfirmAliveTimeout = AliveTimeout();
+    m_ConfirmAliveTimeout = AliveTimeout( *this );
 }
 
 //==============================================================================
@@ -1113,7 +1115,7 @@ void conn_mgr::SendHeartbeat( void )
     // the calculated ping time. This will throttle the connection to the client should no
     // data be getting received. The ping time will be set to the actual average ping when
     // the next heartbeat does get received.
-    if (m_ConfirmAliveTimeout < (AliveTimeout() - 1.0f))
+    if (m_ConfirmAliveTimeout < (AliveTimeout( *this ) - 1.0f))
     {
         LOG_WARNING( "conn_mgr::SendHeartbeat",
                      "Client:%d -- No packets received, bumping up ping time to %2.02fms",

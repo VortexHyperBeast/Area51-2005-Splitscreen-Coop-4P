@@ -31,3 +31,22 @@ States: open, built (fix in the code, not seen working in the game), fixed (seen
 10. Host with 2 or 3 splitscreen players drops to 44 to 78 fps, step "submit" 20 to 28 ms (PC test, v0.95.80, four copies on one PC): open, maybe only the shared PC.
 11. Host's test script never ended on the PC: test fault (it waits 300 s for a copy to come back); the script now closes it. New test kind `pictures`: all copies show the host's view at the same moment, places and animations of everybody near in the log.
 12. A joining PC (PC test, 162 fps) had one frame with 42.7 ms in "objects" 30 s after the start, while enemies appeared: open. `a51_frames.log` now names the slowest kind of object, what was created (how many enemies) and what was loaded from disk. New test kind `long` (30 minutes, a new level every 4) for the PC.
+
+## Round 3 (collecting; run 180 = v0.95.85, PC tests of v0.95.80)
+1. Round 2's animation fix works: in 2, 2+2, 2+1+1, 4 PCs and 1050 the joining PC plays 0 to 1% other animations than the host (was 8 to 25%). What was left in the count was each character's first idle before the host's first word (scorer fixed); on a line with 100 ms and more, short ones are missed.
+2. A joining PC whose first picture takes longer than 40 s (shaders; cloud, 3 copies) was thrown out by the host and played on alone for minutes without knowing: built (85 s while he loads; the host tells a PC it has given up, which then joins again at once).
+3. Joining PC: 44 to 87 ms spike about 33 s in, every time, when enemies appear (PC test): open, wait for the new `a51_frames.log` lines of v0.95.85.
+4. Host with splitscreen players slower than expected (PC test: 80 slow seconds with 2, 145 with 3): cloud, per frame: collision 10 ms online and in plain splitscreen, characters 4.5 against 2.4 ms, drawing the same. So hosting costs a little more than splitscreen, not a lot. To measure on the PC: plain splitscreen with 2 and 3 players as comparison.
+5. Scanning across PCs failed in 2 of 5 equal runs, "Escape closes only the bar" once (PC test): probably the test's timing (aims twice now), look again with v0.95.85.
+6. ENG_01_Blue_Datapad.string can't be loaded: also in plain single player, so not ours; whether the original data lacks it is not checked.
+   Run 186 (v0.95.91), seen working in the cloud: 2 (run 184 and 186: nobody thrown out), 6 (six ways of leaving while somebody is down, no crash, no hang), 7 (drawing on 1020 was 38 against 5 ms, now 4.7 and 4.7; 1060 and 1090 equal too; the room is corrected about a second into the level on 12 of 19), 8 (no HUD file read during play).
+6. Host "crashed" after the partners had left (PC test): the test script closed its window; the game then called exit() in the middle of a picture, also for a player who uses X or Alt+F4, and lost saves still waiting. Built: the picture is finished first, saves are written, the partners are told. New tests `-leave` (window closed) and `-drop` (killed) while somebody is down, both directions.
+7. Joining PC at 23 to 40 fps on 1020, 1030, 1060, 1090 (host 165): the cloud shows it too (drawing 38 against 5 ms at the same place). His player had no room, so nothing behind walls was hidden; the check for wrong rooms took "no room" for right. Built; the log's `view` lines now name the room and the scorer checks it.
+8. HUD and voice files loaded in the middle of the action (1 to 9 ms in all, not seconds): built, loaded with the level.
+
+## Round 4 (collecting)
+1. Joining PC: one frame of 108 ms when 21 characters appear at once (PC test, v0.95.85, level 1000): built after build 186, the host's news is spread over several frames, and `a51_frames.log` names the slowest event or script action (`step=`).
+2. HUD files took 1.1 s to read from that PC's disk in the middle of the fight (round 3, 8 said ms for the cloud only): loaded with the level since build 186; check that `loaded=` names no HUD file during play.
+3. A joining PC began the level 4.6 s after the others (run 184, online3-lobby): it said "ready" before its first picture, which took that long. Built: it says so after three pictures.
+4. Closing the window by the normal way out (menu, script's end) did not tell the partners, they noticed after 3 s of silence (run 186, `-leave`): built, they are told at once.
+5. Run 186 test faults, corrected: splitscreen's scorer did not know the new `room=`; `-leave` closed the partner's window before the host was down; lobby chat in `-skip` is not asked for twice; the PC script on the cloud's slow Windows gets 12 minutes per level start.

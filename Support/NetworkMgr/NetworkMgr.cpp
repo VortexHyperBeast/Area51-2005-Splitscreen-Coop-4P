@@ -101,6 +101,7 @@ void network_mgr::Kill( void )
         FinishOnlineStateChange();
     }
 
+    SayGoodbye();
     g_MatchMgr.Kill();
     net_Kill();
 }
@@ -460,6 +461,19 @@ void network_mgr::Disconnect( void )
     }
 
     g_ScriptMgr.SetEnabled( TRUE );
+}
+
+//==============================================================================
+
+void network_mgr::SayGoodbye( void )
+{
+    if( m_pServer )
+        m_pServer->SayGoodbye();
+    if( m_pClient && m_pClient->IsConnected() )
+    {
+        m_CancelledConnections.Add( m_pClient->GetAddress(), m_pClient->GetConnectionID() );
+        m_CancelledConnections.Update( m_LocalSocket, 0.0f );
+    }
 }
 
 //==============================================================================

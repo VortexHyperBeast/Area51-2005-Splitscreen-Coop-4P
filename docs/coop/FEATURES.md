@@ -33,6 +33,7 @@ Bugs with states: BUGS.md. Offline splitscreen works and is left alone (owner 20
 | Downed and revive | cloud 175 | cloud 171 | - | once not downed at 100 ms |
 | All dead: back to the checkpoint for all | cloud 133 | - | - | again |
 | Boss | cloud 157 (1125) | - | v0.95.50: crash | all bosses |
+| Somebody leaves, is killed or closes his window while another is down | cloud 186, 2 and 3 PCs, both directions | - | v0.95.85: host crash when the test closed its window | on the PC |
 | Music, voices, sounds | cloud 151 (music list) | - | v0.95.69 | sound only by hand |
 | Chat in a level (Enter) | cloud 175 | - | v0.95.69 | |
 | Pause menu online | cloud 173 | cloud 171 | v0.95.69 | |

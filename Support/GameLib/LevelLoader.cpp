@@ -679,6 +679,37 @@ void level_loader::UpdateScriptDFSLoad( void )
 
 //=============================================================================
 
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+//  Files the game would otherwise read from the disk in the middle of the action, when the first
+//  weapon is drawn or the first other player comes in.
+static void LoadCoopFiles( void )
+{
+    static const char* const s_pBoth[] =
+    {
+        PRELOAD_FILE( "HUD/GENERAL/HUD_ICON.XBMP" ),
+        PRELOAD_FILE( "HUD/CAMPAIGN/HUD_CAMPAIGN_GRENADE_FRAG.XBMP" ),
+        PRELOAD_FILE( "HUD/CAMPAIGN/HUD_CAMPAIGN_GRENADE_JELLYBEAN.XBMP" ),
+        PRELOAD_FILE( "HUD/CAMPAIGN/HUD_CAMPAIGN_GRENADE_JELLYBEANX.XBMP" ),
+        PRELOAD_FILE( "AI_Multiplayer_Player.audiopkg" ),
+    };
+    static const char* const s_pSized[] =                   // _Q: the small one, for 3 and 4 views
+    {
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_AMMOBOX",
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_AMMOBOX_000",
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_AMMOBOX_001",
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_AMMOBOX_002",
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_HEALTHBOX",
+        "HUD/CAMPAIGN/HUD_CAMPAIGN_MUTATION_BAR",
+    };
+    for( const char* pName : s_pBoth )
+        g_RscMgr.Load( pName );
+    for( const char* pName : s_pSized )
+        g_RscMgr.Load( xfs( "%s%s.XBMP", pName, (LocalCoop_PlayerCount() > 2) ? "_Q" : "" ) );
+}
+#endif
+
+//=========================================================================
+
 void level_loader::UpdateLevelLoad( f32 TimeBudgetSeconds )
 {
     MEMORY_OWNER( "LOADLEVEL" );
@@ -1051,6 +1082,10 @@ void level_loader::UpdateLevelLoad( f32 TimeBudgetSeconds )
                 g_BinLevelMgr.SetRigidColor( Path );
                 g_PostEffectMgr.StartScreenFade( xcolor( 0, 0, 0, 0 ), 0.0f );
                 g_AudioMgr.SetMasterVolume( 1.0f );
+#if defined( A51_LOCAL_COOP ) && !defined( X_EDITOR )
+                if( (LocalCoop_PlayerCount() > 1) || OnlineCoop_IsActive() )
+                    LoadCoopFiles();
+#endif
                 m_LevelLoadStage = LEVEL_LOAD_FINALIZE_RUNTIME;
                 break;
 

@@ -7,6 +7,7 @@
     -Tests "1+1+1+1@1040","1+2@1040","1+1@1040:looks"
                        the tests, one after the other: players on each PC (the host first, up to 4 in all) @ level : kind
                        kinds: looks = flashlight, mutant, grenade, melee, pause menu; pictures = all copies show the same view at the same moment;
+                       leave = the host is down, a joining copy's window is closed; then (three copies) the host's, with player 3 down;
                        long = walks, fights and changes levels until -Minutes is over; turret; none = the usual round
     -Minutes 12        time limit of each test
     -LevelMinutes 5    time limit until everybody is in the level
@@ -22,7 +23,7 @@
 #>
 param(
     [Parameter(Mandatory=$true)][string]$Game,
-    [string[]]$Tests = @('1+2@1040','1+1+1+1@1040','2+1+1@1040','2+2@1040','1+3@1040','3+1@1040','1+1@1040:looks','1+1@1040:pictures'),
+    [string[]]$Tests = @('1+2@1040','1+1+1+1@1040','2+1+1@1040','2+2@1040','1+3@1040','3+1@1040','1+1@1040:looks','1+1@1040:pictures','1+1+1@1040:leave'),
     [double]$Minutes = 12,
     [double]$LevelMinutes = 5,
     [int]$StuckSeconds = 90,
@@ -155,6 +156,7 @@ function Launch($R, $Test, $Total, $Again) {
     $E['A51_QA_ONLINE_LOCAL'] = [string]$n
     $E['A51_QA_PADS'] = [string]$n
     if( $Test.Kind -eq 'pictures' ) { $E['A51_QA_MEET'] = [string]$ShotEvery }      # all see the host's view while the pictures are taken
+    if( $Test.Kind -eq 'leave' ) { $E['A51_COOP_BLEEDOUT'] = '60' }
     $E['A51_QA_LEVEL_ID'] = $Test.Level
     $E['A51_QA_SKIP'] = '3000'                                              # everybody votes to skip a big movie
     $E['SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS'] = '1'
@@ -196,7 +198,7 @@ function Evidence($Runs, $Dir) {
     New-Item -ItemType Directory -Force $Dir | Out-Null
     foreach( $R in $Runs ) {
         Snap $R (Join-Path $Dir "$($R.Role).jpg")
-        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt' ) { if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Dir "$($R.Role)-$f") } }
+        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt','a51_crash.dmp' ) { if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Dir "$($R.Role)-$f") } }
         if( -not $R.P.HasExited ) { Add-Content (Join-Path $Dir 'state.txt') "$($R.Role): responding=$($R.P.Responding) processor time=$([int]$R.P.TotalProcessorTime.TotalSeconds) s memory=$([int]($R.P.WorkingSet64 / 1MB)) MB" }
     }
 }
@@ -237,10 +239,10 @@ function Run-Test($Test) {
             if( $Alive.Count -eq 0 ) { break }
             if( $Alive.Count -lt $Runs.Count ) {
                 if( -not $Gone ) { $Gone = Get-Date }
-                if( ($Alive.Count -eq 1) -and ($Alive[0].Index -eq 0) -and (((Get-Date) - $Gone).TotalSeconds -gt 15) ) {
+                if( ($Test.Kind -ne 'leave') -and ($Alive.Count -eq 1) -and ($Alive[0].Index -eq 0) -and (((Get-Date) - $Gone).TotalSeconds -gt 15) ) {
                     Close-Copy $Alive[0]; Say 'all joined copies are through, the host was closed'; break
                 }
-                if( ((Get-Date) - $Gone).TotalSeconds -gt 45 ) { $End = 'the others went on for 45 s after one copy had ended'; break }
+                if( ((Get-Date) - $Gone).TotalSeconds -gt $(if( $Test.Kind -eq 'leave' ) { 100 } else { 45 }) ) { if( $Test.Kind -eq 'leave' ) { Say 'seen enough' } else { $End = 'the others went on for 45 s after one copy had ended' }; break }
             }
             foreach( $R in $Alive ) {
                 if( $R.Placed ) { continue }
@@ -296,7 +298,7 @@ function Run-Test($Test) {
     # what happened
     $Logs = @(); $Levels = @()
     foreach( $R in $Runs ) {
-        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt','a51_local_coop_probe.log' ) {
+        foreach( $f in 'a51_qa_bot.log','a51_frames.log','a51_online.log','a51_crash.txt','a51_crash.dmp','a51_local_coop_probe.log' ) {
             if( Test-Path (Join-Path $R.Dir $f) ) { Copy-Item (Join-Path $R.Dir $f) (Join-Path $Out "$($R.Role)-$f") }
         }
         $T = ReadLog (Join-Path $R.Dir 'a51_qa_bot.log')
@@ -312,7 +314,7 @@ function Run-Test($Test) {
     }
     if( @($Levels | Select-Object -Unique).Count -ne 1 ) { $Ok = $false; Say "not everybody was in the same level" }
     $Py = Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
-    if( $Py -and -not $Test.Kind ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=lobby" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
+    if( $Py -and (-not $Test.Kind -or ($Test.Kind -eq 'leave')) ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
     Say "$($Test.Name), all together in one level and nothing stuck: $(if( $Ok ) { 'PASS' } else { 'FAIL' })"
     $script:Summary += "$($Test.Name): $(if( $Ok ) { 'PASS' } else { 'FAIL' })$(if( $nFail ) { ", $nFail of the checks failed" })"
     if( -not $Ok ) { $script:Bad++ }

@@ -41,6 +41,8 @@
 #include "StateMgr/StateMgr.hpp"
 #include "SaveData/SaveDataMgr.hpp"
 #include "SaveData/Backend/SaveDataBackend.hpp"
+
+static void OnWindowClosed( void );
 #ifdef A51_LOCAL_COOP_QA
 #include "Input/backend/sdl/qa_bot.hpp"
 #endif
@@ -1131,10 +1133,10 @@ void RenderGame( void )
                 g_View.GetViewport( X0, Y0, X1, Y1 );
                 vector3 const Eye = g_View.GetPosition();
 
-                qa_bot_Log( "view %d viewport=%d,%d,%d,%d eye=%d,%d,%d frames=%u views=%d",
+                qa_bot_Log( "view %d viewport=%d,%d,%d,%d eye=%d,%d,%d frames=%u views=%d room=%d",
                             (int)i, (int)X0, (int)Y0, (int)X1, (int)Y1,
                             (int)Eye.GetX(), (int)Eye.GetY(), (int)Eye.GetZ(),
-                            s_QaFrames[i], (int)nPlayers );
+                            s_QaFrames[i], (int)nPlayers, (int)pPlayers[i]->GetPlayerViewZone() );
             }
         }
     #endif
@@ -1543,6 +1545,8 @@ void DoStartup( void )
     // Init scripting
     g_ScriptMgr.Init();
     g_ScriptMgr.RunFile( xfs( "%s/SCRIPTS/main.lua", g_DataPath ) );
+
+    eng_SetCloseFunction( OnWindowClosed );
 }
 
 //==============================================================================
@@ -1646,6 +1650,20 @@ void RunFrontEnd( void )
 
     // unload string tables
     g_StringTableMgr.UnloadTable( "lore" );
+}
+
+//==============================================================================
+
+//  The window was closed (X, Alt+F4): what is not yet on the disk is written, as when the game is
+//  left from its menu, and the other PCs of an online game need not wait for this one.
+static void OnWindowClosed( void )
+{
+#ifdef A51_LOCAL_COOP
+    g_SaveDataMgr.CoopFlush( 3.0f );
+    g_StateMgr.CoopSaveProfilesNow();
+    if( OnlineCoop_IsActive() )
+        g_NetworkMgr.SayGoodbye();
+#endif
 }
 
 //==============================================================================

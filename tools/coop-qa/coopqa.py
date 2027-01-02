@@ -279,7 +279,7 @@ PLAYER_RE = re.compile(
     r"yaw=(-?\d+) pitch=(-?\d+) hp=(-?\d+) weapon=(.*?) ammo=(-?\d+) inclip=(-?\d+) perclip=(-?\d+)(?: cinema=(\d))?$")
 VIEW_RE = re.compile(
     r"^view (\d+) viewport=(-?\d+),(-?\d+),(-?\d+),(-?\d+) eye=(-?\d+),(-?\d+),(-?\d+) "
-    r"frames=(\d+) views=(\d+)$")
+    r"frames=(\d+) views=(\d+)(?: room=\d+)?$")
 CTRL_RE = re.compile(r"^pad (\d+) (\w+) = (-?\d+)$")
 BODY_RE = re.compile(r"^bodies view=(\d+) drawn=(\d+) frames=(\d+) others=(\d+) with_body=(\d+)$")
 STATE_RE = re.compile(r"^state (\S+) -> (\S+)$")

@@ -37,6 +37,7 @@ public:
 
         void                Init                ( net_socket& Local, s32 LocalPlayerCount, s32 MaxClients );
         void                Kill                ( void );
+        void                SayGoodbye          ( void );           // the program ends now
         void                RetireConnection    ( const net_address& Remote, u64 ID ) { m_RetiredConnections.Add(Remote, ID); }
         exit_reason         Update              ( f32 DeltaTime );
         void                UpdateVoice         ( f32 DeltaTime );

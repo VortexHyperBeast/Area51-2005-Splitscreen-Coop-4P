@@ -47,6 +47,9 @@ namespace coop_perf
         char        Load[48];
         xtick       KindTime;           // of this frame
         const char* pKind;
+        xtick       StepTime;           // the longest single step of what the host said (an event, a script action)
+        const char* pStep;
+        s32         StepID;
     };
     inline note_state g_Notes = {};
 
@@ -98,6 +101,25 @@ namespace coop_perf
         }
     };
 
+    //  One event or script action from the host.
+    struct step_scope
+    {
+        xtick       T;
+        const char* pName;
+        s32         ID;
+        step_scope( const char* pStep, s32 StepID ) : T( x_GetTime() ), pName( pStep ), ID( StepID ) {}
+        ~step_scope( void )
+        {
+            const xtick D = x_GetTime() - T;
+            if( D > g_Notes.StepTime )
+            {
+                g_Notes.StepTime = D;
+                g_Notes.pStep    = pName;
+                g_Notes.StepID   = ID;
+            }
+        }
+    };
+
     struct load_scope
     {
         scope       S;
@@ -120,6 +142,7 @@ namespace coop_perf
         }
     };
 
+    inline u32 g_nPictures = 0;                 // since the program began
     void Frame ( xbool bMenu, s32 nViews );     // main loop, once a frame
     void Flush ( void );                        // the level ends
 }
