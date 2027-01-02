@@ -44,7 +44,7 @@ if( (Test-Path $Work) -and -not (Test-Path $Mark) -and (Get-ChildItem $Work -For
 if( ($Work + '\').StartsWith($Game + '\', 'OrdinalIgnoreCase') ) { throw "the work folder must not be inside the game folder" }
 $Tests = @($Tests | ForEach-Object { $_ -split ',' } | Where-Object { $_ })      # -File hands a list over as one text
 $Plan  = @(foreach( $t in $Tests ) {
-    if( $t -notmatch '^([1-4](?:\+[1-4]){1,3})@(\d{4})(?::(\w+))?$' ) { throw "a test looks like 1+2@1040 or 1+1@1040:looks, not '$t'" }
+    if( $t -notmatch '^([1-4](?:\+[1-4]){0,3})@(\d{4})(?::(\w+))?$' ) { throw "a test looks like 1+2@1040, 1+1@1040:looks or 3@1040 (one copy alone), not '$t'" }
     $n = @($Matches[1].Split('+') | ForEach-Object { [int]$_ })
     if( ($n | Measure-Object -Sum).Sum -gt 4 ) { throw "at most 4 players: '$t'" }
     New-Object PSObject -Property @{ Name = ($t -replace '[@:]', '_'); Players = $n; Level = $Matches[2]; Kind = [string]$Matches[3] }
