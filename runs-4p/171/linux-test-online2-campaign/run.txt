@@ -1,0 +1,19 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 3 probe lines
+join started on display :121
+the host would go on waiting, stopped
+host ended: exit code 0 after 773s
+host crashed: 1
+join ended: exit code 137 after 773s
+join crashed: 0
+FAIL the host goes through the whole campaign: 13 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100
+PASS client 1 follows through every level: 13 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 31 used, the host started 31, 29 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('1', '0', '0'), ('10', '7', '4'), ('3', '2', '2'), ('10', '2', '2'), ('5', '3', '3'), ('8', '7', '4'), ('18', '10', '4'), ('11', '5', '4'), ('9', '8', '4'), ('14', '8', '4')]
+FAIL bosses die for everybody: 0 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+FAIL the host's script finished: 
+ONLINE: FAIL
+RESULT: FAIL

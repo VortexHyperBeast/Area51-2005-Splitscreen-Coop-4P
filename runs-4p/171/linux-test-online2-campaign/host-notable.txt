@@ -1,0 +1,12 @@
+5017:Thread 1 "Idle" received signal SIGSEGV, Segmentation fault.
+5019:#0  0x0000555555b2566d in netobj_mgr::DestroyObject(int) ()
+5020:#1  0x0000555555b26285 in netobj_mgr::ClientExitGame(int) ()
+5021:#2  0x0000555555b2e3a5 in client_proxy::ExitState(client_state) ()
+5022:#3  0x0000555555b2e436 in client_proxy::SetState(client_state) ()
+5023:#4  0x0000555555b2d3e1 in client_proxy::Update(float, server_state) ()
+5024:#5  0x0000555555b3604f in game_server::Update(float) ()
+5025:#6  0x0000555555b21e9d in network_mgr::EndFrame(float) ()
+5026:#7  0x0000555555b21fd7 in network_mgr::UpdateFrame(float) ()
+5027:#8  0x000055555565da09 in UpdateFrontEnd(FramePacer&, FrameTiming&) ()
+5028:#9  0x0000555555661fec in AppMain(int, char**) ()
+5029:#10 0x00005555556620cb in main ()

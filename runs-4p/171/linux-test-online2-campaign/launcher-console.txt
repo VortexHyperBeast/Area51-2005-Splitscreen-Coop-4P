@@ -1,0 +1,33 @@
+selftest: good run True, faults missed: none
+host started on display :120
+host in the level: 3 probe lines
+join started on display :121
+5s free 29450 MB, load 1.22, MB per copy: 862+0 515+0 (+ swapped)
+65s free 28155 MB, load 3.56, MB per copy: 1410+0 1379+0 (+ swapped)
+125s free 27925 MB, load 4.88, MB per copy: 1522+0 1474+0 (+ swapped)
+185s free 27695 MB, load 5.45, MB per copy: 1254+0 1503+0 (+ swapped)
+246s free 27570 MB, load 5.82, MB per copy: 1457+0 1712+0 (+ swapped)
+306s free 27538 MB, load 7.54, MB per copy: 1516+0 1791+0 (+ swapped)
+366s free 27487 MB, load 7.48, MB per copy: 1551+0 1813+0 (+ swapped)
+426s free 27480 MB, load 6.91, MB per copy: 1503+0 1642+0 (+ swapped)
+487s free 27405 MB, load 7.03, MB per copy: 1570+0 1836+0 (+ swapped)
+547s free 27396 MB, load 7.62, MB per copy: 1399+0 1798+0 (+ swapped)
+607s free 27178 MB, load 6.09, MB per copy: 1646+0 1937+0 (+ swapped)
+667s free 27009 MB, load 6.09, MB per copy: 1662+0 1981+0 (+ swapped)
+728s free 27008 MB, load 5.92, MB per copy: 1691+0 2034+0 (+ swapped)
+the host would go on waiting, stopped
+host ended: exit code 0 after 773s
+host crashed: 1
+tools/coop-qa/run_online.sh: line 146:  4599 Killed                  ( cd "$R" && exec env "${EXTRA[@]}" HOME="$WORK/$ROLE/home" DISPLAY=":$N" A51_DATA_ROOT="$I" A51_QA_SCRIPT="$WORK/$ROLE/script.txt" A51_QA_MAX_SECONDS="$MAX" A51_QA_WINDOW=$SIZE SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1 A51_QA_ONLINE="${ROLE%[23]}" A51_QA_ONLINE_PLAYERS="$TOTAL" A51_QA_ONLINE_ADDR=127.0.0.1 A51_QA_LEVEL_ID="${QA_LEVEL_ID:-1040}" timeout --kill-after=30 $((MAX + 120)) "${CMD[@]}" > "$WORK/$ROLE/output.txt" 2>&1 )
+join ended: exit code 137 after 773s
+join crashed: 0
+FAIL the host goes through the whole campaign: 13 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100
+PASS client 1 follows through every level: 13 levels: 1000 1010 1020 1030 1040 1050 1060 1070 1075 1080 1090 1095 1100
+PASS client 1 gets the world in every level: not in: none
+PASS client 1: one login, never back in the menus: 
+PASS consoles and lifts answer to the joining player: 31 used, the host started 31, 29 ran; per level [('1', '0', '0'), ('0', '0', '0'), ('1', '0', '0'), ('10', '7', '4'), ('3', '2', '2'), ('10', '2', '2'), ('5', '3', '3'), ('8', '7', '4'), ('18', '10', '4'), ('11', '5', '4'), ('9', '8', '4'), ('14', '8', '4')]
+FAIL bosses die for everybody: 0 killed, ['online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss', 'online qa killboss: no boss']
+PASS every packet is understood: []
+FAIL the host's script finished: 
+ONLINE: FAIL
+RESULT: FAIL
