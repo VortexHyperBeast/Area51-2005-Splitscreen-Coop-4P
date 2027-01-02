@@ -305,14 +305,17 @@ function Run-Test($Test) {
         $Logs += Join-Path $Out "$($R.Role)-a51_qa_bot.log"
         $Most = 0
         foreach( $m in [regex]::Matches($T, 'online probe .* all (.*)') ) { $n = [regex]::Matches($m.Groups[1].Value, '(^|\s)\d+:-?\d').Count; if( $n -gt $Most ) { $Most = $n } }
-        $Lv = @([regex]::Matches($T, 'frames: .*? level=(\d+) (host|joined)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
+        # a line every 5 seconds says the level (a51_frames.log has lines for slow moments only)
+        $Lv = @([regex]::Matches((ReadLog (Join-Path $R.Dir 'a51_online.log')), 'level (\d+), \d+ characters') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique) -join ','
         $Levels += $Lv
         $Crash = Test-Path (Join-Path $R.Dir 'a51_crash.txt')
         $Slow  = [regex]::Matches((ReadLog (Join-Path $R.Dir 'a51_frames.log')), 'SLOW').Count
         Say "$($R.Role): saw $Most of $Total players, level $Lv, crashed: $Crash, slow seconds: $Slow, script finished: $($T.Contains('script finished'))"
         if( ($Most -ne $Total) -or $Crash ) { $Ok = $false }
     }
-    if( @($Levels | Select-Object -Unique).Count -ne 1 ) { $Ok = $false; Say "not everybody was in the same level" }
+    # the time may be over while somebody still loads the host's newest level
+    $Before = if( $Levels[0].Contains(',') ) { $Levels[0].Substring(0, $Levels[0].LastIndexOf(',')) } else { $Levels[0] }
+    if( @($Levels | Where-Object { ($_ -ne $Levels[0]) -and -not ($End -and ($_ -eq $Before)) }).Count ) { $Ok = $false; Say "not everybody was in the same level" }
     $Py = Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1
     if( $Py -and (-not $Test.Kind -or ($Test.Kind -eq 'leave')) ) { (& $Py.Source -I (Join-Path $Pkg 'coopqa_online.py') score "kind=$(if( $Test.Kind ) { $Test.Kind } else { 'lobby' })" @Logs 2>&1) | ForEach-Object { Say "  $_"; if( "$_" -match '^\s*FAIL ' ) { $nFail++ } } }
     Say "$($Test.Name), all together in one level and nothing stuck: $(if( $Ok ) { 'PASS' } else { 'FAIL' })"

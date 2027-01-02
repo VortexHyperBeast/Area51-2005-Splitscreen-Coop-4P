@@ -246,8 +246,13 @@ void coop_perf::Frame( xbool bMenu, s32 nViews )
     const xbool bSlow = (Mean > s_Usual * 1.3f) || (s_Worst > 3.0f * s_Usual + 20.0f);
     s_SinceLine += s_Sum * 0.001f;
     s_SinceFile += s_Sum * 0.001f;
+    static s32 s_Level = 0;
+    const xbool bNewLevel = (s_Level != g_ActiveConfig.GetLevelID());
+    s_Level = g_ActiveConfig.GetLevelID();
     if( bSlow )
         WriteLine( "SLOW" );
+    else if( bNewLevel )
+        WriteLine( "level" );
     else if( bMenu != s_bWasMenu )
         WriteLine( bMenu ? "menu" : "play" );
     else if( s_bWasSlow || (s_SinceLine > 60.0f) )
