@@ -564,6 +564,12 @@ void player::CoopUpdate( f32 DeltaTime )
                 vector3 A, B, C;
                 M.GetColumns( A, B, C );
                 const vector3 T = M.GetTranslation();
+#ifdef A51_LOCAL_COOP_QA
+                qa_bot_Log( "COOP-HD-POSE slot %d n %d bone %d yaw %.2f pitch %.2f  x(%.2f %.2f %.2f) y(%.2f %.2f %.2f) z(%.2f %.2f %.2f) pos(%.1f %.1f %.1f)",
+                            (int)Sl, (int)s_N[Sl], (int)s_Bones[k], (double)Yaw, (double)Pitch,
+                            (double)A.GetX(), (double)A.GetY(), (double)A.GetZ(), (double)B.GetX(), (double)B.GetY(), (double)B.GetZ(),
+                            (double)C.GetX(), (double)C.GetY(), (double)C.GetZ(), (double)T.GetX(), (double)T.GetY(), (double)T.GetZ() );
+#endif
                 LocalCoop_Probe( "COOP-HD-POSE slot %d n %d bone %d yaw %.2f pitch %.2f  x(%.2f %.2f %.2f) y(%.2f %.2f %.2f) z(%.2f %.2f %.2f) pos(%.1f %.1f %.1f)",
                                  (int)Sl, (int)s_N[Sl], (int)s_Bones[k], (double)Yaw, (double)Pitch,
                                  (double)A.GetX(), (double)A.GetY(), (double)A.GetZ(), (double)B.GetX(), (double)B.GetY(), (double)B.GetZ(),
